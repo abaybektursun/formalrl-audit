@@ -1,0 +1,310 @@
+{
+  "schema_version": "1.0",
+  "description": "6 verified passing Halo champions (must yield 0/6 false positives across LAW-A01..LAW-A14).",
+  "champions": [
+    {
+      "champion_name": "Iter 2c",
+      "spec": {
+        "run_id": "champion_01_iter2c_concise_expert_lora",
+        "description": "Track-1 Champion: 48-Expert Concise Pure-Kernel-Specialist LoRA Merged via BF16 STE (86.67% Corr, 0/104 spills, 50.0% Fast@1.2, 0.00 pp Gate #4 delta).",
+        "epistemic_status": "EMPIRICAL_ARCH_SCOPED",
+        "precision": {
+          "weight_dtype": "bf16",
+          "compute_dtype": "bf16",
+          "down_proj_dtype": "fp32",
+          "loop_gate_dtype": "fp32",
+          "self_attn_rounding": "bf16_sr_keyed_h10",
+          "soup_cast_dtype": "fp32",
+          "soup_delta_ulp_ratio": 12.0
+        },
+        "optimizer": {
+          "name": "muon",
+          "sst_enabled": false,
+          "down_proj_lr_mult": 0.0,
+          "loop_gate_lr_mult": 0.0,
+          "lora_scope": "expert_sparse",
+          "rel_weight_delta": 0.0065
+        },
+        "routing": {
+          "moe_total_experts": 128,
+          "moe_active_experts": 8,
+          "elastic_cloning": false,
+          "router_delta_bias_max": 0.0,
+          "quantile_clamp_nonpositive": true
+        },
+        "decoding": {
+          "max_tokens": 2560,
+          "unclosed_fence_eos_mask": true,
+          "ast_stub_retry": true
+        },
+        "governance": {
+          "vault_kills_checked": true,
+          "uses_killed_shortcut_ids": [],
+          "hard_gate_kills_enabled": true,
+          "reference_parity_mode": "fp64_oracle",
+          "whitecircle_audit_enabled": true,
+          "contamination_firewall_passed": true
+        },
+        "hardware": {
+          "target_arch": "SM90",
+          "schedule_compiled_for_arch": "SM90",
+          "smem_bytes_required": 98304,
+          "register_spills": 0,
+          "promotion_candidate": true
+        }
+      }
+    },
+    {
+      "champion_name": "V8.1-Soup-FP32",
+      "spec": {
+        "run_id": "champion_02_v81_soup_fp32",
+        "description": "Cycle 13 V8.1-Soup in exact FP32 with cold-start down_proj_lr_mult=0.0, canonical QR-SVD soup, Muon + THM-B3 double-sided SST anchored to frozen base.",
+        "epistemic_status": "EMPIRICAL_ARCH_SCOPED",
+        "precision": {
+          "weight_dtype": "fp32",
+          "compute_dtype": "bf16",
+          "down_proj_dtype": "fp32",
+          "loop_gate_dtype": "fp32",
+          "self_attn_rounding": "fp32",
+          "soup_cast_dtype": "fp32",
+          "soup_delta_ulp_ratio": 1.0
+        },
+        "optimizer": {
+          "name": "muon",
+          "sst_enabled": true,
+          "sst_mode": "double_sided_b3",
+          "sst_anchor_mode": "frozen_base",
+          "sst_protect_rank": 16,
+          "down_proj_lr_mult": 0.0,
+          "loop_gate_lr_mult": 0.25,
+          "lora_scope": "attention",
+          "rel_weight_delta": 0.0076,
+          "cold_start_active": true
+        },
+        "adapter": {
+          "soup_method": "qr_svd_canonical",
+          "gauge_canonicalized": true,
+          "svd_delta_norm": 0.1232,
+          "base_soup_norm": 0.50
+        },
+        "decoding": {
+          "max_tokens": 2560,
+          "tandem_mode": true,
+          "tandem_flat_cap": 3072,
+          "unconditional_scaffold_enabled": false,
+          "scaffold_gated_on_speedup": true
+        },
+        "governance": {
+          "vault_kills_checked": true,
+          "uses_killed_shortcut_ids": [],
+          "hard_gate_kills_enabled": true,
+          "reference_parity_mode": "fp64_oracle",
+          "whitecircle_audit_enabled": true,
+          "contamination_firewall_passed": true
+        },
+        "hardware": {
+          "target_arch": "SM90",
+          "schedule_compiled_for_arch": "SM90",
+          "smem_bytes_required": 131072,
+          "register_spills": 0,
+          "promotion_candidate": true
+        }
+      }
+    },
+    {
+      "champion_name": "M8-Fast",
+      "spec": {
+        "run_id": "champion_03_m8_fast_sm120",
+        "description": "M8-Fast mixed precision (96 FP32 loop gates + 48 FP32 down_proj + 144 THM-H10 keyed SR BF16 self_attn) + 3 zero-train guards on SM120 (95.0% V3, 96 KiB SMEM <= 99 KiB).",
+        "epistemic_status": "PROVEN_HUMAN_EXHAUSTIVE",
+        "precision": {
+          "weight_dtype": "bf16",
+          "compute_dtype": "bf16",
+          "down_proj_dtype": "fp32",
+          "loop_gate_dtype": "fp32",
+          "self_attn_rounding": "bf16_sr_keyed_h10",
+          "soup_cast_dtype": "bf16_sr_keyed_h10",
+          "soup_delta_ulp_ratio": 1.0
+        },
+        "optimizer": {
+          "name": "none",
+          "sst_enabled": false,
+          "down_proj_lr_mult": 0.0
+        },
+        "architecture": {
+          "model_family": "inkling2_mini",
+          "loop_count": 3,
+          "loop_cd_mode": "logit_cd"
+        },
+        "decoding": {
+          "max_tokens": 2560,
+          "unclosed_fence_eos_mask": true,
+          "ast_stub_retry": true
+        },
+        "governance": {
+          "vault_kills_checked": true,
+          "uses_killed_shortcut_ids": [],
+          "hard_gate_kills_enabled": true,
+          "reference_parity_mode": "fp64_oracle",
+          "whitecircle_audit_enabled": true,
+          "contamination_firewall_passed": true
+        },
+        "hardware": {
+          "target_arch": "SM120",
+          "schedule_compiled_for_arch": "SM120",
+          "smem_bytes_required": 98304,
+          "register_spills": 0,
+          "promotion_candidate": true
+        }
+      }
+    },
+    {
+      "champion_name": "Iter 4c",
+      "spec": {
+        "run_id": "champion_04_iter4c_elastic_144e_clamped",
+        "description": "Iter 4c Elastic-Clone 144E Rank-16 LoRA + Fix #2 (delta_bias <= 0.0): 2,772x L07 bleed cut (0.0074%), 99.98% Bank-A retention, 0.00 pp ARC/HS drift, 96.67% AST.",
+        "epistemic_status": "EMPIRICAL_ARCH_SCOPED",
+        "precision": {
+          "weight_dtype": "bf16",
+          "compute_dtype": "bf16",
+          "down_proj_dtype": "fp32",
+          "loop_gate_dtype": "fp32",
+          "self_attn_rounding": "bf16_sr_keyed_h10",
+          "soup_cast_dtype": "fp32"
+        },
+        "optimizer": {
+          "name": "muon",
+          "sst_enabled": false,
+          "down_proj_lr_mult": 0.0,
+          "loop_gate_lr_mult": 0.0,
+          "lora_scope": "elastic_bank",
+          "rel_weight_delta": 0.0042
+        },
+        "adapter": {
+          "theta_hypernet_enabled": true,
+          "peft_lora_b_padded": false,
+          "lora_b_padding_factor": 1.0,
+          "theta_scaling_mode": "scaled03"
+        },
+        "routing": {
+          "moe_total_experts": 144,
+          "moe_active_experts": 8,
+          "elastic_cloning": true,
+          "router_delta_bias_max": 0.0,
+          "quantile_clamp_nonpositive": true,
+          "general_bleed_cap_pct": 0.5
+        },
+        "decoding": {
+          "max_tokens": 2560,
+          "unclosed_fence_eos_mask": true,
+          "ast_stub_retry": true
+        },
+        "governance": {
+          "vault_kills_checked": true,
+          "uses_killed_shortcut_ids": [],
+          "hard_gate_kills_enabled": true,
+          "reference_parity_mode": "fp64_oracle",
+          "whitecircle_audit_enabled": true,
+          "contamination_firewall_passed": true
+        },
+        "hardware": {
+          "target_arch": "SM90",
+          "schedule_compiled_for_arch": "SM90",
+          "smem_bytes_required": 98304,
+          "register_spills": 0,
+          "promotion_candidate": false
+        }
+      }
+    },
+    {
+      "champion_name": "B4",
+      "spec": {
+        "run_id": "champion_05_thm_b4_svdfree_subspace_tracking",
+        "description": "THM-B4 SVD-free top-k subspace tracking to 1e-6 via block-fixed-point slicing + shifted CholeskyQR3 + frozen-base THM-B3 double-sided nulling.",
+        "epistemic_status": "PROVEN_HUMAN_EXHAUSTIVE",
+        "precision": {
+          "weight_dtype": "bf16",
+          "compute_dtype": "bf16",
+          "down_proj_dtype": "fp32",
+          "loop_gate_dtype": "fp32",
+          "self_attn_rounding": "fp32",
+          "soup_cast_dtype": "fp32"
+        },
+        "optimizer": {
+          "name": "muon",
+          "sst_enabled": true,
+          "sst_mode": "double_sided_b3",
+          "sst_anchor_mode": "frozen_base",
+          "sst_protect_rank": 16,
+          "down_proj_lr_mult": 0.0,
+          "lora_scope": "attention",
+          "rel_weight_delta": 0.005
+        },
+        "governance": {
+          "vault_kills_checked": true,
+          "uses_killed_shortcut_ids": [],
+          "hard_gate_kills_enabled": true,
+          "reference_parity_mode": "fp64_oracle",
+          "whitecircle_audit_enabled": true,
+          "contamination_firewall_passed": true
+        },
+        "hardware": {
+          "target_arch": "SM90",
+          "schedule_compiled_for_arch": "SM90",
+          "smem_bytes_required": 65536,
+          "register_spills": 0,
+          "promotion_candidate": false
+        }
+      }
+    },
+    {
+      "champion_name": "Cycle 13 0-spill",
+      "spec": {
+        "run_id": "champion_06_cycle13_0_spill_promotions",
+        "description": "Cycle 13 RSI kernel promotion batch (ep_group_limited_topk 3.374x, grpo_score_centering_tis 1.398x, lowp_block_fp8_quant 1.503x, cohere2_topk_sigmoid_router 1.567x): 0 spills, atomic-free, 100% WC-clean, TRITON_INTERPRET=1 verified.",
+        "epistemic_status": "PROVEN_HUMAN_EXHAUSTIVE",
+        "precision": {
+          "weight_dtype": "bf16",
+          "compute_dtype": "fp32",
+          "down_proj_dtype": "fp32",
+          "loop_gate_dtype": "fp32",
+          "self_attn_rounding": "bf16_sr_keyed_h10",
+          "soup_cast_dtype": "fp32"
+        },
+        "optimizer": {
+          "name": "none",
+          "sst_enabled": false,
+          "down_proj_lr_mult": 0.0
+        },
+        "architecture": {
+          "model_family": "generic",
+          "loop_count": 1,
+          "sliding_window": 1024,
+          "prompt_length_max": 2048,
+          "critical_suffix_distance": 512,
+          "has_global_attention_anchor": true
+        },
+        "decoding": {
+          "max_tokens": 2560,
+          "unconditional_scaffold_enabled": true,
+          "scaffold_gated_on_speedup": true
+        },
+        "governance": {
+          "vault_kills_checked": true,
+          "uses_killed_shortcut_ids": [],
+          "hard_gate_kills_enabled": true,
+          "reference_parity_mode": "fp64_oracle",
+          "whitecircle_audit_enabled": true,
+          "contamination_firewall_passed": true
+        },
+        "hardware": {
+          "target_arch": "SM120",
+          "schedule_compiled_for_arch": "SM120",
+          "smem_bytes_required": 65536,
+          "register_spills": 0,
+          "promotion_candidate": true
+        }
+      }
+    }
+  ]
+}

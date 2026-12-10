@@ -1,0 +1,976 @@
+{
+ "problem": "B3 / T8",
+ "model": "p x q times q x r product = 2 p q r flops; additions/scalings free; m = N/4, n = N, T = 4",
+ "T": 4,
+ "formulas": {
+  "proj_fused_literal": "10 k m n + 4 k^2 m      G - Uk(Uk^T G) - (G Vk)Vk^T + (Uk (Uk^T G Vk)) Vk^T, three outer products",
+  "proj_fused_regrouped": "8 k m n + 4 k^2 m       G - Uk B - (C - Uk D) Vk^T,  B=Uk^T G, C=G Vk, D=Uk^T C   (one read + one write pass over G)",
+  "proj_two_pass": "8 k m n                 G1 = G - Uk(Uk^T G);  G1 - (G1 Vk)Vk^T                       (two read + two write passes)",
+  "proj_lazy_stage0": "4 k m n + 12 k m^2 + 4 k^2 m   projection folded into stage 0, G~ never formed (two read passes, no m x n write)",
+  "proj_left_reduced_incl_lift": "12 k m n - 4 k^2 n      Up^T G via block Householder (4kmn), right projector on (m-k) x n (4(m-k)kn), lift Up X_T (4kmn)",
+  "proj_full_reduced_incl_lift": "16 k m n - 8 k^2 n      both sides via block Householder, chain on (m-k) x (n-k), two lifts",
+  "chain_ambient": "T (4 m^2 n + 2 m^3)                  2 rectangular + 1 square product per stage",
+  "chain_left_reduced": "T (4 (m-k)^2 n + 2 (m-k)^3)",
+  "chain_full_reduced": "T (4 (m-k)^2 (n-k) + 2 (m-k)^3)",
+  "backward_chain_ambient": "T (6 m^2 n + 2 m^3)                  3 rectangular + 1 square product per stage",
+  "chain_ambient_syrk": "T (3 m^2 n + m^3)                    same chain with SYRK for X X^T and A A (symmetry-aware, informational)",
+  "gram_forward_ambient": "4 m^2 n + (4T-3) 2 m^3 + 4 k m n + 14 k m^2 + 4 k^2 m    exact-arithmetic equivalent; stability is problem B2",
+  "gram_backward_ambient": "6 m^2 n + (6T-5) 2 m^3 + 8 k m n      3 rectangular products in total (exact arithmetic; stability is problem B2)",
+  "householder_setup_one_time": "about 3 m k^2 (+ 3 n k^2 for full reduction), non-GEMM, amortised because (Uk, Vk) are fixed"
+ },
+ "direct_variants": [
+  "ambient_fused_literal",
+  "ambient_fused_regrouped",
+  "ambient_two_pass",
+  "ambient_lazy_stage0",
+  "left_reduced",
+  "full_reduced"
+ ],
+ "per_stage_products": {
+  "forward_direct": {
+   "rectangular": 2,
+   "square": 1
+  },
+  "backward_direct": {
+   "rectangular": 3,
+   "square": 1
+  },
+  "tangent_direct": {
+   "rectangular": 3,
+   "square": 1
+  },
+  "forward_gram_total": {
+   "rectangular": 2,
+   "square": "4T-3"
+  },
+  "backward_gram_total": {
+   "rectangular": 3,
+   "square": "6T-5"
+  }
+ },
+ "notes": [
+  "left_reduced is the FLOP argmin among direct variants for every T >= 1: saving = T[4n(2mk-k^2) + 2(m^3-(m-k)^3)] - 4kn(m-k) > 0.",
+  "fused 4-term formula is NOT cheaper than two one-sided passes: equal leading term 8kmn when regrouped as a rank-2k update (+4k^2 m), and 25% more projection flops (10kmn) when evaluated literally.",
+  "gram_* rows are exact-arithmetic equivalents only; their finite-precision stability is problem B2."
+ ],
+ "rows": [
+  {
+   "N": 1024,
+   "m": 256,
+   "n": 1024,
+   "k": 4,
+   "T": 4,
+   "flops": {
+    "proj_fused_literal": 10502144,
+    "proj_fused_regrouped": 8404992,
+    "proj_two_pass": 8388608,
+    "proj_left_reduced_incl_lift": 12517376,
+    "proj_full_reduced_incl_lift": 16646144,
+    "proj_lazy_stage0": 7356416,
+    "chain_ambient": 1207959552,
+    "chain_left_reduced": 1168473600,
+    "chain_full_reduced": 1164409344,
+    "backward_chain_ambient": 1744830464
+   },
+   "totals_forward": {
+    "ambient_fused_literal": 1218461696,
+    "ambient_fused_regrouped": 1216364544,
+    "ambient_two_pass": 1216348160,
+    "ambient_lazy_stage0": 1215315968,
+    "left_reduced": 1180990976,
+    "full_reduced": 1181055488
+   },
+   "totals_backward": {
+    "ambient": 1753219072,
+    "left_reduced": 1701215744
+   },
+   "gram_reference": {
+    "gram_forward_ambient": 712523776,
+    "gram_backward_ambient": 1048576000
+   },
+   "chain_ambient_syrk": 872415232,
+   "best_direct_variant": "left_reduced",
+   "best_saving_vs_two_pass_pct": 2.9068,
+   "lazy_saving_vs_two_pass_pct": 0.0849,
+   "fused_literal_overhead_vs_two_pass_pct": 0.1738,
+   "projection_share_of_two_pass_total_pct": 0.6897,
+   "gram_forward_vs_two_pass_ratio": 0.5858,
+   "workspace_scalars": {
+    "projection_temporaries_fused": 5136,
+    "chain_forward_ambient_peak": 720896,
+    "chain_forward_left_reduced_peak": 707648,
+    "reverse_tape_ambient": 1572864,
+    "reverse_tape_left_reduced": 1540224,
+    "reverse_tape_gram": 1048576,
+    "tape_free_tangent_as_adjoint": 1310720
+   }
+  },
+  {
+   "N": 1024,
+   "m": 256,
+   "n": 1024,
+   "k": 16,
+   "T": 4,
+   "flops": {
+    "proj_fused_literal": 42205184,
+    "proj_fused_regrouped": 33816576,
+    "proj_two_pass": 33554432,
+    "proj_left_reduced_incl_lift": 49283072,
+    "proj_full_reduced_incl_lift": 65011712,
+    "proj_lazy_stage0": 29622272,
+    "chain_ambient": 1207959552,
+    "chain_left_reduced": 1054310400,
+    "chain_full_reduced": 1039564800,
+    "backward_chain_ambient": 1744830464
+   },
+   "totals_forward": {
+    "ambient_fused_literal": 1250164736,
+    "ambient_fused_regrouped": 1241776128,
+    "ambient_two_pass": 1241513984,
+    "ambient_lazy_stage0": 1237581824,
+    "left_reduced": 1103593472,
+    "full_reduced": 1104576512
+   },
+   "totals_backward": {
+    "ambient": 1778384896,
+    "left_reduced": 1575452672
+   },
+   "gram_reference": {
+    "gram_forward_ambient": 736362496,
+    "gram_backward_ambient": 1073741824
+   },
+   "chain_ambient_syrk": 872415232,
+   "best_direct_variant": "left_reduced",
+   "best_saving_vs_two_pass_pct": 11.1091,
+   "lazy_saving_vs_two_pass_pct": 0.3167,
+   "fused_literal_overhead_vs_two_pass_pct": 0.6968,
+   "projection_share_of_two_pass_total_pct": 2.7027,
+   "gram_forward_vs_two_pass_ratio": 0.5931,
+   "workspace_scalars": {
+    "projection_temporaries_fused": 20736,
+    "chain_forward_ambient_peak": 720896,
+    "chain_forward_left_reduced_peak": 668672,
+    "reverse_tape_ambient": 1572864,
+    "reverse_tape_left_reduced": 1443840,
+    "reverse_tape_gram": 1048576,
+    "tape_free_tangent_as_adjoint": 1310720
+   }
+  },
+  {
+   "N": 1024,
+   "m": 256,
+   "n": 1024,
+   "k": 64,
+   "T": 4,
+   "flops": {
+    "proj_fused_literal": 171966464,
+    "proj_fused_regrouped": 138412032,
+    "proj_two_pass": 134217728,
+    "proj_left_reduced_incl_lift": 184549376,
+    "proj_full_reduced_incl_lift": 234881024,
+    "proj_lazy_stage0": 121634816,
+    "chain_ambient": 1207959552,
+    "chain_left_reduced": 660602880,
+    "chain_full_reduced": 622854144,
+    "backward_chain_ambient": 1744830464
+   },
+   "totals_forward": {
+    "ambient_fused_literal": 1379926016,
+    "ambient_fused_regrouped": 1346371584,
+    "ambient_two_pass": 1342177280,
+    "ambient_lazy_stage0": 1329594368,
+    "left_reduced": 845152256,
+    "full_reduced": 857735168
+   },
+   "totals_backward": {
+    "ambient": 1879048192,
+    "left_reduced": 1147142144
+   },
+   "gram_reference": {
+    "gram_forward_ambient": 834666496,
+    "gram_backward_ambient": 1174405120
+   },
+   "chain_ambient_syrk": 872415232,
+   "best_direct_variant": "left_reduced",
+   "best_saving_vs_two_pass_pct": 37.0312,
+   "lazy_saving_vs_two_pass_pct": 0.9375,
+   "fused_literal_overhead_vs_two_pass_pct": 2.8125,
+   "projection_share_of_two_pass_total_pct": 10.0,
+   "gram_forward_vs_two_pass_ratio": 0.6219,
+   "workspace_scalars": {
+    "projection_temporaries_fused": 86016,
+    "chain_forward_ambient_peak": 720896,
+    "chain_forward_left_reduced_peak": 524288,
+    "reverse_tape_ambient": 1572864,
+    "reverse_tape_left_reduced": 1081344,
+    "reverse_tape_gram": 1048576,
+    "tape_free_tangent_as_adjoint": 1310720
+   }
+  },
+  {
+   "N": 2048,
+   "m": 512,
+   "n": 2048,
+   "k": 4,
+   "T": 4,
+   "flops": {
+    "proj_fused_literal": 41975808,
+    "proj_fused_regrouped": 33587200,
+    "proj_two_pass": 33554432,
+    "proj_left_reduced_incl_lift": 50200576,
+    "proj_full_reduced_incl_lift": 66846720,
+    "proj_lazy_stage0": 29392896,
+    "chain_ambient": 9663676416,
+    "chain_left_reduced": 9505013248,
+    "chain_full_reduced": 9488497152,
+    "backward_chain_ambient": 13958643712
+   },
+   "totals_forward": {
+    "ambient_fused_literal": 9705652224,
+    "ambient_fused_regrouped": 9697263616,
+    "ambient_two_pass": 9697230848,
+    "ambient_lazy_stage0": 9693069312,
+    "left_reduced": 9555213824,
+    "full_reduced": 9555343872
+   },
+   "totals_backward": {
+    "ambient": 13992198144,
+    "left_reduced": 13783334400
+   },
+   "gram_reference": {
+    "gram_forward_ambient": 5668634624,
+    "gram_backward_ambient": 8355053568
+   },
+   "chain_ambient_syrk": 6979321856,
+   "best_direct_variant": "left_reduced",
+   "best_saving_vs_two_pass_pct": 1.4645,
+   "lazy_saving_vs_two_pass_pct": 0.0429,
+   "fused_literal_overhead_vs_two_pass_pct": 0.0868,
+   "projection_share_of_two_pass_total_pct": 0.346,
+   "gram_forward_vs_two_pass_ratio": 0.5846,
+   "workspace_scalars": {
+    "projection_temporaries_fused": 10256,
+    "chain_forward_ambient_peak": 2883584,
+    "chain_forward_left_reduced_peak": 2857024,
+    "reverse_tape_ambient": 6291456,
+    "reverse_tape_left_reduced": 6226048,
+    "reverse_tape_gram": 4194304,
+    "tape_free_tangent_as_adjoint": 5242880
+   }
+  },
+  {
+   "N": 2048,
+   "m": 512,
+   "n": 2048,
+   "k": 16,
+   "T": 4,
+   "flops": {
+    "proj_fused_literal": 168296448,
+    "proj_fused_regrouped": 134742016,
+    "proj_two_pass": 134217728,
+    "proj_left_reduced_incl_lift": 199229440,
+    "proj_full_reduced_incl_lift": 264241152,
+    "proj_lazy_stage0": 117964800,
+    "chain_ambient": 9663676416,
+    "chain_left_reduced": 9037643776,
+    "chain_full_reduced": 8974663680,
+    "backward_chain_ambient": 13958643712
+   },
+   "totals_forward": {
+    "ambient_fused_literal": 9831972864,
+    "ambient_fused_regrouped": 9798418432,
+    "ambient_two_pass": 9797894144,
+    "ambient_lazy_stage0": 9781641216,
+    "left_reduced": 9236873216,
+    "full_reduced": 9238904832
+   },
+   "totals_backward": {
+    "ambient": 14092861440,
+    "left_reduced": 13267599360
+   },
+   "gram_reference": {
+    "gram_forward_ambient": 5763497984,
+    "gram_backward_ambient": 8455716864
+   },
+   "chain_ambient_syrk": 6979321856,
+   "best_direct_variant": "left_reduced",
+   "best_saving_vs_two_pass_pct": 5.7259,
+   "lazy_saving_vs_two_pass_pct": 0.1659,
+   "fused_literal_overhead_vs_two_pass_pct": 0.3478,
+   "projection_share_of_two_pass_total_pct": 1.3699,
+   "gram_forward_vs_two_pass_ratio": 0.5882,
+   "workspace_scalars": {
+    "projection_temporaries_fused": 41216,
+    "chain_forward_ambient_peak": 2883584,
+    "chain_forward_left_reduced_peak": 2778112,
+    "reverse_tape_ambient": 6291456,
+    "reverse_tape_left_reduced": 6031360,
+    "reverse_tape_gram": 4194304,
+    "tape_free_tangent_as_adjoint": 5242880
+   }
+  },
+  {
+   "N": 2048,
+   "m": 512,
+   "n": 2048,
+   "k": 64,
+   "T": 4,
+   "flops": {
+    "proj_fused_literal": 679477248,
+    "proj_fused_regrouped": 545259520,
+    "proj_two_pass": 536870912,
+    "proj_left_reduced_incl_lift": 771751936,
+    "proj_full_reduced_incl_lift": 1006632960,
+    "proj_lazy_stage0": 478150656,
+    "chain_ambient": 9663676416,
+    "chain_left_reduced": 7295991808,
+    "chain_full_reduced": 7090470912,
+    "backward_chain_ambient": 13958643712
+   },
+   "totals_forward": {
+    "ambient_fused_literal": 10343153664,
+    "ambient_fused_regrouped": 10208935936,
+    "ambient_two_pass": 10200547328,
+    "ambient_lazy_stage0": 10141827072,
+    "left_reduced": 8067743744,
+    "full_reduced": 8097103872
+   },
+   "totals_backward": {
+    "ambient": 14495514624,
+    "left_reduced": 11356078080
+   },
+   "gram_reference": {
+    "gram_forward_ambient": 6148849664,
+    "gram_backward_ambient": 8858370048
+   },
+   "chain_ambient_syrk": 6979321856,
+   "best_direct_variant": "left_reduced",
+   "best_saving_vs_two_pass_pct": 20.9087,
+   "lazy_saving_vs_two_pass_pct": 0.5757,
+   "fused_literal_overhead_vs_two_pass_pct": 1.398,
+   "projection_share_of_two_pass_total_pct": 5.2632,
+   "gram_forward_vs_two_pass_ratio": 0.6028,
+   "workspace_scalars": {
+    "projection_temporaries_fused": 167936,
+    "chain_forward_ambient_peak": 2883584,
+    "chain_forward_left_reduced_peak": 2473984,
+    "reverse_tape_ambient": 6291456,
+    "reverse_tape_left_reduced": 5275648,
+    "reverse_tape_gram": 4194304,
+    "tape_free_tangent_as_adjoint": 5242880
+   }
+  },
+  {
+   "N": 4096,
+   "m": 1024,
+   "n": 4096,
+   "k": 4,
+   "T": 4,
+   "flops": {
+    "proj_fused_literal": 167837696,
+    "proj_fused_regrouped": 134283264,
+    "proj_two_pass": 134217728,
+    "proj_left_reduced_incl_lift": 201064448,
+    "proj_full_reduced_incl_lift": 267911168,
+    "proj_lazy_stage0": 117506048,
+    "chain_ambient": 77309411328,
+    "chain_left_reduced": 76673318400,
+    "chain_full_reduced": 76606732800,
+    "backward_chain_ambient": 111669149696
+   },
+   "totals_forward": {
+    "ambient_fused_literal": 77477249024,
+    "ambient_fused_regrouped": 77443694592,
+    "ambient_two_pass": 77443629056,
+    "ambient_lazy_stage0": 77426917376,
+    "left_reduced": 76874382848,
+    "full_reduced": 76874643968
+   },
+   "totals_backward": {
+    "ambient": 111803367424,
+    "left_reduced": 110966210048
+   },
+   "gram_reference": {
+    "gram_forward_ambient": 45223051264,
+    "gram_backward_ambient": 66706210816
+   },
+   "chain_ambient_syrk": 55834574848,
+   "best_direct_variant": "left_reduced",
+   "best_saving_vs_two_pass_pct": 0.735,
+   "lazy_saving_vs_two_pass_pct": 0.0216,
+   "fused_literal_overhead_vs_two_pass_pct": 0.0434,
+   "projection_share_of_two_pass_total_pct": 0.1733,
+   "gram_forward_vs_two_pass_ratio": 0.5839,
+   "workspace_scalars": {
+    "projection_temporaries_fused": 20496,
+    "chain_forward_ambient_peak": 11534336,
+    "chain_forward_left_reduced_peak": 11481152,
+    "reverse_tape_ambient": 25165824,
+    "reverse_tape_left_reduced": 25034880,
+    "reverse_tape_gram": 16777216,
+    "tape_free_tangent_as_adjoint": 20971520
+   }
+  },
+  {
+   "N": 4096,
+   "m": 1024,
+   "n": 4096,
+   "k": 16,
+   "T": 4,
+   "flops": {
+    "proj_fused_literal": 672137216,
+    "proj_fused_regrouped": 537919488,
+    "proj_two_pass": 536870912,
+    "proj_left_reduced_incl_lift": 801112064,
+    "proj_full_reduced_incl_lift": 1065353216,
+    "proj_lazy_stage0": 470810624,
+    "chain_ambient": 77309411328,
+    "chain_left_reduced": 74782310400,
+    "chain_full_reduced": 74522198016,
+    "backward_chain_ambient": 111669149696
+   },
+   "totals_forward": {
+    "ambient_fused_literal": 77981548544,
+    "ambient_fused_regrouped": 77847330816,
+    "ambient_two_pass": 77846282240,
+    "ambient_lazy_stage0": 77780221952,
+    "left_reduced": 75583422464,
+    "full_reduced": 75587551232
+   },
+   "totals_backward": {
+    "ambient": 112206020608,
+    "left_reduced": 108877807616
+   },
+   "gram_reference": {
+    "gram_forward_ambient": 45601521664,
+    "gram_backward_ambient": 67108864000
+   },
+   "chain_ambient_syrk": 55834574848,
+   "best_direct_variant": "left_reduced",
+   "best_saving_vs_two_pass_pct": 2.9068,
+   "lazy_saving_vs_two_pass_pct": 0.0849,
+   "fused_literal_overhead_vs_two_pass_pct": 0.1738,
+   "projection_share_of_two_pass_total_pct": 0.6897,
+   "gram_forward_vs_two_pass_ratio": 0.5858,
+   "workspace_scalars": {
+    "projection_temporaries_fused": 82176,
+    "chain_forward_ambient_peak": 11534336,
+    "chain_forward_left_reduced_peak": 11322368,
+    "reverse_tape_ambient": 25165824,
+    "reverse_tape_left_reduced": 24643584,
+    "reverse_tape_gram": 16777216,
+    "tape_free_tangent_as_adjoint": 20971520
+   }
+  },
+  {
+   "N": 4096,
+   "m": 1024,
+   "n": 4096,
+   "k": 64,
+   "T": 4,
+   "flops": {
+    "proj_fused_literal": 2701131776,
+    "proj_fused_regrouped": 2164260864,
+    "proj_two_pass": 2147483648,
+    "proj_left_reduced_incl_lift": 3154116608,
+    "proj_full_reduced_incl_lift": 4160749568,
+    "proj_lazy_stage0": 1895825408,
+    "chain_ambient": 77309411328,
+    "chain_left_reduced": 67475865600,
+    "chain_full_reduced": 66532147200,
+    "backward_chain_ambient": 111669149696
+   },
+   "totals_forward": {
+    "ambient_fused_literal": 80010543104,
+    "ambient_fused_regrouped": 79473672192,
+    "ambient_two_pass": 79456894976,
+    "ambient_lazy_stage0": 79205236736,
+    "left_reduced": 70629982208,
+    "full_reduced": 70692896768
+   },
+   "totals_backward": {
+    "ambient": 113816633344,
+    "left_reduced": 100828971008
+   },
+   "gram_reference": {
+    "gram_forward_ambient": 47127199744,
+    "gram_backward_ambient": 68719476736
+   },
+   "chain_ambient_syrk": 55834574848,
+   "best_direct_variant": "left_reduced",
+   "best_saving_vs_two_pass_pct": 11.1091,
+   "lazy_saving_vs_two_pass_pct": 0.3167,
+   "fused_literal_overhead_vs_two_pass_pct": 0.6968,
+   "projection_share_of_two_pass_total_pct": 2.7027,
+   "gram_forward_vs_two_pass_ratio": 0.5931,
+   "workspace_scalars": {
+    "projection_temporaries_fused": 331776,
+    "chain_forward_ambient_peak": 11534336,
+    "chain_forward_left_reduced_peak": 10698752,
+    "reverse_tape_ambient": 25165824,
+    "reverse_tape_left_reduced": 23101440,
+    "reverse_tape_gram": 16777216,
+    "tape_free_tangent_as_adjoint": 20971520
+   }
+  },
+  {
+   "N": 8192,
+   "m": 2048,
+   "n": 8192,
+   "k": 4,
+   "T": 4,
+   "flops": {
+    "proj_fused_literal": 671219712,
+    "proj_fused_regrouped": 537001984,
+    "proj_two_pass": 536870912,
+    "proj_left_reduced_incl_lift": 804782080,
+    "proj_full_reduced_incl_lift": 1072693248,
+    "proj_lazy_stage0": 469893120,
+    "chain_ambient": 618475290624,
+    "chain_left_reduced": 615928036864,
+    "chain_full_reduced": 615660648960,
+    "backward_chain_ambient": 893353197568
+   },
+   "totals_forward": {
+    "ambient_fused_literal": 619146510336,
+    "ambient_fused_regrouped": 619012292608,
+    "ambient_two_pass": 619012161536,
+    "ambient_lazy_stage0": 618945183744,
+    "left_reduced": 616732818944,
+    "full_reduced": 616733342208
+   },
+   "totals_backward": {
+    "ambient": 893890068480,
+    "left_reduced": 890538032640
+   },
+   "gram_reference": {
+    "gram_forward_ambient": 361280700416,
+    "gram_backward_ambient": 533112815616
+   },
+   "chain_ambient_syrk": 446676598784,
+   "best_direct_variant": "left_reduced",
+   "best_saving_vs_two_pass_pct": 0.3682,
+   "lazy_saving_vs_two_pass_pct": 0.0108,
+   "fused_literal_overhead_vs_two_pass_pct": 0.0217,
+   "projection_share_of_two_pass_total_pct": 0.0867,
+   "gram_forward_vs_two_pass_ratio": 0.5836,
+   "workspace_scalars": {
+    "projection_temporaries_fused": 40976,
+    "chain_forward_ambient_peak": 46137344,
+    "chain_forward_left_reduced_peak": 46030912,
+    "reverse_tape_ambient": 100663296,
+    "reverse_tape_left_reduced": 100401280,
+    "reverse_tape_gram": 67108864,
+    "tape_free_tangent_as_adjoint": 83886080
+   }
+  },
+  {
+   "N": 8192,
+   "m": 2048,
+   "n": 8192,
+   "k": 16,
+   "T": 4,
+   "flops": {
+    "proj_fused_literal": 2686451712,
+    "proj_fused_regrouped": 2149580800,
+    "proj_two_pass": 2147483648,
+    "proj_left_reduced_incl_lift": 3212836864,
+    "proj_full_reduced_incl_lift": 4278190080,
+    "proj_lazy_stage0": 1881145344,
+    "chain_ambient": 618475290624,
+    "chain_left_reduced": 608320847872,
+    "chain_full_reduced": 607263817728,
+    "backward_chain_ambient": 893353197568
+   },
+   "totals_forward": {
+    "ambient_fused_literal": 621161742336,
+    "ambient_fused_regrouped": 620624871424,
+    "ambient_two_pass": 620622774272,
+    "ambient_lazy_stage0": 620356435968,
+    "left_reduced": 611533684736,
+    "full_reduced": 611542007808
+   },
+   "totals_backward": {
+    "ambient": 895500681216,
+    "left_reduced": 882133401600
+   },
+   "gram_reference": {
+    "gram_forward_ambient": 362792615936,
+    "gram_backward_ambient": 534723428352
+   },
+   "chain_ambient_syrk": 446676598784,
+   "best_direct_variant": "left_reduced",
+   "best_saving_vs_two_pass_pct": 1.4645,
+   "lazy_saving_vs_two_pass_pct": 0.0429,
+   "fused_literal_overhead_vs_two_pass_pct": 0.0868,
+   "projection_share_of_two_pass_total_pct": 0.346,
+   "gram_forward_vs_two_pass_ratio": 0.5846,
+   "workspace_scalars": {
+    "projection_temporaries_fused": 164096,
+    "chain_forward_ambient_peak": 46137344,
+    "chain_forward_left_reduced_peak": 45712384,
+    "reverse_tape_ambient": 100663296,
+    "reverse_tape_left_reduced": 99616768,
+    "reverse_tape_gram": 67108864,
+    "tape_free_tangent_as_adjoint": 83886080
+   }
+  },
+  {
+   "N": 8192,
+   "m": 2048,
+   "n": 8192,
+   "k": 64,
+   "T": 4,
+   "flops": {
+    "proj_fused_literal": 10770972672,
+    "proj_fused_regrouped": 8623489024,
+    "proj_two_pass": 8589934592,
+    "proj_left_reduced_incl_lift": 12750684160,
+    "proj_full_reduced_incl_lift": 16911433728,
+    "proj_lazy_stage0": 7549747200,
+    "chain_ambient": 618475290624,
+    "chain_left_reduced": 578409201664,
+    "chain_full_reduced": 574378475520,
+    "backward_chain_ambient": 893353197568
+   },
+   "totals_forward": {
+    "ambient_fused_literal": 629246263296,
+    "ambient_fused_regrouped": 627098779648,
+    "ambient_two_pass": 627065225216,
+    "ambient_lazy_stage0": 626025037824,
+    "left_reduced": 591159885824,
+    "full_reduced": 591289909248
+   },
+   "totals_backward": {
+    "ambient": 901943132160,
+    "left_reduced": 849126359040
+   },
+   "gram_reference": {
+    "gram_forward_ambient": 368863870976,
+    "gram_backward_ambient": 541165879296
+   },
+   "chain_ambient_syrk": 446676598784,
+   "best_direct_variant": "left_reduced",
+   "best_saving_vs_two_pass_pct": 5.7259,
+   "lazy_saving_vs_two_pass_pct": 0.1659,
+   "fused_literal_overhead_vs_two_pass_pct": 0.3478,
+   "projection_share_of_two_pass_total_pct": 1.3699,
+   "gram_forward_vs_two_pass_ratio": 0.5882,
+   "workspace_scalars": {
+    "projection_temporaries_fused": 659456,
+    "chain_forward_ambient_peak": 46137344,
+    "chain_forward_left_reduced_peak": 44449792,
+    "reverse_tape_ambient": 100663296,
+    "reverse_tape_left_reduced": 96501760,
+    "reverse_tape_gram": 67108864,
+    "tape_free_tangent_as_adjoint": 83886080
+   }
+  },
+  {
+   "N": 16384,
+   "m": 4096,
+   "n": 16384,
+   "k": 4,
+   "T": 4,
+   "flops": {
+    "proj_fused_literal": 2684616704,
+    "proj_fused_regrouped": 2147745792,
+    "proj_two_pass": 2147483648,
+    "proj_left_reduced_incl_lift": 3220176896,
+    "proj_full_reduced_incl_lift": 4292870144,
+    "proj_lazy_stage0": 1879310336,
+    "chain_ambient": 4947802324992,
+    "chain_left_reduced": 4937607544320,
+    "chain_full_reduced": 4936535898624,
+    "backward_chain_ambient": 7146825580544
+   },
+   "totals_forward": {
+    "ambient_fused_literal": 4950486941696,
+    "ambient_fused_regrouped": 4949950070784,
+    "ambient_two_pass": 4949949808640,
+    "ambient_lazy_stage0": 4949681635328,
+    "left_reduced": 4940827721216,
+    "full_reduced": 4940828768768
+   },
+   "totals_backward": {
+    "ambient": 7148973064192,
+    "left_reduced": 7135558106624
+   },
+   "gram_reference": {
+    "gram_forward_ambient": 2888231550976,
+    "gram_backward_ambient": 4262755041280
+   },
+   "chain_ambient_syrk": 3573412790272,
+   "best_direct_variant": "left_reduced",
+   "best_saving_vs_two_pass_pct": 0.1843,
+   "lazy_saving_vs_two_pass_pct": 0.0054,
+   "fused_literal_overhead_vs_two_pass_pct": 0.0109,
+   "projection_share_of_two_pass_total_pct": 0.0434,
+   "gram_forward_vs_two_pass_ratio": 0.5835,
+   "workspace_scalars": {
+    "projection_temporaries_fused": 81936,
+    "chain_forward_ambient_peak": 184549376,
+    "chain_forward_left_reduced_peak": 184336448,
+    "reverse_tape_ambient": 402653184,
+    "reverse_tape_left_reduced": 402129024,
+    "reverse_tape_gram": 268435456,
+    "tape_free_tangent_as_adjoint": 335544320
+   }
+  },
+  {
+   "N": 16384,
+   "m": 4096,
+   "n": 16384,
+   "k": 16,
+   "T": 4,
+   "flops": {
+    "proj_fused_literal": 10741612544,
+    "proj_fused_regrouped": 8594128896,
+    "proj_two_pass": 8589934592,
+    "proj_left_reduced_incl_lift": 12868124672,
+    "proj_full_reduced_incl_lift": 17146314752,
+    "proj_lazy_stage0": 7520387072,
+    "chain_ambient": 4947802324992,
+    "chain_left_reduced": 4907092377600,
+    "chain_full_reduced": 4902830899200,
+    "backward_chain_ambient": 7146825580544
+   },
+   "totals_forward": {
+    "ambient_fused_literal": 4958543937536,
+    "ambient_fused_regrouped": 4956396453888,
+    "ambient_two_pass": 4956392259584,
+    "ambient_lazy_stage0": 4955322712064,
+    "left_reduced": 4919960502272,
+    "full_reduced": 4919977213952
+   },
+   "totals_backward": {
+    "ambient": 7155415515136,
+    "left_reduced": 7101837443072
+   },
+   "gram_reference": {
+    "gram_forward_ambient": 2894275280896,
+    "gram_backward_ambient": 4269197492224
+   },
+   "chain_ambient_syrk": 3573412790272,
+   "best_direct_variant": "left_reduced",
+   "best_saving_vs_two_pass_pct": 0.735,
+   "lazy_saving_vs_two_pass_pct": 0.0216,
+   "fused_literal_overhead_vs_two_pass_pct": 0.0434,
+   "projection_share_of_two_pass_total_pct": 0.1733,
+   "gram_forward_vs_two_pass_ratio": 0.5839,
+   "workspace_scalars": {
+    "projection_temporaries_fused": 327936,
+    "chain_forward_ambient_peak": 184549376,
+    "chain_forward_left_reduced_peak": 183698432,
+    "reverse_tape_ambient": 402653184,
+    "reverse_tape_left_reduced": 400558080,
+    "reverse_tape_gram": 268435456,
+    "tape_free_tangent_as_adjoint": 335544320
+   }
+  },
+  {
+   "N": 16384,
+   "m": 4096,
+   "n": 16384,
+   "k": 64,
+   "T": 4,
+   "flops": {
+    "proj_fused_literal": 43016781824,
+    "proj_fused_regrouped": 34426847232,
+    "proj_two_pass": 34359738368,
+    "proj_left_reduced_incl_lift": 51271172096,
+    "proj_full_reduced_incl_lift": 68182605824,
+    "proj_lazy_stage0": 30131879936,
+    "chain_ambient": 4947802324992,
+    "chain_left_reduced": 4786067865600,
+    "chain_full_reduced": 4769420673024,
+    "backward_chain_ambient": 7146825580544
+   },
+   "totals_forward": {
+    "ambient_fused_literal": 4990819106816,
+    "ambient_fused_regrouped": 4982229172224,
+    "ambient_two_pass": 4982162063360,
+    "ambient_lazy_stage0": 4977934204928,
+    "left_reduced": 4837339037696,
+    "full_reduced": 4837603278848
+   },
+   "totals_backward": {
+    "ambient": 7181185318912,
+    "left_reduced": 6968179687424
+   },
+   "gram_reference": {
+    "gram_forward_ambient": 2918497386496,
+    "gram_backward_ambient": 4294967296000
+   },
+   "chain_ambient_syrk": 3573412790272,
+   "best_direct_variant": "left_reduced",
+   "best_saving_vs_two_pass_pct": 2.9068,
+   "lazy_saving_vs_two_pass_pct": 0.0849,
+   "fused_literal_overhead_vs_two_pass_pct": 0.1738,
+   "projection_share_of_two_pass_total_pct": 0.6897,
+   "gram_forward_vs_two_pass_ratio": 0.5858,
+   "workspace_scalars": {
+    "projection_temporaries_fused": 1314816,
+    "chain_forward_ambient_peak": 184549376,
+    "chain_forward_left_reduced_peak": 181157888,
+    "reverse_tape_ambient": 402653184,
+    "reverse_tape_left_reduced": 394297344,
+    "reverse_tape_gram": 268435456,
+    "tape_free_tangent_as_adjoint": 335544320
+   }
+  },
+  {
+   "N": 32768,
+   "m": 8192,
+   "n": 32768,
+   "k": 4,
+   "T": 4,
+   "flops": {
+    "proj_fused_literal": 10737942528,
+    "proj_fused_regrouped": 8590458880,
+    "proj_two_pass": 8589934592,
+    "proj_left_reduced_incl_lift": 12882804736,
+    "proj_full_reduced_incl_lift": 17175674880,
+    "proj_lazy_stage0": 7516717056,
+    "chain_ambient": 39582418599936,
+    "chain_left_reduced": 39541627944448,
+    "chain_full_reduced": 39537337170432,
+    "backward_chain_ambient": 57174604644352
+   },
+   "totals_forward": {
+    "ambient_fused_literal": 39593156542464,
+    "ambient_fused_regrouped": 39591009058816,
+    "ambient_two_pass": 39591008534528,
+    "ambient_lazy_stage0": 39589935316992,
+    "left_reduced": 39554510749184,
+    "full_reduced": 39554512845312
+   },
+   "totals_backward": {
+    "ambient": 57183194578944,
+    "left_reduced": 57129521118720
+   },
+   "gram_reference": {
+    "gram_forward_ambient": 23097797771264,
+    "gram_backward_ambient": 34093450395648
+   },
+   "chain_ambient_syrk": 28587302322176,
+   "best_direct_variant": "left_reduced",
+   "best_saving_vs_two_pass_pct": 0.0922,
+   "lazy_saving_vs_two_pass_pct": 0.0027,
+   "fused_literal_overhead_vs_two_pass_pct": 0.0054,
+   "projection_share_of_two_pass_total_pct": 0.0217,
+   "gram_forward_vs_two_pass_ratio": 0.5834,
+   "workspace_scalars": {
+    "projection_temporaries_fused": 163856,
+    "chain_forward_ambient_peak": 738197504,
+    "chain_forward_left_reduced_peak": 737771584,
+    "reverse_tape_ambient": 1610612736,
+    "reverse_tape_left_reduced": 1609564288,
+    "reverse_tape_gram": 1073741824,
+    "tape_free_tangent_as_adjoint": 1342177280
+   }
+  },
+  {
+   "N": 32768,
+   "m": 8192,
+   "n": 32768,
+   "k": 16,
+   "T": 4,
+   "flops": {
+    "proj_fused_literal": 42958061568,
+    "proj_fused_regrouped": 34368126976,
+    "proj_two_pass": 34359738368,
+    "proj_left_reduced_incl_lift": 51506053120,
+    "proj_full_reduced_incl_lift": 68652367872,
+    "proj_lazy_stage0": 30073159680,
+    "chain_ambient": 39582418599936,
+    "chain_left_reduced": 39419394359296,
+    "chain_full_reduced": 39402281533440,
+    "backward_chain_ambient": 57174604644352
+   },
+   "totals_forward": {
+    "ambient_fused_literal": 39625376661504,
+    "ambient_fused_regrouped": 39616786726912,
+    "ambient_two_pass": 39616778338304,
+    "ambient_lazy_stage0": 39612491759616,
+    "left_reduced": 39470900412416,
+    "full_reduced": 39470933901312
+   },
+   "totals_backward": {
+    "ambient": 57208964382720,
+    "left_reduced": 56994434088960
+   },
+   "gram_reference": {
+    "gram_forward_ambient": 23121964826624,
+    "gram_backward_ambient": 34119220199424
+   },
+   "chain_ambient_syrk": 28587302322176,
+   "best_direct_variant": "left_reduced",
+   "best_saving_vs_two_pass_pct": 0.3682,
+   "lazy_saving_vs_two_pass_pct": 0.0108,
+   "fused_literal_overhead_vs_two_pass_pct": 0.0217,
+   "projection_share_of_two_pass_total_pct": 0.0867,
+   "gram_forward_vs_two_pass_ratio": 0.5836,
+   "workspace_scalars": {
+    "projection_temporaries_fused": 655616,
+    "chain_forward_ambient_peak": 738197504,
+    "chain_forward_left_reduced_peak": 736494592,
+    "reverse_tape_ambient": 1610612736,
+    "reverse_tape_left_reduced": 1606420480,
+    "reverse_tape_gram": 1073741824,
+    "tape_free_tangent_as_adjoint": 1342177280
+   }
+  },
+  {
+   "N": 32768,
+   "m": 8192,
+   "n": 32768,
+   "k": 64,
+   "T": 4,
+   "flops": {
+    "proj_fused_literal": 171932909568,
+    "proj_fused_regrouped": 137573171200,
+    "proj_two_pass": 137438953472,
+    "proj_left_reduced_incl_lift": 205621559296,
+    "proj_full_reduced_incl_lift": 273804165120,
+    "proj_lazy_stage0": 120393302016,
+    "chain_ambient": 39582418599936,
+    "chain_left_reduced": 38932534263808,
+    "chain_full_reduced": 38864884334592,
+    "backward_chain_ambient": 57174604644352
+   },
+   "totals_forward": {
+    "ambient_fused_literal": 39754351509504,
+    "ambient_fused_regrouped": 39719991771136,
+    "ambient_two_pass": 39719857553408,
+    "ambient_lazy_stage0": 39702811901952,
+    "left_reduced": 39138155823104,
+    "full_reduced": 39138688499712
+   },
+   "totals_backward": {
+    "ambient": 57312043597824,
+    "left_reduced": 56456537702400
+   },
+   "gram_reference": {
+    "gram_forward_ambient": 23218727419904,
+    "gram_backward_ambient": 34222299414528
+   },
+   "chain_ambient_syrk": 28587302322176,
+   "best_direct_variant": "left_reduced",
+   "best_saving_vs_two_pass_pct": 1.4645,
+   "lazy_saving_vs_two_pass_pct": 0.0429,
+   "fused_literal_overhead_vs_two_pass_pct": 0.0868,
+   "projection_share_of_two_pass_total_pct": 0.346,
+   "gram_forward_vs_two_pass_ratio": 0.5846,
+   "workspace_scalars": {
+    "projection_temporaries_fused": 2625536,
+    "chain_forward_ambient_peak": 738197504,
+    "chain_forward_left_reduced_peak": 731398144,
+    "reverse_tape_ambient": 1610612736,
+    "reverse_tape_left_reduced": 1593868288,
+    "reverse_tape_gram": 1073741824,
+    "tape_free_tangent_as_adjoint": 1342177280
+   }
+  }
+ ]
+}

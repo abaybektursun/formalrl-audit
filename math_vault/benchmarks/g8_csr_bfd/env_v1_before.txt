@@ -1,0 +1,12 @@
+date: 2026-12-03T04:03:55Z
+nproc: 2 (OMP_NUM_THREADS=2); nproc --all: 16
+cgroup cpu.max: 1400000 100000
+Model name:                              Intel(R) Xeon(R) Platinum 8488C
+Thread(s) per core:                      2
+Core(s) per socket:                      8
+compiler: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+flags: -O3 -march=native -std=c++17 -fopenmp -fno-fast-math -ffp-contract=off
+start: loadavg 15.18 11.85 7.80 3/585; cgroup nr_throttled 4413 throttled_usec 565069771 
+before passive 8/16-thread rows: loadavg 13.95 11.69 7.79 8/594; cgroup nr_throttled 4413 throttled_usec 565069771 
+before small-N guard table: loadavg 13.40 11.62 7.79 8/645; cgroup nr_throttled 4413 throttled_usec 565069771 
+end: loadavg 13.40 11.62 7.79 7/652; cgroup nr_throttled 4413 throttled_usec 565069771 

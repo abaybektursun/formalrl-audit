@@ -1,0 +1,99 @@
+{
+  "slug": "dapo_2503_14476",
+  "title": "DAPO: An Open-Source LLM Reinforcement Learning System at Scale",
+  "authors": [
+    "Qiying Yu",
+    "Zheng Zhang",
+    "Ruofei Zhu",
+    "Yufeng Yuan",
+    "Xiaochen Zuo",
+    "Yu Yue",
+    "Tiantian Fan",
+    "Gaohong Liu",
+    "Lingjun Liu",
+    "Xin Liu",
+    "Haibin Lin",
+    "Zhiqi Lin",
+    "Bole Ma",
+    "Guangming Sheng",
+    "Yuxuan Tong"
+  ],
+  "year": 2025,
+  "venue": "arXiv preprint",
+  "arxiv_id": "2503.14476",
+  "tier": "tier3_rlvr",
+  "audit_status": "PROVEN_LEAN",
+  "badge": "CONDITIONALLY_VALID",
+  "finding_tags": [
+    "SCOPE_BOUNDARY_IDENTIFIED",
+    "IMPLICIT_GUARANTEE_BROKEN"
+  ],
+  "cohomological_level": {
+    "binary": "L0_EXACT",
+    "graded": "L1_CONFORMALLY_EXACT",
+    "bf16": "L2_FROBENIUS_NON_INTEGRABLE",
+    "details": "Single-prompt (B=1) binary DAPO + Dr. GRPO is Level-0 exact (ascending Phi_G(J)); single-prompt graded DAPO + Dr. GRPO has nonzero curl (0.972) yet remains Level-1 (J Lyapunov). Across multiple prompts (B >= 2) with shared parameters, Dynamic Sampling reweights prompt x by policy-dependent factor 1/(1 - p_x^G - (1-p_x)^G), breaking cross-prompt exactness (d(omega) != 0, Wave 6 W6_2)."
+  },
+  "claimed_result": {
+    "summary": "Clip-Higher (asymmetric clipping), Dynamic Sampling (filtering zero-variance all-0/all-1 groups), Token-Level Policy Gradient Loss, and Overlong Reward Shaping stabilize large-scale RLVR without degrading objective alignment.",
+    "primary_source_ref": "Section 3.1-3.4, Eq. (8)-(12) (arXiv:2503.14476)",
+    "formal_claim_exists": false
+  },
+  "valid_scope": "On a single prompt (B=1) with binary verifiable rewards and no std-normalization (DAPO + Dr. GRPO), conditioning on non-degenerate groups rescales grad J by the positive policy-dependent factor 1/(1 - p^G - (1-p)^G) > 0, which integrates to an exact scalar potential Phi_G(J) (Level-0 exact). Clip-Higher also empirically mitigates low-probability exploration token suppression.",
+  "obstruction_summary": "Dynamic Sampling induces policy-dependent prompt selection weights w(p_x) = 1 / (1 - p_x^G - (1-p_x)^G) across prompts sharing parameters theta. Because w(p_x) varies non-constantly with each prompt's solve rate p_x(theta), the multi-prompt expected update 1-form sum_x w(p_x(theta)) dJ_x has strictly nonzero exterior derivative d(omega) = sum_x dw(p_x) ^ dJ_x != 0 (Wave 6 W6_2_DynamicFilteringSelectionCurl), so no global scalar objective exists across prompts. Furthermore, token-level batch averaging weights each prompt by E[L|x], coupling return optimization to response-length inflation.",
+  "zero_overhead_fix": {
+    "name": "Horvitz-Thompson Rejection Reweighting + Exact LOO",
+    "description": "When filtering degenerate groups for compute efficiency, either retain zero-advantage groups in the denominator (preserving uniform prompt weights) or multiply each accepted group by its exact acceptance probability P_accept = 1 - p^G - (1-p)^G (Horvitz-Thompson correction), paired with Dr. GRPO / exact LOO advantages.",
+    "overhead": "0 extra rollouts; O(1) scalar weight per accepted prompt",
+    "lean_certified": true
+  },
+  "lean_theorems": [
+    {
+      "declaration": "PureMathWave6.M2.M2_1_FilteredPotentialDeriv",
+      "module": "HaloUnified.Wave6.W6_2_DynamicFilteringSelectionCurl",
+      "status": "PROVEN_LEAN",
+      "summary": "Certifies single-prompt binary G=2 zero-variance filtering rescales dp by 1/(2p(1-p)) with exact log-odds potential (1/2)log(p/(1-p))."
+    },
+    {
+      "declaration": "PureMathWave6.M2.M2_2_FilteredDirectionReversesSumAscent",
+      "module": "HaloUnified.Wave6.W6_2_DynamicFilteringSelectionCurl",
+      "status": "PROVEN_LEAN",
+      "summary": "Exact witness (p1=1/10, p2=1/2, v1=-1, v2=2): multi-prompt binary dynamic sampling strictly opposes true sum ascent."
+    },
+    {
+      "declaration": "PureMathWave6.M2.M2_3_SharedDenomNoC2Potential",
+      "module": "HaloUnified.Wave6.W6_2_DynamicFilteringSelectionCurl",
+      "status": "PROVEN_LEAN",
+      "summary": "Proves dividing dJ by a non-collinear positive batch length denominator L(x,y) (DAPO token-level loss) yields exact curl +1/4 and no C^2 scalar potential."
+    },
+    {
+      "declaration": "Wave4GRPOContact.W4_2c_UniversalSymmetricRLVRExactness",
+      "module": "HaloUnified.Wave4.Wave4GRPOContact",
+      "status": "PROVEN_LEAN",
+      "summary": "Certifies that unfiltered symmetric/LOO group advantages (Dr. GRPO baseline) remain exact Level-0 gradients."
+    }
+  ],
+  "reproducer": {
+    "script": "reproducers/07_wave_a_dapo_gspo_dpo_notathomas.py",
+    "command": "python3 reproducers/07_wave_a_dapo_gspo_dpo_notathomas.py",
+    "runtime_seconds": 0.4,
+    "expected_witness": "B=2 shared-parameter dynamic-sampling curl d(omega) != 0; Horvitz-Thompson reweighting curl = 0"
+  },
+  "code_bridge": [
+    {
+      "framework": "verl",
+      "location": "verl/recipe/dapo/dapo_ray_trainer.py::fit",
+      "status": "AFFECTED",
+      "notes": "Drops zero-std prompt groups and resamples until batch_size is filled without Horvitz-Thompson acceptance weighting, silently shifting prompt mixture weights."
+    },
+    {
+      "framework": "TRL",
+      "location": "trl/trainer/grpo_trainer.py",
+      "status": "MINOR_DRIFT",
+      "notes": "Supports loss_type='dapo' token-level normalization; does not drop degenerate prompts by default unless custom filtering is enabled."
+    }
+  ],
+  "priority_verdict": "GENUINELY_FIRST",
+  "author_disclosure_status": "CVD_SCHEDULED",
+  "prior_art_notes": "Bay & Yearick (2607.00152) analyze single-prompt binary std scaling across GRPO/Dr. GRPO/DAPO; Ding et al. (2607.23364) analyze trajectory-length weighting. Formalizing multi-prompt Dynamic Sampling as a non-exact 1-form (d(omega) != 0) with exact Horvitz-Thompson restoration in Lean 4 is genuinely first."
+}

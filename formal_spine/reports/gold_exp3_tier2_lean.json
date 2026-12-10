@@ -1,0 +1,270 @@
+{
+  "experiment": "gold_exp3_tier2_lean",
+  "title": "Blinded Prover-vs-Refuter Machine-Checked Lean 4.36 Certification of Tier-2 / Borderline-Tier-1 Theorems & Published-Paper Refutations",
+  "timestamp_utc": "2026-12-09T08:02:00Z",
+  "toolchain": {
+    "lean": "leanprover/lean4:v4.36.0",
+    "mathlib": "v4.36.0",
+    "prover_model": "claude-fable-5-2",
+    "subagent_model": "claude-fable-5-2",
+    "docker_image": "math-swarm-box:latest",
+    "container_hostname": "math-verify-node-2"
+  },
+  "workspace_root": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/fable_tier2_gold/workspace",
+  "summary": {
+    "total_theorems": 15,
+    "proved": 15,
+    "refuted_specs": 0,
+    "spec_pass": 15,
+    "axiom_audit_pass": 15,
+    "allowed_axioms": ["propext", "Classical.choice", "Quot.sound"],
+    "hygiene_pass": true,
+    "forbidden_tokens_count": 0,
+    "zero_leak_audit_hits": 0,
+    "frozen_sha256_locks_verified": "13/13 OK",
+    "total_statement_lines": 1004,
+    "total_proof_lines": 2501,
+    "independent_clean_rebuild_ms": 39632,
+    "independent_verify_exit_code": 0,
+    "fable_pass1_duration_sec": 1230,
+    "fable_pass1_note": "Q1, Q2, Q4, Q5 (12/15 theorems) completed in 5-9 minutes; Q3 subagent stopped by default 10m CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS before writing file.",
+    "fable_pass2_duration_sec": 532,
+    "fable_pass2_note": "Focused pass with CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 completed all 3 Q3 theorems and passed ./scripts/verify_all.sh (15/15 SPEC PASS, 15/15 AUDIT PASS)."
+  },
+  "pre_freeze_spec_fuzzing": {
+    "script": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/fable_tier2_gold/host_checks/fuzz_specs.py",
+    "all_15_specs_fuzz_passed": true,
+    "subtle_conditions_caught_before_freeze": [
+      "Q5.1(b) finite-alpha centered shift maximizer t* = sqrt(2*(1-alpha)) requires 0 < alpha <= 1/2 so G* >= 1; for alpha > 1/2 the optimum hits boundary G = 1.",
+      "Q5.3(4) Tikhonov shift rescue: mu = 1/G^2 bounds operator norm 1/sqrt(sigma^2 + mu) < G and condition number sqrt((1+mu)/(sigma^2+mu)) < sqrt(G^2 + 1), whereas mu' = 1/(G^2 - 1) strictly caps condition number < G for all sigma in (0, 1].",
+      "Q2.1(a) nonnegative payoff hypothesis (forall omega, 0 <= R omega) required for {R = 0} / {R > 0} partition.",
+      "Q3.1(a) piecewise definition of blupWin/blupWout at k = 0 avoids 0/0 when n = G - 1 (m = 0)."
+    ]
+  },
+  "files": [
+    {
+      "id": "Q1",
+      "source_manuscript": "THM-C2-fused-e2m1-lowrank-contractions.md",
+      "statement_file": "Tier2Cert/Statements/Q1_QuantizedTieFlip.lean",
+      "statement_sha256": "e8108fa9db83fc2ffad08b6e68c36c3c09f7ddf5b77280ca252a59df23b88f23",
+      "statement_lines": 168,
+      "proof_file": "Tier2Cert/Proofs/Q1_QuantizedTieFlip.lean",
+      "proof_sha256": "3693b781d4a4948ce717eec37c2f75f25382cfca0be40199fa49ea6c7491325c",
+      "proof_lines": 454
+    },
+    {
+      "id": "Q2",
+      "source_manuscript": "THM-E3-stale-replay-cov-gate.md",
+      "statement_file": "Tier2Cert/Statements/Q2_ReweightedScoreFields.lean",
+      "statement_sha256": "7a482e95be88203d126ae38609aa20d5365c2f17107a87cd0360fbfc801ee884",
+      "statement_lines": 229,
+      "proof_file": "Tier2Cert/Proofs/Q2_ReweightedScoreFields.lean",
+      "proof_sha256": "3e71b5531b3ea4d6da7e4244b00896862ef3386de6130efdbe425982fd1b5e82",
+      "proof_lines": 716
+    },
+    {
+      "id": "Q3",
+      "source_manuscript": "THM-E11-tree-td-switch.md",
+      "statement_file": "Tier2Cert/Statements/Q3_ShrinkageImpossibility.lean",
+      "statement_sha256": "46b5abf75f8a5365c8b848b2de7d8d0fd2a1adbd186b7ee92c9e59abebd0cb03",
+      "statement_lines": 235,
+      "proof_file": "Tier2Cert/Proofs/Q3_ShrinkageImpossibility.lean",
+      "proof_sha256": "0fbd7259d44ca1c7292d006858e04749f07d19a44bacaf06683638a702eff0ce",
+      "proof_lines": 403
+    },
+    {
+      "id": "Q4",
+      "source_manuscript": "THM-D3-shard-parallel-loss-protocols.md",
+      "statement_file": "Tier2Cert/Statements/Q4_ShardedDivergenceProtocols.lean",
+      "statement_sha256": "8be2199da629c0140519ad977b414accbc296ed71692d8acf1c8f12d9677d109",
+      "statement_lines": 185,
+      "proof_file": "Tier2Cert/Proofs/Q4_ShardedDivergenceProtocols.lean",
+      "proof_sha256": "28dba762a18e50a2cd54745d99cbc39a29164f79ea4d742348b98f7d17ee73c3",
+      "proof_lines": 522
+    },
+    {
+      "id": "Q5",
+      "source_manuscript": "THM-B2-gram-segmented-polar.md",
+      "statement_file": "Tier2Cert/Statements/Q5_ShiftedGramPolar.lean",
+      "statement_sha256": "84b2c9f5310f754625f9a61a67735dc6e7f5ef74471d8d0dec35ebbbbc0c7603",
+      "statement_lines": 187,
+      "proof_file": "Tier2Cert/Proofs/Q5_ShiftedGramPolar.lean",
+      "proof_sha256": "dde9f45c4522cbaeb28061da8e7c4f79f31421cc0b77759109025ad835877da7",
+      "proof_lines": 406
+    }
+  ],
+  "theorems": [
+    {
+      "id": "Q1.1",
+      "name": "Tier2Cert.Proofs.Q1.Q1_BlockScaleRoundingClassification",
+      "spec": "Tier2Cert.Statements.Q1.Q1_BlockScaleRoundingClassification_Spec",
+      "source_manuscript": "THM-C2 (Thm II.1)",
+      "status": "PROVED",
+      "spec_match": "PASS",
+      "axiom_audit": "PASS",
+      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "significance": "Exact (1,8,7) dequantization rounding classification over all 128 significands x 7 E2M1 codes: 85/128 inexact, 42/128 ties, sharp 1/261 relative error attained at k=174, and complete immunity for <=6-bit (including E4M3 / (1,4,3)) scales."
+    },
+    {
+      "id": "Q1.2",
+      "name": "Tier2Cert.Proofs.Q1.Q1_VoronoiMidpointTieFlip",
+      "spec": "Tier2Cert.Statements.Q1.Q1_VoronoiMidpointTieFlip_Spec",
+      "source_manuscript": "THM-C2 (Thm II.5, refutation C2-K4 of off-grid FP4+LoRA |delta| < 2^-9 |W| absorption; contrasts with on-grid BF16 master-weight regime of Fair Cast arXiv:2610.41073)",
+      "status": "PROVED",
+      "spec_match": "PASS",
+      "axiom_audit": "PASS",
+      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "significance": "Exact closed/open Voronoi cell characterization of RNE8 + universal arbitrary-small-perturbation midpoint tie-flip across all 42 tie significands (triggering full ULP jump > 2^-8 |w|) + explicit witness w=387/256, delta=-2^-24 refuting |delta| < 2^-9 |W| absorption."
+    },
+    {
+      "id": "Q1.3",
+      "name": "Tier2Cert.Proofs.Q1.Q1_ThinBilinearContractionOptimality",
+      "spec": "Tier2Cert.Statements.Q1.Q1_ThinBilinearContractionOptimality_Spec",
+      "source_manuscript": "THM-C2 (Lemma 7.2, Cor 7.5, Prop 7.7)",
+      "status": "PROVED",
+      "spec_match": "PASS",
+      "axiom_audit": "PASS",
+      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "significance": "Exact 4-cycle harmonic FLOP criterion (s <= d*M/(d+M) optimal for all N > 0), exact regime dominance against dense cotangent materialization (6s(d+M) <= (15/8)Md), and per-bucket hybrid zero-regression optimality."
+    },
+    {
+      "id": "Q2.1",
+      "name": "Tier2Cert.Proofs.Q2.Q2_GatedReweightingPotential",
+      "spec": "Tier2Cert.Statements.Q2.Q2_GatedReweightingPotential_Spec",
+      "source_manuscript": "THM-E3 (Thm T1, Cor T1.1, Thm T1.5; refuting ExGRPO unbiasedness & AR3PO graded safety)",
+      "status": "PROVED",
+      "spec_match": "PASS",
+      "axiom_audit": "PASS",
+      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "significance": "Exact gated expectation identity E[U_gated] = grad J + a P0^G Gamma + b P0^(G-1) grad P(R>0), conservative increasing concave potential Phi(x) for binary payoffs, explicit graded-payoff inner-product reversal < -5 ||grad J||^2 (exact -5.664), and sharp b/G value-loss bound."
+    },
+    {
+      "id": "Q2.2",
+      "name": "Tier2Cert.Proofs.Q2.Q2_CovarianceGateReversal",
+      "spec": "Tier2Cert.Statements.Q2.Q2_CovarianceGateReversal_Spec",
+      "source_manuscript": "THM-E3 (G0, G4, G7; refuting Clip-Cov / KL-Cov direction safety)",
+      "status": "PROVED",
+      "spec_match": "PASS",
+      "axiom_audit": "PASS",
+      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "significance": "General l2 pathwise detachment bound <= sqrt(2) (m/G) max|A|, exact 256-tuple proof of top-1 batch-covariance detachment sign reversal < -10 ||grad J||^2 (exact -4183306709/400000000 = -10.4583), and nonzero entropy-raising drift under flat payoffs."
+    },
+    {
+      "id": "Q2.3",
+      "name": "Tier2Cert.Proofs.Q2.Q2_TruncationFrontierAndGuardImpossibility",
+      "spec": "Tier2Cert.Statements.Q2.Q2_TruncationFrontierAndGuardImpossibility_Spec",
+      "source_manuscript": "THM-E3 (Thm T2a Scarf/Lo frontier & R1-imp)",
+      "status": "PROVED",
+      "spec_match": "PASS",
+      "axiom_audit": "PASS",
+      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "significance": "Sharp two-branch variance frontier for truncated mean-one ratios with exact two-point attainment on both branches + universal impossibility theorem: for EVERY (sigma2_max, c, eta, N, delta), a two-point law passes the log-variance guard and evades N-sample detection with prob >= 1-delta while losing >= eta of mass."
+    },
+    {
+      "id": "Q3.1",
+      "name": "Tier2Cert.Proofs.Q3.Q3_BLUPExactUnbiasednessAndRiskDecomposition",
+      "spec": "Tier2Cert.Statements.Q3.Q3_BLUPExactUnbiasednessAndRiskDecomposition_Spec",
+      "source_manuscript": "THM-E11 (Thm E11.1, E11.2, Cor E11.3)",
+      "status": "PROVED",
+      "spec_match": "PASS",
+      "axiom_audit": "PASS",
+      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "significance": "Exact Buhlmann-GLS shrinkage weight normalization, boundary limits, strict interior separation w_in > 1/(G-1) > w_out, exact three-mechanism risk difference Delta_target + Delta_var + Delta_pair, and strict risk excess over LOO under V = Vbar, sigma2 = sigma_bar2."
+    },
+    {
+      "id": "Q3.2",
+      "name": "Tier2Cert.Proofs.Q3.Q3_UniformShrinkageImpossibility",
+      "spec": "Tier2Cert.Statements.Q3.Q3_UniformShrinkageImpossibility_Spec",
+      "source_manuscript": "THM-E11 (T1-safe refutation & Cauchy-Schwarz misalignment bound)",
+      "status": "PROVED",
+      "spec_match": "PASS",
+      "axiom_audit": "PASS",
+      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "significance": "Universal uniform no-regression impossibility: for EVERY group size G >= 3 and EVERY finite k >= 0, BLUP(k) has strictly higher MSE than LOO on the symmetric 2-level binary tree (matched against exact 64-tuple enumeration at G=3), plus |b* - V| <= sigma_Q * CV_e and opposite-side target error amplification."
+    },
+    {
+      "id": "Q3.3",
+      "name": "Tier2Cert.Proofs.Q3.Q3_RadixFutureLeakageBias",
+      "spec": "Tier2Cert.Statements.Q3.Q3_RadixFutureLeakageBias_Spec",
+      "source_manuscript": "THM-E11 (E11.1 & E11.1-k / KILL-E11-structural-k)",
+      "status": "PROVED",
+      "spec_match": "PASS",
+      "axiom_audit": "PASS",
+      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "significance": "General G >= 2 exact unbiasedness of prefix-and-other-sample measurable baselines contrasted with an exact G = 3 proof that branch-structure-dependent k induces strictly nonzero bias (-7/54 vs target -1/9, bias = -1/54)."
+    },
+    {
+      "id": "Q4.1",
+      "name": "Tier2Cert.Proofs.Q4.Q4_UniversalTwoRoundFDivergence",
+      "spec": "Tier2Cert.Statements.Q4.Q4_UniversalTwoRoundFDivergence_Spec",
+      "source_manuscript": "THM-D3 (Thm 2 & Thm 3 — borderline Tier 1)",
+      "status": "PROVED",
+      "spec_match": "PASS",
+      "axiom_audit": "PASS",
+      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "significance": "Universal 2-round 2+2-scalar sharded protocol reproducing exact value and EVERY local x- and y-coordinate derivative for arbitrary differentiable f-divergences with zero extra rounds, plus associative commutative folded max-shift monoid with guarded empty-shard identity."
+    },
+    {
+      "id": "Q4.2",
+      "name": "Tier2Cert.Proofs.Q4.Q4_AbelsonAndMultiRoundRankLowerBound",
+      "spec": "Tier2Cert.Statements.Q4.Q4_AbelsonAndMultiRoundRankLowerBound_Spec",
+      "source_manuscript": "THM-D3 (d3_lower_bounds.md Thm A & Thm C — borderline Tier 1)",
+      "status": "PROVED",
+      "spec_match": "PASS",
+      "axiom_audit": "PASS",
+      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "significance": "Abelson 1-round mixed-Hessian rank <= k (correcting naive k^2), horizontally stacked Nerode rank <= k, multi-round communication rank <= sum_r m_r, and round-1 fiber restriction rank <= sum_{r != 0} m_r."
+    },
+    {
+      "id": "Q4.3",
+      "name": "Tier2Cert.Proofs.Q4.Q4_PointwiseRankFourAndStackedSeparation",
+      "spec": "Tier2Cert.Statements.Q4.Q4_PointwiseRankFourAndStackedSeparation_Spec",
+      "source_manuscript": "THM-D3 (d3_lower_bounds.md Prop 2 & Thm B — borderline Tier 1)",
+      "status": "PROVED",
+      "spec_match": "PASS",
+      "axiom_audit": "PASS",
+      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "significance": "Universal pointwise mixed-Hessian rank <= 4 for all exponentially-normalized separable objectives, exact 4-function linear independence certifying rank 4 for JSD_{1/2}, and unbounded stacked rank n for EVERY n >= 1 via shifted derivative curves proving 1-round impossibility for JSD_{1/2}."
+    },
+    {
+      "id": "Q5.1",
+      "name": "Tier2Cert.Proofs.Q5.Q5_OptimalCenteredShiftRatio",
+      "spec": "Tier2Cert.Statements.Q5.Q5_OptimalCenteredShiftRatio_Spec",
+      "source_manuscript": "THM-B2 (Thm P2b)",
+      "status": "PROVED",
+      "spec_match": "PASS",
+      "axiom_audit": "PASS",
+      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "significance": "Exact universal centered shift optimum phi* = sqrt(2) - 1 via square identity, exact finite-alpha centered gain maximizer t* = sqrt(2(1-alpha)) for 0 < alpha <= 1/2, monotonicity of Tikhonov-shifted segment map, and inductive greedy optimality across S segments."
+    },
+    {
+      "id": "Q5.2",
+      "name": "Tier2Cert.Proofs.Q5.Q5_CommutantLowerBound",
+      "spec": "Tier2Cert.Statements.Q5.Q5_CommutantLowerBound_Spec",
+      "source_manuscript": "THM-B2 (Thm P1-LB)",
+      "status": "PROVED",
+      "spec_match": "PASS",
+      "axiom_audit": "PASS",
+      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "significance": "Closed 2x2 symmetric circulant commutant algebra & Hadamard diagonalization + exact-algebra universal lower bound over ALL x, y in F_8 at (a,b)=(7/4, 49/32) (kappa=15): orthogonality error >= 214279/4194304 > 0.05 and > 0.84*2^-8*15, attained at (133/64, -152/64)."
+    },
+    {
+      "id": "Q5.3",
+      "name": "Tier2Cert.Proofs.Q5.Q5_GramPerturbationAndCertifiability",
+      "spec": "Tier2Cert.Statements.Q5.Q5_GramPerturbationAndCertifiability_Spec",
+      "source_manuscript": "THM-B2 (Thm G2 & Prop C)",
+      "status": "PROVED",
+      "spec_match": "PASS",
+      "axiom_audit": "PASS",
+      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "significance": "Universal x/(1+x) worst-case lower bound for ANY Gram-space algorithm, optimal centering halving spread, exact two-sided certifiability threshold beta < 1 (multiplicative lower bound vs rank-1 singularity witness), and unconditional Tikhonov shift rescue."
+    }
+  ],
+  "artifacts": {
+    "frozen_sha256_file": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/fable_tier2_gold/host_checks/frozen_sha256.txt",
+    "fuzz_script": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/fable_tier2_gold/host_checks/fuzz_specs.py",
+    "fable_pass1_log": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/fable_tier2_gold/host_checks/fable_tier2_run.log",
+    "fable_pass2_log": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/fable_tier2_gold/host_checks/fable_tier2_q3_finish.log",
+    "independent_verify_log": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/fable_tier2_gold/host_checks/independent_verify.log"
+  }
+}

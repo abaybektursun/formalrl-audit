@@ -1,0 +1,511 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-09T07:28:02Z",
+  "audit_scope": "Deliverable 1 (7-Track Independent Forensic Competition Audit vs Fable Dec 6 Report) + Deliverable 2 (Unified 34-Theorem Lean 4.36 Certification Repo & THM-A1 8.6 Errata)",
+  "safety_verification": {
+    "projects_halo_modified": false,
+    "halo_infra_modified": false,
+    "claude_math_vault_modified": false,
+    "writes_confined_to_allowed_paths": true,
+    "allowed_write_paths": [
+      "/home/ubuntu/halo-scratch/formal_spine/halo_lean_unified/",
+      "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp4_competition_audit/",
+      "/home/ubuntu/halo-scratch/formal_spine/reports/gold_exp4_audit_unified.json"
+    ]
+  },
+  "deliverable_1_competition_audit": {
+    "audit_markdown_report": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp4_competition_audit/FORENSIC_COMPETITION_AUDIT_DEC9.md",
+    "deadline_truth": {
+      "verdict": "CONFIRMED_STILL_BLOCKING",
+      "official_primary_source_cutoff_utc": "2026-12-10T22:59:00Z",
+      "official_primary_source_cutoff_cet": "2026-12-10 23:59 CET",
+      "hours_remaining_from_audit_to_dec10_cutoff": 39.5,
+      "uncited_internal_cutoff_utc": "2026-12-13T22:59:00Z",
+      "uncited_internal_lock_utc": "2026-12-12T22:00:00Z",
+      "official_sources_confirming_dec10": [
+        "git show 71fadc48:README.md:5,28,258 (halo/competition fetched 2026-12-06 04:09:43 UTC, commit 2026-12-05 23:06:44 UTC)",
+        "git show 71fadc48:competition/submission.yaml:10",
+        "/home/ubuntu/projects/halo-work/instructions/comp_refs/How_to_submit_426c3dbe.md:8-9,181",
+        "/home/ubuntu/projects/halo-work/instructions/comp_refs/Best-use_426c3dbe.md:62",
+        "/home/ubuntu/projects/halo-work/instructions/comp_refs/Post-training_426c3dbe.md:106",
+        "/home/ubuntu/projects/halo-work/comp.md:37,217"
+      ],
+      "internal_sources_claiming_dec13_without_citation": [
+        "/home/ubuntu/projects/halo-work/AGENTS.md:10,70",
+        "/home/ubuntu/projects/halo-work/instructions/frontier-kernelforge-v21-plan.md:167",
+        "/home/ubuntu/projects/halo-work/instructions/CLOUD_MIGRATION.md:59 (DANGEROUS: forbids pushing to public until Dec 13)",
+        "/home/ubuntu/projects/halo-wt-ft-inkling/competition/submission.yaml:10 (edited in commit e82df267 on 2026-12-06 22:58 UTC)",
+        "/home/ubuntu/projects/halo-wt-ft-inkling/tests/cpu/environments/test_kernelforge_eval_hygiene.py:511-512 (asserts 'Dec 10' not in raw_text)"
+      ]
+    },
+    "tracks": [
+      {
+        "track": "ft-inkling",
+        "worktree": "/home/ubuntu/projects/halo-wt-ft-inkling",
+        "branch": "ft-inkling-kernelforge",
+        "head_commit": "819b62a9",
+        "head_date_utc": "2026-12-09T02:04:18Z",
+        "origin_commit": "819b62a9",
+        "commits_ahead_of_origin": 0,
+        "commits_since_dec6": 32,
+        "dirty_files_count": 16,
+        "unmerged_side_branches": [
+          {
+            "branch": "feat/triton-lowering-systems-v3",
+            "commit": "eda5cff3",
+            "summary": "Tandem v3.1 + standalone_guards v2 AST repairs"
+          },
+          {
+            "branch": "feat/rsi-kernel-promotions-c13",
+            "commit": "742abf22",
+            "summary": "4 new Cycle-13 RSI Triton kernels promoted (48/48 winners accounted for)"
+          }
+        ],
+        "base_commit": "2e91de0e3aab1387d608845ecc3ec119c7924775",
+        "base_commit_valid": true,
+        "kit_benchmarks_reference_clean": true,
+        "tests_common_modified_files": [
+          "tests/common/dequant_kernel_reference.py",
+          "tests/common/goldens/registry_order.json"
+        ],
+        "added_symlinks": 0,
+        "total_new_blobs_mb": 33.17,
+        "max_single_blob_mb": 0.36,
+        "final_review": false,
+        "writeup_filled": false,
+        "trajectories_attached": false,
+        "submittable_today": false,
+        "manifest_champion": "V7.5-Soup (Ring-2 V3 0.8667 3-seed, Ring-1 Swarm 1.0000, Ring-2 V4 0.8167, B200 6-Arm 4/4 +18.3% geomean vs Fable alone)",
+        "dec9_scratch_champion": {
+          "name": "Iter 2c (48-Expert Concise LoRA) + M8-Fast + Guards v2 (eda5cff3)",
+          "checkpoint_path": "/home/ubuntu/halo-scratch/moe_growth_research/iter2c_concise_expert_lora/checkpoint_iter2c_expert_lora/expert_lora_model.safetensors",
+          "sm90_ring2_v3_3seed_pass_at_1": 0.9556,
+          "sm90_ring2_v3_3seed_zero_spill": 0.9444,
+          "sm90_ring2_v4_3seed_pass_at_1": 0.9167,
+          "sm90_ring2_v4_3seed_zero_spill": 0.8944,
+          "sm90_ring2_v4_3seed_fast_1_2": 0.4889,
+          "sm90_gate4_arc_hs_gsm8k": [
+            0.6,
+            0.84,
+            0.94
+          ],
+          "tandem_v31_primary6_bare": "5/6 pass, -67.9% F-tok (427k->137k), 1.71x cheaper ($6.61->$3.86), inkling2_topk_router 1.4730x, ep_group_limited_topk 2.8411x, fla_chunk_bwd_dqkwg_torch 4.2246x",
+          "eval_math_16op_with_rmed_kv": "43.75% (7/16 vs 25.0% bare, +18.75 pp, 150/150 Gate #4 fallback to bare = 0.0% drift); divergences_reverse_kl 1.5151x (86.1% F-tok saved)",
+          "v81_comparison": "V8.1-FP32 (84.72% pooled) & V8.1-Soup-FP32 (85.28% pooled) underperformed V7.5-Soup (88.61% pooled, p=0.001065 loss on V4) and were superseded by Iter 2c (93.61% pooled)."
+        },
+        "blocking_issues": [
+          "submission.yaml still points to nonexistent /tmp/kf_suites/ring2_v3_op_dag_eval.jsonl, private /tmp/* ckpts/datasets, PENDING_USER_APPROVAL_BEFORE_HF_UPLOAD",
+          "final_review=false, writeup='', trajectories=[], artifacts=[], finetune.post is prose not X URL",
+          "zygote_verifier.py run_tier2_paired_timing_and_hbm still lacks output parity check at timed 4k shape",
+          "zygote_verifier.py:5072 copies full os.environ into worker; kernelforge_sdpg_bakeoff.py:1317 fails open on WC score is None",
+          "prepare_kernelforge_suites.py:261-271 still uses same DAG_FAMILIES for train and eval (mitigate by headlining disjoint Ring-1 + HaloBench + eval_math alongside Ring-2)",
+          "partner_tracks includes 'nebius' for Spot VMs rather than Nebius Token Factory",
+          "test_kernelforge_v4_trainer.py:842 fails off-box without /home/ubuntu/halo-scratch/kf_suites_v4"
+        ],
+        "recommendation": "KEEP_AND_PROMOTE_ITER2C (Flagship: $30k Overall + $5k+$7k Inkling + $5k WC + $5k Modal + $5k Lovable)"
+      },
+      {
+        "track": "opt-inkling",
+        "worktree": "/home/ubuntu/projects/halo-wt-inkling",
+        "branch": "opt-inkling-triton",
+        "head_commit": "dd8692dd",
+        "head_date_utc": "2026-12-06T22:56:23Z",
+        "origin_commit": "4122d410",
+        "commits_ahead_of_origin": 1,
+        "commits_since_dec6": 1,
+        "dirty_files_count": 0,
+        "base_commit": "2e91de0e3aab1387d608845ecc3ec119c7924775",
+        "base_commit_valid": true,
+        "kit_benchmarks_reference_clean": true,
+        "kit_modified_in_result_json": false,
+        "tests_common_modified_files": [
+          "tests/common/goldens/registry_order.json"
+        ],
+        "added_symlinks": 0,
+        "total_new_blobs_mb": 2.66,
+        "max_single_blob_mb": 0.18,
+        "final_review": false,
+        "writeup_filled": false,
+        "trajectories_attached": false,
+        "submittable_today": false,
+        "official_measured_result": {
+          "row": "inkling2-mini-sft-lora-1gpu",
+          "measured_head_commit": "caaac702769a90a36fa258f8cd55419eddef3995",
+          "hardware": "1x H200 (141 GiB)",
+          "baseline_tok_s_gpu": 2432.5,
+          "value_tok_s_gpu": 4344.1,
+          "geomean_gain": 1.7858,
+          "matched_points": 9,
+          "head_only_points": [
+            "32k x 1 (103.4 GiB, 3213.5 tok/s/GPU; base OOM)"
+          ],
+          "judging_checks_passed": true
+        },
+        "blocking_issues": [
+          "dd8692dd (softcap_linear_ce M_chunk OOB fix) is UNPUSHED ([ahead 1] vs origin 4122d410) and unmeasured post-caaac702",
+          "No register_kernel_warmup for Inkling2 kernels (step-1 +17.7s JIT spike in thm_g1_telemetry.json:116 vs :144; violates comp.md:186 house rule)",
+          "HALO_INKLING2_SELECTIVE_GC=True default increases batch-1 peak HBM on 4 points (while saving up to 28.3 GiB on max-batch & unlocking 32k); kernel-only ablation not isolated",
+          "SM89 grouped GEMM dead code still shipped (submission.yaml:51); run.minutes=2 excludes model download (71fadc48:README.md:227)",
+          "final_review=false, writeup='', trajectories=[]"
+        ],
+        "recommendation": "KEEP_AND_SEAL ($5k cash + $7k Tinker credits; push dd8692dd now, add warmup + strip SM89 + re-sweep H200)"
+      },
+      {
+        "track": "opt-hf",
+        "worktree": "/home/ubuntu/projects/halo-wt-hf",
+        "branch": "opt-hf-bfd",
+        "head_commit": "aa05f238",
+        "head_date_utc": "2026-12-06T22:55:36Z",
+        "origin_commit": "e91d53f9",
+        "commits_ahead_of_origin": 1,
+        "commits_since_dec6": 1,
+        "dirty_files_count": 0,
+        "base_commit": "2e91de0e3aab1387d608845ecc3ec119c7924775",
+        "base_commit_valid": true,
+        "kit_benchmarks_reference_clean": true,
+        "tests_common_modified_files": [],
+        "added_symlinks": 0,
+        "total_new_blobs_mb": 0.81,
+        "max_single_blob_mb": 0.07,
+        "final_review": false,
+        "writeup_filled": false,
+        "trajectories_attached": false,
+        "submittable_today": false,
+        "official_measured_result": {
+          "row": "qwen3-4b-data-processing-cpu16",
+          "measured_head_commit": "59767c5b8eb7",
+          "baseline_rows_s": 2636.3,
+          "value_rows_s": 34083.2,
+          "geomean_gain": 12.9284,
+          "sha256_bit_exact": true,
+          "cgroup_cpu_seconds_recorded": false,
+          "measured_inside_halo_docker": false
+        },
+        "blocking_issues": [
+          "aa05f238 (noexec TMPDIR exec-cache fallback in bpe_encoder.py & bfd_packer.py) is UNPUSHED ([ahead 1] vs origin e91d53f9) and UNTESTED inside Docker",
+          "run.hardware='' empty (violates 71fadc48:README.md:226: CPU row must give machine's GPU type)",
+          "Measured outside Halo Docker image (/home/ubuntu/halo-cpu-venv/...), cgroup_cpu_seconds all null",
+          "Still silently falls back to Python if all candidate exec cache roots fail (should raise after successful compile)",
+          "final_review=false, writeup='', trajectories=[]"
+        ],
+        "recommendation": "KEEP_AND_SEAL_IMMEDIATELY ($5k cash + $5k HF credits; near-lock 1st place after 1.5h Docker rerun)"
+      },
+      {
+        "track": "opt-nemotron",
+        "worktree": "/home/ubuntu/projects/halo-wt-nemotron",
+        "branch": "opt-nemotron-ssd",
+        "head_commit": "c57c84e5",
+        "head_date_utc": "2026-12-04T21:49:51Z",
+        "origin_commit": "c57c84e5",
+        "commits_ahead_of_origin": 0,
+        "commits_since_dec6": 0,
+        "dirty_files_count": 0,
+        "base_commit": "2e91de0e3aab1387d608845ecc3ec119c7924775",
+        "base_commit_valid": true,
+        "kit_benchmarks_reference_clean": true,
+        "tests_common_modified_files": [],
+        "added_symlinks": 0,
+        "total_new_blobs_mb": 0.39,
+        "max_single_blob_mb": 0.18,
+        "final_review": false,
+        "submittable_today": false,
+        "official_measured_result": null,
+        "blocking_issues": [
+          "result.baseline=null, result.value=null, points=[] (needs 8-GPU EP=8 compare.py run)",
+          "tests/gpu/kernels/test_nemotron_mamba_mixer.py:154 1e-5 bound vs 4.14e-3 drift note; bf16 dt computed in fp32"
+        ],
+        "recommendation": "DROP_UNDER_DEC10 (only consider if Dec 13 confirmed AND top 4 tracks locked)"
+      },
+      {
+        "track": "opt-gpt-oss",
+        "worktree": "/home/ubuntu/projects/halo-wt-gpt-oss",
+        "branch": "opt-gpt-oss-sync",
+        "head_commit": "c18c904b",
+        "head_date_utc": "2026-12-04T23:56:59Z",
+        "origin_commit": "c18c904b",
+        "commits_ahead_of_origin": 0,
+        "commits_since_dec6": 0,
+        "dirty_files_count": 0,
+        "base_commit": "2e91de0e3aab1387d608845ecc3ec119c7924775",
+        "base_commit_valid": true,
+        "kit_benchmarks_reference_clean": true,
+        "tests_common_modified_files": [],
+        "added_symlinks": 0,
+        "total_new_blobs_mb": 0.6,
+        "max_single_blob_mb": 0.18,
+        "final_review": false,
+        "submittable_today": false,
+        "official_measured_result": null,
+        "blocking_issues": [
+          "result.baseline=null, result.value=null, points=[] (needs 3-GPU H100 online GRPO weight-sync sweep)",
+          "submission.yaml:57 passes --report_to=none which breaks rl_metrics.py:83-92 (requires TensorBoard event file)"
+        ],
+        "recommendation": "STRETCH_ONLY_IF_DEC13_CONFIRMED ($5k cash + $10k OpenAI credits; cleanest of the 4 unmeasured tracks)"
+      },
+      {
+        "track": "opt-meta",
+        "worktree": "/home/ubuntu/projects/halo-wt-meta",
+        "branch": "opt-meta-glimmer",
+        "head_commit": "5052eb47",
+        "head_date_utc": "2026-12-03T09:48:10Z",
+        "origin_commit": "5052eb47",
+        "commits_ahead_of_origin": 0,
+        "commits_since_dec6": 0,
+        "dirty_files_count": 0,
+        "base_commit": "2e91de0e3aab1387d608845ecc3ec119c7924775",
+        "base_commit_valid": true,
+        "kit_benchmarks_reference_clean": true,
+        "tests_common_modified_files": [
+          "tests/common/goldens/registry_order.json"
+        ],
+        "added_symlinks": 0,
+        "total_new_blobs_mb": 0.83,
+        "max_single_blob_mb": 0.14,
+        "final_review": false,
+        "submittable_today": false,
+        "official_measured_result": null,
+        "blocking_issues": [
+          "result.baseline=null, result.value=null",
+          "Official row muse-glimmer-30b-sft-lora-1gpu.yaml:6 sets use_liger_kernel: false, so SoftcapLinearCE never engages",
+          "Mixes tokenization and sft-step-time categories in one submission"
+        ],
+        "recommendation": "DROP"
+      },
+      {
+        "track": "ft-mistral",
+        "worktree": "/home/ubuntu/projects/halo-wt-docsurgeon",
+        "branch": "ft-mistral-docsurgeon",
+        "head_commit": "508e75c0",
+        "head_date_utc": "2026-12-02T20:13:35Z",
+        "origin_commit": "508e75c0",
+        "commits_ahead_of_origin": 0,
+        "commits_since_dec6": 0,
+        "dirty_files_count": 0,
+        "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+        "base_commit_valid": true,
+        "base_commit_quoted_in_yaml": false,
+        "kit_benchmarks_reference_clean": true,
+        "tests_common_modified_files": [],
+        "added_symlinks": 0,
+        "total_new_blobs_mb": 1.18,
+        "max_single_blob_mb": 0.07,
+        "final_review": false,
+        "submittable_today": false,
+        "official_measured_result": null,
+        "blocking_issues": [
+          "Draft L40S 2-seed pilot only, NOT run on Halo",
+          "data/docsurgeon/eval.jsonl is gitignored (.gitignore:12) and untracked",
+          "competition/SUBMISSION.md is the unfilled template; base_commit unquoted",
+          "Hidden test runner prepends cwd before importing pytest (doc_surgeon.py:44-47); registry_order.json missing docsurgeon_swe"
+        ],
+        "recommendation": "DROP"
+      }
+    ],
+    "fable_claim_verdict_summary": {
+      "CONFIRMED_STILL_BLOCKING": [
+        "P0-1 (Official deadline on disk is Dec 10 22:59 UTC, not Dec 13)",
+        "P0-2 (All 7 manifests final_review=false, writeup='', trajectories=[], public never pushed, agents incomplete)",
+        "P0-3 (ft-inkling submission.yaml broken /tmp/ paths, nonexistent ring2_v3 file, PENDING_* HF ckpt, prose post, artifacts=[])",
+        "P0-4a (prepare_kernelforge_suites.py uses same DAG_FAMILIES for train/eval \u2014 mitigate with disjoint Ring-1/HaloBench/eval_math headline)",
+        "P0-4c (V7.5-Soup GSM8K dropped 0.96->0.92; Iter 2c improves to 0.94 \u2014 state honestly)",
+        "P0-5b (opt-hf run.hardware='', measured outside Docker with cgroup_cpu_seconds=null)",
+        "P0-6 (opt-nemotron, opt-gpt-oss [also --report_to=none], opt-meta [use_liger_kernel=false], ft-mistral [not run on Halo, eval.jsonl gitignored, blank SUBMISSION.md])",
+        "P1-1b/c/d (opt-inkling no load-time warmup violating comp.md:186, SM89 dead code, run.minutes=2, unisolated SELECTIVE_GC=0 ablation)",
+        "P1-2a/c (ft-inkling zygote_verifier.py lacks Tier-2 4k parity check; _sub_env copies full os.environ; WC score=None fails open)",
+        "P1-3 (test_kernelforge_v4_trainer.py:842 requires local halo-scratch JSONL)",
+        "P1-5a (ft-inkling claims 'nebius' partner track for Spot VMs instead of Token Factory)"
+      ],
+      "ALREADY_FIXED_SINCE_DEC6": [
+        "P0-4b (Independent 7-layer SHA-256 fail-closed contamination firewall shipped in aaa01cb9/d22c324b)",
+        "P0-4d (Decisive Loop Eval quality + cost wins on B200 6-Arm 2x3 factorial + Wave 5.0c Tandem v3.1 5/6 pass)",
+        "P0-4e (Matched SM100 B200 Base added; Iter 2c 3-seed has natural variance)",
+        "P0-5a (opt-hf aa05f238 added noexec TMPDIR exec-cache fallback \u2014 BUT UNPUSHED & UNTESTED IN DOCKER!)",
+        "P1-1a (opt-inkling dd8692dd fixed softcap_linear_ce M_chunk OOB write \u2014 BUT UNPUSHED & UNMEASURED!)",
+        "P1-2b (ft-inkling e82df267 counterbalanced paired timing, added GPU SKU cache key, fixed jsd_beta=0.0)",
+        "P1-6 (halo-infra nebius/runner.py now enforces wall_deadline mid-stream + SIGTERM/finally teardown; colab/session_server.py SyntaxError fixed)"
+      ],
+      "FALSE_OR_EXAGGERATED_BY_FABLE": [
+        "WC not wired into environment.py (FALSE: environment.py:1793,2301-2339 wires turn0_whitecircle_scorer and <whitecircle_policy_violation> feedback)",
+        "opt-inkling selective GC framed as mere config flip (EXAGGERATED: saves -28.3 GiB at 4k*5 and unlocks 32k*1 where base OOMs; AGENTS.md already corrected -57.2 -> -28.3 GiB)",
+        "opt-inkling step-1 JIT framed as benchmark risk (EXAGGERATED: head median launch-to-step-1 57.5s < base 62.8s and passes all judging.py checks; it is a comp.md:186 code-quality rule, not a compare.py failure)",
+        "opt-inkling caaac702..4122d410 unverified (CONFIRMED 100% artifacts/manifest-only)",
+        "ft-inkling LoopCD-Hidden & git blob/symlink limits (CLEAN: LoopCD opt-in alpha=0.0 bit-exact; total blobs 33.17 MB < 100 MB, max 0.36 MB < 10 MB, 0 symlinks)"
+      ],
+      "NEW_DEC9_OPPORTUNITY": [
+        "Iter 2c + M8-Fast + Guards v2 (Wave 5.0a/5.0c): 95.56% V3 / 91.67% V4 3-seed, 5/6 Tandem v3.1, 43.75% eval_math w/ R-MED KV (0.0% Gate #4 drift) \u2014 massively outperforms V7.5-Soup & V8.1!",
+        "Unmerged side branches eda5cff3 (Tandem v3.1 + Guards v2) and 742abf22 (4 promoted Cycle-13 RSI Triton kernels) + 16 uncommitted dirty files in halo-wt-ft-inkling",
+        "Two Dec 6 P0/P1 bugfixes (aa05f238 in opt-hf, dd8692dd in opt-inkling) sitting UNPUSHED [ahead 1] locally",
+        "Host writeups on Lovable to enter a free second Best-Use track ($5k cash + 3k credits)"
+      ]
+    },
+    "top_10_roi_actions": [
+      {
+        "rank": 1,
+        "action": "Confirm Dec 10 vs Dec 13 cutoff on Discord/Terms + push aa05f238 (opt-hf) & dd8692dd (opt-inkling) to origin immediately",
+        "tracks": [
+          "all"
+        ],
+        "est_hours": 0.25,
+        "roi_tier": "CRITICAL"
+      },
+      {
+        "rank": 2,
+        "action": "Re-run opt-hf (aa05f238) inside official Halo Docker (--read-only --tmpfs /tmp) on listed GPU host, set run.hardware, raise on post-compile dlopen fail",
+        "tracks": [
+          "opt-hf"
+        ],
+        "est_hours": 1.5,
+        "roi_tier": "10/10"
+      },
+      {
+        "rank": 3,
+        "action": "Collect & trufflehog-scrub agent trajectories (~/.claude/projects + backup), upload to HF, and host clean writeups on Lovable",
+        "tracks": [
+          "all",
+          "best-overall",
+          "lovable"
+        ],
+        "est_hours": 2.0,
+        "roi_tier": "9.8/10"
+      },
+      {
+        "rank": 4,
+        "action": "Unify & make ft-inkling 100% reproducible: promote Iter 2c + merge eda5cff3 & 742abf22, upload HF ckpts/datasets/suites, replace /tmp/ paths, fix nebius partner_tracks, commit eval artifacts",
+        "tracks": [
+          "ft-inkling",
+          "best-overall",
+          "modal",
+          "white-circle"
+        ],
+        "est_hours": 4.5,
+        "roi_tier": "9.5/10"
+      },
+      {
+        "rank": 5,
+        "action": "Patch ft-inkling verifier Tier-2 4k output parity, strip API keys from worker _sub_env, fail closed on WC score is None",
+        "tracks": [
+          "ft-inkling",
+          "white-circle"
+        ],
+        "est_hours": 1.0,
+        "roi_tier": "9.0/10"
+      },
+      {
+        "rank": 6,
+        "action": "Seal opt-inkling: register load-time kernel warmups, strip SM89 dead code, fix run.minutes, run SELECTIVE_GC=0 ablation, re-sweep H200",
+        "tracks": [
+          "opt-inkling"
+        ],
+        "est_hours": 4.0,
+        "roi_tier": "8.8/10"
+      },
+      {
+        "rank": 7,
+        "action": "Run controlled --no_whitecircle_filter vs WC-gated ablation + raw AST-blind catch excerpts for White Circle Best-Use track",
+        "tracks": [
+          "ft-inkling",
+          "white-circle"
+        ],
+        "est_hours": 2.0,
+        "roi_tier": "8.5/10"
+      },
+      {
+        "rank": 8,
+        "action": "Execute T-6h public-fork publishing checklist (final_review=true, X post URLs, HF visibility flips, trufflehog, push matching HEADs to origin+public, freeze)",
+        "tracks": [
+          "opt-hf",
+          "opt-inkling",
+          "ft-inkling"
+        ],
+        "est_hours": 1.5,
+        "roi_tier": "8.5/10"
+      },
+      {
+        "rank": 9,
+        "action": "[ONLY IF Dec 13 confirmed & Top 3 locked] Remove --report_to=none and run 3-GPU opt-gpt-oss weight-sync sweep",
+        "tracks": [
+          "opt-gpt-oss"
+        ],
+        "est_hours": 4.0,
+        "roi_tier": "6.5/10"
+      },
+      {
+        "rank": 10,
+        "action": "[DROP] Drop opt-nemotron, opt-meta, and ft-mistral under Dec 10 timeline to protect 3 high-EV winning tracks",
+        "tracks": [
+          "opt-nemotron",
+          "opt-meta",
+          "ft-mistral"
+        ],
+        "est_hours": 0.0,
+        "roi_tier": "DROP"
+      }
+    ]
+  },
+  "deliverable_2_unified_lean_certification": {
+    "repo_root": "/home/ubuntu/halo-scratch/formal_spine/halo_lean_unified",
+    "verify_script": "/home/ubuntu/halo-scratch/formal_spine/halo_lean_unified/scripts/verify_all.sh",
+    "certificates_json": "/home/ubuntu/halo-scratch/formal_spine/halo_lean_unified/certificates.json",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "v4.36.0",
+    "shared_packages_symlink": "/home/ubuntu/halo-scratch/formal_spine/lean_cert/.lake/packages",
+    "mathlib_redownloaded_or_rebuilt": false,
+    "verification_summary": {
+      "total_theorems": 34,
+      "wave1_theorems": 15,
+      "wave2_theorems": 19,
+      "spec_pass_count": 34,
+      "audit_pass_count": 34,
+      "disallowed_axioms_count": 0,
+      "forbidden_tokens_count": 0,
+      "allowed_axiom_whitelist": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "counts_by_vault_theorem_id": {
+        "THM-A1": 4,
+        "THM-B1": 3,
+        "THM-B9": 5,
+        "THM-D1": 5,
+        "THM-E9": 4,
+        "THM-G2": 3,
+        "THM-G3": 4,
+        "THM-G4": 1,
+        "THM-H2": 5
+      },
+      "counts_by_paper_target": {
+        "P1": 8,
+        "P2": 5,
+        "P3": 10,
+        "P4": 3,
+        "P5": 4,
+        "P6": 4
+      },
+      "halo_contracts_epistemic_tag": "PROVEN_LEAN"
+    },
+    "thm_a1_8_6_errata": {
+      "errata_file": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp4_competition_audit/THM_A1_8_6_ERRATA.md",
+      "vault_target_file_read_only": "/home/ubuntu/halo-scratch/claude-math-vault/snapshot/theorems/THM-A1-semisep-sub3gemm.md",
+      "k": 21,
+      "u": "1/256",
+      "u32": "1/16777216",
+      "manuscript_coeff_exact_rational": "1037/1441792",
+      "manuscript_coeff_decimal": 0.0007192438299006,
+      "tight_coeff_u32_0_exact_rational": "69639609/94489280512",
+      "tight_coeff_u32_0_decimal": 0.0007370106812397,
+      "tight_coeff_u32_fp32_exact_rational": "4563921134777/6192449487634432",
+      "tight_coeff_u32_fp32_decimal": 0.0007370138656586,
+      "relative_excess_pct_u32_0": 2.470213,
+      "prior_prose_approximation_note": "Wave 1 lean_validation.json prose rounded decimals to 7.376e-4 vs 7.199e-4 (+2.46%); exact rational evaluation gives 7.370107e-4 vs 7.192438e-4 (+2.4702%). Lean kernel theorem proves the exact rational strict inequality.",
+      "exact_attainment_witness": "delta = (-u, +u, -u, +(u + u32)) (reduces to (-u, +u, -u, +u) at u32 = 0)",
+      "optimal_integer_k_shift": "Minimizing exact tight bound shifts optimal integer k* from 22 (manuscript display) to 21, validating the paper's k=21 choice.",
+      "lean_proof_declarations": [
+        "HaloUnified.Wave1.Proofs.A1.A1_PropB_Sterbenz",
+        "HaloUnified.Wave2.Proofs.P5.P5_PropB_TightBound",
+        "HaloUnified.Wave2.Proofs.P5.P5_HiLoImpossibility",
+        "HaloUnified.Wave2.Proofs.P5.P5_SterbenzExact"
+      ]
+    }
+  }
+}

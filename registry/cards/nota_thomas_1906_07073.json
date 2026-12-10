@@ -1,0 +1,79 @@
+{
+  "slug": "nota_thomas_1906_07073",
+  "title": "Is the Policy Gradient a Gradient? (Formalizing Nota & Thomas 2020 and Sutton et al. 2000 PGT Discounting Mismatch)",
+  "authors": [
+    "Chris Nota",
+    "Philip S. Thomas"
+  ],
+  "year": 2020,
+  "venue": "AAMAS 2020",
+  "arxiv_id": "1906.07073",
+  "tier": "tier1_classic",
+  "audit_status": "PROVEN_LEAN",
+  "badge": "CERTIFIED_LEAN",
+  "finding_tags": [
+    "SCOPE_BOUNDARY_IDENTIFIED"
+  ],
+  "cohomological_level": {
+    "binary": "NON_EXACT_CURL",
+    "graded": "NON_EXACT_CURL",
+    "bf16": "L2_FROBENIUS_NON_INTEGRABLE",
+    "details": "Certifies Nota & Thomas (AAMAS 2020): dropping the outer gamma^t discount from the state-visitation distribution d_gamma^pi(s) in Sutton et al. (2000) PGT produces an expected update 1-form with strictly nonzero Schwarz curl (d(omega) != 0, NOT the gradient of ANY scalar function) that can drive policies to the globally pessimal deterministic policy."
+  },
+  "claimed_result": {
+    "summary": "Nota & Thomas (AAMAS 2020) prove that the standard discounted actor-critic update dropping gamma^t from state visitation is NOT the gradient of any scalar function (mixed second partials fail Clairaut/Schwarz symmetry) and construct a finite MDP where following the exact expected update converges to the globally pessimal policy.",
+    "primary_source_ref": "Theorem 1 & 2-State Counterexample MDP (arXiv:1906.07073, AAMAS 2020; auditing Sutton et al., NeurIPS 1999/2000)",
+    "formal_claim_exists": true
+  },
+  "valid_scope": "Restoring the exact gamma^t discounting factor in state visitation d_gamma^pi(s) = sum_{t >= 0} gamma^t Pr(S_t = s | pi) recovers Sutton et al. (2000)'s exact discounted Policy Gradient Theorem (Level-0 exact, d(omega) = 0, omega = dJ_gamma); likewise, undiscounted episodic tasks (gamma = 1) or bandit/single-step RLVR tasks satisfy exactness.",
+  "obstruction_summary": "The historical mathematical ancestor of FormalRL-Audit's 3-level cohomological hierarchy: for 20 years (Sutton et al. 2000 -> Thomas 2014 -> Nota & Thomas 2020), practical actor-critic algorithms (Peters & Schaal 2008, Bhatnagar 2009, A2C, TRPO, PPO) silently dropped gamma^t from the state distribution while keeping discounted returns G_t. Wave 6 (W6_5_DiscountedChainNonExactCurl) machine-checks the explicit finite chain MDP in Lean 4.36, proving via Clairaut/Schwarz symmetry (Wave4QuantCurl.schwarz_nonexact_obstruction) that the practical update 1-form has strictly nonzero curl (d(omega) != 0) for gamma in (0, 1), admits NO local C^2 scalar objective, and points strictly toward the globally pessimal policy.",
+  "zero_overhead_fix": {
+    "name": "Exact gamma^t State-Visitation Weighting (or Undiscounted Average-Reward / Episodic Formulation)",
+    "description": "Include the exact outer gamma^t factor on each step-t policy-gradient term when optimizing discounted return J_gamma (exact Sutton PGT, Level-0), or set gamma = 1 on finite-horizon episodic tasks so state visitation and return discounting agree identically.",
+    "overhead": "0 extra rollouts; 1 scalar multiply gamma^t per timestep",
+    "lean_certified": true
+  },
+  "lean_theorems": [
+    {
+      "declaration": "PureMathWave6.M5.M5_3_ExactCurlFormula",
+      "module": "HaloUnified.Wave6.W6_5_DiscountedChainNonExactCurl",
+      "status": "PROVEN_LEAN",
+      "summary": "Exact curl identity for the 2-state undiscounted-visitation PG field: dg2/dx - dg1/dy = (1-gamma)*p(1-p)*q(1-q)."
+    },
+    {
+      "declaration": "PureMathWave6.M5.M5_4_CurlOriginValue",
+      "module": "HaloUnified.Wave6.W6_5_DiscountedChainNonExactCurl",
+      "status": "PROVEN_LEAN",
+      "summary": "Exact curl at origin (0,0) equals (1-gamma)/16 != 0 for every gamma < 1."
+    },
+    {
+      "declaration": "PureMathWave6.M5.M5_5_UniversalNoC2Potential",
+      "module": "HaloUnified.Wave6.W6_5_DiscountedChainNonExactCurl",
+      "status": "PROVEN_LEAN",
+      "summary": "Machine-checks Nota & Thomas (AAMAS 2020) in Lean 4.36: for EVERY gamma < 1 and EVERY (x0, y0) in R^2, NO local C^2 scalar potential exists."
+    },
+    {
+      "declaration": "Wave4QuantCurl.schwarz_nonexact_obstruction",
+      "module": "HaloUnified.Wave4.Wave4QuantCurl",
+      "status": "PROVEN_LEAN",
+      "summary": "General Banach-space Clairaut/Schwarz obstruction engine ruling out any local C^2 scalar potential under nonzero curl, unifying Nota & Thomas (2020) with modern RLVR curl obstructions."
+    }
+  ],
+  "reproducer": {
+    "script": "reproducers/07_wave_a_dapo_gspo_dpo_notathomas.py",
+    "command": "python3 reproducers/07_wave_a_dapo_gspo_dpo_notathomas.py",
+    "runtime_seconds": 0.3,
+    "expected_witness": "gamma=0.9 discounted chain MDP: practical undiscounted-state-measure curl d(omega) != 0 and flow converges to globally pessimal policy; exact gamma^t PGT curl = 0"
+  },
+  "code_bridge": [
+    {
+      "framework": "CleanRL / Stable-Baselines3",
+      "location": "cleanrl/ppo.py & stable_baselines3/common/on_policy_algorithm.py",
+      "status": "AFFECTED",
+      "notes": "Standard discounted PPO/A2C implementations omit outer gamma^t weighting on state visitation while using discounted GAE returns (deliberate bias-variance trade-off documented since Nota & Thomas 2020)."
+    }
+  ],
+  "priority_verdict": "FORMALIZES_LANDMARK_PRIOR_ART",
+  "author_disclosure_status": "CLASSIC_NO_EMBARGO",
+  "prior_art_notes": "Venue strictly verified as AAMAS 2020 (arXiv:1906.07073), building on Thomas (ICML 2014, 1404.2956). First machine-checked Lean 4 formalization of Nota & Thomas's non-exactness theorem, anchoring FormalRL-Audit's 3-level cohomological hierarchy in 34 years of RL history."
+}

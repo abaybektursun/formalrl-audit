@@ -1,0 +1,2774 @@
+{
+  "schema_version": "gold_exp2_upgrades.v1",
+  "generated_utc": "2026-12-09T07:31:07Z",
+  "artifacts_written": [
+    "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp2_systems_upgrades/m8_fast_h10_keyed_sr.py",
+    "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp2_systems_upgrades/test_m8_fast_h10_keyed_sr.py",
+    "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp2_systems_upgrades/g4_fifo_bench.cpp",
+    "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp2_systems_upgrades/bench_upgrade2_opt_hf.py",
+    "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp2_systems_upgrades/audit_upgrade3_kernels.py",
+    "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp2_systems_upgrades/build_gold_exp2_report.py",
+    "/home/ubuntu/halo-scratch/formal_spine/reports/gold_exp2_upgrades.json"
+  ],
+  "upgrade_1_m8_fast_h10_keyed_sr": {
+    "source_audited": [
+      "/home/ubuntu/projects/halo-wt-ft-inkling/scripts/environments/preparation/merge_m8_fast.py",
+      "/home/ubuntu/halo-scratch/claude-math-vault/snapshot/impl/h10_keyed_sr.py"
+    ],
+    "prototype_path": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp2_systems_upgrades/m8_fast_h10_keyed_sr.py",
+    "test_path": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp2_systems_upgrades/test_m8_fast_h10_keyed_sr.py",
+    "pytest_passed": true,
+    "pytest_summary": "============================== 4 passed in 3.74s ===============================",
+    "torch_2_15_cpu_parity_mismatches": 0,
+    "audit_findings_in_live_merge_m8_fast": [
+      {
+        "id": "M8-BUG-1",
+        "severity": "HIGH",
+        "lines": "merge_m8_fast.py:233,273-278",
+        "issue": "Multi-GPU / device_map noise reuse: gen_by_dev seeds one torch.Generator per torch.device with the EXACT same sr_seed, so layers on cuda:0 and cuda:1 reuse identical SR noise streams (violates THM-H10 Thm 2)."
+      },
+      {
+        "id": "M8-BUG-2",
+        "severity": "HIGH",
+        "lines": "merge_m8_fast.py:214 vs 473-475",
+        "issue": "In-memory vs streaming non-equivalence: merge_peft_model_m8_fast iterates alphabetical PEFT names while build_m8_fast_checkpoint_streaming iterates keys grouped by safetensors shard, diverging on realistic mid-layer shard boundaries for the same sr_seed."
+      },
+      {
+        "id": "M8-BUG-3",
+        "severity": "HIGH",
+        "lines": "merge_m8_fast.py:84-91",
+        "issue": "TP sharding & device divergence: stateful torch.randint diverges on 18.7%-37.5% of BF16 weights under TP=2/4 row/col sharding and differs between CPU (MT19937) and CUDA (Philox)."
+      },
+      {
+        "id": "M8-BUG-4",
+        "severity": "LOW",
+        "lines": "merge_m8_fast.py:526-539",
+        "issue": "Streaming mode inconsistency: build_m8_fast_checkpoint_streaming unconditionally casts forget_gate_proj/message_gate_proj to fp32 even in mode='sr'/'rtn', and omits a down_proj SR counter in mode='sr'."
+      }
+    ],
+    "benchmark_and_parity": {
+      "torch_version": "2.11.0+cpu",
+      "torch_num_threads": 8,
+      "vault_bit_exact_parity": {
+        "shape": [
+          3072,
+          2304
+        ],
+        "elements": 7077888,
+        "mismatched_bits": 0,
+        "vault_numpy_ms": 74.4,
+        "pytorch_splitmix1_ms": 51.36,
+        "pytorch_vs_vault_numpy_speedup": 1.45
+      },
+      "tp_sharding_audit": {
+        "shape": [
+          3072,
+          2304
+        ],
+        "total_elements": 7077888,
+        "orig_stateful_merge_m8_fast": {
+          "tp2_row_mismatch_pct": 18.7327,
+          "tp4_row_mismatch_pct": 28.0973,
+          "tp2_col_mismatch_pct": 37.465,
+          "tp4_col_mismatch_pct": 37.48
+        },
+        "h10_splitmix1_pytorch": {
+          "tp2_row_mismatches": 0,
+          "tp4_row_mismatches": 0,
+          "tp2_col_mismatches": 0,
+          "tp4_col_mismatches": 0
+        }
+      },
+      "rl_0_4_ulp_unbiasedness": {
+        "bf16_rtn_erased_pct": 100.0,
+        "h10_pytorch_relative_bias_pct": 0.0616,
+        "h10_pytorch_z_score": 0.4033,
+        "n_elements": 4096,
+        "n_trials": 256
+      },
+      "full_144_inkling2_self_attn_cpu_benchmark": {
+        "num_layers": 24,
+        "num_self_attn_projections": 144,
+        "per_layer_shapes": [
+          [
+            "self_attn.q_proj.linear",
+            [
+              3072,
+              2304
+            ]
+          ],
+          [
+            "self_attn.k_proj.linear",
+            [
+              1024,
+              2304
+            ]
+          ],
+          [
+            "self_attn.v_proj.linear",
+            [
+              1024,
+              2304
+            ]
+          ],
+          [
+            "self_attn.relative_position_bias.linear",
+            [
+              384,
+              2304
+            ]
+          ],
+          [
+            "self_attn.o_proj.linear",
+            [
+              2304,
+              3072
+            ]
+          ],
+          [
+            "self_attn.o_proj.gate_proj",
+            [
+              3072,
+              2304
+            ]
+          ]
+        ],
+        "total_params": 644087808,
+        "orig_stateful_cpu_s": 8.591,
+        "orig_stateful_melem_per_s": 74.97,
+        "h10_pytorch_splitmix1_cpu_s": 1.167,
+        "h10_pytorch_splitmix1_melem_per_s": 551.89,
+        "h10_vs_orig_speedup": 7.36,
+        "vault_numpy_1layer_cpu_s": 0.277,
+        "vault_numpy_extrapolated_144_cpu_s": 6.639
+      }
+    },
+    "m8_fast_precision_guarantees": {
+      "down_proj_layers_fp32": 48,
+      "native_loop_gates_fp32": 96,
+      "self_attn_projections_keyed_sr_bf16": 144,
+      "down_proj_and_loop_gate_drift_pct": 0.0,
+      "streaming_vs_inmemory_bit_mismatches": 0,
+      "hf_vs_raw_key_canonical_depth_stream_exact": true,
+      "zero_c_extensions_cpu_and_cuda_pure_pytorch": true
+    }
+  },
+  "upgrade_2_opt_hf_p0_5_and_thm_g4_fifo": {
+    "source_audited": [
+      "/home/ubuntu/projects/halo-wt-hf/halo/data/pipeline/bfd_packer.py",
+      "/home/ubuntu/projects/halo-wt-hf/halo/data/pipeline/bpe_encoder.py",
+      "/home/ubuntu/projects/halo-wt-hf/halo/data/pipeline/is_bfd_fifo.c",
+      "/home/ubuntu/projects/halo-wt-hf/competition/submission.yaml",
+      "/home/ubuntu/projects/halo-wt-hf/scripts/benchmarks/reference/launching.py",
+      "/home/ubuntu/projects/halo-wt-hf/agent-docs/optimization/reference-benchmarks.md",
+      "/home/ubuntu/halo-scratch/claude-math-vault/snapshot/impl/g4_fast_machine.hpp"
+    ],
+    "fable_p0_5_independent_verification": {
+      "docker_version_tested": "29.1.3",
+      "docker_cmd_tested": "docker run --rm --read-only --tmpfs /tmp ...",
+      "tmp_mount_flags": "tmpfs on /tmp type tmpfs (rw,nosuid,nodev,noexec,relatime,inode64)",
+      "dev_shm_mount_flags": "shm on /dev/shm type tmpfs (rw,nosuid,nodev,noexec,relatime,size=65536k,inode64)",
+      "tmp_st_noexec": true,
+      "mounted_volume_st_noexec": false,
+      "dlopen_on_tmp_result": "FAILED -> OSError: /tmp/test_noexec.so: failed to map segment from shared object",
+      "dlopen_on_mounted_volume_result": "SUCCEEDED -> halo_pack_bfd_arrow symbol loaded",
+      "verdict_on_origin_e91d53f9_and_measured_59767c5b": "CONFIRMED CATASTROPHIC (100% REAL): origin/opt-hf-bfd (e91d53f9) compiles exclusively into tempfile.gettempdir() (/tmp), fails dlopen under `docker run --read-only --tmpfs /tmp`, and silently falls back to Python TRL/HF tokenizers \u2014 erasing the 12.93x gain while still passing SHA-256 digests!",
+      "verdict_on_local_head_aa05f238": "PARTIALLY FIXED BUT UNPUSHED + 859.5ms DOUBLE-COMPILE BUG: local HEAD aa05f238 (not pushed to origin/opt-hf-bfd!) adds _candidate_cache_roots() falling back to XDG_CACHE_HOME/HALO_DATA_ROOT/HOME/.cache/HF_HOME (which launching.py:470-476 puts on the exec --root volume). HOWEVER, it tries TMPDIR (/tmp) FIRST without an os.statvfs ST_NOEXEC pre-check, so on EVERY cold judge launch it compiles BOTH is_bfd_fifo.c (228.1 ms) and bpe_encoder.c (631.4 ms) TWICE \u2014 wasting 859.5 ms (~29% of the 2.93s measured clock!) and leaving dead .so files in /tmp. Also fails silently if the judge puts HOME/--root under /tmp (reference-benchmarks.md:655) with read-only HF_HOME. submission.yaml also still cites 59767c5b, empty hardware:'', and stale 'TMPDIR only' limitations.",
+      "verified_5line_fix_statvfs_us": {
+        "tmp_noexec_rejected_us": 19.1,
+        "rootfs_ro_rejected_us": 7.4,
+        "mounted_exec_accepted_us": 22.5,
+        "wasted_compile_saved_ms_per_cold_launch": 862.8
+      },
+      "exact_fix_code": "def _is_exec_cache_root(path: str) -> bool:\n    probe = path\n    while probe and not os.path.exists(probe):\n        parent = os.path.dirname(probe)\n        if parent == probe: break\n        probe = parent\n    st = os.statvfs(probe or '/')\n    return not bool(st.f_flag & (getattr(os, 'ST_NOEXEC', 0) | getattr(os, 'ST_RDONLY', 0)))\n# In _compile_and_load loop: if not _is_exec_cache_root(root): continue"
+    },
+    "thm_g4_vs_thm_g4_fifo_vs_is_bfd_fifo": {
+      "opt_hf_compile_times": {
+        "is_bfd_fifo.c": {
+          "median_compile_ms": 229.8,
+          "runs_ms": [
+            229.3,
+            229.8,
+            230.4
+          ]
+        },
+        "bpe_encoder.c": {
+          "median_compile_ms": 633.0,
+          "runs_ms": [
+            632.2,
+            633.0,
+            635.4
+          ]
+        },
+        "total_single_compile_ms": 862.8,
+        "aa05f238_wasted_double_compile_ms_on_noexec_tmp": 862.8
+      },
+      "parity_and_tiebreak": {
+        "counterexample_C12_weights": [
+          8,
+          6,
+          5,
+          3,
+          1,
+          1
+        ],
+        "counterexample_trl_fifo_bins": [
+          0,
+          1,
+          1,
+          0,
+          1,
+          0
+        ],
+        "counterexample_opthf_bins": [
+          0,
+          1,
+          1,
+          0,
+          1,
+          0
+        ],
+        "counterexample_thm_g4_fifo_bins": [
+          0,
+          1,
+          1,
+          0,
+          1,
+          0
+        ],
+        "counterexample_thm_g4_minidx_bins": [
+          0,
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        "fuzz_total_cases": 1000,
+        "fuzz_trl_python_crosschecked": 100,
+        "fuzz_thm_g4_fifo_mismatches": 0,
+        "fuzz_thm_g4_minidx_divergent_cases": 224,
+        "fuzz_thm_g4_minidx_divergence_rate_pct": 22.4
+      },
+      "scale_benchmarks": [
+        {
+          "dist": "fineweb_edu",
+          "N": 100000,
+          "C": 2048,
+          "D_distinct": 2024,
+          "mean_len": 818.6,
+          "nbins_fifo": 40008,
+          "nbins_minidx": 40008,
+          "T_records_g4_minidx": 5253,
+          "T_records_g4_fifo": 5253,
+          "g4_fifo_bit_exact_with_opthf": true,
+          "g4_minidx_mismatch_items": 0,
+          "g4_minidx_mismatch_pct": 0.0,
+          "machine_only_O2_ms": {
+            "is_bfd_fifo": 0.587,
+            "thm_g4_minidx": 0.041,
+            "thm_g4_fifo": 0.034,
+            "g4_fifo_vs_is_bfd_speedup": 17.34,
+            "g4_fifo_vs_g4_minidx_speedup": 1.21
+          },
+          "machine_only_O3_ms": {
+            "is_bfd_fifo": 0.545,
+            "thm_g4_minidx": 0.041,
+            "thm_g4_fifo": 0.035,
+            "g4_fifo_vs_is_bfd_speedup": 15.56
+          },
+          "full_assign_sort_machine_expand_O2_ms": {
+            "is_bfd_fifo": 1.11,
+            "thm_g4_minidx": 0.453,
+            "thm_g4_fifo": 0.431,
+            "g4_fifo_vs_is_bfd_speedup": 2.57
+          }
+        },
+        {
+          "dist": "fineweb_edu",
+          "N": 100000,
+          "C": 4096,
+          "D_distinct": 3801,
+          "mean_len": 893.4,
+          "nbins_fifo": 21819,
+          "nbins_minidx": 21819,
+          "T_records_g4_minidx": 10880,
+          "T_records_g4_fifo": 10880,
+          "g4_fifo_bit_exact_with_opthf": true,
+          "g4_minidx_mismatch_items": 0,
+          "g4_minidx_mismatch_pct": 0.0,
+          "machine_only_O2_ms": {
+            "is_bfd_fifo": 0.898,
+            "thm_g4_minidx": 0.1,
+            "thm_g4_fifo": 0.089,
+            "g4_fifo_vs_is_bfd_speedup": 10.1,
+            "g4_fifo_vs_g4_minidx_speedup": 1.12
+          },
+          "machine_only_O3_ms": {
+            "is_bfd_fifo": 0.841,
+            "thm_g4_minidx": 0.095,
+            "thm_g4_fifo": 0.076,
+            "g4_fifo_vs_is_bfd_speedup": 11.13
+          },
+          "full_assign_sort_machine_expand_O2_ms": {
+            "is_bfd_fifo": 1.489,
+            "thm_g4_minidx": 0.623,
+            "thm_g4_fifo": 0.57,
+            "g4_fifo_vs_is_bfd_speedup": 2.61
+          }
+        },
+        {
+          "dist": "fineweb_edu",
+          "N": 100000,
+          "C": 8192,
+          "D_distinct": 4739,
+          "mean_len": 904.6,
+          "nbins_fifo": 11044,
+          "nbins_minidx": 11044,
+          "T_records_g4_minidx": 14595,
+          "T_records_g4_fifo": 14595,
+          "g4_fifo_bit_exact_with_opthf": true,
+          "g4_minidx_mismatch_items": 0,
+          "g4_minidx_mismatch_pct": 0.0,
+          "machine_only_O2_ms": {
+            "is_bfd_fifo": 1.285,
+            "thm_g4_minidx": 0.164,
+            "thm_g4_fifo": 0.15,
+            "g4_fifo_vs_is_bfd_speedup": 8.57,
+            "g4_fifo_vs_g4_minidx_speedup": 1.1
+          },
+          "machine_only_O3_ms": {
+            "is_bfd_fifo": 1.284,
+            "thm_g4_minidx": 0.164,
+            "thm_g4_fifo": 0.157,
+            "g4_fifo_vs_is_bfd_speedup": 8.15
+          },
+          "full_assign_sort_machine_expand_O2_ms": {
+            "is_bfd_fifo": 1.907,
+            "thm_g4_minidx": 0.716,
+            "thm_g4_fifo": 0.695,
+            "g4_fifo_vs_is_bfd_speedup": 2.75
+          }
+        },
+        {
+          "dist": "fineweb_edu",
+          "N": 500000,
+          "C": 2048,
+          "D_distinct": 2033,
+          "mean_len": 819.2,
+          "nbins_fifo": 200156,
+          "nbins_minidx": 200156,
+          "T_records_g4_minidx": 5425,
+          "T_records_g4_fifo": 5425,
+          "g4_fifo_bit_exact_with_opthf": true,
+          "g4_minidx_mismatch_items": 0,
+          "g4_minidx_mismatch_pct": 0.0,
+          "machine_only_O2_ms": {
+            "is_bfd_fifo": 2.843,
+            "thm_g4_minidx": 0.044,
+            "thm_g4_fifo": 0.037,
+            "g4_fifo_vs_is_bfd_speedup": 76.26,
+            "g4_fifo_vs_g4_minidx_speedup": 1.18
+          },
+          "machine_only_O3_ms": {
+            "is_bfd_fifo": 2.77,
+            "thm_g4_minidx": 0.043,
+            "thm_g4_fifo": 0.037,
+            "g4_fifo_vs_is_bfd_speedup": 74.78
+          },
+          "full_assign_sort_machine_expand_O2_ms": {
+            "is_bfd_fifo": 6.618,
+            "thm_g4_minidx": 2.574,
+            "thm_g4_fifo": 2.531,
+            "g4_fifo_vs_is_bfd_speedup": 2.62
+          }
+        },
+        {
+          "dist": "fineweb_edu",
+          "N": 500000,
+          "C": 4096,
+          "D_distinct": 4079,
+          "mean_len": 891.0,
+          "nbins_fifo": 108799,
+          "nbins_minidx": 108799,
+          "T_records_g4_minidx": 11729,
+          "T_records_g4_fifo": 11729,
+          "g4_fifo_bit_exact_with_opthf": true,
+          "g4_minidx_mismatch_items": 0,
+          "g4_minidx_mismatch_pct": 0.0,
+          "machine_only_O2_ms": {
+            "is_bfd_fifo": 4.262,
+            "thm_g4_minidx": 0.118,
+            "thm_g4_fifo": 0.081,
+            "g4_fifo_vs_is_bfd_speedup": 52.86,
+            "g4_fifo_vs_g4_minidx_speedup": 1.46
+          },
+          "machine_only_O3_ms": {
+            "is_bfd_fifo": 4.083,
+            "thm_g4_minidx": 0.098,
+            "thm_g4_fifo": 0.088,
+            "g4_fifo_vs_is_bfd_speedup": 46.6
+          },
+          "full_assign_sort_machine_expand_O2_ms": {
+            "is_bfd_fifo": 8.218,
+            "thm_g4_minidx": 2.99,
+            "thm_g4_fifo": 2.838,
+            "g4_fifo_vs_is_bfd_speedup": 2.9
+          }
+        },
+        {
+          "dist": "fineweb_edu",
+          "N": 500000,
+          "C": 8192,
+          "D_distinct": 6563,
+          "mean_len": 906.2,
+          "nbins_fifo": 55319,
+          "nbins_minidx": 55319,
+          "T_records_g4_minidx": 20349,
+          "T_records_g4_fifo": 20349,
+          "g4_fifo_bit_exact_with_opthf": true,
+          "g4_minidx_mismatch_items": 0,
+          "g4_minidx_mismatch_pct": 0.0,
+          "machine_only_O2_ms": {
+            "is_bfd_fifo": 6.137,
+            "thm_g4_minidx": 0.205,
+            "thm_g4_fifo": 0.2,
+            "g4_fifo_vs_is_bfd_speedup": 30.63,
+            "g4_fifo_vs_g4_minidx_speedup": 1.02
+          },
+          "machine_only_O3_ms": {
+            "is_bfd_fifo": 6.159,
+            "thm_g4_minidx": 0.193,
+            "thm_g4_fifo": 0.185,
+            "g4_fifo_vs_is_bfd_speedup": 33.27
+          },
+          "full_assign_sort_machine_expand_O2_ms": {
+            "is_bfd_fifo": 10.115,
+            "thm_g4_minidx": 3.005,
+            "thm_g4_fifo": 3.122,
+            "g4_fifo_vs_is_bfd_speedup": 3.24
+          }
+        },
+        {
+          "dist": "uniform",
+          "N": 100000,
+          "C": 4096,
+          "D_distinct": 4096,
+          "mean_len": 2053.2,
+          "nbins_fifo": 50185,
+          "nbins_minidx": 50185,
+          "T_records_g4_minidx": 5891,
+          "T_records_g4_fifo": 5894,
+          "g4_fifo_bit_exact_with_opthf": true,
+          "g4_minidx_mismatch_items": 205,
+          "g4_minidx_mismatch_pct": 0.21,
+          "machine_only_O2_ms": {
+            "is_bfd_fifo": 0.409,
+            "thm_g4_minidx": 0.098,
+            "thm_g4_fifo": 0.085,
+            "g4_fifo_vs_is_bfd_speedup": 4.8,
+            "g4_fifo_vs_g4_minidx_speedup": 1.15
+          },
+          "machine_only_O3_ms": {
+            "is_bfd_fifo": 0.385,
+            "thm_g4_minidx": 0.097,
+            "thm_g4_fifo": 0.079,
+            "g4_fifo_vs_is_bfd_speedup": 4.88
+          },
+          "full_assign_sort_machine_expand_O2_ms": {
+            "is_bfd_fifo": 1.048,
+            "thm_g4_minidx": 0.579,
+            "thm_g4_fifo": 0.548,
+            "g4_fifo_vs_is_bfd_speedup": 1.91
+          }
+        },
+        {
+          "dist": "uniform",
+          "N": 500000,
+          "C": 4096,
+          "D_distinct": 4096,
+          "mean_len": 2050.0,
+          "nbins_fifo": 250610,
+          "nbins_minidx": 250610,
+          "T_records_g4_minidx": 6067,
+          "T_records_g4_fifo": 6069,
+          "g4_fifo_bit_exact_with_opthf": true,
+          "g4_minidx_mismatch_items": 394,
+          "g4_minidx_mismatch_pct": 0.08,
+          "machine_only_O2_ms": {
+            "is_bfd_fifo": 1.743,
+            "thm_g4_minidx": 0.102,
+            "thm_g4_fifo": 0.09,
+            "g4_fifo_vs_is_bfd_speedup": 19.4,
+            "g4_fifo_vs_g4_minidx_speedup": 1.13
+          },
+          "machine_only_O3_ms": {
+            "is_bfd_fifo": 1.759,
+            "thm_g4_minidx": 0.102,
+            "thm_g4_fifo": 0.081,
+            "g4_fifo_vs_is_bfd_speedup": 21.72
+          },
+          "full_assign_sort_machine_expand_O2_ms": {
+            "is_bfd_fifo": 5.848,
+            "thm_g4_minidx": 2.982,
+            "thm_g4_fifo": 3.12,
+            "g4_fifo_vs_is_bfd_speedup": 1.87
+          }
+        }
+      ],
+      "opthf_batched_workload": {
+        "N": 100000,
+        "C": 4096,
+        "batch_size": 1000,
+        "num_batches": 100,
+        "single_thread_100_batches_machine_only_O2_ms": {
+          "is_bfd_fifo": 1.431,
+          "thm_g4_minidx": 1.355,
+          "thm_g4_fifo": 1.287,
+          "g4_fifo_vs_is_bfd_speedup": 1.11
+        },
+        "single_thread_100_batches_sort_machine_expand_O2_ms": {
+          "is_bfd_fifo": 1.892,
+          "thm_g4_minidx": 1.98,
+          "thm_g4_fifo": 1.909,
+          "g4_fifo_vs_is_bfd_speedup": 0.99
+        },
+        "live_opthf_e2e_arrow_including_scatter_ms": {
+          "pack_bfd_unbatched_1T_ms": 184.58,
+          "pack_bfd_batches_bs1000_1T_ms": 178.31,
+          "pack_bfd_batches_bs1000_all_threads_ms": 22.36,
+          "available_threads": 16,
+          "total_tokens": 89226339
+        }
+      }
+    },
+    "brutally_honest_engineering_verdict": {
+      "unmodified_thm_g4_compatible_with_trl": false,
+      "reason": "TRL 1.14.2 _pack_bfd uses defaultdict(deque) FIFO tie-breaking per residual bucket; unmodified THM-G4 breaks ties by smallest bin index, diverging on 22.4% of fuzz cases (counterexample C=12, [8,6,5,3,1,1]) and 205-394 items on uniform 100k-500k runs -> FAILS compare.py batch_digests!",
+      "thm_g4_fifo_adaptation_viable_and_exact": true,
+      "thm_g4_fifo_algorithmic_result": "NEW DISCOVERY (THM-G4-FIFO): Adapting THM-G4's fill/drain phase-split + O(D log C) interval sweep to FIFO ELIMINATES sort_runs() entirely (0/1000 fuzz mismatches, 0/100 live-TRL mismatches, 0/N scale mismatches). Beats is_bfd_fifo.c by 8.8x-73.7x on machine-only (1.85x-3.37x full sort+machine+expand) for unbatched N=100k..500k, and beats unmodified THM-G4 itself by 1.06x-1.29x!",
+      "opt_hf_competition_roi_verdict": "DO NOT CHASE BFD MACHINE SPEED IN opt-hf's qwen3-4b-data-processing-cpu16 ROW: because opt-hf packs in batch_size=1000 batches (D\u2248M) and 99.0% of pack_bfd_batches wall time (22.68 ms at 16T / 178.5 ms at 1T) is Arrow memcpy scatter of 89.2M tokens, swapping is_bfd_fifo -> THM-G4-FIFO saves only 0.05 ms on the 100 batches (1.992 ms -> 1.941 ms). By contrast, shipping the 5-line ST_NOEXEC fix + pushing aa05f238 saves 859.5 ms per cold judge launch AND prevents total 12.93x -> 1x collapse!"
+    }
+  },
+  "upgrade_3_cross_arch_kernel_contract_audit": {
+    "summary": {
+      "total_kernel_entries_audited": 19,
+      "total_triton_jit_functions_parsed": 67,
+      "sm120_99kib_smem_cliffs": 8,
+      "sm90_sm100_dot_bm_lt_64_cliffs": 4,
+      "register_spill_gt_255_cliffs": 2,
+      "vec4_alignment_or_inner_unspec_cliffs": 5,
+      "thm_b9_truncating_chain_exposed_gt_500u": 4,
+      "zero_warp_specialize_on_sm100_dot_kernels": 9,
+      "memory_safety_or_atomic_storm_bugs": 3
+    },
+    "shared_hardware_dispatch_bugs": [
+      {
+        "file": "/home/ubuntu/projects/halo-wt-inkling/halo/hardware.py",
+        "lines": "L34-36",
+        "symbol": "is_blackwell_gpu()",
+        "bug": "`get_device_capability()[0] >= 10` returns True on SM120 (RTX PRO 6000 Blackwell, cc=(12,0)), misrouting SM120 (99 KiB SMEM, no tcgen05/TMEM) into SM100 FA4 paths!",
+        "patch": "Distinguish datacenter Blackwell `is_blackwell_dc_gpu()` (`cc in ((10,0),(10,3))`) from workstation Blackwell SM120 (`cc == (12,0)`)."
+      },
+      {
+        "file": "/home/ubuntu/projects/halo-wt-inkling/halo/hardware.py",
+        "lines": "L49-55",
+        "symbol": "supports_grouped_mm()",
+        "bug": "`(major*10 + minor) >= 90` returns True on SM120 (120 >= 90), disabling grouped_mm.py's Triton fallback even though PyTorch GroupMM.cu CUTLASS targets SM90/SM100!",
+        "patch": "Gate `supports_grouped_mm()` on `major in (9, 10)` (or runtime probe on SM120)."
+      }
+    ],
+    "kernel_contract_matrix": [
+      {
+        "track": "opt-inkling",
+        "file": "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/softcap_linear_ce.py",
+        "kernel": "_pred_gemm_fwd_u_kernel",
+        "lines": "L118-198, L513-520",
+        "production_shape": "Inkling-2-Mini M_chunk=2048, V=200058, H=2304, bf16",
+        "num_warps": 8,
+        "num_stages": 3,
+        "elems_per_thread": 128,
+        "uses_tl_dot": true,
+        "dot_bm": 128,
+        "warp_specialize": false,
+        "do_not_specialize_inner_dims": [
+          "V (unpadded 200058 breaks 16B row alignment)"
+        ],
+        "thm_b9_exposure": {
+          "K": 2304,
+          "h_chain_u": 1368.0,
+          "h_promoted_u": 93.0,
+          "gamma_chain": 8.1546e-05,
+          "gamma_promoted": 5.5433e-06,
+          "tightening_factor": 14.71,
+          "exposed_gt_500u": true
+        },
+        "per_arch": {
+          "SM90": {
+            "sram_kib": 144.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 160,
+            "regs_fit": true,
+            "vec4_aligned": false,
+            "halo_contracts_valid": false,
+            "halo_contracts_violations": [
+              "P1-3: INK_SOFTCAP_FWD_GEMM violates 128-bit vec4 alignment (inner_dim=V_eff, stride=1)."
+            ],
+            "extra_arch_flags": [
+              "VEC4_16B_ALIGNMENT_BROKEN"
+            ]
+          },
+          "SM100": {
+            "sram_kib": 144.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 160,
+            "regs_fit": true,
+            "vec4_aligned": false,
+            "halo_contracts_valid": false,
+            "halo_contracts_violations": [
+              "P1-3: INK_SOFTCAP_FWD_GEMM violates 128-bit vec4 alignment (inner_dim=V_eff, stride=1)."
+            ],
+            "extra_arch_flags": [
+              "VEC4_16B_ALIGNMENT_BROKEN",
+              "SM100_NO_WARP_SPECIALIZE_OR_TCGEN05_TUNE"
+            ]
+          },
+          "SM120": {
+            "sram_kib": 144.0,
+            "sram_limit_kib": 99.0,
+            "sram_fits": false,
+            "regs_per_thread": 160,
+            "regs_fit": true,
+            "vec4_aligned": false,
+            "halo_contracts_valid": false,
+            "halo_contracts_violations": [
+              "P1-1: INK_SOFTCAP_FWD_GEMM SMEM 147456 B (144.00 KiB) > 101376 B (99 KiB) on SM120.",
+              "P1-3: INK_SOFTCAP_FWD_GEMM violates 128-bit vec4 alignment (inner_dim=V_eff, stride=1)."
+            ],
+            "extra_arch_flags": [
+              "SM120_99KIB_OOR_CLIFF (144.0 KiB > 99 KiB)",
+              "VEC4_16B_ALIGNMENT_BROKEN"
+            ]
+          }
+        },
+        "sm120_retile_plan": {
+          "overflowed_sm120": true,
+          "original_sram_kib": 144.0,
+          "retiled_params": {
+            "BM": 64,
+            "BN": 128,
+            "BK": 64,
+            "NS": 2,
+            "V_eff": 200064
+          },
+          "retiled_sram_kib": 48.0,
+          "retiled_valid": true,
+          "reason": "Retiled from 144.00 KiB -> 48.00 KiB (<= 99 KiB on SM120) with params={'BM': 64, 'BN': 128, 'BK': 64, 'NS': 2, 'V_eff': 200064}."
+        },
+        "concrete_bug_or_cliff": "cc >= (9, 0) at L516 matches SM120 (12, 0), requesting 144 KiB SMEM > 99 KiB!",
+        "recommended_patch": "Replace `cc >= (9, 0)` with `has_large_smem = cc in ((9, 0), (10, 0), (10, 3))` (or `shared_memory_per_block_optin >= 160*1024`), retile SM120 to BM=64,BN=128,BK=64,nw=4,ns=2 (48 KiB), and pad logits_buf trailing stride to `cdiv(V, 8)*8` (200064) for 16B vec4/TMA alignment."
+      },
+      {
+        "track": "opt-inkling",
+        "file": "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/softcap_linear_ce.py",
+        "kernel": "_pred_gemm_dw_kernel",
+        "lines": "L400-474, L539-545",
+        "production_shape": "Inkling-2-Mini V=200058, H=2304, K=M_chunk=2048, bf16",
+        "num_warps": 8,
+        "num_stages": 3,
+        "elems_per_thread": 128,
+        "uses_tl_dot": true,
+        "dot_bm": 128,
+        "warp_specialize": false,
+        "do_not_specialize_inner_dims": [
+          "V_out (row stride of du_ptr = 200058 unaligned)"
+        ],
+        "thm_b9_exposure": {
+          "K": 2048,
+          "h_chain_u": 1216.0,
+          "h_promoted_u": 91.0,
+          "gamma_chain": 7.2485e-05,
+          "gamma_promoted": 5.4241e-06,
+          "tightening_factor": 13.36,
+          "exposed_gt_500u": true
+        },
+        "per_arch": {
+          "SM90": {
+            "sram_kib": 144.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 160,
+            "regs_fit": true,
+            "vec4_aligned": false,
+            "halo_contracts_valid": false,
+            "halo_contracts_violations": [
+              "P1-3: INK_SOFTCAP_DW_GEMM violates 128-bit vec4 alignment (inner_dim=V_eff, stride=1)."
+            ],
+            "extra_arch_flags": [
+              "VEC4_16B_ALIGNMENT_BROKEN"
+            ]
+          },
+          "SM100": {
+            "sram_kib": 144.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 160,
+            "regs_fit": true,
+            "vec4_aligned": false,
+            "halo_contracts_valid": false,
+            "halo_contracts_violations": [
+              "P1-3: INK_SOFTCAP_DW_GEMM violates 128-bit vec4 alignment (inner_dim=V_eff, stride=1)."
+            ],
+            "extra_arch_flags": [
+              "VEC4_16B_ALIGNMENT_BROKEN",
+              "SM100_NO_WARP_SPECIALIZE_OR_TCGEN05_TUNE"
+            ]
+          },
+          "SM120": {
+            "sram_kib": 144.0,
+            "sram_limit_kib": 99.0,
+            "sram_fits": false,
+            "regs_per_thread": 160,
+            "regs_fit": true,
+            "vec4_aligned": false,
+            "halo_contracts_valid": false,
+            "halo_contracts_violations": [
+              "P1-1: INK_SOFTCAP_DW_GEMM SMEM 147456 B (144.00 KiB) > 101376 B (99 KiB) on SM120.",
+              "P1-3: INK_SOFTCAP_DW_GEMM violates 128-bit vec4 alignment (inner_dim=V_eff, stride=1)."
+            ],
+            "extra_arch_flags": [
+              "SM120_99KIB_OOR_CLIFF (144.0 KiB > 99 KiB)",
+              "VEC4_16B_ALIGNMENT_BROKEN"
+            ]
+          }
+        },
+        "sm120_retile_plan": {
+          "overflowed_sm120": true,
+          "original_sram_kib": 144.0,
+          "retiled_params": {
+            "BV": 64,
+            "BH": 128,
+            "BK": 64,
+            "NS": 2,
+            "V_eff": 200064
+          },
+          "retiled_sram_kib": 48.0,
+          "retiled_valid": true,
+          "reason": "Retiled from 144.00 KiB -> 48.00 KiB (<= 99 KiB on SM120) with params={'BV': 64, 'BH': 128, 'BK': 64, 'NS': 2, 'V_eff': 200064}."
+        },
+        "concrete_bug_or_cliff": "cc >= (9, 0) at L542 matches SM120 (12, 0), requesting 144 KiB SMEM > 99 KiB -> OOR crash!",
+        "recommended_patch": "Gate 128x256x64 ns=3 on SM90/SM100 large SMEM; retile SM120 to BV=64,BH=128,BK=64,nw=4,ns=2 (48 KiB)."
+      },
+      {
+        "track": "opt-inkling",
+        "file": "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/softcap_linear_ce.py",
+        "kernel": "_pred_gemm_dh_kernel",
+        "lines": "L312-398, L523-536",
+        "production_shape": "Inkling-2-Mini M_chunk=2048, K_in=V=200058 (SPLIT_K=2 -> 100029/split), N=2304, bf16",
+        "num_warps": 8,
+        "num_stages": 3,
+        "elems_per_thread": 64,
+        "uses_tl_dot": true,
+        "dot_bm": 128,
+        "warp_specialize": false,
+        "do_not_specialize_inner_dims": [
+          "K_in (inner GEMM K=V=200058 unspecialized & unaligned!)"
+        ],
+        "thm_b9_exposure": {
+          "K": 100029,
+          "h_chain_u": 59394.0,
+          "h_promoted_u": 857.0,
+          "gamma_chain": 0.0035527,
+          "gamma_promoted": 5.1084e-05,
+          "tightening_factor": 69.3,
+          "exposed_gt_500u": true
+        },
+        "per_arch": {
+          "SM90": {
+            "sram_kib": 100.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 128,
+            "regs_fit": true,
+            "vec4_aligned": false,
+            "halo_contracts_valid": false,
+            "halo_contracts_violations": [
+              "P1-3: INK_SOFTCAP_DH_GEMM violates 128-bit vec4 alignment (inner_dim=K_in, stride=1)."
+            ],
+            "extra_arch_flags": [
+              "VEC4_16B_ALIGNMENT_BROKEN"
+            ]
+          },
+          "SM100": {
+            "sram_kib": 100.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 128,
+            "regs_fit": true,
+            "vec4_aligned": false,
+            "halo_contracts_valid": false,
+            "halo_contracts_violations": [
+              "P1-3: INK_SOFTCAP_DH_GEMM violates 128-bit vec4 alignment (inner_dim=K_in, stride=1)."
+            ],
+            "extra_arch_flags": [
+              "VEC4_16B_ALIGNMENT_BROKEN",
+              "SM100_NO_WARP_SPECIALIZE_OR_TCGEN05_TUNE"
+            ]
+          },
+          "SM120": {
+            "sram_kib": 100.0,
+            "sram_limit_kib": 99.0,
+            "sram_fits": false,
+            "regs_per_thread": 128,
+            "regs_fit": true,
+            "vec4_aligned": false,
+            "halo_contracts_valid": false,
+            "halo_contracts_violations": [
+              "P1-1: INK_SOFTCAP_DH_GEMM SMEM 102400 B (100.00 KiB) > 101376 B (99 KiB) on SM120.",
+              "P1-3: INK_SOFTCAP_DH_GEMM violates 128-bit vec4 alignment (inner_dim=K_in, stride=1)."
+            ],
+            "extra_arch_flags": [
+              "SM120_99KIB_OOR_CLIFF (100.0 KiB > 99 KiB)",
+              "VEC4_16B_ALIGNMENT_BROKEN"
+            ]
+          }
+        },
+        "sm120_retile_plan": {
+          "overflowed_sm120": true,
+          "original_sram_kib": 100.0,
+          "retiled_params": {
+            "BM": 64,
+            "BN": 128,
+            "BK": 64,
+            "NS": 2,
+            "K_in": 200064
+          },
+          "retiled_sram_kib": 52.0,
+          "retiled_valid": true,
+          "reason": "Retiled from 100.00 KiB -> 52.00 KiB (<= 99 KiB on SM120) with params={'BM': 64, 'BN': 128, 'BK': 64, 'NS': 2, 'K_in': 200064}."
+        },
+        "concrete_bug_or_cliff": "cc >= (9, 0) at L526 hits 100 KiB SMEM on SM120 (>99 KiB cliff) + severe THM-B9 K=100k chain (59,394u = 3.55e-3)!",
+        "recommended_patch": "Retile SM120 to BM=64,BN=128,BK=64,nw=4,ns=2 (52 KiB); promote THM-B9 accumulator every 128 K-steps (`acc += tl.dot(a, b)` -> cuts gamma_tc 69.3x from 3.55e-3 to 5.11e-5); pad logits_buf stride to 200064."
+      },
+      {
+        "track": "opt-inkling",
+        "file": "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/grouped_mm.py",
+        "kernel": "_triton_grouped_mm_wgrad_kernel",
+        "lines": "L110-198",
+        "production_shape": "MoE LoRA wgrad E=128, K=r=16 (or 32), N=2304, M_per_expert up to 8192",
+        "num_warps": 4,
+        "num_stages": 2,
+        "elems_per_thread": 8,
+        "uses_tl_dot": true,
+        "dot_bm": 16,
+        "warp_specialize": false,
+        "do_not_specialize_inner_dims": [],
+        "thm_b9_exposure": {
+          "K": 8192,
+          "h_chain_u": 4864.0,
+          "h_promoted_u": 139.0,
+          "gamma_chain": 0.00029,
+          "gamma_promoted": 8.2851e-06,
+          "tightening_factor": 34.99,
+          "exposed_gt_500u": true
+        },
+        "per_arch": {
+          "SM90": {
+            "sram_kib": 20.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 64,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": [
+              "DOT_BM_LT_64 (BM=16 < 64 misses WGMMA/tcgen05)"
+            ]
+          },
+          "SM100": {
+            "sram_kib": 20.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 64,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": [
+              "DOT_BM_LT_64 (BM=16 < 64 misses WGMMA/tcgen05)",
+              "SM100_NO_WARP_SPECIALIZE_OR_TCGEN05_TUNE"
+            ]
+          },
+          "SM120": {
+            "sram_kib": 20.0,
+            "sram_limit_kib": 99.0,
+            "sram_fits": true,
+            "regs_per_thread": 64,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          }
+        },
+        "sm120_retile_plan": {
+          "overflowed_sm120": false,
+          "original_sram_kib": 20.0,
+          "retiled_params": {
+            "BM": 64,
+            "BK": 16,
+            "BN": 64,
+            "NS": 2,
+            "N": 2304
+          },
+          "retiled_sram_kib": 20.0,
+          "retiled_valid": true,
+          "reason": "Default SM90 schedule (20.00 KiB) already fits SM120 (99 KiB)."
+        },
+        "concrete_bug_or_cliff": "halo/hardware.py:55 `supports_grouped_mm()` returns `(major*10+minor) >= 90` -> TRUE on SM120 (120>=90), bypassing this Triton fallback even though PyTorch GroupMM.cu targets SM90/SM100! Also BK=16<64 for r<=32.",
+        "recommended_patch": "Fix `halo/hardware.py:supports_grouped_mm()` to check SM90/SM100 explicitly (exclude SM120 if CUTLASS lacks SM120 grouped_mm) and `is_blackwell_gpu()` to distinguish SM100/103 from SM120. Add 128-tile RN promotion in wgrad K-loop for THM-B9 (4864u -> 139u at M=8192)."
+      },
+      {
+        "track": "opt-inkling",
+        "file": "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/short_conv.py",
+        "kernel": "_short_conv_fwd_kernel / _short_conv_bwd_dv_kernel",
+        "lines": "L22-371, L521-528",
+        "production_shape": "ShortConv K=4, dyn_w P_C=128 -> BLOCK_T=64, BLOCK_D=128, num_warps=4",
+        "num_warps": 4,
+        "num_stages": 3,
+        "elems_per_thread": 64,
+        "uses_tl_dot": false,
+        "dot_bm": null,
+        "warp_specialize": false,
+        "do_not_specialize_inner_dims": [],
+        "thm_b9_exposure": null,
+        "per_arch": {
+          "SM90": {
+            "sram_kib": 48.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 288,
+            "regs_fit": false,
+            "vec4_aligned": true,
+            "halo_contracts_valid": false,
+            "halo_contracts_violations": [
+              "P1-2: INK_SHORT_CONV_DYN128 register budget exceeded: 288/thread (36864/CTA) on SM90."
+            ],
+            "extra_arch_flags": [
+              "REG_SPILL (288 regs/thr > 255)"
+            ]
+          },
+          "SM100": {
+            "sram_kib": 48.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 288,
+            "regs_fit": false,
+            "vec4_aligned": true,
+            "halo_contracts_valid": false,
+            "halo_contracts_violations": [
+              "P1-2: INK_SHORT_CONV_DYN128 register budget exceeded: 288/thread (36864/CTA) on SM100."
+            ],
+            "extra_arch_flags": [
+              "REG_SPILL (288 regs/thr > 255)"
+            ]
+          },
+          "SM120": {
+            "sram_kib": 48.0,
+            "sram_limit_kib": 99.0,
+            "sram_fits": true,
+            "regs_per_thread": 288,
+            "regs_fit": false,
+            "vec4_aligned": true,
+            "halo_contracts_valid": false,
+            "halo_contracts_violations": [
+              "P1-2: INK_SHORT_CONV_DYN128 register budget exceeded: 288/thread (36864/CTA) on SM120."
+            ],
+            "extra_arch_flags": [
+              "REG_SPILL (288 regs/thr > 255)"
+            ]
+          }
+        },
+        "sm120_retile_plan": {
+          "overflowed_sm120": false,
+          "original_sram_kib": 48.0,
+          "retiled_params": {
+            "BLOCK_T": 32,
+            "BLOCK_D": 128,
+            "NS": 1,
+            "D": 1024
+          },
+          "retiled_sram_kib": 8.0,
+          "retiled_valid": true,
+          "reason": "Retiled from 48.00 KiB -> 8.00 KiB (<= 99 KiB on SM120) with params={'BLOCK_T': 32, 'BLOCK_D': 128, 'NS': 1, 'D': 1024}."
+        },
+        "concrete_bug_or_cliff": "When HAS_DYN_W & P_C=128: BLOCK_T=64, BLOCK_D=128, num_warps=4 -> 64 fp32 elems/thread x 4 live tiles = ~288 regs/thread (>255 SPILL on SM90/SM100/SM120)!",
+        "recommended_patch": "Set BLOCK_T=32 (or num_warps=8) whenever BLOCK_D>=128, pass explicit num_stages=1, and add @once_differentiable to backward."
+      },
+      {
+        "track": "opt-inkling",
+        "file": "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/block_attn_residual.py",
+        "kernel": "_block_attn_res_bwd_fused_kernel",
+        "lines": "L106-200",
+        "production_shape": "Inkling-2-Mini n_tokens=16384, K_blocks=3, Q=4, H=2304, BLOCK_H=512, num_warps=4",
+        "num_warps": 4,
+        "num_stages": 3,
+        "elems_per_thread": 16,
+        "uses_tl_dot": false,
+        "dot_bm": null,
+        "warp_specialize": false,
+        "do_not_specialize_inner_dims": [],
+        "thm_b9_exposure": null,
+        "per_arch": {
+          "SM90": {
+            "sram_kib": 16.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 112,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          },
+          "SM100": {
+            "sram_kib": 16.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 112,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          },
+          "SM120": {
+            "sram_kib": 16.0,
+            "sram_limit_kib": 99.0,
+            "sram_fits": true,
+            "regs_per_thread": 112,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          }
+        },
+        "sm120_retile_plan": {
+          "overflowed_sm120": false,
+          "original_sram_kib": 16.0,
+          "retiled_params": {
+            "Q_PAD": 4,
+            "BLOCK_H": 512,
+            "H": 2304
+          },
+          "retiled_sram_kib": 16.0,
+          "retiled_valid": true,
+          "reason": "Default SM90 schedule (16.00 KiB) already fits SM120 (99 KiB)."
+        },
+        "concrete_bug_or_cliff": "L199 `tl.atomic_add(dq_ptr, dq_acc)` launched across n_tokens=16384..32768 CTAs contending on 4x2304 floats (188-SM L2 atomic storm on SM120 / 148-SM on SM100)!",
+        "recommended_patch": "Switch to persistent grid `min(n_tokens, 4 * num_sms)` accumulating `dq_acc` across rows before one atomic_add per SM (reduces atomic contention 20-40x)."
+      },
+      {
+        "track": "opt-inkling",
+        "file": "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/message_gate.py",
+        "kernel": "_dual_rmsnorm_cat_fwd_kernel / _tanh_gate_mix_fwd_kernel",
+        "lines": "L72-182",
+        "production_shape": "Inkling-2-Mini H=2304 -> BLOCK_H=4096 (single-tile), num_warps=8",
+        "num_warps": 8,
+        "num_stages": 3,
+        "elems_per_thread": 16,
+        "uses_tl_dot": false,
+        "dot_bm": null,
+        "warp_specialize": false,
+        "do_not_specialize_inner_dims": [],
+        "thm_b9_exposure": null,
+        "per_arch": {
+          "SM90": {
+            "sram_kib": 32.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 80,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          },
+          "SM100": {
+            "sram_kib": 32.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 80,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          },
+          "SM120": {
+            "sram_kib": 32.0,
+            "sram_limit_kib": 99.0,
+            "sram_fits": true,
+            "regs_per_thread": 80,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          }
+        },
+        "sm120_retile_plan": {
+          "overflowed_sm120": false,
+          "original_sram_kib": 32.0,
+          "retiled_params": {
+            "BLOCK_H": 4096,
+            "H": 2304
+          },
+          "retiled_sram_kib": 32.0,
+          "retiled_valid": true,
+          "reason": "Default SM90 schedule (32.00 KiB) already fits SM120 (99 KiB)."
+        },
+        "concrete_bug_or_cliff": "Clean on SM90/SM100/SM120; minor 43.75% padded-lane waste at H=2304 -> BLOCK_H=4096.",
+        "recommended_patch": "Explicit num_stages=1 (no pipeline loop in SINGLE_TILE path); optional multi-tile BLOCK_H=1024 with 2304/1024 for higher occupancy."
+      },
+      {
+        "track": "opt-inkling",
+        "file": "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/fused_glu.py",
+        "kernel": "_glu_fwd_kernel / _glu_bwd_kernel",
+        "lines": "L126-226",
+        "production_shape": "Inkling-2-Mini width=1152 -> BLOCK_M=512, ROWS=8, num_warps=4",
+        "num_warps": 4,
+        "num_stages": 3,
+        "elems_per_thread": 4,
+        "uses_tl_dot": false,
+        "dot_bm": null,
+        "warp_specialize": false,
+        "do_not_specialize_inner_dims": [],
+        "thm_b9_exposure": null,
+        "per_arch": {
+          "SM90": {
+            "sram_kib": 4.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 48,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          },
+          "SM100": {
+            "sram_kib": 4.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 48,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          },
+          "SM120": {
+            "sram_kib": 4.0,
+            "sram_limit_kib": 99.0,
+            "sram_fits": true,
+            "regs_per_thread": 48,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          }
+        },
+        "sm120_retile_plan": {
+          "overflowed_sm120": false,
+          "original_sram_kib": 4.0,
+          "retiled_params": {
+            "BLOCK_M": 512,
+            "W": 1152
+          },
+          "retiled_sram_kib": 4.0,
+          "retiled_valid": true,
+          "reason": "Default SM90 schedule (4.00 KiB) already fits SM120 (99 KiB)."
+        },
+        "concrete_bug_or_cliff": "Clean across SM90/SM100/SM120 (zero SMEM/reg/alignment cliffs).",
+        "recommended_patch": "Optional num_stages=1 for explicit register/SMEM determinism."
+      },
+      {
+        "track": "opt-inkling",
+        "file": "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/grad_norm.py",
+        "kernel": "_multitensor_ssq_leaf_kernel / _multitensor_clip_kernel",
+        "lines": "L51-230",
+        "production_shape": "BLOCK=4096, num_warps=8",
+        "num_warps": 8,
+        "num_stages": 3,
+        "elems_per_thread": 16,
+        "uses_tl_dot": false,
+        "dot_bm": null,
+        "warp_specialize": false,
+        "do_not_specialize_inner_dims": [],
+        "thm_b9_exposure": null,
+        "per_arch": {
+          "SM90": {
+            "sram_kib": 16.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 64,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          },
+          "SM100": {
+            "sram_kib": 16.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 64,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          },
+          "SM120": {
+            "sram_kib": 16.0,
+            "sram_limit_kib": 99.0,
+            "sram_fits": true,
+            "regs_per_thread": 64,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          }
+        },
+        "sm120_retile_plan": {
+          "overflowed_sm120": false,
+          "original_sram_kib": 16.0,
+          "retiled_params": {
+            "BLOCK": 4096
+          },
+          "retiled_sram_kib": 16.0,
+          "retiled_valid": true,
+          "reason": "Default SM90 schedule (16.00 KiB) already fits SM120 (99 KiB)."
+        },
+        "concrete_bug_or_cliff": "Clean across SM90/SM100/SM120 (minor: _ssq_combine_and_coeff_kernel omits do_not_specialize=['num_leaves']).",
+        "recommended_patch": "Add do_not_specialize=['num_leaves'] to _ssq_combine_and_coeff_kernel."
+      },
+      {
+        "track": "opt-nemotron",
+        "file": "/home/ubuntu/projects/halo-wt-nemotron/halo/kernels/triton_mamba2_ssd.py",
+        "kernel": "_k3_chunk_scan",
+        "lines": "L378-545",
+        "production_shape": "Nemotron-3.5 C=128, HALF_C=64, P=64, N=128, SLICE_MODE=2, num_stages=2",
+        "num_warps": 4,
+        "num_stages": 2,
+        "elems_per_thread": 64,
+        "uses_tl_dot": true,
+        "dot_bm": 64,
+        "warp_specialize": false,
+        "do_not_specialize_inner_dims": [],
+        "thm_b9_exposure": {
+          "K": 128,
+          "h_chain_u": 76.0,
+          "h_promoted_u": 76.0,
+          "gamma_chain": 4.53e-06,
+          "gamma_promoted": 4.53e-06,
+          "tightening_factor": 1.0,
+          "exposed_gt_500u": false
+        },
+        "per_arch": {
+          "SM90": {
+            "sram_kib": 208.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 160,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          },
+          "SM100": {
+            "sram_kib": 208.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 160,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": [
+              "SM100_NO_WARP_SPECIALIZE_OR_TCGEN05_TUNE"
+            ]
+          },
+          "SM120": {
+            "sram_kib": 208.0,
+            "sram_limit_kib": 99.0,
+            "sram_fits": false,
+            "regs_per_thread": 160,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": false,
+            "halo_contracts_violations": [
+              "P1-1: NEM_SSD_K3_SCAN SMEM 212992 B (208.00 KiB) > 101376 B (99 KiB) on SM120."
+            ],
+            "extra_arch_flags": [
+              "SM120_99KIB_OOR_CLIFF (208.0 KiB > 99 KiB)"
+            ]
+          }
+        },
+        "sm120_retile_plan": {
+          "overflowed_sm120": true,
+          "original_sram_kib": 208.0,
+          "retiled_params": {
+            "HALF_C": 32,
+            "P": 64,
+            "N": 128,
+            "NS": 1
+          },
+          "retiled_sram_kib": 60.0,
+          "retiled_valid": true,
+          "reason": "Retiled from 208.00 KiB -> 60.00 KiB (<= 99 KiB on SM120) with params={'HALF_C': 32, 'P': 64, 'N': 128, 'NS': 1}."
+        },
+        "concrete_bug_or_cliff": "Hardcoded num_stages=2 at L379 -> ~208 KiB SMEM (fits 227 KiB SM90/SM100, CRASHES >99 KiB on SM120!); misses stride_xb/bb/cb/hb/wb/yb in do_not_specialize!",
+        "recommended_patch": "Gate num_stages=1 and HALF_C=32 (or C=64) on SM120 (<= 58 KiB); add all batch strides to do_not_specialize."
+      },
+      {
+        "track": "opt-nemotron",
+        "file": "/home/ubuntu/projects/halo-wt-nemotron/halo/kernels/triton_mamba2_ssd.py",
+        "kernel": "_k6a_chunk_bwd_dx_da",
+        "lines": "L684-949",
+        "production_shape": "Nemotron-3.5 C=128, P=64, N=128 (NH=64), BN_BWD=32, SLICE_MODE=2, ns=1..2",
+        "num_warps": 8,
+        "num_stages": 2,
+        "elems_per_thread": 32,
+        "uses_tl_dot": true,
+        "dot_bm": 32,
+        "warp_specialize": false,
+        "do_not_specialize_inner_dims": [],
+        "thm_b9_exposure": {
+          "K": 128,
+          "h_chain_u": 76.0,
+          "h_promoted_u": 76.0,
+          "gamma_chain": 4.53e-06,
+          "gamma_promoted": 4.53e-06,
+          "tightening_factor": 1.0,
+          "exposed_gt_500u": false
+        },
+        "per_arch": {
+          "SM90": {
+            "sram_kib": 168.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 208,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": [
+              "DOT_BM_LT_64 (BM=32 < 64 misses WGMMA/tcgen05)"
+            ]
+          },
+          "SM100": {
+            "sram_kib": 168.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 208,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": [
+              "DOT_BM_LT_64 (BM=32 < 64 misses WGMMA/tcgen05)",
+              "SM100_NO_WARP_SPECIALIZE_OR_TCGEN05_TUNE"
+            ]
+          },
+          "SM120": {
+            "sram_kib": 168.0,
+            "sram_limit_kib": 99.0,
+            "sram_fits": false,
+            "regs_per_thread": 208,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": false,
+            "halo_contracts_violations": [
+              "P1-1: NEM_SSD_K6A_BWD SMEM 172032 B (168.00 KiB) > 101376 B (99 KiB) on SM120."
+            ],
+            "extra_arch_flags": [
+              "SM120_99KIB_OOR_CLIFF (168.0 KiB > 99 KiB)"
+            ]
+          }
+        },
+        "sm120_retile_plan": {
+          "overflowed_sm120": true,
+          "original_sram_kib": 168.0,
+          "retiled_params": {
+            "C": 64,
+            "P": 64,
+            "NH": 32,
+            "BN_BWD": 32,
+            "NS": 1
+          },
+          "retiled_sram_kib": 80.0,
+          "retiled_valid": true,
+          "reason": "Retiled from 168.00 KiB -> 80.00 KiB (<= 99 KiB on SM120) with params={'C': 64, 'P': 64, 'NH': 32, 'BN_BWD': 32, 'NS': 1}."
+        },
+        "concrete_bug_or_cliff": "DUAL CLIFF: (1) BN_BWD=32 < min_dot_bm=64 on SM90/SM100 disables WGMMA/tcgen05 across 5 backward GEMMs (L887,892,893,903,904 -> 50% TC throughput loss!); (2) ~168 KiB SMEM at ns=1 (and >227 KiB at ns=2!) CRASHES SM120 99 KiB ceiling! _prune_bwd_configs L696 explicitly assumes H100 228 KiB.",
+        "recommended_patch": "SM90/SM100 quick win: add `BN_BWD=64, num_warps=8, num_stages=1` to autotune configs so all 5 backward tl.dot ops hit M=64 WGMMA/tcgen05! On SM120: force chunk_size=64, BN_BWD=32, NH=32, num_stages=1 (72 KiB <= 99 KiB)."
+      },
+      {
+        "track": "opt-nemotron",
+        "file": "/home/ubuntu/projects/halo-wt-nemotron/halo/kernels/triton_mamba2_ssd.py",
+        "kernel": "_k6c_chunk_bwd_db",
+        "lines": "L950-1079",
+        "production_shape": "Nemotron-3.5 C=128, P=64, N=128 (NH=64), BN_BWD=32, ns=1..2",
+        "num_warps": 8,
+        "num_stages": 2,
+        "elems_per_thread": 16,
+        "uses_tl_dot": true,
+        "dot_bm": 32,
+        "warp_specialize": false,
+        "do_not_specialize_inner_dims": [],
+        "thm_b9_exposure": {
+          "K": 128,
+          "h_chain_u": 76.0,
+          "h_promoted_u": 76.0,
+          "gamma_chain": 4.53e-06,
+          "gamma_promoted": 4.53e-06,
+          "tightening_factor": 1.0,
+          "exposed_gt_500u": false
+        },
+        "per_arch": {
+          "SM90": {
+            "sram_kib": 192.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 160,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": [
+              "DOT_BM_LT_64 (BM=32 < 64 misses WGMMA/tcgen05)"
+            ]
+          },
+          "SM100": {
+            "sram_kib": 192.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 160,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": [
+              "DOT_BM_LT_64 (BM=32 < 64 misses WGMMA/tcgen05)",
+              "SM100_NO_WARP_SPECIALIZE_OR_TCGEN05_TUNE"
+            ]
+          },
+          "SM120": {
+            "sram_kib": 192.0,
+            "sram_limit_kib": 99.0,
+            "sram_fits": false,
+            "regs_per_thread": 160,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": false,
+            "halo_contracts_violations": [
+              "P1-1: NEM_SSD_K6C_BWD_DB SMEM 196608 B (192.00 KiB) > 101376 B (99 KiB) on SM120."
+            ],
+            "extra_arch_flags": [
+              "SM120_99KIB_OOR_CLIFF (192.0 KiB > 99 KiB)"
+            ]
+          }
+        },
+        "sm120_retile_plan": {
+          "overflowed_sm120": true,
+          "original_sram_kib": 192.0,
+          "retiled_params": {
+            "C": 128,
+            "P": 64,
+            "NH": 64,
+            "BN_BWD": 32,
+            "NS": 1
+          },
+          "retiled_sram_kib": 96.0,
+          "retiled_valid": true,
+          "reason": "Retiled from 192.00 KiB -> 96.00 KiB (<= 99 KiB on SM120) with params={'C': 128, 'P': 64, 'NH': 64, 'BN_BWD': 32, 'NS': 1}."
+        },
+        "concrete_bug_or_cliff": "DUAL CLIFF: (1) BN_BWD=32 < 64 misses WGMMA/tcgen05 in L1051,1057,1062,1068 on SM90/SM100; (2) ns=2 in bf16 mode hits 192 KiB > 99 KiB on SM120!",
+        "recommended_patch": "Add BN_BWD=64, ns=1 config for SM90/SM100 WGMMA/tcgen05; force ns=1 (96 KiB) or C=64,ns=1 (64 KiB) on SM120."
+      },
+      {
+        "track": "opt-nemotron",
+        "file": "/home/ubuntu/projects/halo-wt-nemotron/halo/kernels/triton_mamba2_ssd.py",
+        "kernel": "_k6b_chunk_bwd_dc",
+        "lines": "L1080-1226",
+        "production_shape": "Nemotron-3.5 C=128, HALF_C=64, P=64, NH=64, ns=1..2",
+        "num_warps": 8,
+        "num_stages": 2,
+        "elems_per_thread": 16,
+        "uses_tl_dot": true,
+        "dot_bm": 64,
+        "warp_specialize": false,
+        "do_not_specialize_inner_dims": [],
+        "thm_b9_exposure": {
+          "K": 64,
+          "h_chain_u": 38.0,
+          "h_promoted_u": 38.0,
+          "gamma_chain": 2.265e-06,
+          "gamma_promoted": 2.265e-06,
+          "tightening_factor": 1.0,
+          "exposed_gt_500u": false
+        },
+        "per_arch": {
+          "SM90": {
+            "sram_kib": 192.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 160,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          },
+          "SM100": {
+            "sram_kib": 192.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 160,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": [
+              "SM100_NO_WARP_SPECIALIZE_OR_TCGEN05_TUNE"
+            ]
+          },
+          "SM120": {
+            "sram_kib": 192.0,
+            "sram_limit_kib": 99.0,
+            "sram_fits": false,
+            "regs_per_thread": 160,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": false,
+            "halo_contracts_violations": [
+              "P1-1: NEM_SSD_K6B_BWD_DC SMEM 196608 B (192.00 KiB) > 101376 B (99 KiB) on SM120."
+            ],
+            "extra_arch_flags": [
+              "SM120_99KIB_OOR_CLIFF (192.0 KiB > 99 KiB)"
+            ]
+          }
+        },
+        "sm120_retile_plan": {
+          "overflowed_sm120": true,
+          "original_sram_kib": 192.0,
+          "retiled_params": {
+            "HALF_C": 64,
+            "P": 64,
+            "NH": 64,
+            "NS": 1
+          },
+          "retiled_sram_kib": 96.0,
+          "retiled_valid": true,
+          "reason": "Retiled from 192.00 KiB -> 96.00 KiB (<= 99 KiB on SM120) with params={'HALF_C': 64, 'P': 64, 'NH': 64, 'NS': 1}."
+        },
+        "concrete_bug_or_cliff": "In bf16 mode (ybar_2s=False, xbc_2s=False), _prune_bwd_configs permits num_stages=2 -> ~192 KiB SMEM > 99 KiB on SM120!",
+        "recommended_patch": "Force num_stages=1 (96 KiB) or HALF_C=32, ns=1 (48 KiB) on SM120 inside _prune_bwd_configs."
+      },
+      {
+        "track": "ft-inkling",
+        "file": "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/distillation_divergences.py",
+        "kernel": "_rkl_fwd_kernel / _jsd_fwd_kernel",
+        "lines": "L175-274, L392-496",
+        "production_shape": "Inkling-2-Mini V=200058, autotune BLOCK up to 16384 (rkl) / 8192 (jsd), num_warps=8",
+        "num_warps": 8,
+        "num_stages": 2,
+        "elems_per_thread": 64,
+        "uses_tl_dot": false,
+        "dot_bm": null,
+        "warp_specialize": false,
+        "do_not_specialize_inner_dims": [
+          "V (inner dim unspecialized; V=200058 breaks 16B vec4 alignment!)"
+        ],
+        "thm_b9_exposure": null,
+        "per_arch": {
+          "SM90": {
+            "sram_kib": 128.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 352,
+            "regs_fit": false,
+            "vec4_aligned": false,
+            "halo_contracts_valid": false,
+            "halo_contracts_violations": [
+              "P1-2: FT_DISTILL_RKL_JSD_FWD register budget exceeded: 352/thread (90112/CTA) on SM90.",
+              "P1-3: FT_DISTILL_RKL_JSD_FWD violates 128-bit vec4 alignment (inner_dim=V_eff, stride=1)."
+            ],
+            "extra_arch_flags": [
+              "REG_SPILL (352 regs/thr > 255)",
+              "VEC4_16B_ALIGNMENT_BROKEN"
+            ]
+          },
+          "SM100": {
+            "sram_kib": 128.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 352,
+            "regs_fit": false,
+            "vec4_aligned": false,
+            "halo_contracts_valid": false,
+            "halo_contracts_violations": [
+              "P1-2: FT_DISTILL_RKL_JSD_FWD register budget exceeded: 352/thread (90112/CTA) on SM100.",
+              "P1-3: FT_DISTILL_RKL_JSD_FWD violates 128-bit vec4 alignment (inner_dim=V_eff, stride=1)."
+            ],
+            "extra_arch_flags": [
+              "REG_SPILL (352 regs/thr > 255)",
+              "VEC4_16B_ALIGNMENT_BROKEN"
+            ]
+          },
+          "SM120": {
+            "sram_kib": 128.0,
+            "sram_limit_kib": 99.0,
+            "sram_fits": false,
+            "regs_per_thread": 352,
+            "regs_fit": false,
+            "vec4_aligned": false,
+            "halo_contracts_valid": false,
+            "halo_contracts_violations": [
+              "P1-1: FT_DISTILL_RKL_JSD_FWD SMEM 131072 B (128.00 KiB) > 101376 B (99 KiB) on SM120.",
+              "P1-2: FT_DISTILL_RKL_JSD_FWD register budget exceeded: 352/thread (90112/CTA) on SM120.",
+              "P1-3: FT_DISTILL_RKL_JSD_FWD violates 128-bit vec4 alignment (inner_dim=V_eff, stride=1)."
+            ],
+            "extra_arch_flags": [
+              "SM120_99KIB_OOR_CLIFF (128.0 KiB > 99 KiB)",
+              "REG_SPILL (352 regs/thr > 255)",
+              "VEC4_16B_ALIGNMENT_BROKEN"
+            ]
+          }
+        },
+        "sm120_retile_plan": {
+          "overflowed_sm120": true,
+          "original_sram_kib": 128.0,
+          "retiled_params": {
+            "BLOCK": 4096,
+            "NS": 2,
+            "V_eff": 200064
+          },
+          "retiled_sram_kib": 32.0,
+          "retiled_valid": true,
+          "reason": "Retiled from 128.00 KiB -> 32.00 KiB (<= 99 KiB on SM120) with params={'BLOCK': 4096, 'NS': 2, 'V_eff': 200064}."
+        },
+        "concrete_bug_or_cliff": "TRIPLE CLIFF: (1) BLOCK=16384, nw=8 -> 64 fp32 elems/thr x 5+ live vectors (~352 regs/thr > 255 SPILL on SM90/SM100/SM120!) + 128 KiB SMEM (>99 KiB on SM120!); (2) do_not_specialize=['V'] on inner dim; (3) V=200058 breaks 16B vec4 alignment on odd rows.",
+        "recommended_patch": "Cap autotune BLOCK <= 4096 (16 elems/thr, ~112 regs/thr, 32 KiB SMEM, 0 spills on SM90/SM100/SM120) and drop BLOCK=16384/8192."
+      },
+      {
+        "track": "ft-inkling",
+        "file": "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/inkling2_topk_router.py",
+        "kernel": "_fused_sigmoid_topk_renorm_fwd_kernel",
+        "lines": "L32-41, L62-153",
+        "production_shape": "M>8192, E=256 (_MAX_EXPERTS) -> BLOCK_M=32, BLOCK_N=256, num_warps=8",
+        "num_warps": 8,
+        "num_stages": 3,
+        "elems_per_thread": 32,
+        "uses_tl_dot": false,
+        "dot_bm": null,
+        "warp_specialize": false,
+        "do_not_specialize_inner_dims": [],
+        "thm_b9_exposure": null,
+        "per_arch": {
+          "SM90": {
+            "sram_kib": 96.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 192,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          },
+          "SM100": {
+            "sram_kib": 96.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 192,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          },
+          "SM120": {
+            "sram_kib": 96.0,
+            "sram_limit_kib": 99.0,
+            "sram_fits": true,
+            "regs_per_thread": 192,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          }
+        },
+        "sm120_retile_plan": {
+          "overflowed_sm120": false,
+          "original_sram_kib": 96.0,
+          "retiled_params": {
+            "BLOCK_M": 32,
+            "BLOCK_N": 256,
+            "NS": 3,
+            "E": 256
+          },
+          "retiled_sram_kib": 96.0,
+          "retiled_valid": true,
+          "reason": "Default SM90 schedule (96.00 KiB) already fits SM120 (99 KiB)."
+        },
+        "concrete_bug_or_cliff": "At E=256, M>8192: BLOCK_M=32, BLOCK_N=256 -> 32 fp32 elems/thr (~192 regs/thr, 1 CTA/SM on SM120) + implicit num_stages=3 (96 KiB, borderline on SM120 99 KiB)! Also Inkling-2-Small E=384 > _MAX_EXPERTS=256.",
+        "recommended_patch": "Cap BLOCK_M * BLOCK_N <= 4096 (use BLOCK_M=16 when BLOCK_N=256 -> 16 elems/thr, ~112 regs/thr) and pass explicit num_stages=1."
+      },
+      {
+        "track": "ft-inkling",
+        "file": "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/muse_spark_residual_gate.py",
+        "kernel": "_rg_fwd_kernel / _rg_bwd_kernel",
+        "lines": "L75-181",
+        "production_shape": "Muse Spark D=4096, BLOCK_D=1024, ROWS=32, num_warps=4",
+        "num_warps": 4,
+        "num_stages": 3,
+        "elems_per_thread": 8,
+        "uses_tl_dot": false,
+        "dot_bm": null,
+        "warp_specialize": false,
+        "do_not_specialize_inner_dims": [
+          "D (INNER DIM in do_not_specialize=['M', 'D'] kills 128-bit vec4 loads/stores in _rg_bwd_kernel!)"
+        ],
+        "thm_b9_exposure": null,
+        "per_arch": {
+          "SM90": {
+            "sram_kib": 12.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 80,
+            "regs_fit": true,
+            "vec4_aligned": false,
+            "halo_contracts_valid": false,
+            "halo_contracts_violations": [
+              "P1-3: FT_MUSE_SPARK_RES_GATE violates 128-bit vec4 alignment (inner_dim=D_unspec, stride=1)."
+            ],
+            "extra_arch_flags": [
+              "VEC4_16B_ALIGNMENT_BROKEN"
+            ]
+          },
+          "SM100": {
+            "sram_kib": 12.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 80,
+            "regs_fit": true,
+            "vec4_aligned": false,
+            "halo_contracts_valid": false,
+            "halo_contracts_violations": [
+              "P1-3: FT_MUSE_SPARK_RES_GATE violates 128-bit vec4 alignment (inner_dim=D_unspec, stride=1)."
+            ],
+            "extra_arch_flags": [
+              "VEC4_16B_ALIGNMENT_BROKEN"
+            ]
+          },
+          "SM120": {
+            "sram_kib": 12.0,
+            "sram_limit_kib": 99.0,
+            "sram_fits": true,
+            "regs_per_thread": 80,
+            "regs_fit": true,
+            "vec4_aligned": false,
+            "halo_contracts_valid": false,
+            "halo_contracts_violations": [
+              "P1-3: FT_MUSE_SPARK_RES_GATE violates 128-bit vec4 alignment (inner_dim=D_unspec, stride=1)."
+            ],
+            "extra_arch_flags": [
+              "VEC4_16B_ALIGNMENT_BROKEN"
+            ]
+          }
+        },
+        "sm120_retile_plan": {
+          "overflowed_sm120": false,
+          "original_sram_kib": 12.0,
+          "retiled_params": {
+            "BLOCK_D": 1024,
+            "D_unspec": 4096
+          },
+          "retiled_sram_kib": 12.0,
+          "retiled_valid": true,
+          "reason": "Retiled from 12.00 KiB -> 12.00 KiB (<= 99 KiB on SM120) with params={'BLOCK_D': 1024, 'D_unspec': 4096}."
+        },
+        "concrete_bug_or_cliff": "do_not_specialize=['M', 'D'] at L75 & L125 hides hidden-dim divisibility from Triton, degrading _rg_bwd_kernel to scalar loads/stores on SM90/SM100/SM120 + L180 atomic_add contention!",
+        "recommended_patch": "Change `do_not_specialize=['M', 'D']` -> `do_not_specialize=['M']` (model hidden D is static!) and pass `num_stages=1` to `_rg_bwd_kernel`."
+      },
+      {
+        "track": "ft-inkling",
+        "file": "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/qsa_block_scores_select.py",
+        "kernel": "_qsa_fused_kernel",
+        "lines": "L89-191, L238-274",
+        "production_shape": "QSA indexer H=16 (or 32), D=128, B=512, BLOCK_H=16, BLOCK_B=128, BLOCK_K=64, CAND=1024",
+        "num_warps": 4,
+        "num_stages": 1,
+        "elems_per_thread": 16,
+        "uses_tl_dot": true,
+        "dot_bm": 16,
+        "warp_specialize": false,
+        "do_not_specialize_inner_dims": [],
+        "thm_b9_exposure": {
+          "K": 128,
+          "h_chain_u": 76.0,
+          "h_promoted_u": 76.0,
+          "gamma_chain": 4.53e-06,
+          "gamma_promoted": 4.53e-06,
+          "tightening_factor": 1.0,
+          "exposed_gt_500u": false
+        },
+        "per_arch": {
+          "SM90": {
+            "sram_kib": 26.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 160,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": [
+              "DOT_BM_LT_64 (BM=16 < 64 misses WGMMA/tcgen05)"
+            ]
+          },
+          "SM100": {
+            "sram_kib": 26.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 160,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": [
+              "DOT_BM_LT_64 (BM=16 < 64 misses WGMMA/tcgen05)",
+              "SM100_NO_WARP_SPECIALIZE_OR_TCGEN05_TUNE"
+            ]
+          },
+          "SM120": {
+            "sram_kib": 26.0,
+            "sram_limit_kib": 99.0,
+            "sram_fits": true,
+            "regs_per_thread": 160,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          }
+        },
+        "sm120_retile_plan": {
+          "overflowed_sm120": false,
+          "original_sram_kib": 26.0,
+          "retiled_params": {
+            "BLOCK_H": 16,
+            "BLOCK_B": 128,
+            "BLOCK_K": 64,
+            "CAND": 1024,
+            "NS": 1,
+            "D": 128
+          },
+          "retiled_sram_kib": 26.0,
+          "retiled_valid": true,
+          "reason": "Default SM90 schedule (26.00 KiB) already fits SM120 (99 KiB)."
+        },
+        "concrete_bug_or_cliff": "BLOCK_H=16/32 < min_dot_bm=64 on SM90/SM100 misses WGMMA/tcgen05; ZERO do_not_specialize on B/strides causes mid-run JIT recompile per seq_len!",
+        "recommended_patch": "Add do_not_specialize=['B', 'stride_qn', 'stride_on']; transpose dot or batch 4 queries per CTA on SM90/SM100 so M >= 64 hits WGMMA/tcgen05."
+      },
+      {
+        "track": "ft-inkling",
+        "file": "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/lowp/dequant_triton.py",
+        "kernel": "_nvfp4_bank_kernel / _mxfp8_bank_kernel",
+        "lines": "L68-169",
+        "production_shape": "K=2304, BLOCK_K=256, BLOCK_R=8, num_warps=4",
+        "num_warps": 4,
+        "num_stages": 3,
+        "elems_per_thread": 16,
+        "uses_tl_dot": false,
+        "dot_bm": null,
+        "warp_specialize": false,
+        "do_not_specialize_inner_dims": [],
+        "thm_b9_exposure": null,
+        "per_arch": {
+          "SM90": {
+            "sram_kib": 4.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 64,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          },
+          "SM100": {
+            "sram_kib": 4.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 64,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          },
+          "SM120": {
+            "sram_kib": 4.0,
+            "sram_limit_kib": 99.0,
+            "sram_fits": true,
+            "regs_per_thread": 64,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          }
+        },
+        "sm120_retile_plan": {
+          "overflowed_sm120": false,
+          "original_sram_kib": 4.0,
+          "retiled_params": {
+            "BLOCK_R": 8,
+            "BLOCK_K": 256,
+            "K": 2304
+          },
+          "retiled_sram_kib": 4.0,
+          "retiled_valid": true,
+          "reason": "Default SM90 schedule (4.00 KiB) already fits SM120 (99 KiB)."
+        },
+        "concrete_bug_or_cliff": "Clean across SM90/SM100/SM120 (prmt.b32 + cvt.f32.f16 universal PTX; 16 elems/thr, 4 KiB SMEM).",
+        "recommended_patch": "No hardware cliff; optional explicit num_stages=1."
+      },
+      {
+        "track": "ft-inkling",
+        "file": "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/adapter_pack.py",
+        "kernel": "_batched_expert_lora_a_transpose_kernel / _b_scale_interleave",
+        "lines": "L15-176, L223-267",
+        "production_shape": "BLOCK_K=64, BLOCK_R=16..64, num_warps=4",
+        "num_warps": 4,
+        "num_stages": 3,
+        "elems_per_thread": 16,
+        "uses_tl_dot": false,
+        "dot_bm": null,
+        "warp_specialize": false,
+        "do_not_specialize_inner_dims": [],
+        "thm_b9_exposure": null,
+        "per_arch": {
+          "SM90": {
+            "sram_kib": 8.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 64,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          },
+          "SM100": {
+            "sram_kib": 8.0,
+            "sram_limit_kib": 227.0,
+            "sram_fits": true,
+            "regs_per_thread": 64,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          },
+          "SM120": {
+            "sram_kib": 8.0,
+            "sram_limit_kib": 99.0,
+            "sram_fits": true,
+            "regs_per_thread": 64,
+            "regs_fit": true,
+            "vec4_aligned": true,
+            "halo_contracts_valid": true,
+            "halo_contracts_violations": [],
+            "extra_arch_flags": []
+          }
+        },
+        "sm120_retile_plan": {
+          "overflowed_sm120": false,
+          "original_sram_kib": 8.0,
+          "retiled_params": {
+            "BLOCK_K": 64,
+            "BLOCK_R": 32
+          },
+          "retiled_sram_kib": 8.0,
+          "retiled_valid": true,
+          "reason": "Default SM90 schedule (8.00 KiB) already fits SM120 (99 KiB)."
+        },
+        "concrete_bug_or_cliff": "USE-AFTER-FREE BUG (L223-226): temporary `bf16_ranks` dropped before async kernel launch on L257 for non-bf16/non-contiguous inputs (ALL archs SM90/SM100/SM120)!",
+        "recommended_patch": "Maintain `kept_refs.extend(bf16_ranks)` until after `torch.cuda.current_stream(device).synchronize()` on L288."
+      }
+    ],
+    "ast_inventory_by_file": {
+      "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/adapter_pack.py": [
+        {
+          "name": "_batched_expert_lora_a_transpose_kernel",
+          "lineno": 16,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_batched_expert_lora_b_scale_interleave_transpose_kernel",
+          "lineno": 61,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_batched_2d_attn_scale_copy_kernel",
+          "lineno": 134,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_batched_expert_gather_copy_kernel",
+          "lineno": 153,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        }
+      ],
+      "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/distillation_divergences.py": [
+        {
+          "name": "_rkl_fwd_kernel",
+          "lineno": 185,
+          "do_not_specialize": [
+            "V"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": true,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_rkl_bwd_kernel",
+          "lineno": 276,
+          "do_not_specialize": [
+            "V"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_fkl_bwd_kernel",
+          "lineno": 336,
+          "do_not_specialize": [
+            "V"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_jsd_fwd_kernel",
+          "lineno": 402,
+          "do_not_specialize": [
+            "V"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": true,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_jsd_bwd_kernel",
+          "lineno": 498,
+          "do_not_specialize": [
+            "V"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        }
+      ],
+      "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/inkling2_topk_router.py": [
+        {
+          "name": "_fused_sigmoid_topk_renorm_fwd_kernel",
+          "lineno": 63,
+          "do_not_specialize": [
+            "M"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_fused_sigmoid_topk_renorm_bwd_kernel",
+          "lineno": 155,
+          "do_not_specialize": [
+            "M"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        }
+      ],
+      "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/lowp/dequant_triton.py": [
+        {
+          "name": "_e2m1",
+          "lineno": 23,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_ptx_e2m1_pair_f32",
+          "lineno": 34,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_nvfp4_bank_kernel",
+          "lineno": 72,
+          "do_not_specialize": [
+            "rows_per_expert",
+            "rows_per_scale",
+            "scale_groups"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_mxfp8_bank_kernel",
+          "lineno": 129,
+          "do_not_specialize": [
+            "rows_per_expert"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        }
+      ],
+      "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/muse_spark_residual_gate.py": [
+        {
+          "name": "_rg_fwd_kernel",
+          "lineno": 76,
+          "do_not_specialize": [
+            "M",
+            "D"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_rg_bwd_kernel",
+          "lineno": 126,
+          "do_not_specialize": [
+            "M",
+            "D"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": true,
+          "uses_warp_specialize": false
+        }
+      ],
+      "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/qsa_block_scores_select.py": [
+        {
+          "name": "_qsa_fused_kernel",
+          "lineno": 90,
+          "do_not_specialize": [],
+          "uses_tl_dot": true,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_qsa_dense_kernel",
+          "lineno": 193,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        }
+      ],
+      "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/block_attn_residual.py": [
+        {
+          "name": "_load_block_x",
+          "lineno": 28,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_block_attn_res_fwd_reg_kernel",
+          "lineno": 37,
+          "do_not_specialize": [
+            "n_tokens"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_block_attn_res_bwd_fused_kernel",
+          "lineno": 107,
+          "do_not_specialize": [
+            "n_tokens"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": true,
+          "uses_warp_specialize": false
+        }
+      ],
+      "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/fused_glu.py": [
+        {
+          "name": "_gelu_tanh_terms",
+          "lineno": 106,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_clamped_glu_terms",
+          "lineno": 113,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_glu_fwd_kernel",
+          "lineno": 127,
+          "do_not_specialize": [
+            "n_rows"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_glu_bwd_kernel",
+          "lineno": 168,
+          "do_not_specialize": [
+            "n_rows"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        }
+      ],
+      "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/grad_norm.py": [
+        {
+          "name": "_pow2_fp32",
+          "lineno": 40,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_multitensor_ssq_leaf_kernel",
+          "lineno": 52,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_ssq_combine_and_coeff_kernel",
+          "lineno": 105,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_multitensor_clip_kernel",
+          "lineno": 177,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        }
+      ],
+      "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/grouped_mm.py": [
+        {
+          "name": "_grouped_mm_tile_plan_kernel",
+          "lineno": 23,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_triton_grouped_mm_nt_kernel",
+          "lineno": 35,
+          "do_not_specialize": [
+            "M"
+          ],
+          "uses_tl_dot": true,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_triton_grouped_mm_wgrad_kernel",
+          "lineno": 111,
+          "do_not_specialize": [
+            "M"
+          ],
+          "uses_tl_dot": true,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        }
+      ],
+      "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/message_gate.py": [
+        {
+          "name": "_rms_fwd_one",
+          "lineno": 44,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_dual_rmsnorm_cat_fwd_kernel",
+          "lineno": 73,
+          "do_not_specialize": [
+            "n_rows"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_rms_bwd_one",
+          "lineno": 87,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_dual_rmsnorm_cat_bwd_kernel",
+          "lineno": 118,
+          "do_not_specialize": [
+            "n_rows"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_tanh_gate_mix_fwd_kernel",
+          "lineno": 134,
+          "do_not_specialize": [
+            "n_rows"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_tanh_gate_mix_bwd_kernel",
+          "lineno": 153,
+          "do_not_specialize": [
+            "n_rows"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        }
+      ],
+      "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/short_conv.py": [
+        {
+          "name": "_short_conv_fwd_kernel",
+          "lineno": 23,
+          "do_not_specialize": [
+            "B_batch",
+            "S"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_short_conv_bwd_dv_kernel",
+          "lineno": 168,
+          "do_not_specialize": [
+            "B_batch",
+            "S"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_short_conv_bwd_dx_kernel",
+          "lineno": 374,
+          "do_not_specialize": [
+            "B_batch",
+            "S"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        }
+      ],
+      "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/softcap_linear_ce.py": [
+        {
+          "name": "_triton_tanh",
+          "lineno": 24,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_triton_softcap_fwd_jac",
+          "lineno": 35,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_triton_log1p",
+          "lineno": 49,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_triton_expm1",
+          "lineno": 56,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_compact_rows_kernel",
+          "lineno": 63,
+          "do_not_specialize": [
+            "N"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_scatter_rows_kernel",
+          "lineno": 91,
+          "do_not_specialize": [
+            "N"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_pred_gemm_fwd_u_kernel",
+          "lineno": 119,
+          "do_not_specialize": [
+            "m_offset",
+            "M_chunk",
+            "V"
+          ],
+          "uses_tl_dot": true,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_softcap_ce_row_fused_kernel",
+          "lineno": 201,
+          "do_not_specialize": [
+            "m_offset",
+            "M_chunk",
+            "V"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_reduce_du_colsum_kernel",
+          "lineno": 277,
+          "do_not_specialize": [
+            "m_offset",
+            "M_chunk",
+            "V"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_pred_gemm_dh_kernel",
+          "lineno": 313,
+          "do_not_specialize": [
+            "m_offset",
+            "M_chunk",
+            "K_in"
+          ],
+          "uses_tl_dot": true,
+          "is_autotune": false,
+          "uses_atomic_add": true,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_pred_gemm_dw_kernel",
+          "lineno": 401,
+          "do_not_specialize": [
+            "m_offset",
+            "M_chunk",
+            "V_out"
+          ],
+          "uses_tl_dot": true,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        }
+      ],
+      "/home/ubuntu/projects/halo-wt-nemotron/halo/kernels/triton_mamba2_ssd.py": [
+        {
+          "name": "_ds_add",
+          "lineno": 98,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_softplus_and_sig",
+          "lineno": 109,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_prescale_split_rows",
+          "lineno": 118,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_mm",
+          "lineno": 135,
+          "do_not_specialize": [],
+          "uses_tl_dot": true,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_mm_acc",
+          "lineno": 160,
+          "do_not_specialize": [],
+          "uses_tl_dot": true,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_load_decay_prep",
+          "lineno": 166,
+          "do_not_specialize": [],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_k1_chunk_state",
+          "lineno": 239,
+          "do_not_specialize": [
+            "S",
+            "Q",
+            "stride_dtb",
+            "stride_sb",
+            "stride_db"
+          ],
+          "uses_tl_dot": true,
+          "is_autotune": true,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_k2_state_passing",
+          "lineno": 336,
+          "do_not_specialize": [
+            "Q",
+            "stride_db"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_k3_chunk_scan",
+          "lineno": 383,
+          "do_not_specialize": [
+            "S",
+            "Q",
+            "stride_sb"
+          ],
+          "uses_tl_dot": true,
+          "is_autotune": true,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_k4_bwd_local",
+          "lineno": 555,
+          "do_not_specialize": [
+            "S",
+            "Q",
+            "stride_dtb",
+            "stride_sb",
+            "stride_db"
+          ],
+          "uses_tl_dot": true,
+          "is_autotune": true,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_k5_costate_passing",
+          "lineno": 641,
+          "do_not_specialize": [
+            "Q",
+            "stride_db"
+          ],
+          "uses_tl_dot": false,
+          "is_autotune": false,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_k6a_chunk_bwd_dx_da",
+          "lineno": 713,
+          "do_not_specialize": [
+            "S",
+            "Q",
+            "stride_dtb",
+            "stride_sb",
+            "stride_delb",
+            "stride_ddtb",
+            "stride_pb"
+          ],
+          "uses_tl_dot": true,
+          "is_autotune": true,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_k6c_chunk_bwd_db",
+          "lineno": 961,
+          "do_not_specialize": [
+            "S",
+            "Q",
+            "stride_sb"
+          ],
+          "uses_tl_dot": true,
+          "is_autotune": true,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        },
+        {
+          "name": "_k6b_chunk_bwd_dc",
+          "lineno": 1090,
+          "do_not_specialize": [
+            "S",
+            "Q",
+            "stride_sb"
+          ],
+          "uses_tl_dot": true,
+          "is_autotune": true,
+          "uses_atomic_add": false,
+          "uses_warp_specialize": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,329 @@
+diff --git a/halo/optimizers/spectral_polar.py b/halo/optimizers/spectral_polar.py
+--- a/halo/optimizers/spectral_polar.py
++++ b/halo/optimizers/spectral_polar.py
+@@ -262,52 +262,79 @@
+     *,
+     k_lanczos: int = 12,
+     safety: float = 1.035,
++    j_squarings: int = 3,
+ ) -> Tensor:
+-    """Certified tight upper bound ``nu >= sigma_1(G)`` in O(m^2) from ``gram = G G^T``."""
++    """Certified deterministic upper bound ``nu >= sigma_1(G)`` via THM-B5 Schatten-2p squaring ladder.
++
++    Replaces the uncertified unreorthogonalized Lanczos heuristic (which is a lower bound that can
++    undershoot catastrophically when ``v0`` is orthogonal to the top eigenvector) with the
++    deterministic THM-B5 Theorem L power-of-two rescaled Schatten-``2^(J+1)`` ladder inflated by
++    Collatz-Wielandt / THM-B9 ``tc_A100_chain`` accumulation bounds.
++    """
++    del k_lanczos, safety  # kept for signature backwards compatibility
+     was_2d = gram.ndim == 2
+     a_batch = gram.unsqueeze(0) if was_2d else gram
+     bsz, m_dim, _ = a_batch.shape
+-    k_steps = min(k_lanczos, m_dim)
++    a_sym = 0.5 * (a_batch.to(torch.float32) + a_batch.to(torch.float32).mT)
+ 
+-    diag = a_batch.diagonal(dim1=-2, dim2=-1).clamp_min(0.0)
+-    tr = diag.sum(dim=-1)
+-    gam_n = (9.5 * math.ceil(max(n_cols, 1) / 16.0)) * _U32
+-    fro_ub = torch.sqrt(tr * (1.0 + max(gam_n, 1e-6))) * (1.0 + 2.0**-20)
++    diag = a_sym.diagonal(dim1=-2, dim2=-1).clamp_min(0.0).double()
++    tr64 = diag.sum(dim=-1)
++    h_n = 9.0 * math.ceil(max(n_cols, 1) / 8.0)
++    gam_n = (h_n * _U32) / max(1.0 - h_n * _U32, 0.5)
++    fro_ub = torch.sqrt((tr64 * (1.0 + max(gam_n, 1e-6))).clamp_min(0.0)) * (1.0 + 2.0**-20)
+ 
+-    if k_steps <= 1:
+-        nu = torch.where(tr > 0, fro_ub.clamp_min(1e-30), torch.ones_like(tr))
++    if m_dim <= 1 or j_squarings <= 0:
++        nu = torch.where(tr64 > 0, fro_ub.clamp_min(1e-30), torch.ones_like(tr64)).to(torch.float32)
+         return nu.squeeze(0) if was_2d else nu
+ 
+-    idx = torch.arange(m_dim, device=a_batch.device, dtype=torch.float32)
+-    tie_break = 1e-4 * torch.cos(idx * 1.6180339887 + 0.5)
+-    v0 = torch.sqrt(diag + 1e-30) + tie_break.unsqueeze(0) * torch.sqrt((tr / max(m_dim, 1)).unsqueeze(-1) + 1e-30)
+-    q_cur = v0 / v0.norm(dim=-1, keepdim=True).clamp_min(1e-30)
+-    q_prev = torch.zeros_like(q_cur)
+-    beta_prev = torch.zeros(bsz, device=a_batch.device, dtype=torch.float32)
+-    alphas = []
+-    betas = []
+-
+-    for step_idx in range(k_steps):
+-        w_vec = torch.bmm(a_batch, q_cur.unsqueeze(-1)).squeeze(-1)
+-        if step_idx > 0:
+-            w_vec = w_vec - beta_prev.unsqueeze(-1) * q_prev
+-        alpha = (q_cur * w_vec).sum(dim=-1)
+-        alphas.append(alpha)
+-        if step_idx < k_steps - 1:
+-            w_vec = w_vec - alpha.unsqueeze(-1) * q_cur
+-            beta = w_vec.norm(dim=-1)
+-            betas.append(beta)
+-            q_prev = q_cur
+-            q_cur = torch.where(beta.unsqueeze(-1) > 1e-30, w_vec / beta.unsqueeze(-1).clamp_min(1e-30), q_cur)
+-            beta_prev = beta
+-
+-    tridiag = torch.diag_embed(torch.stack(alphas, dim=-1))
+-    if betas:
+-        off = torch.stack(betas, dim=-1)
+-        tridiag = tridiag + torch.diag_embed(off, offset=1) + torch.diag_embed(off, offset=-1)
+-    max_eig = torch.linalg.eigvalsh(tridiag)[..., -1].clamp_min(0.0)
+-    nu = torch.minimum(fro_ub, torch.sqrt(max_eig) * safety)
+-    nu = torch.where(tr > 0, nu.clamp_min(1e-30), torch.ones_like(nu))
++    h_m = 9.0 * math.ceil(max(m_dim, 1) / 8.0)
++    gam_m = (h_m * _U32) / max(1.0 - h_m * _U32, 0.5)
++    u64 = 2.0**-53
++    cw_corr = 1.0 / max(1.0 - (m_dim + 4) * u64 / (1.0 - (m_dim + 4) * u64), 0.5)
++
++    def _rescale_pow2(mat: Tensor) -> tuple[Tensor, Tensor]:
++        frob = torch.linalg.matrix_norm(mat.double(), ord="fro", dim=(-2, -1))
++        _, exp = torch.frexp(torch.where(frob > 0, frob, torch.ones_like(frob)))
++        exp = torch.where(frob > 0, exp, torch.zeros_like(exp))
++        scaled = torch.ldexp(mat, -exp.view(bsz, 1, 1))
++        return scaled, exp
++
++    def _cw_upper(mat: Tensor) -> Tensor:
++        abs_m = mat.abs().double()
++        frob = torch.linalg.matrix_norm(abs_m, ord="fro", dim=(-2, -1))
++        x_vec = torch.ones((bsz, m_dim, 1), device=mat.device, dtype=torch.float64)
++        best = frob
++        for _ in range(4):
++            y_vec = torch.bmm(abs_m, x_vec)
++            ratio = (y_vec / x_vec).max(dim=-2).values.squeeze(-1) * (1.0 + 2.0 * u64) * cw_corr
++            best = torch.minimum(best, ratio)
++            y_max = y_vec.max(dim=-2, keepdim=True).values
++            x_vec = torch.where(y_max > 0, (y_vec / y_max.clamp_min(1e-300)).clamp_min(2.0**-40), x_vec)
++        return best
++
++    b_cur, exp0 = _rescale_pow2(a_sym)
++    exps_next: list[Tensor] = []
++    a_errs: list[Tensor] = []
++    eta_tc = 2.0**-126
++
++    for _ in range(j_squarings):
++        rho_abs = _cw_upper(b_cur)
++        a_err = gam_m * (rho_abs * rho_abs) + 2.0 * m_dim * eta_tc
++        c_next = torch.bmm(b_cur, b_cur)
++        c_next = 0.5 * (c_next + c_next.mT)
++        b_cur, exp_next = _rescale_pow2(c_next)
++        exps_next.append(exp_next)
++        a_errs.append(a_err)
++
++    frob_corr = 1.0 + (2.0 * m_dim * m_dim + 4.0) * (2.0**-52)
++    u_val = torch.linalg.matrix_norm(b_cur.double(), ord="fro", dim=(-2, -1)) * frob_corr
++    for exp_next, a_err in zip(reversed(exps_next), reversed(a_errs), strict=True):
++        u_val = torch.sqrt((torch.ldexp(u_val, exp_next) + a_err).clamp_min(0.0))
++
++    a_gram = gam_n * (tr64 / max(1.0 - gam_n, 0.5)) + 2.0 * m_dim * n_cols * eta_tc
++    lam_ub = torch.ldexp(u_val, exp0) + a_gram
++    nu64 = torch.minimum(fro_ub, torch.sqrt(lam_ub.clamp_min(0.0)) * (1.0 + 2.0**-20))
++    nu = torch.where(tr64 > 0, nu64.clamp_min(1e-30), torch.ones_like(nu64)).to(torch.float32)
+     return nu.squeeze(0) if was_2d else nu
+ 
+ 
+@@ -328,9 +355,14 @@
+ 
+     x_s, amax = _power2_normalize(x)
+     nonzero = (amax.squeeze(-1).squeeze(-1) > 0).unsqueeze(-1).to(torch.float32)
+-    x_lowp = x_s if x_s.dtype == torch.bfloat16 else x_s.to(torch.bfloat16)
+-
+-    gram = _bmm_fp32(x_lowp, x_lowp.mT)
++    if x_s.dtype == torch.float32:
++        # Preserve THM-B2 Thm P1 Gram-consistency (omega_X == 0) in full FP32 for skinny blocks.
++        x_gram_f = x_s
++        gram = torch.bmm(x_gram_f, x_gram_f.mT)
++    else:
++        x_lowp = x_s if x_s.dtype == torch.bfloat16 else x_s.to(torch.bfloat16)
++        x_gram_f = x_lowp.float()
++        gram = _bmm_fp32(x_lowp, x_lowp.mT)
+     gram = 0.5 * (gram + gram.mT)
+     lam, vecs = torch.linalg.eigh(gram)
+     lam_max = lam[..., -1:].clamp_min(0.0)
+@@ -339,7 +371,7 @@
+     # Sync-free pass-1 (never calls .any().item(), avoiding blocking CUDA host sync per param).
+     inv_sqrt = torch.where(lam > lam_max * 1e-10, lam.clamp_min(1e-30).rsqrt(), torch.zeros_like(lam))
+     w = torch.bmm(vecs * (inv_sqrt * nonzero).unsqueeze(-2), vecs.mT)
+-    q_pass1 = torch.bmm(w, x_s.float())
++    q_pass1 = torch.bmm(w, x_gram_f)
+ 
+     if not two_pass:
+         q_out = q_pass1
+@@ -348,7 +380,7 @@
+         reg_lam = (lam + lam_max * 1e-6).clamp_min(1e-30)
+         inv_sqrt1 = torch.where(lam_max > 0, reg_lam.rsqrt(), torch.zeros_like(lam)) * nonzero
+         w1 = torch.bmm(vecs * inv_sqrt1.unsqueeze(-2), vecs.mT)
+-        q1 = torch.bmm(w1, x_s.float())
++        q1 = torch.bmm(w1, x_gram_f)
+         gram2 = torch.bmm(q1, q1.mT)
+         gram2 = 0.5 * (gram2 + gram2.mT)
+         lam2, vecs2 = torch.linalg.eigh(gram2)
+@@ -388,10 +420,10 @@
+         a_raw = _bmm_fp32(x_bf16, x_bf16.mT)
+         a_raw = 0.5 * (a_raw + a_raw.mT)
+         nu = certified_spectral_upper_bound(a_raw, n_dim)
++        x_cur = x_bf16.float() / nu.view(bsz, 1, 1)
+     else:
+         nu = torch.linalg.matrix_norm(x_s.float(), ord="fro", dim=(-2, -1)).clamp_min(1e-30) * (1.0 + 2.0**-16)
+-
+-    x_cur = x_s.float() / nu.view(bsz, 1, 1)
++        x_cur = x_s.float() / nu.view(bsz, 1, 1)
+     _, stages = _select_remez_chain(kappa, steps, SR_187_REMEZ_CHAINS)
+     eye = torch.eye(m_dim, device=x.device, dtype=torch.float32).unsqueeze(0)
+     for g0, g1, g2, c0 in stages:
+diff --git a/halo/kernels/distillation_divergences.py b/halo/kernels/distillation_divergences.py
+--- a/halo/kernels/distillation_divergences.py
++++ b/halo/kernels/distillation_divergences.py
+@@ -172,6 +172,20 @@
+ 
+ if _HAS_TRITON:
+ 
++    @triton.jit
++    def _triton_phi_bregman(log_a, log_b, a, b):
++        """THM-D1 Thm 5a non-negative Bregman generator ``a * phi(log_b - log_a)`` with ``phi(t) = expm1(t) - t >= 0``."""
++        t = log_b - log_a
++        t_safe = tl.minimum(tl.maximum(t, -20.0), 20.0)
++        small = tl.abs(t) < 0.1
++        taylor = t_safe * t_safe * (
++            0.5 + t_safe * ((1.0 / 6.0) + t_safe * ((1.0 / 24.0) + t_safe * ((1.0 / 120.0) + t_safe * (1.0 / 720.0))))
++        )
++        expm1_form = (tl.exp(t_safe) - 1.0) - t_safe
++        phi_mid = a * tl.where(small, taylor, expm1_form)
++        direct = (b - a) + a * (log_a - log_b)
++        return tl.maximum(tl.where(tl.abs(t) <= 20.0, phi_mid, direct), 0.0)
++
+     @triton.autotune(
+         configs=[
+             triton.Config({"BLOCK": 2048}, num_warps=4, num_stages=3),
+@@ -201,11 +215,7 @@
+         HAS_EXCL: tl.constexpr,
+         BLOCK: tl.constexpr,
+     ):
+-        """Single-pass KL(p || q) = T^2 * sum_v p_v * (log p_v - log q_v).
+-
+-        Uses a normalized online shifted weighted mean so ``sum(p_block) <= 1.0`` at every block,
+-        preventing fp32 overflow when ``q`` has >=2 ``-inf`` masked tokens where ``p`` is finite.
+-        """
++        """Two-pass compensated Bregman KL(p || q) = T^2 * sum_v p_v * phi(log q_v - log p_v) (THM-D1 Thm 5a)."""
+         row = tl.program_id(0).to(tl.int64)
+         p_base = p_ptr + row * stride_pr
+         q_base = q_ptr + row * stride_qr
+@@ -217,8 +227,8 @@
+         m_q = tl.full([1], NEG_INF, dtype=tl.float32)
+         z_p = tl.zeros([1], dtype=tl.float32)
+         z_q = tl.zeros([1], dtype=tl.float32)
+-        acc = tl.zeros([1], dtype=tl.float32)
+ 
++        # Pass 1: online log-sum-exp for both distributions.
+         for start in range(0, V, BLOCK):
+             offs = start + tl.arange(0, BLOCK)
+             offs = tl.max_contiguous(tl.multiple_of(offs, BLOCK), BLOCK)
+@@ -241,30 +251,39 @@
+ 
+             w_p = tl.where(mask, tl.exp(s - mn_p), 0.0)
+             w_q = tl.where(mask, tl.exp(t - mn_q), 0.0)
+-            bz_p = tl.sum(w_p, axis=0)
+-            z_prev_scaled = z_p * alpha_p
+-            z_new = z_prev_scaled + bz_p
+-            inv_z_new = tl.where(z_new > 0.0, 1.0 / z_new, 0.0)
+-            p_block = w_p * inv_z_new
+-            live = mask & (p_block > 0.0)
+-            d = tl.where(live, (s - mn_p) - (t - mn_q), 0.0)
+-
+-            prev_w = z_prev_scaled * inv_z_new
+-            dm_p = tl.where(m_p == NEG_INF, 0.0, m_p - mn_p)
+-            dm_q = tl.where(m_q == NEG_INF, 0.0, m_q - mn_q)
+-            prev_acc = tl.where(z_prev_scaled > 0.0, (acc + dm_p - dm_q) * prev_w, 0.0)
+-            acc = prev_acc + tl.sum(tl.where(live, p_block * d, 0.0), axis=0)
+-
+-            z_p = z_new
++            z_p = z_p * alpha_p + tl.sum(w_p, axis=0)
+             z_q = z_q * alpha_q + tl.sum(w_q, axis=0)
+             m_p = mn_p
+             m_q = mn_q
+ 
+-        log_zp = tl.log(z_p)
+-        log_zq = tl.log(z_q)
+-        lse_p = m_p + log_zp
+-        lse_q = m_q + log_zq
+-        kl = acc - log_zp + log_zq
++        lse_p = m_p + tl.log(z_p)
++        lse_q = m_q + tl.log(z_q)
++
++        # Pass 2: non-negative compensated Bregman sum (eliminates p ≈ q cancellation).
++        kl = tl.zeros([1], dtype=tl.float32)
++        for start in range(0, V, BLOCK):
++            offs = start + tl.arange(0, BLOCK)
++            offs = tl.max_contiguous(tl.multiple_of(offs, BLOCK), BLOCK)
++            mask = offs < V
++            s = tl.load(p_base + offs, mask=mask, other=0.0, eviction_policy="evict_first").to(tl.float32) / T
++            t = tl.load(q_base + offs, mask=mask, other=0.0, eviction_policy="evict_first").to(tl.float32) / T
++            is_excl = tl.zeros([BLOCK], dtype=tl.int1)
++            if HAS_EXCL:
++                is_excl = (offs == excl0) | (offs == excl1) | (offs == excl2) | (offs == excl3)
++                s = tl.where(is_excl, FLOOR, s)
++                t = tl.where(is_excl, FLOOR, t)
++            s_is_neg_inf = s == NEG_INF
++            t_is_neg_inf = t == NEG_INF
++            s = tl.where(s_is_neg_inf, FLOOR, s)
++            t = tl.where(t_is_neg_inf, FLOOR, t)
++
++            lp = s - lse_p
++            lq = t - lse_q
++            p = tl.where(mask & (~is_excl) & (~s_is_neg_inf), tl.exp(lp), 0.0)
++            q = tl.where(mask & (~is_excl) & (~t_is_neg_inf), tl.exp(lq), 0.0)
++            term = tl.where(mask & (~is_excl), _triton_phi_bregman(lp, lq, p, q), 0.0)
++            kl += tl.sum(term, axis=0)
++
+         res = kl * T2
+ 
+         tl.store(out_ptr + row, tl.sum(res, axis=0))
+@@ -483,8 +502,9 @@
+             mix = tl.maximum(a, b) + tl.log(1.0 + tl.exp(-tl.abs(a - b)))
+             pt = tl.exp(lt)
+             ps = tl.exp(ls)
+-            t_term = tl.where(mask & (pt > 0.0), pt * (lt - mix), 0.0)
+-            s_term = tl.where(mask & (ps > 0.0), ps * (ls - mix), 0.0)
++            pm = tl.exp(mix)
++            t_term = tl.where(mask, _triton_phi_bregman(lt, mix, pt, pm), 0.0)
++            s_term = tl.where(mask, _triton_phi_bregman(ls, mix, ps, pm), 0.0)
+             acc_t += tl.sum(t_term, axis=0)
+             acc_s += tl.sum(s_term, axis=0)
+ 
+diff --git a/halo/environments/tasks/kernelforge/r3_sspo_switcher.py b/halo/environments/tasks/kernelforge/r3_sspo_switcher.py
+--- a/halo/environments/tasks/kernelforge/r3_sspo_switcher.py
++++ b/halo/environments/tasks/kernelforge/r3_sspo_switcher.py
+@@ -225,13 +225,32 @@
+             self._expected_replay_calls = 0
+ 
+ 
+-def compute_loo_advantages(rewards: list[float], eps: float = 1e-6) -> list[float]:
+-    """Exact unbiased THM-E2 Leave-One-Out (LOO) group-relative advantages."""
++def compute_loo_advantages(
++    rewards: list[float],
++    eps: float = 1e-6,
++    *,
++    normalize_std: bool = False,
++) -> list[float]:
++    """Exact unbiased THM-E2/THM-E9 Leave-One-Out (LOO) group-relative advantages.
++
++    Uses exclusive prefix/suffix sums (THM-E9 Cor 6) so each sample's baseline is strictly
++    independent of its own reward even in floating-point arithmetic. Defaults to
++    ``normalize_std=False`` because dividing by a sample-inclusive group standard deviation
++    introduces nonzero curl and breaks unbiasedness on graded rewards.
++    """
+     n = len(rewards)
+     if n <= 1:
+         return [0.0] * n
+-    total = sum(rewards)
+-    advs = [r - (total - r) / (n - 1) for r in rewards]
++    pref = [0.0] * n
++    for i in range(1, n):
++        pref[i] = pref[i - 1] + float(rewards[i - 1])
++    suff = [0.0] * n
++    for i in range(n - 2, -1, -1):
++        suff[i] = suff[i + 1] + float(rewards[i + 1])
++    denom = float(n - 1)
++    advs = [float(rewards[i]) - (pref[i] + suff[i]) / denom for i in range(n)]
++    if not normalize_std:
++        return advs
+     var = sum(a * a for a in advs) / n
+     std = math.sqrt(var)
+     if std < eps:

@@ -1,0 +1,482 @@
+[
+ {
+  "B": 16,
+  "Tmax": 1024,
+  "T_tot": 16384,
+  "pad_ratio": 0.0,
+  "padded_macs": 1220307582976,
+  "packed_macs": 1220307582976,
+  "saving": 0.0,
+  "attn_entries": [
+   9437184,
+   9437184
+  ],
+  "copy_bytes": 536870912,
+  "a2a_bytes": [
+   134217728,
+   134217728
+  ],
+  "plan": "padded",
+  "dist": "dense"
+ },
+ {
+  "B": 16,
+  "Tmax": 1024,
+  "T_tot": 8274,
+  "pad_ratio": 0.4949951171875,
+  "padded_macs": 1220307582976,
+  "packed_macs": 605640736768,
+  "saving": 0.5036982927771323,
+  "attn_entries": [
+   9437184,
+   3454558
+  ],
+  "copy_bytes": 337559552,
+  "a2a_bytes": [
+   134217728,
+   67780608
+  ],
+  "plan": "packed",
+  "dist": "uniform"
+ },
+ {
+  "B": 16,
+  "Tmax": 1024,
+  "T_tot": 4204,
+  "pad_ratio": 0.743408203125,
+  "padded_macs": 1220307582976,
+  "packed_macs": 304065544192,
+  "saving": 0.7508287677353718,
+  "attn_entries": [
+   9437184,
+   1309672
+  ],
+  "copy_bytes": 237535232,
+  "a2a_bytes": [
+   134217728,
+   34439168
+  ],
+  "plan": "packed",
+  "dist": "lognormal"
+ },
+ {
+  "B": 16,
+  "Tmax": 1024,
+  "T_tot": 1671,
+  "pad_ratio": 0.89801025390625,
+  "padded_macs": 1220307582976,
+  "packed_macs": 121976709120,
+  "saving": 0.9000442914379572,
+  "attn_entries": [
+   9437184,
+   620537
+  ],
+  "copy_bytes": 175284224,
+  "a2a_bytes": [
+   134217728,
+   13688832
+  ],
+  "plan": "packed",
+  "dist": "one_long"
+ },
+ {
+  "B": 16,
+  "Tmax": 2048,
+  "T_tot": 32768,
+  "pad_ratio": 0.0,
+  "padded_macs": 2578054119424,
+  "packed_macs": 2578054119424,
+  "saving": 0.0,
+  "attn_entries": [
+   35651584,
+   35651584
+  ],
+  "copy_bytes": 1073741824,
+  "a2a_bytes": [
+   268435456,
+   268435456
+  ],
+  "plan": "padded",
+  "dist": "dense"
+ },
+ {
+  "B": 16,
+  "Tmax": 2048,
+  "T_tot": 18053,
+  "pad_ratio": 0.449066162109375,
+  "padded_macs": 2578054119424,
+  "packed_macs": 1370513104896,
+  "saving": 0.4683924225755951,
+  "attn_entries": [
+   35651584,
+   13520009
+  ],
+  "copy_bytes": 712105984,
+  "a2a_bytes": [
+   268435456,
+   147890176
+  ],
+  "plan": "packed",
+  "dist": "uniform"
+ },
+ {
+  "B": 16,
+  "Tmax": 2048,
+  "T_tot": 17653,
+  "pad_ratio": 0.461273193359375,
+  "padded_macs": 2578054119424,
+  "packed_macs": 1357561700352,
+  "saving": 0.4734161357887583,
+  "attn_entries": [
+   35651584,
+   15381491
+  ],
+  "copy_bytes": 702275584,
+  "a2a_bytes": [
+   268435456,
+   144613376
+  ],
+  "plan": "packed",
+  "dist": "lognormal"
+ },
+ {
+  "B": 16,
+  "Tmax": 2048,
+  "T_tot": 3114,
+  "pad_ratio": 0.90496826171875,
+  "padded_macs": 2578054119424,
+  "packed_macs": 236535775232,
+  "saving": 0.9082502677310561,
+  "attn_entries": [
+   35651584,
+   2327480
+  ],
+  "copy_bytes": 344965120,
+  "a2a_bytes": [
+   268435456,
+   25509888
+  ],
+  "plan": "packed",
+  "dist": "one_long"
+ },
+ {
+  "B": 16,
+  "Tmax": 4096,
+  "T_tot": 65536,
+  "pad_ratio": 0.0,
+  "padded_macs": 5705864052736,
+  "packed_macs": 5705864052736,
+  "saving": 0.0,
+  "attn_entries": [
+   138412032,
+   138412032
+  ],
+  "copy_bytes": 2147483648,
+  "a2a_bytes": [
+   536870912,
+   536870912
+  ],
+  "plan": "padded",
+  "dist": "dense"
+ },
+ {
+  "B": 16,
+  "Tmax": 4096,
+  "T_tot": 37121,
+  "pad_ratio": 0.4335784912109375,
+  "padded_macs": 5705864052736,
+  "packed_macs": 3048595988480,
+  "saving": 0.4657082677919433,
+  "attn_entries": [
+   138412032,
+   55979735
+  ],
+  "copy_bytes": 1449156608,
+  "a2a_bytes": [
+   536870912,
+   304095232
+  ],
+  "plan": "packed",
+  "dist": "uniform"
+ },
+ {
+  "B": 16,
+  "Tmax": 4096,
+  "T_tot": 24917,
+  "pad_ratio": 0.6197967529296875,
+  "padded_macs": 5705864052736,
+  "packed_macs": 2012070387712,
+  "saving": 0.647367976328283,
+  "attn_entries": [
+   138412032,
+   33407043
+  ],
+  "copy_bytes": 1149231104,
+  "a2a_bytes": [
+   536870912,
+   204120064
+  ],
+  "plan": "packed",
+  "dist": "lognormal"
+ },
+ {
+  "B": 16,
+  "Tmax": 4096,
+  "T_tot": 6519,
+  "pad_ratio": 0.9005279541015625,
+  "padded_macs": 5705864052736,
+  "packed_macs": 528927055872,
+  "saving": 0.9073011465076222,
+  "attn_entries": [
+   138412032,
+   9047589
+  ],
+  "copy_bytes": 697081856,
+  "a2a_bytes": [
+   536870912,
+   53403648
+  ],
+  "plan": "packed",
+  "dist": "one_long"
+ },
+ {
+  "B": 16,
+  "Tmax": 8192,
+  "T_tot": 131072,
+  "pad_ratio": 0.0,
+  "padded_macs": 13610751361024,
+  "packed_macs": 13610751361024,
+  "saving": 0.0,
+  "attn_entries": [
+   545259520,
+   545259520
+  ],
+  "copy_bytes": 4294967296,
+  "a2a_bytes": [
+   1073741824,
+   1073741824
+  ],
+  "plan": "padded",
+  "dist": "dense"
+ },
+ {
+  "B": 16,
+  "Tmax": 8192,
+  "T_tot": 74549,
+  "pad_ratio": 0.43123626708984375,
+  "padded_macs": 13610751361024,
+  "packed_macs": 7077705490432,
+  "saving": 0.4799915667624457,
+  "attn_entries": [
+   545259520,
+   229094287
+  ],
+  "copy_bytes": 2905858048,
+  "a2a_bytes": [
+   1073741824,
+   610705408
+  ],
+  "plan": "packed",
+  "dist": "uniform"
+ },
+ {
+  "B": 16,
+  "Tmax": 8192,
+  "T_tot": 44297,
+  "pad_ratio": 0.6620407104492188,
+  "padded_macs": 13610751361024,
+  "packed_macs": 3897500393472,
+  "saving": 0.713645463788799,
+  "attn_entries": [
+   545259520,
+   98497521
+  ],
+  "copy_bytes": 2162384896,
+  "a2a_bytes": [
+   1073741824,
+   362881024
+  ],
+  "plan": "packed",
+  "dist": "lognormal"
+ },
+ {
+  "B": 16,
+  "Tmax": 8192,
+  "T_tot": 11543,
+  "pad_ratio": 0.9119338989257812,
+  "padded_macs": 13610751361024,
+  "packed_macs": 1090698911744,
+  "saving": 0.9198649007087628,
+  "attn_entries": [
+   545259520,
+   34807959
+  ],
+  "copy_bytes": 1357422592,
+  "a2a_bytes": [
+   1073741824,
+   94560256
+  ],
+  "plan": "packed",
+  "dist": "one_long"
+ },
+ {
+  "B": 16,
+  "Tmax": 16384,
+  "T_tot": 262144,
+  "pad_ratio": 0.0,
+  "padded_macs": 36017595744256,
+  "packed_macs": 36017595744256,
+  "saving": 0.0,
+  "attn_entries": [
+   2164260864,
+   2164260864
+  ],
+  "copy_bytes": 8589934592,
+  "a2a_bytes": [
+   2147483648,
+   2147483648
+  ],
+  "plan": "padded",
+  "dist": "dense"
+ },
+ {
+  "B": 16,
+  "Tmax": 16384,
+  "T_tot": 129790,
+  "pad_ratio": 0.5048904418945312,
+  "padded_macs": 36017595744256,
+  "packed_macs": 14591565283328,
+  "saving": 0.5948767544914481,
+  "attn_entries": [
+   2164260864,
+   675904650
+  ],
+  "copy_bytes": 5337202688,
+  "a2a_bytes": [
+   2147483648,
+   1063239680
+  ],
+  "plan": "packed",
+  "dist": "uniform"
+ },
+ {
+  "B": 16,
+  "Tmax": 16384,
+  "T_tot": 113292,
+  "pad_ratio": 0.5678253173828125,
+  "padded_macs": 36017595744256,
+  "packed_macs": 12960140787712,
+  "saving": 0.6401719626224953,
+  "attn_entries": [
+   2164260864,
+   617216412
+  ],
+  "copy_bytes": 4931747840,
+  "a2a_bytes": [
+   2147483648,
+   928088064
+  ],
+  "plan": "packed",
+  "dist": "lognormal"
+ },
+ {
+  "B": 16,
+  "Tmax": 16384,
+  "T_tot": 23912,
+  "pad_ratio": 0.908782958984375,
+  "padded_macs": 36017595744256,
+  "packed_macs": 2802020220928,
+  "saving": 0.9222041293143544,
+  "attn_entries": [
+   2164260864,
+   138401164
+  ],
+  "copy_bytes": 2735144960,
+  "a2a_bytes": [
+   2147483648,
+   195887104
+  ],
+  "plan": "packed",
+  "dist": "one_long"
+ },
+ {
+  "B": 16,
+  "Tmax": 32768,
+  "T_tot": 524288,
+  "pad_ratio": 0.0,
+  "padded_macs": 107219563577344,
+  "packed_macs": 107219563577344,
+  "saving": 0.0,
+  "attn_entries": [
+   8623489024,
+   8623489024
+  ],
+  "copy_bytes": 17179869184,
+  "a2a_bytes": [
+   4294967296,
+   4294967296
+  ],
+  "plan": "padded",
+  "dist": "dense"
+ },
+ {
+  "B": 16,
+  "Tmax": 32768,
+  "T_tot": 248963,
+  "pad_ratio": 0.5251407623291016,
+  "padded_macs": 107219563577344,
+  "packed_macs": 38419546808320,
+  "saving": 0.6416740982105785,
+  "attn_entries": [
+   8623489024,
+   2569676927
+  ],
+  "copy_bytes": 10413481984,
+  "a2a_bytes": [
+   4294967296,
+   2039504896
+  ],
+  "plan": "packed",
+  "dist": "uniform"
+ },
+ {
+  "B": 16,
+  "Tmax": 32768,
+  "T_tot": 197872,
+  "pad_ratio": 0.622589111328125,
+  "padded_macs": 107219563577344,
+  "packed_macs": 29202915262464,
+  "saving": 0.7276344513247515,
+  "attn_entries": [
+   8623489024,
+   1879725888
+  ],
+  "copy_bytes": 9157869568,
+  "a2a_bytes": [
+   4294967296,
+   1620967424
+  ],
+  "plan": "packed",
+  "dist": "lognormal"
+ },
+ {
+  "B": 16,
+  "Tmax": 32768,
+  "T_tot": 50912,
+  "pad_ratio": 0.90289306640625,
+  "padded_macs": 107219563577344,
+  "packed_macs": 8084414824448,
+  "saving": 0.9245994429121489,
+  "attn_entries": [
+   8623489024,
+   553290148
+  ],
+  "copy_bytes": 5546180608,
+  "a2a_bytes": [
+   4294967296,
+   417071104
+  ],
+  "plan": "packed",
+  "dist": "one_long"
+ }
+]

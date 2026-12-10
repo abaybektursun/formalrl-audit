@@ -1,0 +1,118 @@
+{
+ "theorems": [
+  "theorems/THM-E11-tree-td-switch.md",
+  "theorems/THM-E13-energy-replay-gate.md"
+ ],
+ "impl": [
+  "impl/e11_tree_td_switch.py",
+  "impl/e13_energy_replay_gate.py"
+ ],
+ "source": "scratch/coord-3/wave4/build/IMPL_NOTES.md",
+ "guard": "G < G_MIN_CRED=8 or k=inf -> plain LOO bit for bit; energy_select/budget_gate off -> input unchanged",
+ "flops_bytes": [
+  {
+   "N": 1024,
+   "radix nodes": 1756,
+   "pairs P": 2996,
+   "tree_td flops": 34872,
+   "cred extra (28 P)": 83888,
+   "cred / score pass": 1.44e-07,
+   "energy_select flops": 25600,
+   "gate flops": 36700000.0,
+   "gate / score pass": 4.45e-05,
+   "cred bytes (64 P)": 191744,
+   "select bytes (32 N)": 32768
+  },
+  {
+   "N": 2048,
+   "radix nodes": 3509,
+   "pairs P": 5977,
+   "tree_td flops": 69624,
+   "cred extra (28 P)": 167356,
+   "cred / score pass": 1.44e-07,
+   "energy_select flops": 53248,
+   "gate flops": 75500000.0,
+   "gate / score pass": 4.58e-05,
+   "cred bytes (64 P)": 382528,
+   "select bytes (32 N)": 65536
+  },
+  {
+   "N": 4096,
+   "radix nodes": 7009,
+   "pairs P": 11985,
+   "tree_td flops": 139420,
+   "cred extra (28 P)": 335580,
+   "cred / score pass": 1.44e-07,
+   "energy_select flops": 110592,
+   "gate flops": 155000000.0,
+   "gate / score pass": 4.7e-05,
+   "cred bytes (64 P)": 767040,
+   "select bytes (32 N)": 131072
+  },
+  {
+   "N": 8192,
+   "radix nodes": 14141,
+   "pairs P": 24105,
+   "tree_td flops": 280400,
+   "cred extra (28 P)": 674940,
+   "cred / score pass": 1.45e-07,
+   "energy_select flops": 229376,
+   "gate flops": 319000000.0,
+   "gate / score pass": 4.83e-05,
+   "cred bytes (64 P)": 1542720,
+   "select bytes (32 N)": 262144
+  },
+  {
+   "N": 16384,
+   "radix nodes": 28190,
+   "pairs P": 48129,
+   "tree_td flops": 559773,
+   "cred extra (28 P)": 1347612,
+   "cred / score pass": 1.45e-07,
+   "energy_select flops": 475136,
+   "gate flops": 654000000.0,
+   "gate / score pass": 4.96e-05,
+   "cred bytes (64 P)": 3080256,
+   "select bytes (32 N)": 524288
+  },
+  {
+   "N": 32768,
+   "radix nodes": 56457,
+   "pairs P": 96403,
+   "tree_td flops": 1120946,
+   "cred extra (28 P)": 2699284,
+   "cred / score pass": 1.45e-07,
+   "energy_select flops": 983040,
+   "gate flops": 1340000000.0,
+   "gate / score pass": 5.09e-05,
+   "cred bytes (64 P)": 6169792,
+   "select bytes (32 N)": 1048576
+  }
+ ],
+ "host_time_us": [
+  {
+   "N": 1024,
+   "tree_td": 834,
+   "tree_td_cred": 1279,
+   "energy_select auto (priority) / hh": "318 / 247",
+   "cov_gate": 2135,
+   "budget_gate": 2814
+  },
+  {
+   "N": 8192,
+   "tree_td": 4804,
+   "tree_td_cred": 6323,
+   "energy_select auto (priority) / hh": "1509 / 998",
+   "cov_gate": 18477,
+   "budget_gate": 24787
+  },
+  {
+   "N": 32768,
+   "tree_td": 21734,
+   "tree_td_cred": 28335,
+   "energy_select auto (priority) / hh": "6802 / 3392",
+   "cov_gate": 97736,
+   "budget_gate": 125589
+  }
+ ]
+}

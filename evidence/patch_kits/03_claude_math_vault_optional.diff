@@ -1,0 +1,192 @@
+diff --git a/snapshot/impl/f6_extrapolation_certificate.py b/snapshot/impl/f6_extrapolation_certificate.py
+--- a/snapshot/impl/f6_extrapolation_certificate.py
++++ b/snapshot/impl/f6_extrapolation_certificate.py
+@@ -87,8 +87,12 @@
+     return float(np.linalg.eigvalsh(np.diag(al) + np.diag(be[:nb_], 1) + np.diag(be[:nb_], -1))[-1])
+ 
+ 
+-def m_lanczos(ops, u, k=K_LANCZOS, delta=DELTA, seed=0):
+-    """Tier "lanczos" on the chain ops = [(K_0, K_0^T), ...] (one pair: kappa(u)): (m, m_low)."""
++def m_lanczos(ops, u, k=K_LANCZOS, delta=DELTA, seed=None):
++    """Tier "lanczos" on the chain ops = [(K_0, K_0^T), ...] (one pair: kappa(u)): (m, m_low).
++
++    Uses fresh OS entropy by default (``seed=None``) so the random probe is statistically
++    independent of the weights/block (closing KILL-F6-fixed-lanczos-probe).
++    """
+     x = np.random.default_rng(seed).standard_normal(u.size)
+     x -= u * (u @ x) / (u @ u)
+ 
+@@ -103,7 +107,7 @@
+     return math.sqrt(xi * lanczos_factor(k, u.size - 1, delta) * (1 + 1e-10)), math.sqrt(xi * (1 - 1e-10))
+ 
+ 
+-def kappa_upper(W1, W2, u, b1=None, b2=None, grams=None, tier="auto", k=K_LANCZOS, delta=DELTA, seed=0):
++def kappa_upper(W1, W2, u, b1=None, b2=None, grams=None, tier="auto", k=K_LANCZOS, delta=DELTA, seed=None):
+     """(m >= kappa(Pi(u)), m_low, delta_total); tier "exact" (deterministic, m_low = m) | "lanczos" | "auto"."""
+     W1, W2 = np.asarray(W1, np.float64), np.asarray(W2, np.float64)
+     gr = weight_grams(W1, W2) if grams is None else grams
+@@ -114,7 +118,8 @@
+     ops = [tangent_ops(W1, W2, u, b1, b2)]
+     m, lo = m_lanczos(ops, u, k, delta, seed)
+     if tier == "auto" and lo > 0.9 and k < 64:                       # sharper rerun, fresh probe, union bound
+-        return (*m_lanczos(ops, u, 64, delta, seed + 1), 2 * delta)
++        next_seed = None if seed is None else seed + 1
++        return (*m_lanczos(ops, u, 64, delta, next_seed), 2 * delta)
+     return m, lo, delta
+ 
+ 
+@@ -127,7 +132,7 @@
+                                                            if ok else math.inf), f["da"]
+ 
+ 
+-def certify_postnorm(W1, W2, u, b1=None, b2=None, grams=None, tier="auto", delta=DELTA, seed=0, iters=60):
++def certify_postnorm(W1, W2, u, b1=None, b2=None, grams=None, tier="auto", delta=DELTA, seed=None, iters=60):
+     """p = 1 certificate at ubar = Pi(u) (u = u_{P-1} with Phi recomputed: PART_F6 Algorithm 1).  Returns dict(m, m_low,
+     s, L, h, q, r_minus, R, gamma, delta_total, certified, reason, rho_M_bound)."""
+     W1, W2 = np.asarray(W1, np.float64), np.asarray(W2, np.float64)
+@@ -164,7 +169,7 @@
+     return out
+ 
+ 
+-def certify_pstep(W1, W2, u, p, b1=None, b2=None, grams=None, tier="auto", kp=K_LANCZOS, delta=DELTA, seed=0,
++def certify_pstep(W1, W2, u, p, b1=None, b2=None, grams=None, tier="auto", kp=K_LANCZOS, delta=DELTA, seed=None,
+                   iters=60):
+     """PART_F6 Thm 3 (v1.1 shared-m0 variant) for Psi = Phi^p at ubar = Pi(u); the chain ubar_j = Phi^j(ubar) is
+     recomputed in binary64 with propagated rounding radii.  m0 by kappa_upper (Lanczos k1 = 64), m_p by chain-Gram
+@@ -182,7 +187,8 @@
+         lip = 2 * math.sqrt(d) * ag / pts[-1][1] if pts[-1][1] > 0 else math.inf
+         err.append(lip * err[-1] + pts[-1][2])
+     e = [_up(geodesic(tr[0], tr[j]) + 1.6 * (err[0] + err[j])) for j in range(p + 1)]
+-    mp = m_lanczos([tangent_ops(W1, W2, v, b1, b2) for v in tr[:p]], tr[0], kp, delta, seed + 7)[0] + ETA_M
++    mp_seed = None if seed is None else seed + 7
++    mp = m_lanczos([tangent_ops(W1, W2, v, b1, b2) for v in tr[:p]], tr[0], kp, delta, mp_seed)[0] + ETA_M
+     out = dict(m0=m0, m_p=mp, s_p=e[p], L_p=math.inf, h=math.inf, q_p=math.inf, r_minus=math.inf, R=math.inf,
+                rho_ub=math.inf, normM_ub=math.inf, supk_ub=math.inf, delta_total=dl + delta, certified=False,
+                reason="m>=1")
+@@ -216,7 +222,7 @@
+     return out
+ 
+ 
+-def certify(W1, W2, u, p=1, b1=None, b2=None, grams=None, tier="auto", delta=DELTA, seed=0, auto_p=False):
++def certify(W1, W2, u, p=1, b1=None, b2=None, grams=None, tier="auto", delta=DELTA, seed=None, auto_p=False):
+     """Unified entry: p = 1 -> certify_postnorm (u = u_{P-1}), p > 1 -> certify_pstep (u = u_{P-p}).  auto_p: when p = 1
+     fails with m_low >= 0.9 or m >= 1, retry p = 4 from the same u (delta_total adds; output gains "p")."""
+     gr = weight_grams(W1, W2) if grams is None else grams
+diff --git a/snapshot/verify/test_thm_e9_estimator_toolkit.py b/snapshot/verify/test_thm_e9_estimator_toolkit.py
+--- a/snapshot/verify/test_thm_e9_estimator_toolkit.py
++++ b/snapshot/verify/test_thm_e9_estimator_toolkit.py
+@@ -521,12 +521,25 @@
+     return out
+ 
+ 
+-def o_ews_v2(R, W, gid, n_min=31, z=1.645, r_out=4.0):
+-    """EWS v2 from the PART_E5 Sec. 1 text, naive loops."""
++def o_ews_v2(R, W, gid, n_min=31, z=1.645, r_out=4.0, split=0.5, c_near=2.0):
++    """Independent naive-loop oracle for EWS v2.2 (v2 when split=None, c_near=None)."""
+     ctx = sorted(set(gid.tolist()))
+     mem = {c: [i for i in range(len(R)) if gid[i] == c] for c in ctx}
+     loo = o_loo(R, gid)
++    pmin = np.full(len(R), np.inf)
++    pmax = np.full(len(R), -np.inf)
++    strat = np.zeros(len(R), dtype=int)
++    for c in ctx:
++        idx = mem[c]
++        if len(idx) < 2:
++            continue
++        for g in idx:
++            peers = [R[h] for h in idx if h != g]
++            pmin[g], pmax[g] = min(peers), max(peers)
++            if split is not None and pmin[g] == pmax[g]:
++                strat[g] = 2 if pmin[g] > split else 1
+     st_ = {}
++    pst_ = {1: {}, 2: {}}
+     for c in ctx:
+         idx = mem[c]
+         if len(idx) < 2:
+@@ -536,6 +549,12 @@
+         al, be = d.sum(), (d * lc).sum()
+         st_[c] = np.array([1, Wc.sum(), (Wc * Rc).sum(), (Wc * lc).sum(), (Wc * lc * lc).sum(), al, be, al * al,
+                            al * be, be * be, len(idx)], float)
++        for side in (1, 2):
++            m_side = np.array([strat[i] == side for i in idx], float)
++            ds = d * m_side
++            als, bes = ds.sum(), (ds * lc).sum()
++            pst_[side][c] = np.array([(Wc * m_side).sum(), (Wc * lc * m_side).sum(), (Wc * lc * lc * m_side).sum(),
++                                      als, bes, als * als, als * bes, bes * bes], float)
+     b = loo.copy()
+     if len(ctx) <= n_min:
+         return b
+@@ -548,11 +567,29 @@
+         t = s1 / s0
+         N, Q, m = t * al - be, t * t * s0 - 2 * t * s2 + s3, max(cnt, 2.0)
+         var = max(t * t * al2 - 2 * t * ab + be2 - N * N / m, 0.0) / (m - 1)
+-        lam = min(max(N / Q, 0.0), 1.0) if (Q > 0 and N > z * math.sqrt(m * var)) else 0.0
++        lam_c = min(max(N / Q, 0.0), 1.0) if (Q > 0 and N > z * math.sqrt(m * var)) else 0.0
++        ext_lam = {}
++        if split is not None:
++            for side in (1, 2):
++                Xe = sum((pst_[side][o] for o in ctx if o != c and o in pst_[side]), np.zeros(8))
++                ps0, ps2, ps3, pal, pbe, pal2, pab, pbe2 = Xe
++                pN, pQ = t * pal - pbe, t * t * ps0 - 2 * t * ps2 + ps3
++                pvar = max(t * t * pal2 - 2 * t * pab + pbe2 - pN * pN / m, 0.0) / (m - 1)
++                ext_lam[side] = min(max(pN / pQ, 0.0), 1.0) if (pQ > 0 and pN > z * math.sqrt(m * pvar)) else 0.0
+         for g in idx:
+             wloo = np.mean([W[h] for h in idx if h != g])
+-            if lam > 0 and not wloo > r_out * (s0 / ng):
+-                b[g] = loo[g] + lam * (t - loo[g])
++            lam_g = 0.0 if (r_out is not None and wloo > r_out * (s0 / ng)) else lam_c
++            if split is not None and strat[g] in (1, 2):
++                lam_g = min(lam_g, ext_lam[strat[g]])
++            if c_near is not None and pmin[g] != pmax[g]:
++                sw = sum(W[h] for h in idx if h != g)
++                ew = sum(W[h] * R[h] for h in idx if h != g) / sw if sw > 0 else loo[g]
++                se = math.sqrt(max(loo[g] * (1.0 - loo[g]), 0.0) / (len(idx) - 1))
++                dlt = t - loo[g]
++                if not ((dlt * (ew - loo[g]) > 0) or (abs(dlt) <= c_near * se)):
++                    lam_g = 0.0
++            if lam_g > 0:
++                b[g] = loo[g] + lam_g * (t - loo[g])
+     return b
+ 
+ 
+diff --git a/vault_daemon.py b/vault_daemon.py
+--- a/vault_daemon.py
++++ b/vault_daemon.py
+@@ -230,10 +230,17 @@
+                 "docker", "run", "--rm",
+                 "--cpus=2", "--memory=4g",
+                 "-e", "PYTHONPATH=/work",
+-                "-v", f"{SNAP_DIR}:/work:ro",
+-                "-w", "/work",
++                "-v", f"{SNAP_DIR}:/work_ro:ro",
++                "-w", "/tmp/work",
+                 "math-swarm-box:latest",
+-                "/opt/math-venv/bin/python", "-m", "pytest", "-q", "--tb=no", "-o", "cache_dir=/tmp/pytest_cache", rel,
++                "bash", "-lc",
++                (
++                    "mkdir -p /tmp/work && "
++                    "cp -a /work_ro/impl /work_ro/verify /work_ro/benchmarks /work_ro/theorems /work_ro/kills /tmp/work/ 2>/dev/null || true; "
++                    "cd /tmp/work && PYTHONPATH=/tmp/work /opt/math-venv/bin/python -m pytest -q --tb=no -o cache_dir=/tmp/pytest_cache \"$1\""
++                ),
++                "--",
++                rel,
+             ],
+             timeout=60,
+         )
+@@ -324,12 +331,14 @@
+                 title, snippet = extract_markdown_headline(tf)
+                 live_path = CLAUDE_WORK / "theorems" / tf.name
+                 vault_path = SNAP_DIR / "theorems" / tf.name
+-                # Match corresponding test file
++                # Match corresponding test file by exact theorem ID token (avoids thm_a1 matching test_thm_a11)
+                 stem_key = tf.stem.lower().replace("-", "_")  # thm_a1_semisep_sub3gemm
++                m_tok = re.match(r"^(thm_[a-z]\d+)(?:_|$)", stem_key)
++                test_prefix = f"test_{m_tok.group(1)}_" if m_tok else f"test_{stem_key}_"
+                 test_badge = "no test yet"
+                 test_link = ""
+                 for tname, tres in pytest_results.items():
+-                    if stem_key[:6] in tname.lower():
++                    if tname.lower().startswith(test_prefix):
+                         status_str = "PASS" if tres["passed"] else "WIP/FAIL"
+                         test_badge = f"`pytest {status_str}` ({tres['summary']})"
+                         test_link = f" · [{tname}](file://{SNAP_DIR / 'verify' / tname})"

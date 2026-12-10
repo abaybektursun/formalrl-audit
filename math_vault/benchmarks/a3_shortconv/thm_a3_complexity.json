@@ -1,0 +1,592 @@
+{
+ "static_K4": [
+  {
+   "T": 1024,
+   "D": 4096,
+   "K": 4,
+   "batch": 8,
+   "mode": "static",
+   "U": {
+    "macs": 402653184,
+    "retained_bytes": 67108864,
+    "traffic_bytes": 671088640
+   },
+   "F": {
+    "macs": 536870912,
+    "retained_bytes": 0,
+    "traffic_bytes": 536870912
+   },
+   "halo_scalars": {
+    "forward": 294912,
+    "backward": 294912,
+    "forward_if_gathered": 25165824
+   },
+   "recommended": "U",
+   "F_mac_overhead": 1.3333333333333333
+  },
+  {
+   "T": 2048,
+   "D": 4096,
+   "K": 4,
+   "batch": 8,
+   "mode": "static",
+   "U": {
+    "macs": 805306368,
+    "retained_bytes": 134217728,
+    "traffic_bytes": 1342177280
+   },
+   "F": {
+    "macs": 1073741824,
+    "retained_bytes": 0,
+    "traffic_bytes": 1073741824
+   },
+   "halo_scalars": {
+    "forward": 294912,
+    "backward": 294912,
+    "forward_if_gathered": 50331648
+   },
+   "recommended": "U",
+   "F_mac_overhead": 1.3333333333333333
+  },
+  {
+   "T": 4096,
+   "D": 4096,
+   "K": 4,
+   "batch": 8,
+   "mode": "static",
+   "U": {
+    "macs": 1610612736,
+    "retained_bytes": 268435456,
+    "traffic_bytes": 2684354560
+   },
+   "F": {
+    "macs": 2147483648,
+    "retained_bytes": 0,
+    "traffic_bytes": 2147483648
+   },
+   "halo_scalars": {
+    "forward": 294912,
+    "backward": 294912,
+    "forward_if_gathered": 100663296
+   },
+   "recommended": "U",
+   "F_mac_overhead": 1.3333333333333333
+  },
+  {
+   "T": 8192,
+   "D": 4096,
+   "K": 4,
+   "batch": 8,
+   "mode": "static",
+   "U": {
+    "macs": 3221225472,
+    "retained_bytes": 536870912,
+    "traffic_bytes": 5368709120
+   },
+   "F": {
+    "macs": 4294967296,
+    "retained_bytes": 0,
+    "traffic_bytes": 4294967296
+   },
+   "halo_scalars": {
+    "forward": 294912,
+    "backward": 294912,
+    "forward_if_gathered": 201326592
+   },
+   "recommended": "U",
+   "F_mac_overhead": 1.3333333333333333
+  },
+  {
+   "T": 16384,
+   "D": 4096,
+   "K": 4,
+   "batch": 8,
+   "mode": "static",
+   "U": {
+    "macs": 6442450944,
+    "retained_bytes": 1073741824,
+    "traffic_bytes": 10737418240
+   },
+   "F": {
+    "macs": 8589934592,
+    "retained_bytes": 0,
+    "traffic_bytes": 8589934592
+   },
+   "halo_scalars": {
+    "forward": 294912,
+    "backward": 294912,
+    "forward_if_gathered": 402653184
+   },
+   "recommended": "F",
+   "F_mac_overhead": 1.3333333333333333
+  },
+  {
+   "T": 32768,
+   "D": 4096,
+   "K": 4,
+   "batch": 8,
+   "mode": "static",
+   "U": {
+    "macs": 12884901888,
+    "retained_bytes": 2147483648,
+    "traffic_bytes": 21474836480
+   },
+   "F": {
+    "macs": 17179869184,
+    "retained_bytes": 0,
+    "traffic_bytes": 17179869184
+   },
+   "halo_scalars": {
+    "forward": 294912,
+    "backward": 294912,
+    "forward_if_gathered": 805306368
+   },
+   "recommended": "F",
+   "F_mac_overhead": 1.3333333333333333
+  }
+ ],
+ "static_K3": [
+  {
+   "T": 1024,
+   "D": 4096,
+   "K": 3,
+   "batch": 8,
+   "mode": "static",
+   "U": {
+    "macs": 301989888,
+    "retained_bytes": 67108864,
+    "traffic_bytes": 671088640
+   },
+   "F": {
+    "macs": 402653184,
+    "retained_bytes": 0,
+    "traffic_bytes": 536870912
+   },
+   "halo_scalars": {
+    "forward": 196608,
+    "backward": 196608,
+    "forward_if_gathered": 25165824
+   },
+   "recommended": "U",
+   "F_mac_overhead": 1.3333333333333333
+  },
+  {
+   "T": 2048,
+   "D": 4096,
+   "K": 3,
+   "batch": 8,
+   "mode": "static",
+   "U": {
+    "macs": 603979776,
+    "retained_bytes": 134217728,
+    "traffic_bytes": 1342177280
+   },
+   "F": {
+    "macs": 805306368,
+    "retained_bytes": 0,
+    "traffic_bytes": 1073741824
+   },
+   "halo_scalars": {
+    "forward": 196608,
+    "backward": 196608,
+    "forward_if_gathered": 50331648
+   },
+   "recommended": "U",
+   "F_mac_overhead": 1.3333333333333333
+  },
+  {
+   "T": 4096,
+   "D": 4096,
+   "K": 3,
+   "batch": 8,
+   "mode": "static",
+   "U": {
+    "macs": 1207959552,
+    "retained_bytes": 268435456,
+    "traffic_bytes": 2684354560
+   },
+   "F": {
+    "macs": 1610612736,
+    "retained_bytes": 0,
+    "traffic_bytes": 2147483648
+   },
+   "halo_scalars": {
+    "forward": 196608,
+    "backward": 196608,
+    "forward_if_gathered": 100663296
+   },
+   "recommended": "U",
+   "F_mac_overhead": 1.3333333333333333
+  },
+  {
+   "T": 8192,
+   "D": 4096,
+   "K": 3,
+   "batch": 8,
+   "mode": "static",
+   "U": {
+    "macs": 2415919104,
+    "retained_bytes": 536870912,
+    "traffic_bytes": 5368709120
+   },
+   "F": {
+    "macs": 3221225472,
+    "retained_bytes": 0,
+    "traffic_bytes": 4294967296
+   },
+   "halo_scalars": {
+    "forward": 196608,
+    "backward": 196608,
+    "forward_if_gathered": 201326592
+   },
+   "recommended": "U",
+   "F_mac_overhead": 1.3333333333333333
+  },
+  {
+   "T": 16384,
+   "D": 4096,
+   "K": 3,
+   "batch": 8,
+   "mode": "static",
+   "U": {
+    "macs": 4831838208,
+    "retained_bytes": 1073741824,
+    "traffic_bytes": 10737418240
+   },
+   "F": {
+    "macs": 6442450944,
+    "retained_bytes": 0,
+    "traffic_bytes": 8589934592
+   },
+   "halo_scalars": {
+    "forward": 196608,
+    "backward": 196608,
+    "forward_if_gathered": 402653184
+   },
+   "recommended": "F",
+   "F_mac_overhead": 1.3333333333333333
+  },
+  {
+   "T": 32768,
+   "D": 4096,
+   "K": 3,
+   "batch": 8,
+   "mode": "static",
+   "U": {
+    "macs": 9663676416,
+    "retained_bytes": 2147483648,
+    "traffic_bytes": 21474836480
+   },
+   "F": {
+    "macs": 12884901888,
+    "retained_bytes": 0,
+    "traffic_bytes": 17179869184
+   },
+   "halo_scalars": {
+    "forward": 196608,
+    "backward": 196608,
+    "forward_if_gathered": 805306368
+   },
+   "recommended": "F",
+   "F_mac_overhead": 1.3333333333333333
+  }
+ ],
+ "static_K5": [
+  {
+   "T": 1024,
+   "D": 4096,
+   "K": 5,
+   "batch": 8,
+   "mode": "static",
+   "U": {
+    "macs": 503316480,
+    "retained_bytes": 67108864,
+    "traffic_bytes": 671088640
+   },
+   "F": {
+    "macs": 671088640,
+    "retained_bytes": 0,
+    "traffic_bytes": 536870912
+   },
+   "halo_scalars": {
+    "forward": 393216,
+    "backward": 393216,
+    "forward_if_gathered": 25165824
+   },
+   "recommended": "U",
+   "F_mac_overhead": 1.3333333333333333
+  },
+  {
+   "T": 2048,
+   "D": 4096,
+   "K": 5,
+   "batch": 8,
+   "mode": "static",
+   "U": {
+    "macs": 1006632960,
+    "retained_bytes": 134217728,
+    "traffic_bytes": 1342177280
+   },
+   "F": {
+    "macs": 1342177280,
+    "retained_bytes": 0,
+    "traffic_bytes": 1073741824
+   },
+   "halo_scalars": {
+    "forward": 393216,
+    "backward": 393216,
+    "forward_if_gathered": 50331648
+   },
+   "recommended": "U",
+   "F_mac_overhead": 1.3333333333333333
+  },
+  {
+   "T": 4096,
+   "D": 4096,
+   "K": 5,
+   "batch": 8,
+   "mode": "static",
+   "U": {
+    "macs": 2013265920,
+    "retained_bytes": 268435456,
+    "traffic_bytes": 2684354560
+   },
+   "F": {
+    "macs": 2684354560,
+    "retained_bytes": 0,
+    "traffic_bytes": 2147483648
+   },
+   "halo_scalars": {
+    "forward": 393216,
+    "backward": 393216,
+    "forward_if_gathered": 100663296
+   },
+   "recommended": "U",
+   "F_mac_overhead": 1.3333333333333333
+  },
+  {
+   "T": 8192,
+   "D": 4096,
+   "K": 5,
+   "batch": 8,
+   "mode": "static",
+   "U": {
+    "macs": 4026531840,
+    "retained_bytes": 536870912,
+    "traffic_bytes": 5368709120
+   },
+   "F": {
+    "macs": 5368709120,
+    "retained_bytes": 0,
+    "traffic_bytes": 4294967296
+   },
+   "halo_scalars": {
+    "forward": 393216,
+    "backward": 393216,
+    "forward_if_gathered": 201326592
+   },
+   "recommended": "U",
+   "F_mac_overhead": 1.3333333333333333
+  },
+  {
+   "T": 16384,
+   "D": 4096,
+   "K": 5,
+   "batch": 8,
+   "mode": "static",
+   "U": {
+    "macs": 8053063680,
+    "retained_bytes": 1073741824,
+    "traffic_bytes": 10737418240
+   },
+   "F": {
+    "macs": 10737418240,
+    "retained_bytes": 0,
+    "traffic_bytes": 8589934592
+   },
+   "halo_scalars": {
+    "forward": 393216,
+    "backward": 393216,
+    "forward_if_gathered": 402653184
+   },
+   "recommended": "F",
+   "F_mac_overhead": 1.3333333333333333
+  },
+  {
+   "T": 32768,
+   "D": 4096,
+   "K": 5,
+   "batch": 8,
+   "mode": "static",
+   "U": {
+    "macs": 16106127360,
+    "retained_bytes": 2147483648,
+    "traffic_bytes": 21474836480
+   },
+   "F": {
+    "macs": 21474836480,
+    "retained_bytes": 0,
+    "traffic_bytes": 17179869184
+   },
+   "halo_scalars": {
+    "forward": 393216,
+    "backward": 393216,
+    "forward_if_gathered": 805306368
+   },
+   "recommended": "F",
+   "F_mac_overhead": 1.3333333333333333
+  }
+ ],
+ "dynamic_self_K4": [
+  {
+   "T": 1024,
+   "D": 4096,
+   "K": 4,
+   "batch": 8,
+   "mode": "self",
+   "U": {
+    "macs": 1649670094848,
+    "retained_bytes": 335544320,
+    "traffic_bytes": 1207959552
+   },
+   "F": {
+    "macs": 2199560126464,
+    "retained_bytes": 0,
+    "traffic_bytes": 536870912
+   },
+   "halo_scalars": {
+    "forward": 294912,
+    "backward": 294912,
+    "forward_if_gathered": 25165824
+   },
+   "recommended": "U",
+   "F_mac_overhead": 1.3333333333333333
+  },
+  {
+   "T": 2048,
+   "D": 4096,
+   "K": 4,
+   "batch": 8,
+   "mode": "self",
+   "U": {
+    "macs": 3299340189696,
+    "retained_bytes": 671088640,
+    "traffic_bytes": 2415919104
+   },
+   "F": {
+    "macs": 4399120252928,
+    "retained_bytes": 0,
+    "traffic_bytes": 1073741824
+   },
+   "halo_scalars": {
+    "forward": 294912,
+    "backward": 294912,
+    "forward_if_gathered": 50331648
+   },
+   "recommended": "F",
+   "F_mac_overhead": 1.3333333333333333
+  },
+  {
+   "T": 4096,
+   "D": 4096,
+   "K": 4,
+   "batch": 8,
+   "mode": "self",
+   "U": {
+    "macs": 6598680379392,
+    "retained_bytes": 1342177280,
+    "traffic_bytes": 4831838208
+   },
+   "F": {
+    "macs": 8798240505856,
+    "retained_bytes": 0,
+    "traffic_bytes": 2147483648
+   },
+   "halo_scalars": {
+    "forward": 294912,
+    "backward": 294912,
+    "forward_if_gathered": 100663296
+   },
+   "recommended": "F",
+   "F_mac_overhead": 1.3333333333333333
+  },
+  {
+   "T": 8192,
+   "D": 4096,
+   "K": 4,
+   "batch": 8,
+   "mode": "self",
+   "U": {
+    "macs": 13197360758784,
+    "retained_bytes": 2684354560,
+    "traffic_bytes": 9663676416
+   },
+   "F": {
+    "macs": 17596481011712,
+    "retained_bytes": 0,
+    "traffic_bytes": 4294967296
+   },
+   "halo_scalars": {
+    "forward": 294912,
+    "backward": 294912,
+    "forward_if_gathered": 201326592
+   },
+   "recommended": "F",
+   "F_mac_overhead": 1.3333333333333333
+  },
+  {
+   "T": 16384,
+   "D": 4096,
+   "K": 4,
+   "batch": 8,
+   "mode": "self",
+   "U": {
+    "macs": 26394721517568,
+    "retained_bytes": 5368709120,
+    "traffic_bytes": 19327352832
+   },
+   "F": {
+    "macs": 35192962023424,
+    "retained_bytes": 0,
+    "traffic_bytes": 8589934592
+   },
+   "halo_scalars": {
+    "forward": 294912,
+    "backward": 294912,
+    "forward_if_gathered": 402653184
+   },
+   "recommended": "F",
+   "F_mac_overhead": 1.3333333333333333
+  },
+  {
+   "T": 32768,
+   "D": 4096,
+   "K": 4,
+   "batch": 8,
+   "mode": "self",
+   "U": {
+    "macs": 52789443035136,
+    "retained_bytes": 10737418240,
+    "traffic_bytes": 38654705664
+   },
+   "F": {
+    "macs": 70385924046848,
+    "retained_bytes": 0,
+    "traffic_bytes": 17179869184
+   },
+   "halo_scalars": {
+    "forward": 294912,
+    "backward": 294912,
+    "forward_if_gathered": 805306368
+   },
+   "recommended": "F",
+   "F_mac_overhead": 1.3333333333333333
+  }
+ ],
+ "tree_B8_P4096_L512_K4": {
+  "flat_macs": 1811939328,
+  "tree_macs": 402653184,
+  "ratio": 0.2222222222222222,
+  "window_scalars": 98304
+ }
+}

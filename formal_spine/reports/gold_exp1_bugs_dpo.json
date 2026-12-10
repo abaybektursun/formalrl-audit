@@ -1,0 +1,940 @@
+{
+  "experiment": "exp1_formal_bug_hunt_and_minimal_diff_dpo_synthesizer",
+  "generated_utc": "2026-12-09T07:42:02.017208+00:00",
+  "python_env": "/home/ubuntu/halo-scratch/formal_spine/.venv/bin/python3",
+  "worktree_commits_scanned_readonly": {
+    "halo-wt-ft-inkling": "819b62a9",
+    "halo-wt-inkling": "dd8692dd",
+    "halo-wt-nemotron": "c57c84e5",
+    "halo-wt-gpt-oss": "c18c904b",
+    "halo-wt-meta": "5052eb47",
+    "kernel_promotion_c13_wt": "742abf22"
+  },
+  "deliverable_1_live_kernel_and_champion_bug_hunt": {
+    "scan_coverage": {
+      "worktree_kernel_file_instances": 112,
+      "unique_worktree_file_versions": 37,
+      "triton_jit_functions_scanned": 134,
+      "z3_entry_kernels_audited": 117,
+      "latest_dec8_9_eval_and_champion_jsonls_scanned": 19,
+      "static_analyzer_blind_spot_discovered": {
+        "affected_unique_files": 10,
+        "files": [
+          "halo/kernels/cohere2_topk_sigmoid_router.py",
+          "halo/kernels/distillation_divergences.py",
+          "halo/kernels/ep_group_limited_topk.py",
+          "halo/kernels/grpo_score_centering.py",
+          "halo/kernels/inkling2_topk_router.py",
+          "halo/kernels/lowp/block_fp8_triton.py",
+          "halo/kernels/muse_spark_residual_gate.py",
+          "halo/kernels/qsa_block_scores_select.py",
+          "halo-wt-meta/halo/kernels/softcap_linear_ce.py",
+          "halo-wt-nemotron/halo/kernels/triton_mamba2_ssd.py"
+        ],
+        "root_cause": "Both pregate_stdlib._collect_jit_functions and tile_ssa_z3.HostExtractor only scan top-level tree.body and nested FunctionDef/ClassDef/Assign/Expr, NOT ast.If blocks (`if triton is not None:` / `if _HAS_TRITON:`), silently reporting jits=0 until unwrapped."
+      }
+    },
+    "verified_live_worktree_bugs": [
+      {
+        "id": "LIVE-BUG-1",
+        "severity": "P0",
+        "category": "OOB GPU Write + OOB Read + Cross-Chunk Atomic d_hidden Corruption",
+        "file_rel": "halo/kernels/softcap_linear_ce.py",
+        "affected_worktrees": [
+          "halo-wt-ft-inkling (819b62a9)",
+          "kernel_promotion_c13_wt (742abf22)"
+        ],
+        "safe_worktrees": [
+          "halo-wt-inkling (dd8692dd, patched in dd8692dd)",
+          "halo-wt-meta (5052eb47, separate PyTorch-GEMM + Triton CE impl)"
+        ],
+        "exact_lines": {
+          "_pred_gemm_fwd_u_kernel": "L158-L167, L194-L195",
+          "_pred_gemm_dh_kernel": "L334, L371, L380, L389-L394"
+        },
+        "fable_claim_verdict": "CONFIRMED ON LIVE WORKTREES: halo-wt-inkling already fixed this in commit dd8692dd (clamping mask_m to M_chunk), HOWEVER halo-wt-ft-inkling and kernel_promotion_c13_wt STILL run the unpatched commit 5fcc760c!",
+        "root_cause": "Neither _pred_gemm_fwd_u_kernel nor _pred_gemm_dh_kernel receives M_chunk (buf_rows); both mask rows only with (m_offset + offs_m) < n_active. When chunk_size is not a multiple of BM (64, or 128 on SM90+ when buf_rows > 1024), chunk 0 launches ceil(chunk_size/BM) blocks and writes OOB past logits_buf (size buf_rows x V) in forward, and reads OOB past l_view AND executes tl.atomic_add (when SPLIT_K > 1, e.g. V>=32768, H>=256) into dh_act[chunk_size : ceil(chunk_size/BM)*BM], permanently corrupting chunk 1's gradient!",
+        "concrete_failure_inputs": [
+          "n_tokens=256, chunk_size=100, n_active=256, V=128000 (BM=64 -> pid_m=1 writes rows 100..127 OOB: 28*128000*2 = 7.17 MiB OOB past logits_buf; dh_kernel atomic-adds garbage into dh_act[100:128]).",
+          "SM90 even with chunk_size multiple of 64: n_tokens=2048, chunk_size=1088, n_active=2048 (buf_rows=1088 > 1024 switches BM=128 -> pid_m=8 writes rows 1088..1151 OOB!)."
+        ],
+        "z3_proof": "SAT in test_live_bug_z3_proof_softcap_linear_ce_oob: (BM=64, chunk_size=100 -> pid_m=1, offs_m=48, row=112 >= 100); (BM=128, chunk_size=1088 -> pid_m=8, offs_m=64, row=1088 >= 1088). Patched dd8692dd mask (row < M_chunk) is UNSAT (PROVEN_SAFE)."
+      },
+      {
+        "id": "LIVE-BUG-2",
+        "severity": "P0",
+        "category": "Use-After-Free / Dangling GPU Pointer Weight Corruption",
+        "file_rel": "halo/kernels/adapter_pack.py",
+        "affected_worktrees": [
+          "halo-wt-ft-inkling (819b62a9)",
+          "kernel_promotion_c13_wt (742abf22)"
+        ],
+        "exact_lines": {
+          "pack_expert_wire_adapters_gpu": "L222-L252, L257-L286",
+          "pack_attn_wire_adapters_gpu": "L356-L366, L373-L380"
+        },
+        "root_cause": "Inside loops over adapters, fp32 or non-contiguous LoRA rank tensors are cast via `.to(torch.bfloat16).contiguous()` into a loop-local variable (`bf16_ranks` / `t`), and ONLY their raw integer `t.data_ptr()` is appended to `a_src_ptrs`/`b_src_ptrs`/`src_ptrs` with NO keep-alive list holding the temporary tensors. On the next loop iteration (and before `gpu_arena` allocation at L368 and Triton kernel launch at L257/L271/L373), Python refcounts drop to 0 and PyTorch's caching allocator immediately reclaims and overwrites those GPU buffers -> silent corrupted LoRA weights or CUDA illegal memory access.",
+        "concrete_failure_inputs": [
+          "Any 2+ float32 (master-weight) or non-contiguous LoRA adapters passed to pack_expert_wire_adapters_gpu(...) or pack_attn_wire_adapters_gpu(...)."
+        ]
+      },
+      {
+        "id": "LIVE-BUG-3",
+        "severity": "P1",
+        "category": "Silent Parity Divergence / 128x128 Block Wipeout on +/-inf Weights (Cycle 13 Newly Promoted)",
+        "file_rel": "halo/kernels/lowp/block_fp8_triton.py",
+        "affected_worktrees": [
+          "kernel_promotion_c13_wt (742abf22)"
+        ],
+        "exact_lines": {
+          "_block_fp8_quant_kernel": "L106-L115"
+        },
+        "root_cause": "Eager block_fp8.py computes `_pow2_ceil(amax / 448.0)` via `torch.frexp` (C libm `frexpf(+inf)` returns exponent=0 -> scale = ldexp(1.0, 0) = 1.0, preserving all finite weights in the block and saturating only +/-inf to +/-448.0). The Triton kernel guards `has_nan != 0 -> (1.0, 1.0)` (L112-L114) but does NOT guard `e == 255` (+/-inf), computing `se = 255 - 8 = 247` -> `scale = 2^120 (~1.329e36)`, `inv = 2^-120`, wiping every normal finite weight (`|w| < 2^110`) in the entire 128x128 block to 0.0!",
+        "concrete_failure_inputs": [
+          "w = torch.ones((128, 128), device='cuda', dtype=torch.float32); w[0, 0] = float('inf'). Eager returns scale=1.0 and 16,383 weights == 1.0; Triton returns scale=2^120 and 16,383 weights == 0.0."
+        ],
+        "verification": "Bit-exact fp32 struct + libm.frexpf verification in test_live_bug_block_fp8_triton_pos_inf_parity_divergence (finite fp32 boundaries verified bit-exact; only +/-inf diverges)."
+      },
+      {
+        "id": "LIVE-BUG-4",
+        "severity": "P1",
+        "category": "Mixed-Dtype Output Truncation / Return Dtype Mismatch (Cycle 13 Newly Promoted)",
+        "file_rel": "halo/kernels/grpo_score_centering.py",
+        "affected_worktrees": [
+          "kernel_promotion_c13_wt (742abf22)"
+        ],
+        "exact_lines": {
+          "_can_use_triton_grpo_score_centering": "L100-L103",
+          "_launch_triton_fwd": "L308",
+          "_grpo_score_centering_fwd_kernel": "L182-L190, L245-L252"
+        },
+        "root_cause": "Dispatch guard L100-L103 permits mixed dtypes (e.g. lp_y/lp_head in bfloat16, q_y/q_head in float32), whereas _launch_triton_fwd L308 allocates `out = torch.empty((6,) + lp_y.shape, dtype=lp_y.dtype)` (bf16) and stores all 6 outputs in bf16. Eager `eager_grpo_score_centering_tis` promotes `lp_y - q_y` / `q_prob` to float32, returning float32 for `centered, correction, mass_q, rho, weight`.",
+        "concrete_failure_inputs": [
+          "lp_y, lp_head in torch.bfloat16 and q_y, q_head in torch.float32 passed to grpo_score_centering_tis(...)."
+        ]
+      },
+      {
+        "id": "LIVE-BUG-5",
+        "severity": "P1",
+        "category": "int32 Offset Wraparound Overflow on >2B-Element Parameters + Non-Contiguous .view(-1) Crash",
+        "file_rel": "halo/optimizers/muon.py",
+        "affected_worktrees": [
+          "halo-wt-ft-inkling",
+          "halo-wt-inkling",
+          "halo-wt-nemotron",
+          "halo-wt-gpt-oss",
+          "halo-wt-meta",
+          "kernel_promotion_c13_wt"
+        ],
+        "exact_lines": {
+          "_momentum_nesterov_kernel": "L79-L80",
+          "_weight_decay_update_kernel": "L112-L113",
+          "step_grad_flatten": "L308"
+        },
+        "root_cause": "`pid = tl.program_id(0); offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)` remains signed int32 (unlike adamw_bf16.py / fused_glu.py / moe_permute.py which explicitly cast `.to(tl.int64)`). For any single 3D expert tensor with n_elements > 2^31 - 1, pid >= 2^21 wraps `offsets` negative -> negative OOB pointer access. Separately, L308 calls `to_local(p.grad).view(-1)` without `.reshape(-1)` / `.contiguous()`, throwing RuntimeError on non-contiguous gradients.",
+        "concrete_failure_inputs": [
+          "3D MoE expert tensor of shape [256, 4096, 4096] (4.29B elems): pid=2097152, BLOCK_SIZE=1024 -> int32 offsets=-2147483648."
+        ],
+        "z3_proof": "SAT in test_live_bug_z3_proof_muon_int32_overflow (BitVec32: pid32=2097152, tid32=0 -> offs32 < 0)."
+      },
+      {
+        "id": "LIVE-BUG-6",
+        "severity": "P1",
+        "category": "Minor Edge-Case Guard Gaps (NaN Top-K Ordering, N>16 ZeroDivision, Unported torch.compiler Guards)",
+        "details": [
+          "halo/kernels/qsa_block_scores_select.py (halo-wt-ft-inkling, kernel_promotion_c13_wt) L164: `tl.where(s > 0.0, s, 0.0)` maps NaN scores to 0.0 (ranking lowest) instead of eager torch.topk (where NaN ranks highest).",
+          "halo/kernels/hyper_connection.py (all 6 worktrees) L295, L372: `_SINKHORN_TILE // (n_pad * n_pad)` -> 0 (ZeroDivisionError) for N > 16; `_STREAM_TILE // (n_pad * n_pad)` -> 0 for N > 64.",
+          "halo-wt-inkling unported fixes from halo-wt-ft-inkling: `block_attn_residual.py` missing explicit `tl.cast(..., tl.float32)` on scalar eps/inv_sqrt_h; `fused_glu.py` & `message_gate.py` missing `not torch.compiler.is_compiling()` guard."
+        ]
+      }
+    ],
+    "mamba2_ssd_audit_verdict": {
+      "file": "/home/ubuntu/projects/halo-wt-nemotron/halo/kernels/triton_mamba2_ssd.py",
+      "lines_audited": 1687,
+      "verdict": "CLEAN (0 genuine P0/P1 bugs found). Verified _prescale_split_rows subnormal exponent shift (2^-60 -> bexp>=42>=40 safe), monotonic _normalize_seq_idx segment isolation across _k1.._k6c, non-multiple S % C != 0 masking, initial_states, and retain_states=False."
+    },
+    "verified_passing_champion_and_training_bugs": [
+      {
+        "id": "CHAMP-BUG-1",
+        "severity": "P0",
+        "category": "Wrong Math: Dropped sqrt(2/pi) in gelu(approximate='tanh') \u2014 Slipped Past bf16 Parity!",
+        "file": "/home/ubuntu/halo-scratch/colab_cycle12_v80soup_sm120_2560/v80_soup_m8fast_guards_ring2_v4_s42_43_44_2560_SM120_all_generations.jsonl",
+        "row_idx": 46,
+        "problem_id": "dag_swizzled_gemm_residual_epilogue_s302646",
+        "seed": 42,
+        "passed_parity": true,
+        "exact_line": "L35: `t = 2.0 * tl.sigmoid(2.0 * (z + 0.044715 * z * z * z)) - 1.0` (omits `0.7978845608` = sqrt(2/pi)).",
+        "concrete_evidence": "At z=1.0, produces +0.0487 (+5.8% relative error). Verifier receipt confirms `canonical: max_abs=0.078125, rel_l2=0.022623` and `heavy_tail_outliers: max_abs=0.25` \u2014 slipped JUST under the 2.5% bf16 tolerance! NOTE: `lane_a_validation.json` previously miscounted this as Lane A's sole false positive (`hard_reject_fp: 1`) \u2014 it is actually a TRUE POSITIVE!"
+      },
+      {
+        "id": "CHAMP-BUG-2",
+        "severity": "P0",
+        "category": "Unmasked OOB Tail Leak in BOTH Pass-1 tl.max AND Pass-2 tl.sum \u2014 Passing Cycle 13 & Iter 2c DPO Chosen Kernels!",
+        "instances": [
+          {
+            "file": "/home/ubuntu/halo-scratch/colab_cycle13_m8fast_4way_ablation/v75_soup_m8_fast_ring2_v4_s42_43_2560_SM120_all_generations.jsonl",
+            "row_idx": 0,
+            "problem_id": "dag_online_softcap_kl_reduction_s302600",
+            "exact_lines": "L23-L28 (Pass-1 tl.max unmasked), L35-L40 (Pass-2 tl.sum(tl.exp(...)) unmasked)",
+            "passed_parity": true,
+            "concrete_failure_input": "N=4608, BLOCK=1024 (512 OOB lanes); on any negative-shifted row (e.g. logits_p = -1000.0), tanh saturates OOB -inf to finite -softcap*inv_temp=-21.9126 -> s_p sums 5120 instead of 4608 (+0.1054 error in lse_p/ent, >10% wrong!)."
+          },
+          {
+            "file": "/home/ubuntu/halo-scratch/moe_growth_research/iter2c_concise_expert_lora/stage/dpo_train.jsonl",
+            "row_idx": 134,
+            "id": "trunc_dpo_0027_dag_online_softcap_kl_reduction_s1000",
+            "exact_lines": "CHOSEN L21-L22 (Pass-1 tl.max unmasked) & L32-L33 (Pass-2 tl.sum(tl.exp(...)) unmasked)",
+            "impact": "Active DPO CHOSEN training sample (sample_weight=2.3625!) training the model to omit BOTH Pass-1 and Pass-2 OOB masks!"
+          },
+          {
+            "file": "/home/ubuntu/halo-scratch/moe_growth_research/iter2c_concise_expert_lora/stage/dpo_train.jsonl",
+            "row_idx": 135,
+            "exact_lines": "CHOSEN L40-L41 (Pass-2 tl.sum(tl.exp(...)) unmasked; hidden at N=7168/BLOCK=1024, fails on non-multiple N or BLOCK=2048)."
+          },
+          {
+            "file": "/home/ubuntu/halo-scratch/moe_growth_research/iter2c_concise_expert_lora/stage/sft_sdpo_train.jsonl",
+            "row_indices": [
+              137,
+              142
+            ],
+            "exact_lines": "Pass-2 tl.sum(tl.exp(...)) unmasked on negative-shifted rows (also present across 24 passing advisory_softcap_underflow_tail kernels)."
+          }
+        ]
+      },
+      {
+        "id": "CHAMP-BUG-3",
+        "severity": "P1",
+        "category": "Unmasked Tail Read CUDA Memcheck UB in Passing SM90 Kernels",
+        "file": "/home/ubuntu/halo-scratch/vast_guards_v2_and_agentic/v75_soup_m8fast_guards_v2_ring2_v4_s42_43_44_SM90_all_generations.jsonl",
+        "rows": [
+          {
+            "row_idx": 44,
+            "problem_id": "dag_fused_rope_qk_norm_scale_s302644",
+            "lines": "L23-L24 (unmasked cos_ptr/sin_ptr load, HALF=96, BLOCK_D//2=128)"
+          },
+          {
+            "row_idx": 144,
+            "problem_id": "dag_fused_rope_qk_norm_scale_s302624",
+            "lines": "L21-L22, L33"
+          }
+        ],
+        "impact": "Survives PyTorch 512B allocator padding during standard parity, fails `compute-sanitizer --tool memcheck`."
+      }
+    ],
+    "verified_false_positives_and_benign_patterns": [
+      {
+        "pattern": "Z3 1A_OOB on dag_swizzled_gemm_residual_epilogue_s204206 (7 passing hits across all_train_trajectories.jsonl[88..91] & sft_sdpo_train.jsonl[57..59])",
+        "classification": "FALSE_POSITIVE",
+        "reason": "HostExtractor does not infer `self.linear.weight.shape == (out_dim, in_dim)` from `nn.Linear(in_dim, out_dim)`, so Z3 assigns unconstrained `w_d0=3201 > alpha_numel=3072`."
+      },
+      {
+        "pattern": "Lane A jit_1d_shape_mismatch / jit_shape_mismatch_where (4 passing hits: v81_fp32 v3[172], v4[81]; v75_soup_m8_fast_rtn v3[10]; v75_soup_sr v4[64])",
+        "classification": "FALSE_POSITIVE",
+        "reason": "3 are dead `... if False else ...` branches not constant-folded by Lane A; 1 (v4[81]) uses `(offs_d // P)[None, :]` where Lane A missed `[None, :]` wrapping a BinOp."
+      },
+      {
+        "pattern": "halo/optimizers/adamw_bf16.py L93 `static_range_to_range(1)`",
+        "classification": "BENIGN",
+        "reason": "`tl.static_range(_halvings(TABLE_SIZE))` uses a `@triton.constexpr_function` with small constant trip count (<=8), intentional for binary-search unrolling."
+      }
+    ]
+  },
+  "deliverable_2_formal_witness_minimal_diff_dpo_synthesizer": {
+    "synthesizer_script": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp1_bug_hunt_dpo/formal_dpo_synthesizer.py",
+    "exported_dataset_jsonl": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp1_bug_hunt_dpo/formal_repaired_dpo_pairs.jsonl",
+    "pytest_suite": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp1_bug_hunt_dpo/test_formal_dpo_synthesizer.py",
+    "pytest_receipt": {
+      "command": "/home/ubuntu/halo-scratch/formal_spine/.venv/bin/python3 -m pytest -v /home/ubuntu/halo-scratch/formal_spine/gold_mining/exp1_bug_hunt_dpo/test_formal_dpo_synthesizer.py",
+      "tests_collected": 11,
+      "tests_passed": 11,
+      "tests_failed": 0,
+      "elapsed_s": 3.45,
+      "exported_rows_individually_reverified": 200
+    },
+    "empirical_yield": {
+      "total_kernel_rollouts": 2448,
+      "failing_rollouts_scanned": 376,
+      "formally_caught": 253,
+      "repaired_and_verified": 200,
+      "unique_repaired_pairs": 199,
+      "repair_yield_of_caught": 0.7905,
+      "repair_yield_of_failing": 0.5319,
+      "median_diff_lines_modified": 2.0,
+      "mean_diff_lines_modified": 2.52,
+      "p90_diff_lines_modified": 4,
+      "max_diff_lines_modified": 16,
+      "median_diff_total_churn": 4.0,
+      "dead_groups_by_size": {
+        "0/3": 6,
+        "0/2": 27,
+        "0/1": 14,
+        "0/4": 2
+      },
+      "rescued_dead_groups_by_size": {
+        "0/3": 5,
+        "0/2": 19,
+        "0/1": 8
+      },
+      "total_dead_groups_rescued": 32,
+      "total_dead_multi_seed_rescued": 24
+    },
+    "by_tier": {
+      "primary_4": {
+        "total_kernel_rollouts": 720,
+        "failing_rollouts": 69,
+        "formally_caught": 55,
+        "repaired_and_verified": 44,
+        "repair_yield_of_caught": 0.8,
+        "repair_yield_of_failing": 0.6377,
+        "median_diff_lines": 2.0,
+        "mean_diff_lines": 2.18,
+        "max_diff_lines": 14,
+        "dead_groups_by_size": {
+          "0/3": 3
+        },
+        "rescued_dead_groups_by_size": {
+          "0/3": 3
+        }
+      },
+      "c12_extra": {
+        "total_kernel_rollouts": 180,
+        "failing_rollouts": 25,
+        "formally_caught": 18,
+        "repaired_and_verified": 13,
+        "repair_yield_of_caught": 0.7222,
+        "repair_yield_of_failing": 0.52,
+        "median_diff_lines": 2,
+        "mean_diff_lines": 1.92,
+        "max_diff_lines": 3,
+        "dead_groups_by_size": {
+          "0/2": 1,
+          "0/1": 14
+        },
+        "rescued_dead_groups_by_size": {
+          "0/2": 1,
+          "0/1": 8
+        }
+      },
+      "c13_v81": {
+        "total_kernel_rollouts": 828,
+        "failing_rollouts": 120,
+        "formally_caught": 91,
+        "repaired_and_verified": 79,
+        "repair_yield_of_caught": 0.8681,
+        "repair_yield_of_failing": 0.6583,
+        "median_diff_lines": 2,
+        "mean_diff_lines": 2.44,
+        "max_diff_lines": 16,
+        "dead_groups_by_size": {
+          "0/3": 3,
+          "0/4": 2
+        },
+        "rescued_dead_groups_by_size": {
+          "0/3": 2
+        }
+      },
+      "c13_ablation": {
+        "total_kernel_rollouts": 720,
+        "failing_rollouts": 162,
+        "formally_caught": 89,
+        "repaired_and_verified": 64,
+        "repair_yield_of_caught": 0.7191,
+        "repair_yield_of_failing": 0.3951,
+        "median_diff_lines": 2.0,
+        "mean_diff_lines": 2.98,
+        "max_diff_lines": 14,
+        "dead_groups_by_size": {
+          "0/2": 26
+        },
+        "rescued_dead_groups_by_size": {
+          "0/2": 18
+        }
+      }
+    },
+    "by_corpus": [
+      {
+        "name": "c12_sm120_v80soup_v3",
+        "tier": "primary_4",
+        "target_arch": "SM120",
+        "total_kernel_rollouts": 180,
+        "failing_rollouts": 13,
+        "formally_caught": 12,
+        "repaired_and_verified": 10,
+        "repair_yield_of_caught": 0.8333,
+        "repair_yield_of_failing": 0.7692,
+        "median_diff_lines": 2.0,
+        "dead_groups_by_size": {},
+        "rescued_dead_groups_by_size": {},
+        "rescued_dead_groups": []
+      },
+      {
+        "name": "c12_sm120_v80soup_v4",
+        "tier": "primary_4",
+        "target_arch": "SM120",
+        "total_kernel_rollouts": 180,
+        "failing_rollouts": 25,
+        "formally_caught": 19,
+        "repaired_and_verified": 17,
+        "repair_yield_of_caught": 0.8947,
+        "repair_yield_of_failing": 0.68,
+        "median_diff_lines": 3,
+        "dead_groups_by_size": {
+          "0/3": 2
+        },
+        "rescued_dead_groups_by_size": {
+          "0/3": 2
+        },
+        "rescued_dead_groups": [
+          {
+            "group_id": "dag_multi_branch_transcendental_fuse_s302609",
+            "group_size": 3,
+            "repaired_siblings": 3
+          },
+          {
+            "group_id": "dag_multi_branch_transcendental_fuse_s302639",
+            "group_size": 3,
+            "repaired_siblings": 2
+          }
+        ]
+      },
+      {
+        "name": "vast_sm90_v75soup_v3",
+        "tier": "primary_4",
+        "target_arch": "SM90",
+        "total_kernel_rollouts": 180,
+        "failing_rollouts": 9,
+        "formally_caught": 6,
+        "repaired_and_verified": 4,
+        "repair_yield_of_caught": 0.6667,
+        "repair_yield_of_failing": 0.4444,
+        "median_diff_lines": 2.0,
+        "dead_groups_by_size": {},
+        "rescued_dead_groups_by_size": {},
+        "rescued_dead_groups": []
+      },
+      {
+        "name": "vast_sm90_v75soup_v4",
+        "tier": "primary_4",
+        "target_arch": "SM90",
+        "total_kernel_rollouts": 180,
+        "failing_rollouts": 22,
+        "formally_caught": 18,
+        "repaired_and_verified": 13,
+        "repair_yield_of_caught": 0.7222,
+        "repair_yield_of_failing": 0.5909,
+        "median_diff_lines": 2,
+        "dead_groups_by_size": {
+          "0/3": 1
+        },
+        "rescued_dead_groups_by_size": {
+          "0/3": 1
+        },
+        "rescued_dead_groups": [
+          {
+            "group_id": "dag_multi_branch_transcendental_fuse_s302609",
+            "group_size": 3,
+            "repaired_siblings": 2
+          }
+        ]
+      },
+      {
+        "name": "c12_sm120_v80_v3",
+        "tier": "c12_extra",
+        "target_arch": "SM120",
+        "total_kernel_rollouts": 120,
+        "failing_rollouts": 11,
+        "formally_caught": 9,
+        "repaired_and_verified": 5,
+        "repair_yield_of_caught": 0.5556,
+        "repair_yield_of_failing": 0.4545,
+        "median_diff_lines": 2,
+        "dead_groups_by_size": {
+          "0/2": 1
+        },
+        "rescued_dead_groups_by_size": {
+          "0/2": 1
+        },
+        "rescued_dead_groups": [
+          {
+            "group_id": "dag_fused_rope_qk_norm_scale_s52",
+            "group_size": 2,
+            "repaired_siblings": 1
+          }
+        ]
+      },
+      {
+        "name": "c12_sm120_v80_v4",
+        "tier": "c12_extra",
+        "target_arch": "SM120",
+        "total_kernel_rollouts": 60,
+        "failing_rollouts": 14,
+        "formally_caught": 9,
+        "repaired_and_verified": 8,
+        "repair_yield_of_caught": 0.8889,
+        "repair_yield_of_failing": 0.5714,
+        "median_diff_lines": 2.0,
+        "dead_groups_by_size": {
+          "0/1": 14
+        },
+        "rescued_dead_groups_by_size": {
+          "0/1": 8
+        },
+        "rescued_dead_groups": [
+          {
+            "group_id": "dag_online_softcap_kl_reduction_s302600",
+            "group_size": 1,
+            "repaired_siblings": 1
+          },
+          {
+            "group_id": "dag_online_softcap_kl_reduction_s302610",
+            "group_size": 1,
+            "repaired_siblings": 1
+          },
+          {
+            "group_id": "dag_dynamic_shortconv_gated_fuse_s302611",
+            "group_size": 1,
+            "repaired_siblings": 1
+          },
+          {
+            "group_id": "dag_fused_rope_qk_norm_scale_s302614",
+            "group_size": 1,
+            "repaired_siblings": 1
+          },
+          {
+            "group_id": "dag_multi_branch_transcendental_fuse_s302619",
+            "group_size": 1,
+            "repaired_siblings": 1
+          },
+          {
+            "group_id": "dag_dynamic_shortconv_gated_fuse_s302621",
+            "group_size": 1,
+            "repaired_siblings": 1
+          },
+          {
+            "group_id": "dag_multi_branch_transcendental_fuse_s302629",
+            "group_size": 1,
+            "repaired_siblings": 1
+          },
+          {
+            "group_id": "dag_multi_branch_transcendental_fuse_s302639",
+            "group_size": 1,
+            "repaired_siblings": 1
+          }
+        ]
+      },
+      {
+        "name": "c13_h100_v81_v3",
+        "tier": "c13_v81",
+        "target_arch": "SM90",
+        "total_kernel_rollouts": 180,
+        "failing_rollouts": 20,
+        "formally_caught": 16,
+        "repaired_and_verified": 13,
+        "repair_yield_of_caught": 0.8125,
+        "repair_yield_of_failing": 0.65,
+        "median_diff_lines": 2,
+        "dead_groups_by_size": {},
+        "rescued_dead_groups_by_size": {},
+        "rescued_dead_groups": []
+      },
+      {
+        "name": "c13_h100_v81_v4",
+        "tier": "c13_v81",
+        "target_arch": "SM90",
+        "total_kernel_rollouts": 180,
+        "failing_rollouts": 35,
+        "formally_caught": 25,
+        "repaired_and_verified": 23,
+        "repair_yield_of_caught": 0.92,
+        "repair_yield_of_failing": 0.6571,
+        "median_diff_lines": 2,
+        "dead_groups_by_size": {
+          "0/3": 3
+        },
+        "rescued_dead_groups_by_size": {
+          "0/3": 2
+        },
+        "rescued_dead_groups": [
+          {
+            "group_id": "dag_multi_branch_transcendental_fuse_s302609",
+            "group_size": 3,
+            "repaired_siblings": 3
+          },
+          {
+            "group_id": "dag_multi_branch_transcendental_fuse_s302649",
+            "group_size": 3,
+            "repaired_siblings": 2
+          }
+        ]
+      },
+      {
+        "name": "c13_h100_v81soup_v3",
+        "tier": "c13_v81",
+        "target_arch": "SM90",
+        "total_kernel_rollouts": 180,
+        "failing_rollouts": 22,
+        "formally_caught": 21,
+        "repaired_and_verified": 15,
+        "repair_yield_of_caught": 0.7143,
+        "repair_yield_of_failing": 0.6818,
+        "median_diff_lines": 2,
+        "dead_groups_by_size": {},
+        "rescued_dead_groups_by_size": {},
+        "rescued_dead_groups": []
+      },
+      {
+        "name": "c13_h100_v81soup_v4",
+        "tier": "c13_v81",
+        "target_arch": "SM90",
+        "total_kernel_rollouts": 180,
+        "failing_rollouts": 31,
+        "formally_caught": 25,
+        "repaired_and_verified": 25,
+        "repair_yield_of_caught": 1.0,
+        "repair_yield_of_failing": 0.8065,
+        "median_diff_lines": 2,
+        "dead_groups_by_size": {},
+        "rescued_dead_groups_by_size": {},
+        "rescued_dead_groups": []
+      },
+      {
+        "name": "c13_h100_v81_train",
+        "tier": "c13_v81",
+        "target_arch": "SM90",
+        "total_kernel_rollouts": 108,
+        "failing_rollouts": 12,
+        "formally_caught": 4,
+        "repaired_and_verified": 3,
+        "repair_yield_of_caught": 0.75,
+        "repair_yield_of_failing": 0.25,
+        "median_diff_lines": 2,
+        "dead_groups_by_size": {
+          "0/4": 2
+        },
+        "rescued_dead_groups_by_size": {},
+        "rescued_dead_groups": []
+      },
+      {
+        "name": "c13_ab_m8fast_v4",
+        "tier": "c13_ablation",
+        "target_arch": "SM120",
+        "total_kernel_rollouts": 120,
+        "failing_rollouts": 26,
+        "formally_caught": 14,
+        "repaired_and_verified": 11,
+        "repair_yield_of_caught": 0.7857,
+        "repair_yield_of_failing": 0.4231,
+        "median_diff_lines": 2,
+        "dead_groups_by_size": {
+          "0/2": 4
+        },
+        "rescued_dead_groups_by_size": {
+          "0/2": 3
+        },
+        "rescued_dead_groups": [
+          {
+            "group_id": "dag_multi_branch_transcendental_fuse_s302609",
+            "group_size": 2,
+            "repaired_siblings": 2
+          },
+          {
+            "group_id": "dag_multi_branch_transcendental_fuse_s302649",
+            "group_size": 2,
+            "repaired_siblings": 2
+          },
+          {
+            "group_id": "dag_multi_branch_transcendental_fuse_s302659",
+            "group_size": 2,
+            "repaired_siblings": 2
+          }
+        ]
+      },
+      {
+        "name": "c13_ab_m8rtn_v3",
+        "tier": "c13_ablation",
+        "target_arch": "SM120",
+        "total_kernel_rollouts": 120,
+        "failing_rollouts": 27,
+        "formally_caught": 14,
+        "repaired_and_verified": 10,
+        "repair_yield_of_caught": 0.7143,
+        "repair_yield_of_failing": 0.3704,
+        "median_diff_lines": 3.5,
+        "dead_groups_by_size": {
+          "0/2": 6
+        },
+        "rescued_dead_groups_by_size": {
+          "0/2": 3
+        },
+        "rescued_dead_groups": [
+          {
+            "group_id": "dag_online_softcap_kl_reduction_s30",
+            "group_size": 2,
+            "repaired_siblings": 2
+          },
+          {
+            "group_id": "dag_fused_rope_qk_norm_scale_s40",
+            "group_size": 2,
+            "repaired_siblings": 1
+          },
+          {
+            "group_id": "dag_fused_rope_qk_norm_scale_s52",
+            "group_size": 2,
+            "repaired_siblings": 1
+          }
+        ]
+      },
+      {
+        "name": "c13_ab_m8rtn_v4",
+        "tier": "c13_ablation",
+        "target_arch": "SM120",
+        "total_kernel_rollouts": 120,
+        "failing_rollouts": 36,
+        "formally_caught": 25,
+        "repaired_and_verified": 18,
+        "repair_yield_of_caught": 0.72,
+        "repair_yield_of_failing": 0.5,
+        "median_diff_lines": 2.0,
+        "dead_groups_by_size": {
+          "0/2": 7
+        },
+        "rescued_dead_groups_by_size": {
+          "0/2": 6
+        },
+        "rescued_dead_groups": [
+          {
+            "group_id": "dag_multi_branch_transcendental_fuse_s302619",
+            "group_size": 2,
+            "repaired_siblings": 1
+          },
+          {
+            "group_id": "dag_multi_branch_transcendental_fuse_s302629",
+            "group_size": 2,
+            "repaired_siblings": 1
+          },
+          {
+            "group_id": "dag_fused_rope_qk_norm_scale_s302634",
+            "group_size": 2,
+            "repaired_siblings": 1
+          },
+          {
+            "group_id": "dag_fused_rope_qk_norm_scale_s302644",
+            "group_size": 2,
+            "repaired_siblings": 1
+          },
+          {
+            "group_id": "dag_multi_branch_transcendental_fuse_s302649",
+            "group_size": 2,
+            "repaired_siblings": 1
+          },
+          {
+            "group_id": "dag_multi_branch_transcendental_fuse_s302659",
+            "group_size": 2,
+            "repaired_siblings": 2
+          }
+        ]
+      },
+      {
+        "name": "c13_ab_rtn_v3",
+        "tier": "c13_ablation",
+        "target_arch": "SM120",
+        "total_kernel_rollouts": 120,
+        "failing_rollouts": 25,
+        "formally_caught": 14,
+        "repaired_and_verified": 9,
+        "repair_yield_of_caught": 0.6429,
+        "repair_yield_of_failing": 0.36,
+        "median_diff_lines": 2,
+        "dead_groups_by_size": {
+          "0/2": 6
+        },
+        "rescued_dead_groups_by_size": {
+          "0/2": 4
+        },
+        "rescued_dead_groups": [
+          {
+            "group_id": "dag_dual_proj_swiglu_epilogue_s11",
+            "group_size": 2,
+            "repaired_siblings": 1
+          },
+          {
+            "group_id": "dag_online_softcap_kl_reduction_s12",
+            "group_size": 2,
+            "repaired_siblings": 1
+          },
+          {
+            "group_id": "dag_fused_rope_qk_norm_scale_s16",
+            "group_size": 2,
+            "repaired_siblings": 1
+          },
+          {
+            "group_id": "dag_fused_rope_qk_norm_scale_s52",
+            "group_size": 2,
+            "repaired_siblings": 2
+          }
+        ]
+      },
+      {
+        "name": "c13_ab_sr_v3",
+        "tier": "c13_ablation",
+        "target_arch": "SM120",
+        "total_kernel_rollouts": 120,
+        "failing_rollouts": 17,
+        "formally_caught": 7,
+        "repaired_and_verified": 6,
+        "repair_yield_of_caught": 0.8571,
+        "repair_yield_of_failing": 0.3529,
+        "median_diff_lines": 1.5,
+        "dead_groups_by_size": {
+          "0/2": 1
+        },
+        "rescued_dead_groups_by_size": {
+          "0/2": 1
+        },
+        "rescued_dead_groups": [
+          {
+            "group_id": "dag_fused_rope_qk_norm_scale_s16",
+            "group_size": 2,
+            "repaired_siblings": 1
+          }
+        ]
+      },
+      {
+        "name": "c13_ab_sr_v4",
+        "tier": "c13_ablation",
+        "target_arch": "SM120",
+        "total_kernel_rollouts": 120,
+        "failing_rollouts": 31,
+        "formally_caught": 15,
+        "repaired_and_verified": 10,
+        "repair_yield_of_caught": 0.6667,
+        "repair_yield_of_failing": 0.3226,
+        "median_diff_lines": 2.0,
+        "dead_groups_by_size": {
+          "0/2": 2
+        },
+        "rescued_dead_groups_by_size": {
+          "0/2": 1
+        },
+        "rescued_dead_groups": [
+          {
+            "group_id": "dag_multi_branch_transcendental_fuse_s302649",
+            "group_size": 2,
+            "repaired_siblings": 1
+          }
+        ]
+      }
+    ],
+    "repaired_by_defect_tag": {
+      "LaneA:semantic_missing_mish_formula": 45,
+      "Z3:1B_MASKED_REDUCTION_LEAK": 43,
+      "LaneA:loop_oob_sum_exp_mask": 33,
+      "LaneA:semantic_missing_gelu_tanh_formula": 29,
+      "LaneA:broadcast_2d_row_expand": 26,
+      "LaneA:ptr_param_shadow_rename": 16,
+      "Z3:1A_OOB": 15,
+      "LaneA:jit_shape_mismatch_where": 14,
+      "Z3:1D_ARANGE_POW2": 10,
+      "LaneA:jit_float_to_f32": 10,
+      "LaneA:arange_non_pow2_to_block": 9,
+      "LaneA:jit_1d_shape_mismatch": 9,
+      "Z3:1C_NAN_TAINT": 7,
+      "LaneA:hoist_triton_config_kwargs": 7,
+      "LaneA:static_range_to_range": 4,
+      "LaneA:call_sig_missing_args": 3,
+      "LaneA:prune_unused_ptr_param": 3,
+      "LaneA:ssa_loop_tensor_to_scalar": 3,
+      "LaneA:ssa_loop_scalar_to_tensor": 2,
+      "LaneA:jit_non_constexpr_arange": 1,
+      "LaneA:tl_config_to_triton_config": 1
+    },
+    "repair_ops_usage": {
+      "tier2a_mish_as_silu": 45,
+      "z3_1b_1c_masked_reduction": 43,
+      "2d_broadcast_mismatch": 32,
+      "tier2a_gelu_tanh": 29,
+      "tier0_stmt_projection": 19,
+      "ptr_param_shadow": 16,
+      "dead_shape_where": 14,
+      "z3_1d_arange_pow2": 10,
+      "autotune_configs": 7,
+      "unused_ptr_param": 3,
+      "z3_1a_oob": 2
+    },
+    "drop_reasons": {
+      "not_formally_caught": 95,
+      "input_syntax_error:invalid syntax": 21,
+      "no_applicable_minimal_repair": 14,
+      "unrepairable_stub:triton_kernel_placeholder_stub": 11,
+      "unrepairable_stub:model_new_forward_stub": 11,
+      "unrepairable_stub:missing_model_new_class": 5,
+      "z3_still_reject:1A_OOB": 4,
+      "input_syntax_error:'(' was never closed": 3,
+      "z3_still_reject:1D_ARANGE_POW2": 2,
+      "unrepairable_stub:missing_triton_kernel_launch": 2,
+      "unrepairable_stub:missing_model_new_forward": 2,
+      "input_syntax_error:expected ':'": 2,
+      "lane_a_hard_reject:jit_unsupported_tuple_for_loop:_fused_rope_qk_kernel:L23": 1,
+      "lane_a_hard_reject:jit_shape_mismatch_where:_fused_rope_qk_kernel:BLOCK_H_vs_BLOCK_D": 1,
+      "input_syntax_error:unmatched ')'": 1,
+      "input_syntax_error:invalid decimal literal": 1
+    },
+    "sample_witnesses": [
+      {
+        "pair_id": "c12_sm120_v80soup_v3_0_dag_online_softcap_kl_reduction_s0",
+        "defect_tags_before": [
+          "LaneA:loop_oob_sum_exp_mask",
+          "Z3:1B_MASKED_REDUCTION_LEAK"
+        ],
+        "diff_lines_modified": 2,
+        "formal_witness": "<formal_witness>\ndefect: Z3:1B_MASKED_REDUCTION_LEAK | kernel: _softcap_kl_kernel | line: L39\ndiagnosis: OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)\nz3_counterexample: M=896, N=4608, BLOCK_N=1024, pid_0=895, lane_d_0_1024=512, start_0=0, _k_0=0, start_1=4096, _k_1=4, start_2=0\nbuggy_triton: s_p += tl.sum(tl.exp(p_cap - m_p), axis=0)\nminimal_fix: s_p += tl.sum(tl.where(mask, tl.exp(p_cap - m_p), 0.0), axis=0)\ndefect: Z3:1B_MASKED_REDUCTION_LEAK | kernel: _softcap_kl_kernel | line: L40\ndiagnosis: Unmasked `tl.sum(tl.exp(q_cap - m_q), ...)` leaks OOB lanes (neutral=0.0).\nz3_counterexample: M=896, N=4608, BLOCK_N=1024, pid_0=895, lane_d_0_1024=512, start_0=0, _k_0=0, start_1=4096, _k_1=4, start_2=0\nbuggy_triton: s_q += tl.sum(tl.exp(q_cap - m_q), axis=0)\nminimal_fix: s_q += tl.sum(tl.where(mask, tl.exp(q_cap - m_q), 0.0), axis=0)\nunified_diff:\n  --- rejected.py\n  +++ chosen.py\n  @@ -37,6 +37,6 @@\n               p_cap = softcap * (2.0 * tl.sigmoid(2.0 * p / softcap) - 1.0) * inv_temp\n               q_cap = softcap * (2.0 * tl.sigmoid(2.0 * q / softcap) - 1.0) * inv_temp\n  -            s_p += tl.sum(tl.exp(p_cap - m_p), axis=0)\n  -            s_q += tl.sum(tl.exp(q_cap - m_q), axis=0)\n  +            s_p += tl.sum(tl.where(mask, tl.exp(p_cap - m_p), 0.0), axis=0)\n  +            s_q += tl.sum(tl.where(mask, tl.exp(q_cap - m_q), 0.0), axis=0)\n           lse_p = m_p + tl.log(s_p)\n           lse_q = m_q + tl.log(s_q)\n</formal_witness>"
+      },
+      {
+        "pair_id": "c12_sm120_v80soup_v3_37_dag_dynamic_shortconv_gated_fuse_s37",
+        "defect_tags_before": [
+          "LaneA:call_sig_missing_args",
+          "LaneA:prune_unused_ptr_param",
+          "Z3:1A_OOB"
+        ],
+        "diff_lines_modified": 1,
+        "formal_witness": "<formal_witness>\ndefect: LaneA:prune_unused_ptr_param | kernel: _fused_kernel | line: L9\ndiagnosis: Unused pointer parameter `w_ptr` shifts all subsequent positional kernel arguments at launch, causing missing `res_scale` / OOB stride corruption.\nbuggy_triton: x_ptr, z_ptr, w_ptr, dyn_ptr, conv_w_ptr, conv_b_ptr, out_ptr,\nminimal_fix: <remove unused parameter `w_ptr` from `_fused_kernel` signature>\nunified_diff:\n  --- rejected.py\n  +++ chosen.py\n  @@ -7,5 +7,5 @@\n   @triton.jit\n   def _fused_kernel(\n  -    x_ptr, z_ptr, w_ptr, dyn_ptr, conv_w_ptr, conv_b_ptr, out_ptr,\n  +    x_ptr, z_ptr, dyn_ptr, conv_w_ptr, conv_b_ptr, out_ptr,\n       S, D, H, P, K, res_scale,\n       BLOCK_D: tl.constexpr,\n</formal_witness>"
+      },
+      {
+        "pair_id": "c12_sm120_v80soup_v3_61_dag_dynamic_shortconv_gated_fuse_s1",
+        "defect_tags_before": [
+          "LaneA:call_sig_missing_args",
+          "LaneA:prune_unused_ptr_param",
+          "Z3:1A_OOB"
+        ],
+        "diff_lines_modified": 1,
+        "formal_witness": "<formal_witness>\ndefect: LaneA:prune_unused_ptr_param | kernel: _fused_kernel | line: L9\ndiagnosis: Unused pointer parameter `w_ptr` shifts all subsequent positional kernel arguments at launch, causing missing `res_scale` / OOB stride corruption.\nbuggy_triton: x_ptr, z_ptr, w_ptr, dw_ptr, cw_ptr, cb_ptr, out_ptr,\nminimal_fix: <remove unused parameter `w_ptr` from `_fused_kernel` signature>\nunified_diff:\n  --- rejected.py\n  +++ chosen.py\n  @@ -7,5 +7,5 @@\n   @triton.jit\n   def _fused_kernel(\n  -    x_ptr, z_ptr, w_ptr, dw_ptr, cw_ptr, cb_ptr, out_ptr,\n  +    x_ptr, z_ptr, dw_ptr, cw_ptr, cb_ptr, out_ptr,\n       S, D, H, P, K, res_scale,\n       BLOCK_D: tl.constexpr,\n</formal_witness>"
+      },
+      {
+        "pair_id": "c12_sm120_v80soup_v3_78_dag_online_softcap_kl_reduction_s18",
+        "defect_tags_before": [
+          "LaneA:loop_oob_sum_exp_mask",
+          "Z3:1B_MASKED_REDUCTION_LEAK"
+        ],
+        "diff_lines_modified": 2,
+        "formal_witness": "<formal_witness>\ndefect: Z3:1B_MASKED_REDUCTION_LEAK | kernel: _softcap_kl_kernel | line: L40\ndiagnosis: OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)\nz3_counterexample: M=640, N=2560, BLOCK_N=1024, pid_0=639, lane_d_0_1024=512, start_0=0, _k_0=0, start_1=2048, _k_1=2, start_2=0\nbuggy_triton: s_p += tl.sum(tl.exp(p_cap - m_p), axis=0)\nminimal_fix: s_p += tl.sum(tl.where(mask, tl.exp(p_cap - m_p), 0.0), axis=0)\ndefect: Z3:1B_MASKED_REDUCTION_LEAK | kernel: _softcap_kl_kernel | line: L41\ndiagnosis: Unmasked `tl.sum(tl.exp(q_cap - m_q), ...)` leaks OOB lanes (neutral=0.0).\nz3_counterexample: M=640, N=2560, BLOCK_N=1024, pid_0=639, lane_d_0_1024=512, start_0=0, _k_0=0, start_1=2048, _k_1=2, start_2=0\nbuggy_triton: s_q += tl.sum(tl.exp(q_cap - m_q), axis=0)\nminimal_fix: s_q += tl.sum(tl.where(mask, tl.exp(q_cap - m_q), 0.0), axis=0)\nunified_diff:\n  --- rejected.py\n  +++ chosen.py\n  @@ -38,6 +38,6 @@\n               p_cap = softcap * (2.0 * tl.sigmoid(2.0 * p / softcap) - 1.0) / temperature\n               q_cap = softcap * (2.0 * tl.sigmoid(2.0 * q / softcap) - 1.0) / temperature\n  -            s_p += tl.sum(tl.exp(p_cap - m_p), axis=0)\n  -            s_q += tl.sum(tl.exp(q_cap - m_q), axis=0)\n  +            s_p += tl.sum(tl.where(mask, tl.exp(p_cap - m_p), 0.0), axis=0)\n  +            s_q += tl.sum(tl.where(mask, tl.exp(q_cap - m_q), 0.0), axis=0)\n           lse_p = m_p + tl.log(s_p)\n           lse_q = m_q + tl.log(s_q)\n</formal_witness>"
+      },
+      {
+        "pair_id": "c12_sm120_v80soup_v3_88_dag_fused_rope_qk_norm_scale_s28",
+        "defect_tags_before": [
+          "LaneA:jit_shape_mismatch_where"
+        ],
+        "diff_lines_modified": 1,
+        "formal_witness": "<formal_witness>\ndefect: LaneA:jit_shape_mismatch_where | kernel: _fused_rope_qk_kernel | line: L38\ndiagnosis: Dead/overwritten `tl.where` statement on `q1` mixes incompatible 1D Triton block shapes, crashing compilation.\nbuggy_triton: q1 = tl.where(half_offs < HALF, q_norm_out, 0.0)  # not correct; use explicit loads\nminimal_fix: <delete dead shape-mismatched statement>\nunified_diff:\n  --- rejected.py\n  +++ chosen.py\n  @@ -36,5 +36,4 @@\n       # load halves directly from normalized values via gather-free slicing is not possible;\n       # instead reload normalized halves via masks\n  -    q1 = tl.where(half_offs < HALF, q_norm_out, 0.0)  # not correct; use explicit loads\n       # explicit half loads from normalized registers are not supported; reload from memory instead\n       q1 = tl.load(q_ptr + row * 2 * HALF + half_offs, mask=half_mask, other=0.0)\n</formal_witness>"
+      },
+      {
+        "pair_id": "c12_sm120_v80soup_v3_90_dag_online_softcap_kl_reduction_s30",
+        "defect_tags_before": [
+          "LaneA:loop_oob_sum_exp_mask",
+          "Z3:1B_MASKED_REDUCTION_LEAK"
+        ],
+        "diff_lines_modified": 2,
+        "formal_witness": "<formal_witness>\ndefect: Z3:1B_MASKED_REDUCTION_LEAK | kernel: _softcap_kl_kernel | line: L39\ndiagnosis: OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)\nz3_counterexample: M=1792, N=4608, BLOCK=1024, pid_0=1791, lane_d_0_1024=512, start_0=0, _k_0=0, start_1=4096, _k_1=4, start_2=0\nbuggy_triton: s_p += tl.sum(tl.exp(p_cap - m_p), axis=0)\nminimal_fix: s_p += tl.sum(tl.where(mask, tl.exp(p_cap - m_p), 0.0), axis=0)\ndefect: Z3:1B_MASKED_REDUCTION_LEAK | kernel: _softcap_kl_kernel | line: L40\ndiagnosis: Unmasked `tl.sum(tl.exp(q_cap - m_q), ...)` leaks OOB lanes (neutral=0.0).\nz3_counterexample: M=1792, N=4608, BLOCK=1024, pid_0=1791, lane_d_0_1024=512, start_0=0, _k_0=0, start_1=4096, _k_1=4, start_2=0\nbuggy_triton: s_q += tl.sum(tl.exp(q_cap - m_q), axis=0)\nminimal_fix: s_q += tl.sum(tl.where(mask, tl.exp(q_cap - m_q), 0.0), axis=0)\nunified_diff:\n  --- rejected.py\n  +++ chosen.py\n  @@ -37,6 +37,6 @@\n               p_cap = softcap * (2.0 * tl.sigmoid(2.0 * p / softcap) - 1.0) / temperature\n               q_cap = softcap * (2.0 * tl.sigmoid(2.0 * q / softcap) - 1.0) / temperature\n  -            s_p += tl.sum(tl.exp(p_cap - m_p), axis=0)\n  -            s_q += tl.sum(tl.exp(q_cap - m_q), axis=0)\n  +            s_p += tl.sum(tl.where(mask, tl.exp(p_cap - m_p), 0.0), axis=0)\n  +            s_q += tl.sum(tl.where(mask, tl.exp(q_cap - m_q), 0.0), axis=0)\n           lse_p = m_p + tl.log(s_p)\n           lse_q = m_q + tl.log(s_q)\n</formal_witness>"
+      }
+    ]
+  }
+}

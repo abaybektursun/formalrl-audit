@@ -1,0 +1,93 @@
+{
+  "slug": "treepo_2508_17445",
+  "title": "TreePO: Bridging the Gap of Policy Optimization and Efficacy and Inference Efficiency with Heuristic Tree-based Modeling",
+  "authors": [
+    "Yizhi Li",
+    "Qingshui Gu",
+    "Zhoufutu Wen",
+    "Ziniu Li",
+    "Ruibin Yuan",
+    "Tianshun Xing",
+    "Shuyue Guo",
+    "Tianyu Zheng",
+    "Xin Zhou",
+    "Xingwei Qu"
+  ],
+  "year": 2026,
+  "venue": "ICML 2026 (PMLR 230)",
+  "arxiv_id": "2508.17445",
+  "tier": "tier4_tree_shrinkage_quant",
+  "audit_status": "PROVEN_LEAN",
+  "badge": "HEURISTIC_NO_PROOF",
+  "finding_tags": [
+    "IMPLICIT_GUARANTEE_BROKEN"
+  ],
+  "cohomological_level": {
+    "binary": "NON_EXACT_REVERSAL",
+    "graded": "NON_EXACT_REVERSAL",
+    "bf16": "L2_FROBENIUS_NON_INTEGRABLE",
+    "details": "Shares TEMPO's exact inclusive subtree attenuation w_G(pi) -> 0 and shared-parameter sign flip (Wave5THME2). When tree credit assignment is combined with surprisal/entropy advantage shaping (cf. TreeRL 2506.11902, Cheng et al. 2506.14758), PureMathWave5.R2 proves universal nonzero curl d(omega) = alpha*(dH ^ dJ) != 0 and strict ascent reversal for EVERY alpha > 0 at K >= 3."
+  },
+  "claimed_result": {
+    "summary": "Heuristic dynamic prefix-tree sampling and segment-wise inclusive subtree advantage estimation reduce rollout inference cost while delivering denser process-level credit assignment (companion tree-RLVR family: TreeRL 2506.11902, Cheng et al. 2506.14758); makes no formal unbiasedness theorem.",
+    "primary_source_ref": "Section 3.2-3.3 (arXiv:2508.17445, ICML 2026)",
+    "formal_claim_exists": false
+  },
+  "valid_scope": "Shared-prefix KV-cache reuse genuinely reduces inference FLOPs during rollout generation, and when subtree baselines are computed strictly exclusively (LOO over independent sibling continuations forked independently of future realizations), exact unbiasedness (weight = 1) holds at every segment depth (E2_1_LOOSubtreeMeanUnbiased). For K=2 binary actions, surprisal shaping at G=2 also stays strictly ascending (>= (1 + alpha*log 2)||grad J||^2, R2_2_NegLogProbG2K2AlwaysAscent).",
+  "obstruction_summary": "Two coupled Lean-certified obstructions affect the TreePO / TreeRL / surprisal-shaping family: (1) Inclusive subtree bias: segment-level inclusive averages attenuate deep segments by w_G(pi) = 1 - (1-(1-pi)^G)/(G*pi) -> 0 and flip shared-parameter gradient signs (Wave5THME2.E2_1_SharedParamSignFlip). (2) Surprisal/entropy advantage shaping curl & reversal: adding alpha * sign(A) * (-log pi) or predictive-entropy shaping yields expected field dPhi_alpha - alpha*J*dH with exact curl alpha*(dH ^ dJ) != 0 (R2_1_NegLogProbShapingNonExactCurl; concrete witness (alpha/36)*log 2 at p=(1/2, 1/3, 1/6), and universal non-existence of any C^2 potential on every open set for every non-constant R and alpha != 0, R2_1_ExpSimplex3UniversalNoPotential) — AND for K >= 3 actions, EVERY alpha > 0 admits a strict gradient-descent counterexample (R2_2_NegLogProbG2UnboundedBelowK3)!",
+  "zero_overhead_fix": {
+    "name": "LOO-Sibling Subtree Baselines + Exact Rao-Blackwell Entropy Regularization (R2.3)",
+    "description": "Replace inclusive segment means with exclusive LOO-sibling baselines (Wave5THME2.E2_1_LOOSubtreeMeanUnbiased), and replace ad-hoc surprisal/entropy advantage shaping with exact Rao-Blackwell entropy regularization grad(J + beta*H) (PureMathWave5.R2.R2_3_EntropyRegularizedFderiv), preserving Level-0 exactness and zero curl.",
+    "overhead": "0 extra rollouts; preserves full prefix KV-cache inference speedup",
+    "lean_certified": true
+  },
+  "lean_theorems": [
+    {
+      "declaration": "Wave5THME2.E2_1_InclusiveSubtreeMeanWeightBias",
+      "module": "HaloUnified.Wave5.Wave5THME2",
+      "status": "PROVEN_LEAN",
+      "summary": "Exact inclusive segment-mean attenuation w_G(pi) < 1 for every prefix tree node."
+    },
+    {
+      "declaration": "Wave5THME2.E2_1_SharedParamSignFlip",
+      "module": "HaloUnified.Wave5.Wave5THME2",
+      "status": "PROVEN_LEAN",
+      "summary": "Shared-parameter gradient sign reversal induced by uneven subtree attenuation across depths."
+    },
+    {
+      "declaration": "PureMathWave5.R2.R2_1_ExpSimplex3UniversalNoPotential",
+      "module": "HaloUnified.Wave5.PureMathWave5.R2",
+      "status": "PROVEN_LEAN",
+      "summary": "Universal non-conservativeness of surprisal-shaped advantages: for EVERY non-constant R, alpha != 0, and open U, no C^2 potential exists."
+    },
+    {
+      "declaration": "PureMathWave5.R2.R2_2_NegLogProbG2UnboundedBelowK3",
+      "module": "HaloUnified.Wave5.PureMathWave5.R2",
+      "status": "PROVEN_LEAN",
+      "summary": "For EVERY alpha > 0 at K >= 3, there exists a policy where surprisal shaping strictly descends expected reward."
+    },
+    {
+      "declaration": "PureMathWave5.R2.R2_3_EntropyRegularizedFderiv",
+      "module": "HaloUnified.Wave5.PureMathWave5.R2",
+      "status": "PROVEN_LEAN",
+      "summary": "Certifies exact zero-curl Rao-Blackwell entropy regularization grad(J + beta*H)."
+    }
+  ],
+  "reproducer": {
+    "script": "reproducers/05_prefix_tree_blup_shrinkage.py",
+    "command": "python3 reproducers/05_prefix_tree_blup_shrinkage.py",
+    "runtime_seconds": 0.4,
+    "expected_witness": "Inclusive w_G(pi) sign flip; surprisal curl = (alpha/36)*log(2); K=3 descent for all alpha > 0; R2.3 entropy reg curl = 0"
+  },
+  "code_bridge": [
+    {
+      "framework": "Official TreePO / TreeRL",
+      "location": "Segment-wise inclusive subtree advantage computation (Section 3.3)",
+      "status": "AFFECTED",
+      "notes": "Computes inclusive segment baselines and adaptive tree expansion without LOO sibling exclusion or prefix-predictable branching weights."
+    }
+  ],
+  "priority_verdict": "GENUINELY_FIRST",
+  "author_disclosure_status": "CVD_SCHEDULED",
+  "prior_art_notes": "First machine-checked proofs of inclusive subtree attenuation w_G(pi), shared-parameter sign flip, universal non-integrability of surprisal/entropy advantage shaping (dH ^ dJ != 0), and universal K >= 3 descent reversal for all alpha > 0."
+}

@@ -1,0 +1,84 @@
+{
+  "slug": "ddca_2602_02099",
+  "title": "Think Dense, Not Long: Dynamic Decoupled Conditional Advantage for Efficient Reasoning (DDCA)",
+  "authors": [
+    "Keqin Peng",
+    "Yuanxin Ouyang",
+    "Xuebo Liu",
+    "Zhiliang Tian",
+    "Ruijian Han",
+    "Yancheng Yuan",
+    "Liang Ding"
+  ],
+  "year": 2026,
+  "venue": "arXiv preprint",
+  "arxiv_id": "2602.02099",
+  "tier": "tier3_rlvr",
+  "audit_status": "PROVEN_LEAN",
+  "badge": "HEURISTIC_NO_PROOF",
+  "finding_tags": [
+    "IMPLICIT_GUARANTEE_BROKEN"
+  ],
+  "cohomological_level": {
+    "binary": "L1_CONFORMALLY_EXACT",
+    "graded": "L2_FROBENIUS_NON_INTEGRABLE",
+    "bf16": "L2_FROBENIUS_NON_INTEGRABLE",
+    "details": "DDCA decouples incorrect rollouts from length centering but still multiplies the conditional length advantage by the empirical group pass rate n/N without the product-rule cross-term, inheriting THM-E9's Level-1 single-prompt non-exactness and Level-2 multi-prompt Frobenius Hopf obstruction."
+  },
+  "claimed_result": {
+    "summary": "Proposes Dynamic Decoupled Conditional Advantage A_i = A_i^{acc} - beta * A_i^{len} with A_i^{len} = (n/N)(sigma(z_i) - (1/(n-1)) sum_{j in C, j != i} sigma(z_j)) for correct rollouts, aiming to remove incorrect-rollout baseline dilution while scaling conciseness pressure by empirical pass rate n/N; contains no formal scalar-objective theorem.",
+    "primary_source_ref": "Section 3.2, Eq. (9)-(13) (arXiv:2602.02099)",
+    "formal_claim_exists": false
+  },
+  "valid_scope": "Decoupling length centering to the correct subset avoids penalizing incorrect trajectories for length noise, and on a single prompt (B=1) with unnormalized linear rewards the unclipped solve-rate-weighted length field admits an integrating factor 1/Lambda(J) preventing continuous single-prompt orbits (while still shifting the optimum away from U).",
+  "obstruction_summary": "DDCA falls directly inside the THM-E9 solve-rate-scaled length penalty obstruction class: (1) multiplying A_i^{len} by empirical pass rate n/N while treating n/N as frozen omits the chain-rule gradient of n/N with respect to policy parameters, yielding nonzero Schwarz curl d(omega) = -beta*l1*(dJ ^ dE[L]) != 0 (E9_NonExactOneForm, E9_ConcreteWitness = -1/27); (2) using self-inclusive pass rate n/N and conditional group std sigma_C introduces additional self-inclusion bias and contact-form non-integrability; (3) across B >= 2 shared-parameter prompts, no common integrating factor exists (Level-2 Hopf cycling).",
+  "zero_overhead_fix": {
+    "name": "THM-E9 Theorem LP (Dual-Channel Exact LOO Product-Rule Estimator)",
+    "description": "Replace frozen pass-rate scaling with THM-E9 Theorem LP (or W4_3 polynomial closure for nonlinear pass-rate schedules), using disjoint-peer LOO estimates for both solve rate and length so the chain-rule term -(beta*l1*Lb_{-g})(R_g - Rb_{-g}) restores exact Level-0 integrability (d(omega) = 0) at zero extra rollouts.",
+    "overhead": "0 extra rollouts; O(G) arithmetic",
+    "lean_certified": true
+  },
+  "lean_theorems": [
+    {
+      "declaration": "HaloUnified.Wave1.Proofs.E9.E9_NaiveFieldExpectation",
+      "module": "HaloUnified.Wave1.Proofs.E9",
+      "status": "PROVEN_LEAN",
+      "summary": "Exact expected 1-form when multiplying length advantages by empirical solve rate without the product-rule factor."
+    },
+    {
+      "declaration": "HaloUnified.Wave1.Proofs.E9.E9_NonExactOneForm",
+      "module": "HaloUnified.Wave1.Proofs.E9",
+      "status": "PROVEN_LEAN",
+      "summary": "Proves non-existence of any local C^2 scalar objective whenever beta*l1 != 0 and dJ ^ dE[L] != 0."
+    },
+    {
+      "declaration": "HaloUnified.Wave1.Proofs.E9.E9_TheoremLP",
+      "module": "HaloUnified.Wave1.Proofs.E9",
+      "status": "PROVEN_LEAN",
+      "summary": "Certifies the exact zero-curl LOO product-rule replacement at zero extra rollout cost."
+    }
+  ],
+  "reproducer": {
+    "script": "reproducers/01_alp_ddca_hopf_cycle.py",
+    "command": "python3 reproducers/01_alp_ddca_hopf_cycle.py",
+    "runtime_seconds": 0.9,
+    "expected_witness": "Solve-rate-scaled length field curl dJ ^ dE[L] = -1/27; B=3 Hopf limit cycle work = +0.1253; Theorem LP curl <= 1e-16"
+  },
+  "code_bridge": [
+    {
+      "framework": "Official DDCA",
+      "location": "DDCA conditional advantage calculation Eq. (9)-(13)",
+      "status": "AFFECTED",
+      "notes": "Scales conditional length advantage by empirical pass rate n/N without the LOO product-rule chain factor."
+    },
+    {
+      "framework": "Halo",
+      "location": "halo/environments/tasks/kernelforge/v7_reward.py:268-332",
+      "status": "EXACT",
+      "notes": "Dual-channel compute_thm_e9_length_advantages handles decoupled solve-flag S and graded reward R with zero curl (<= 5.55e-17)."
+    }
+  ],
+  "priority_verdict": "GENUINELY_FIRST",
+  "author_disclosure_status": "CVD_SCHEDULED",
+  "prior_art_notes": "DDCA (Feb 2026) diagnosed incorrect-rollout baseline dilution in ALP (2506.05256) but preserved frozen solve-rate multiplication, leaving the core THM-E9 non-exact 1-form obstruction intact. Our Lean proof is the first to expose non-exactness and multi-prompt Hopf cycling in DDCA."
+}

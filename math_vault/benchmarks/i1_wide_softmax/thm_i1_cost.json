@@ -1,0 +1,578 @@
+[
+ {
+  "N": 1024,
+  "Dqk": 512,
+  "Dv": 512,
+  "W": null,
+  "native": {
+   "flops": 123748745216,
+   "flops_admissible": 120376524800,
+   "bytes": 7793278976,
+   "bytes_fwd": 1208090624,
+   "bytes_bwd": 6585188352,
+   "kv_storage": 16777216
+  },
+  "padded": {
+   "flops": 123748745216,
+   "flops_admissible": 120376524800,
+   "bytes": 7793278976,
+   "bytes_fwd": 1208090624,
+   "bytes_bwd": 6585188352,
+   "kv_storage": 16777216
+  },
+  "replicated": {
+   "flops": 123748745216,
+   "flops_admissible": 120376524800,
+   "bytes": 7877165056,
+   "bytes_fwd": 1208090624,
+   "bytes_bwd": 6585188352,
+   "kv_storage": 67108864
+  },
+  "rows_per_program": 32,
+  "pv_flop_saving": 0.0
+ },
+ {
+  "N": 1024,
+  "Dqk": 192,
+  "Dv": 128,
+  "W": null,
+  "native": {
+   "flops": 41070624768,
+   "flops_admissible": 38692454400,
+   "bytes": 818151424,
+   "bytes_fwd": 199360512,
+   "bytes_bwd": 618790912,
+   "kv_storage": 5242880
+  },
+  "padded": {
+   "flops": 47915728896,
+   "flops_admissible": 45141196800,
+   "bytes": 895746048,
+   "bytes_fwd": 239206400,
+   "bytes_bwd": 656539648,
+   "kv_storage": 6291456
+  },
+  "replicated": {
+   "flops": 41070624768,
+   "flops_admissible": 38692454400,
+   "bytes": 844365824,
+   "bytes_fwd": 199360512,
+   "bytes_bwd": 618790912,
+   "kv_storage": 20971520
+  },
+  "rows_per_program": 64,
+  "pv_flop_saving": 0.33333333333333337
+ },
+ {
+  "N": 1024,
+  "Dqk": 192,
+  "Dv": 128,
+  "W": 4096,
+  "native": {
+   "flops": 41070624768,
+   "flops_admissible": 38692454400,
+   "bytes": 818151424,
+   "bytes_fwd": 199360512,
+   "bytes_bwd": 618790912,
+   "kv_storage": 5242880
+  },
+  "padded": {
+   "flops": 47915728896,
+   "flops_admissible": 45141196800,
+   "bytes": 895746048,
+   "bytes_fwd": 239206400,
+   "bytes_bwd": 656539648,
+   "kv_storage": 6291456
+  },
+  "replicated": {
+   "flops": 41070624768,
+   "flops_admissible": 38692454400,
+   "bytes": 844365824,
+   "bytes_fwd": 199360512,
+   "bytes_bwd": 618790912,
+   "kv_storage": 20971520
+  },
+  "rows_per_program": 64,
+  "pv_flop_saving": 0.33333333333333337
+ },
+ {
+  "N": 2048,
+  "Dqk": 512,
+  "Dv": 512,
+  "W": null,
+  "native": {
+   "flops": 488015659008,
+   "flops_admissible": 481271218176,
+   "bytes": 30635720704,
+   "bytes_fwd": 4563664896,
+   "bytes_bwd": 26072055808,
+   "kv_storage": 33554432
+  },
+  "padded": {
+   "flops": 488015659008,
+   "flops_admissible": 481271218176,
+   "bytes": 30635720704,
+   "bytes_fwd": 4563664896,
+   "bytes_bwd": 26072055808,
+   "kv_storage": 33554432
+  },
+  "replicated": {
+   "flops": 488015659008,
+   "flops_admissible": 481271218176,
+   "bytes": 30803492864,
+   "bytes_fwd": 4563664896,
+   "bytes_bwd": 26072055808,
+   "kv_storage": 134217728
+  },
+  "rows_per_program": 32,
+  "pv_flop_saving": 0.0
+ },
+ {
+  "N": 2048,
+  "Dqk": 192,
+  "Dv": 128,
+  "W": null,
+  "native": {
+   "flops": 159450660864,
+   "flops_admissible": 154694320128,
+   "bytes": 3116892160,
+   "bytes_fwd": 734265344,
+   "bytes_bwd": 2382626816,
+   "kv_storage": 10485760
+  },
+  "padded": {
+   "flops": 186025771008,
+   "flops_admissible": 180476706816,
+   "bytes": 3406299136,
+   "bytes_fwd": 881065984,
+   "bytes_bwd": 2525233152,
+   "kv_storage": 12582912
+  },
+  "replicated": {
+   "flops": 159450660864,
+   "flops_admissible": 154694320128,
+   "bytes": 3169320960,
+   "bytes_fwd": 734265344,
+   "bytes_bwd": 2382626816,
+   "kv_storage": 41943040
+  },
+  "rows_per_program": 64,
+  "pv_flop_saving": 0.33333333333333337
+ },
+ {
+  "N": 2048,
+  "Dqk": 192,
+  "Dv": 128,
+  "W": 4096,
+  "native": {
+   "flops": 159450660864,
+   "flops_admissible": 154694320128,
+   "bytes": 3116892160,
+   "bytes_fwd": 734265344,
+   "bytes_bwd": 2382626816,
+   "kv_storage": 10485760
+  },
+  "padded": {
+   "flops": 186025771008,
+   "flops_admissible": 180476706816,
+   "bytes": 3406299136,
+   "bytes_fwd": 881065984,
+   "bytes_bwd": 2525233152,
+   "kv_storage": 12582912
+  },
+  "replicated": {
+   "flops": 159450660864,
+   "flops_admissible": 154694320128,
+   "bytes": 3169320960,
+   "bytes_fwd": 734265344,
+   "bytes_bwd": 2382626816,
+   "kv_storage": 41943040
+  },
+  "rows_per_program": 64,
+  "pv_flop_saving": 0.33333333333333337
+ },
+ {
+  "N": 4096,
+  "Dqk": 512,
+  "Dv": 512,
+  "W": null,
+  "native": {
+   "flops": 1938103992320,
+   "flops_admissible": 1924615110656,
+   "bytes": 121468092416,
+   "bytes_fwd": 17717264384,
+   "bytes_bwd": 103750828032,
+   "kv_storage": 67108864
+  },
+  "padded": {
+   "flops": 1938103992320,
+   "flops_admissible": 1924615110656,
+   "bytes": 121468092416,
+   "bytes_fwd": 17717264384,
+   "bytes_bwd": 103750828032,
+   "kv_storage": 67108864
+  },
+  "replicated": {
+   "flops": 1938103992320,
+   "flops_admissible": 1924615110656,
+   "bytes": 121803636736,
+   "bytes_fwd": 17717264384,
+   "bytes_bwd": 103750828032,
+   "kv_storage": 268435456
+  },
+  "rows_per_program": 32,
+  "pv_flop_saving": 0.0
+ },
+ {
+  "N": 4096,
+  "Dqk": 192,
+  "Dv": 128,
+  "W": null,
+  "native": {
+   "flops": 628138967040,
+   "flops_admissible": 618626285568,
+   "bytes": 12156141568,
+   "bytes_fwd": 2810707968,
+   "bytes_bwd": 9345433600,
+   "kv_storage": 20971520
+  },
+  "padded": {
+   "flops": 732828794880,
+   "flops_admissible": 721730666496,
+   "bytes": 13271826432,
+   "bytes_fwd": 3372744704,
+   "bytes_bwd": 9899081728,
+   "kv_storage": 25165824
+  },
+  "replicated": {
+   "flops": 628138967040,
+   "flops_admissible": 618626285568,
+   "bytes": 12260999168,
+   "bytes_fwd": 2810707968,
+   "bytes_bwd": 9345433600,
+   "kv_storage": 83886080
+  },
+  "rows_per_program": 64,
+  "pv_flop_saving": 0.33333333333333337
+ },
+ {
+  "N": 4096,
+  "Dqk": 192,
+  "Dv": 128,
+  "W": 4096,
+  "native": {
+   "flops": 628138967040,
+   "flops_admissible": 618626285568,
+   "bytes": 12156141568,
+   "bytes_fwd": 2810707968,
+   "bytes_bwd": 9345433600,
+   "kv_storage": 20971520
+  },
+  "padded": {
+   "flops": 732828794880,
+   "flops_admissible": 721730666496,
+   "bytes": 13271826432,
+   "bytes_fwd": 3372744704,
+   "bytes_bwd": 9899081728,
+   "kv_storage": 25165824
+  },
+  "replicated": {
+   "flops": 628138967040,
+   "flops_admissible": 618626285568,
+   "bytes": 12260999168,
+   "bytes_fwd": 2810707968,
+   "bytes_bwd": 9345433600,
+   "kv_storage": 83886080
+  },
+  "rows_per_program": 64,
+  "pv_flop_saving": 0.33333333333333337
+ },
+ {
+  "N": 8192,
+  "Dqk": 512,
+  "Dv": 512,
+  "W": null,
+  "native": {
+   "flops": 7724498681856,
+   "flops_admissible": 7697520918528,
+   "bytes": 483722788864,
+   "bytes_fwd": 69794267136,
+   "bytes_bwd": 413928521728,
+   "kv_storage": 134217728
+  },
+  "padded": {
+   "flops": 7724498681856,
+   "flops_admissible": 7697520918528,
+   "bytes": 483722788864,
+   "bytes_fwd": 69794267136,
+   "bytes_bwd": 413928521728,
+   "kv_storage": 134217728
+  },
+  "replicated": {
+   "flops": 7724498681856,
+   "flops_admissible": 7697520918528,
+   "bytes": 484393877504,
+   "bytes_fwd": 69794267136,
+   "bytes_bwd": 413928521728,
+   "kv_storage": 536870912
+  },
+  "rows_per_program": 32,
+  "pv_flop_saving": 0.0
+ },
+ {
+  "N": 8192,
+  "Dqk": 192,
+  "Dv": 128,
+  "W": null,
+  "native": {
+   "flops": 2493228515328,
+   "flops_admissible": 2474203152384,
+   "bytes": 48001712128,
+   "bytes_fwd": 10990125056,
+   "bytes_bwd": 37011587072,
+   "kv_storage": 41943040
+  },
+  "padded": {
+   "flops": 2908766601216,
+   "flops_admissible": 2886570344448,
+   "bytes": 52380565504,
+   "bytes_fwd": 13187940352,
+   "bytes_bwd": 39192625152,
+   "kv_storage": 50331648
+  },
+  "replicated": {
+   "flops": 2493228515328,
+   "flops_admissible": 2474203152384,
+   "bytes": 48211427328,
+   "bytes_fwd": 10990125056,
+   "bytes_bwd": 37011587072,
+   "kv_storage": 167772160
+  },
+  "rows_per_program": 64,
+  "pv_flop_saving": 0.33333333333333337
+ },
+ {
+  "N": 8192,
+  "Dqk": 192,
+  "Dv": 128,
+  "W": 4096,
+  "native": {
+   "flops": 1884416901120,
+   "flops_admissible": 1855576866816,
+   "bytes": 36342071296,
+   "bytes_fwd": 8347713536,
+   "bytes_bwd": 27994357760,
+   "kv_storage": 41943040
+  },
+  "padded": {
+   "flops": 2198486384640,
+   "flops_admissible": 2164839677952,
+   "bytes": 39663960064,
+   "bytes_fwd": 10017046528,
+   "bytes_bwd": 29646913536,
+   "kv_storage": 50331648
+  },
+  "replicated": {
+   "flops": 1884416901120,
+   "flops_admissible": 1855576866816,
+   "bytes": 36551786496,
+   "bytes_fwd": 8347713536,
+   "bytes_bwd": 27994357760,
+   "kv_storage": 167772160
+  },
+  "rows_per_program": 64,
+  "pv_flop_saving": 0.33333333333333337
+ },
+ {
+  "N": 16384,
+  "Dqk": 512,
+  "Dv": 512,
+  "W": null,
+  "native": {
+   "flops": 30842160152576,
+   "flops_admissible": 30788204625920,
+   "bytes": 1930591993856,
+   "bytes_fwd": 277027487744,
+   "bytes_bwd": 1653564506112,
+   "kv_storage": 268435456
+  },
+  "padded": {
+   "flops": 30842160152576,
+   "flops_admissible": 30788204625920,
+   "bytes": 1930591993856,
+   "bytes_fwd": 277027487744,
+   "bytes_bwd": 1653564506112,
+   "kv_storage": 268435456
+  },
+  "replicated": {
+   "flops": 30842160152576,
+   "flops_admissible": 30788204625920,
+   "bytes": 1931934171136,
+   "bytes_fwd": 277027487744,
+   "bytes_bwd": 1653564506112,
+   "kv_storage": 1073741824
+  },
+  "rows_per_program": 32,
+  "pv_flop_saving": 0.0
+ },
+ {
+  "N": 16384,
+  "Dqk": 192,
+  "Dv": 128,
+  "W": null,
+  "native": {
+   "flops": 9934259355648,
+   "flops_admissible": 9896208629760,
+   "bytes": 190761140224,
+   "bytes_fwd": 43455086592,
+   "bytes_bwd": 147306053632,
+   "kv_storage": 83886080
+  },
+  "padded": {
+   "flops": 11589969248256,
+   "flops_admissible": 11545576734720,
+   "bytes": 208108781568,
+   "bytes_fwd": 52145684480,
+   "bytes_bwd": 155963097088,
+   "kv_storage": 100663296
+  },
+  "replicated": {
+   "flops": 9934259355648,
+   "flops_admissible": 9896208629760,
+   "bytes": 191180570624,
+   "bytes_fwd": 43455086592,
+   "bytes_bwd": 147306053632,
+   "kv_storage": 335544320
+  },
+  "rows_per_program": 64,
+  "pv_flop_saving": 0.33333333333333337
+ },
+ {
+  "N": 16384,
+  "Dqk": 192,
+  "Dv": 128,
+  "W": 4096,
+  "native": {
+   "flops": 4396972769280,
+   "flops_admissible": 4329478029312,
+   "bytes": 84713930752,
+   "bytes_fwd": 19421724672,
+   "bytes_bwd": 65292206080,
+   "kv_storage": 83886080
+  },
+  "padded": {
+   "flops": 5129801564160,
+   "flops_admissible": 5051057700864,
+   "bytes": 92448227328,
+   "bytes_fwd": 23305650176,
+   "bytes_bwd": 69142577152,
+   "kv_storage": 100663296
+  },
+  "replicated": {
+   "flops": 4396972769280,
+   "flops_admissible": 4329478029312,
+   "bytes": 85133361152,
+   "bytes_fwd": 19421724672,
+   "bytes_bwd": 65292206080,
+   "kv_storage": 335544320
+  },
+  "rows_per_program": 64,
+  "pv_flop_saving": 0.33333333333333337
+ },
+ {
+  "N": 32768,
+  "Dqk": 512,
+  "Dv": 512,
+  "W": null,
+  "native": {
+   "flops": 123256971460608,
+   "flops_admissible": 123149060407296,
+   "bytes": 7713769652224,
+   "bytes_fwd": 1103810789376,
+   "bytes_bwd": 6609958862848,
+   "kv_storage": 536870912
+  },
+  "padded": {
+   "flops": 123256971460608,
+   "flops_admissible": 123149060407296,
+   "bytes": 7713769652224,
+   "bytes_fwd": 1103810789376,
+   "bytes_bwd": 6609958862848,
+   "kv_storage": 536870912
+  },
+  "replicated": {
+   "flops": 123256971460608,
+   "flops_admissible": 123149060407296,
+   "bytes": 7716454006784,
+   "bytes_fwd": 1103810789376,
+   "bytes_bwd": 6609958862848,
+   "kv_storage": 2147483648
+  },
+  "rows_per_program": 32,
+  "pv_flop_saving": 0.0
+ },
+ {
+  "N": 32768,
+  "Dqk": 192,
+  "Dv": 128,
+  "W": null,
+  "native": {
+   "flops": 39659728011264,
+   "flops_admissible": 39583626559488,
+   "bytes": 760553144320,
+   "bytes_fwd": 172809519104,
+   "bytes_bwd": 587743625216,
+   "kv_storage": 167772160
+  },
+  "padded": {
+   "flops": 46269682679808,
+   "flops_admissible": 46180897652736,
+   "bytes": 829608165376,
+   "bytes_fwd": 207370584064,
+   "bytes_bwd": 622237581312,
+   "kv_storage": 201326592
+  },
+  "replicated": {
+   "flops": 39659728011264,
+   "flops_admissible": 39583626559488,
+   "bytes": 761392005120,
+   "bytes_fwd": 172809519104,
+   "bytes_bwd": 587743625216,
+   "kv_storage": 671088640
+  },
+  "rows_per_program": 64,
+  "pv_flop_saving": 0.33333333333333337
+ },
+ {
+  "N": 32768,
+  "Dqk": 192,
+  "Dv": 128,
+  "W": 4096,
+  "native": {
+   "flops": 9422084505600,
+   "flops_admissible": 9277280354304,
+   "bytes": 181457649664,
+   "bytes_fwd": 41569746944,
+   "bytes_bwd": 139887902720,
+   "kv_storage": 167772160
+  },
+  "padded": {
+   "flops": 10992431923200,
+   "flops_admissible": 10823493746688,
+   "bytes": 198016761856,
+   "bytes_fwd": 49882857472,
+   "bytes_bwd": 148133904384,
+   "kv_storage": 201326592
+  },
+  "replicated": {
+   "flops": 9422084505600,
+   "flops_admissible": 9277280354304,
+   "bytes": 182296510464,
+   "bytes_fwd": 41569746944,
+   "bytes_bwd": 139887902720,
+   "kv_storage": 671088640
+  },
+  "rows_per_program": 64,
+  "pv_flop_saving": 0.33333333333333337
+ }
+]

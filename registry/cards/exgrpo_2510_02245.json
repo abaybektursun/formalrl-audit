@@ -1,0 +1,73 @@
+{
+  "slug": "exgrpo_2510_02245",
+  "title": "ExGRPO: Learning to Reason from Experience",
+  "authors": [
+    "Runzhe Zhan",
+    "Yafu Li",
+    "Zhi Wang",
+    "Xiaoye Qu",
+    "Dongrui Liu",
+    "Jing Shao",
+    "Derek F. Wong",
+    "Yu Cheng"
+  ],
+  "year": 2026,
+  "venue": "ICLR 2026",
+  "arxiv_id": "2510.02245",
+  "tier": "tier3_rlvr",
+  "audit_status": "PROVEN_LEAN",
+  "badge": "COUNTEREXAMPLE_REFUTED",
+  "finding_tags": [
+    "LITERAL_THEOREM_REFUTED"
+  ],
+  "cohomological_level": {
+    "binary": "NON_EXACT_BIASED",
+    "graded": "NON_EXACT_REVERSAL",
+    "bf16": "L2_FROBENIUS_NON_INTEGRABLE",
+    "details": "Mixed-group replay couples the replayed trajectory o* into all K-1 fresh trajectories via the shared group baseline mu_G/sigma_G without IS correction, and correctness/lowest-entropy buffer selection violates unconditional o* ~ pi_past."
+  },
+  "claimed_result": {
+    "summary": "Appendix D Theorem 1 ('Unbiasedness'), Remark, and Summary claim that exact trajectory-level importance weighting W(o*) guarantees unbiasedness of experiential contributions even when advantages are computed from mixed groups with group-dependent normalization.",
+    "primary_source_ref": "Appendix D, Theorem 1, Eq. (10)-(11), Remark & Summary (arXiv:2510.02245v2, ICLR 2026)",
+    "formal_claim_exists": true
+  },
+  "valid_scope": "The single-term importance-sampling identity Eq. (10) holds strictly in isolation if (i) o* is sampled unconditionally from pi_past (no correctness or lowest-entropy filtering), AND (ii) the advantage baseline is strictly decoupled from o* (no mixed-group coupling into the K-1 fresh rollouts). Empirically, replaying cached successes provides practical bootstrap signal on hard 0%-pass prompts when properly guarded.",
+  "obstruction_summary": "Appendix D Theorem 1 is literally false as stated for the mixed-group estimator G_exp = (1/K)(W(o*) U(o*, G) + sum_{i=1}^{K-1} U(o_i, G)) for two independent mathematical reasons: (1) Missed cross-member coupling: importance weight W(o*) only reweights the replayed trajectory term while omitting the perturbation that o*'s reward injects into the K-1 fresh trajectories through the shared group mean mu_G (and std sigma_G). (2) Selection conditioning bias: selecting o* from correctness-filtered, lowest-entropy buffer buckets violates o* ~ pi_past. Q2_GatedReweightingPotential proves the exact gated-replay expectation E[U_gated] = grad J + a*P0^G*Gamma + b*P0^{G-1}*grad P(R > 0), with strict downhill reversal (< -5 ||grad J||^2, exact -708/125 = -5.664) on graded rewards and sharp value-suboptimality b/G on binary rewards. Furthermore, even at zero staleness (k=0), naive IS inflates KernelForge median MSE/LOO by 4.805x (G=4), 3.588x (G=8), and 1.617x (G=16).",
+  "zero_overhead_fix": {
+    "name": "Decoupled Baseline + THM-E13 Budget-Gated Off-Policy Mixing",
+    "description": "Compute fresh-rollout baselines strictly from fresh peers (exact LOO over the K-1 fresh samples so o* never contaminates fresh baselines), and treat filtered experience replay explicitly as a budget-gated auxiliary objective (THM-E13 budget_gate) rather than an unbiased IS gradient.",
+    "overhead": "0 extra rollouts; O(K) advantage decoupling",
+    "lean_certified": true
+  },
+  "lean_theorems": [
+    {
+      "declaration": "HaloUnified.Wave3.Proofs.Q2.Q2_GatedReweightingPotential",
+      "module": "HaloUnified.Wave3.Proofs.Q2",
+      "status": "PROVEN_LEAN",
+      "summary": "Proves the exact gated LOO replay expectation identity E[uGated] = grad J + a*P0^G*Gamma + b*P0^(G-1)*grad P(R>0), binary distorted potential Phi(J) with sharp b/G suboptimality, and graded reversal < -5 ||grad J||^2."
+    },
+    {
+      "declaration": "HaloUnified.Wave3.Proofs.Q2.Q2_TruncationFrontierAndGuardImpossibility",
+      "module": "HaloUnified.Wave3.Proofs.Q2",
+      "status": "PROVEN_LEAN",
+      "summary": "Certifies the sharp Scarf/Lo truncation bias frontier governing ExGRPO's practical clipped/shaped weight f(w) = w/(w+beta)."
+    }
+  ],
+  "reproducer": {
+    "script": "reproducers/04_exgrpo_clipcov_ar3po.py",
+    "command": "python3 reproducers/04_exgrpo_clipcov_ar3po.py",
+    "runtime_seconds": 0.4,
+    "expected_witness": "Mixed-group fresh-member coupling bias != 0; graded replay exact projection = -708/125 = -5.664 ||grad J||^2"
+  },
+  "code_bridge": [
+    {
+      "framework": "Official ExGRPO / verl",
+      "location": "ExGRPO mixed-group advantage computation (Eq. 4 & App. D Eq. 11)",
+      "status": "BUG",
+      "notes": "Combines lowest-entropy correct buffer replay with fresh rollouts inside a single group mean/std while claiming exact IS unbiasedness."
+    }
+  ],
+  "priority_verdict": "GENUINELY_FIRST",
+  "author_disclosure_status": "CVD_SCHEDULED",
+  "prior_art_notes": "Exhaustive audit of ExGRPO's ICLR 2026 OpenReview thread and citing 2026 literature confirmed zero reviewers or errata noticed the missing K-1 fresh-term coupling or buffer selection bias in App. D Theorem 1."
+}

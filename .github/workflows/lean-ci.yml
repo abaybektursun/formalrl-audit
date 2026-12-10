@@ -1,0 +1,104 @@
+name: Lean 4.36 Kernel & Axiom Verification
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "lean/**"
+      - ".github/workflows/lean-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "lean/**"
+      - ".github/workflows/lean-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lean-verify:
+    name: Lean 4.36 Build, Hygiene, Axiom Audit & leanchecker
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan and Lean toolchain from lean/lean-toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '[:space:]' < lean/lean-toolchain)"
+
+      - name: Cache Lake packages and Mathlib oleans
+        uses: actions/cache@v4
+        with:
+          path: |
+            lean/.lake/packages
+            lean/.lake/build
+          key: lean-lake-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.toml', 'lean/lake-manifest.json') }}
+          restore-keys: |
+            lean-lake-${{ runner.os }}-
+
+      - name: Fetch prebuilt Mathlib v4.36.0 cache
+        working-directory: lean
+        run: |
+          lake update --keep-toolchain || true
+          lake exe cache get
+
+      - name: Build HaloUnified Lean 4.36 library
+        working-directory: lean
+        run: lake build HaloUnified
+
+      - name: Static Hygiene Gate (zero sorry, admit, axiom, unsafe, native_decide)
+        working-directory: lean
+        run: |
+          FORBIDDEN_REGEX='(\bsorry\b|\badmit\b|\baxiom[[:space:]]|\bunsafe\b|\bpartial\b|implemented_by|native_decide|ofReduceBool|trustCompiler|sorryAx)'
+          TARGETS=(HaloUnified.lean)
+          for dir in HaloUnified/Wave*; do
+            [ -d "$dir" ] && TARGETS+=("$dir")
+          done
+          if grep -rnE "$FORBIDDEN_REGEX" "${TARGETS[@]}"; then
+            echo "HYGIENE FAIL: forbidden token detected!"
+            exit 1
+          fi
+          echo "HYGIENE PASS: zero forbidden tokens across ${TARGETS[*]}"
+
+      - name: Run Spec Match & Standard-Axiom Audit ({propext, Classical.choice, Quot.sound})
+        working-directory: lean
+        run: |
+          AUDIT_OUT="$(lake env lean HaloUnified/Audit/CheckSpecs.lean 2>&1)"
+          echo "$AUDIT_OUT"
+          SPEC_PASS="$(printf '%s\n' "$AUDIT_OUT" | grep -cE '(^|info: )SPEC PASS:' || true)"
+          AUDIT_PASS="$(printf '%s\n' "$AUDIT_OUT" | grep -cE '(^|info: )AUDIT PASS:' || true)"
+          FAIL_COUNT="$(printf '%s\n' "$AUDIT_OUT" | grep -cE '(SPEC FAIL|AUDIT FAIL|(^|: )error:)' || true)"
+          echo "Summary: SPEC PASS=${SPEC_PASS} | AUDIT PASS=${AUDIT_PASS} | FAIL=${FAIL_COUNT}"
+          if [ "$SPEC_PASS" -lt 49 ] || [ "$AUDIT_PASS" -lt 310 ] || [ "$FAIL_COUNT" -ne 0 ]; then
+            echo "AUDIT FAIL: unexpected pass/fail counts"
+            exit 1
+          fi
+
+      - name: Run External C++ Kernel Verification (lake env leanchecker)
+        working-directory: lean
+        run: |
+          MODS="$(python3 -c '
+          import pathlib
+          root = pathlib.Path("HaloUnified")
+          mods = []
+          for p in sorted(root.rglob("*.lean")):
+              if "Audit" in p.parts:
+                  continue
+              mod = "HaloUnified." + ".".join(p.relative_to(root).with_suffix("").parts)
+              mods.append(mod)
+          print("\n".join(mods))
+          ')"
+          COUNT=0
+          for mod in $MODS; do
+            echo "leanchecker: $mod"
+            lake env leanchecker "$mod"
+            COUNT=$((COUNT + 1))
+          done
+          echo "EXTERNAL LEANCHECKER PASS: ${COUNT}/${COUNT} modules verified"

@@ -1,0 +1,751 @@
+{
+ "model": "THM-A2 section 8",
+ "rows_C64": [
+  {
+   "N": 1024,
+   "C": 64,
+   "n": 64,
+   "p": 64,
+   "H": 64,
+   "Gr": 8,
+   "Q": 16,
+   "budget_bytes": 268435456,
+   "schemes": {
+    "tape": {
+     "fwd_mults": 838860800.0,
+     "bwd_mults": 1677721600.0,
+     "retained_scalars": 21626880,
+     "peak_transient_states": 0,
+     "retained_bytes": 86507520,
+     "bwd_ratio_vs_tape": 1.0
+    },
+    "boundary_states": {
+     "fwd_mults": 838860800.0,
+     "bwd_mults": 1711276032.0,
+     "retained_scalars": 3932160,
+     "peak_transient_states": 0,
+     "retained_bytes": 15728640,
+     "bwd_ratio_vs_tape": 1.02
+    },
+    "checkpoint_sqrtQ": {
+     "fwd_mults": 838860800.0,
+     "bwd_mults": 1912602624.0,
+     "retained_scalars": 786432,
+     "peak_transient_states": 786432,
+     "k": 4,
+     "retained_bytes": 3145728,
+     "bwd_ratio_vs_tape": 1.14
+    },
+    "zero_state": {
+     "fwd_mults": 838860800.0,
+     "bwd_mults": 1962934272.0,
+     "retained_scalars": 0,
+     "peak_transient_states": 3932160,
+     "retained_bytes": 0,
+     "bwd_ratio_vs_tape": 1.17
+    }
+   },
+   "recommended": "tape",
+   "transient_cxc_bytes_per_chunk": {
+    "forward": 1179648,
+    "backward": 3276800
+   },
+   "sequential": {
+    "fwd_mults": 805306368,
+    "bwd_mults": 1610612736,
+    "retained_scalars": 268435456
+   },
+   "wire": {
+    "shards": 4,
+    "scalars_forward": 786432,
+    "scalars_backward": 786432,
+    "scalars_total": 1572864,
+    "scalars_if_tape_were_shipped": 8912896
+   }
+  },
+  {
+   "N": 2048,
+   "C": 64,
+   "n": 64,
+   "p": 64,
+   "H": 64,
+   "Gr": 8,
+   "Q": 32,
+   "budget_bytes": 268435456,
+   "schemes": {
+    "tape": {
+     "fwd_mults": 1677721600.0,
+     "bwd_mults": 3355443200.0,
+     "retained_scalars": 43253760,
+     "peak_transient_states": 0,
+     "retained_bytes": 173015040,
+     "bwd_ratio_vs_tape": 1.0
+    },
+    "boundary_states": {
+     "fwd_mults": 1677721600.0,
+     "bwd_mults": 3422552064.0,
+     "retained_scalars": 8126464,
+     "peak_transient_states": 0,
+     "retained_bytes": 32505856,
+     "bwd_ratio_vs_tape": 1.02
+    },
+    "checkpoint_sqrtQ": {
+     "fwd_mults": 1677721600.0,
+     "bwd_mults": 3858759680.0,
+     "retained_scalars": 1310720,
+     "peak_transient_states": 1310720,
+     "k": 6,
+     "retained_bytes": 5242880,
+     "bwd_ratio_vs_tape": 1.15
+    },
+    "zero_state": {
+     "fwd_mults": 1677721600.0,
+     "bwd_mults": 3942645760.0,
+     "retained_scalars": 0,
+     "peak_transient_states": 8126464,
+     "retained_bytes": 0,
+     "bwd_ratio_vs_tape": 1.175
+    }
+   },
+   "recommended": "tape",
+   "transient_cxc_bytes_per_chunk": {
+    "forward": 1179648,
+    "backward": 3276800
+   },
+   "sequential": {
+    "fwd_mults": 1610612736,
+    "bwd_mults": 3221225472,
+    "retained_scalars": 536870912
+   },
+   "wire": {
+    "shards": 4,
+    "scalars_forward": 786432,
+    "scalars_backward": 786432,
+    "scalars_total": 1572864,
+    "scalars_if_tape_were_shipped": 17825792
+   }
+  },
+  {
+   "N": 4096,
+   "C": 64,
+   "n": 64,
+   "p": 64,
+   "H": 64,
+   "Gr": 8,
+   "Q": 64,
+   "budget_bytes": 268435456,
+   "schemes": {
+    "tape": {
+     "fwd_mults": 3355443200.0,
+     "bwd_mults": 6710886400.0,
+     "retained_scalars": 86507520,
+     "peak_transient_states": 0,
+     "retained_bytes": 346030080,
+     "bwd_ratio_vs_tape": 1.0
+    },
+    "boundary_states": {
+     "fwd_mults": 3355443200.0,
+     "bwd_mults": 6845104128.0,
+     "retained_scalars": 16515072,
+     "peak_transient_states": 0,
+     "retained_bytes": 66060288,
+     "bwd_ratio_vs_tape": 1.02
+    },
+    "checkpoint_sqrtQ": {
+     "fwd_mults": 3355443200.0,
+     "bwd_mults": 7784628224.0,
+     "retained_scalars": 1835008,
+     "peak_transient_states": 1835008,
+     "k": 8,
+     "retained_bytes": 7340032,
+     "bwd_ratio_vs_tape": 1.16
+    },
+    "zero_state": {
+     "fwd_mults": 3355443200.0,
+     "bwd_mults": 7902068736.0,
+     "retained_scalars": 0,
+     "peak_transient_states": 16515072,
+     "retained_bytes": 0,
+     "bwd_ratio_vs_tape": 1.1775
+    }
+   },
+   "recommended": "boundary_states",
+   "transient_cxc_bytes_per_chunk": {
+    "forward": 1179648,
+    "backward": 3276800
+   },
+   "sequential": {
+    "fwd_mults": 3221225472,
+    "bwd_mults": 6442450944,
+    "retained_scalars": 1073741824
+   },
+   "wire": {
+    "shards": 4,
+    "scalars_forward": 786432,
+    "scalars_backward": 786432,
+    "scalars_total": 1572864,
+    "scalars_if_tape_were_shipped": 35651584
+   }
+  },
+  {
+   "N": 8192,
+   "C": 64,
+   "n": 64,
+   "p": 64,
+   "H": 64,
+   "Gr": 8,
+   "Q": 128,
+   "budget_bytes": 268435456,
+   "schemes": {
+    "tape": {
+     "fwd_mults": 6710886400.0,
+     "bwd_mults": 13421772800.0,
+     "retained_scalars": 173015040,
+     "peak_transient_states": 0,
+     "retained_bytes": 692060160,
+     "bwd_ratio_vs_tape": 1.0
+    },
+    "boundary_states": {
+     "fwd_mults": 6710886400.0,
+     "bwd_mults": 13690208256.0,
+     "retained_scalars": 33292288,
+     "peak_transient_states": 0,
+     "retained_bytes": 133169152,
+     "bwd_ratio_vs_tape": 1.02
+    },
+    "checkpoint_sqrtQ": {
+     "fwd_mults": 6710886400.0,
+     "bwd_mults": 15653142528.0,
+     "retained_scalars": 2621440,
+     "peak_transient_states": 2883584,
+     "k": 12,
+     "retained_bytes": 10485760,
+     "bwd_ratio_vs_tape": 1.16625
+    },
+    "zero_state": {
+     "fwd_mults": 6710886400.0,
+     "bwd_mults": 15820914688.0,
+     "retained_scalars": 0,
+     "peak_transient_states": 33292288,
+     "retained_bytes": 0,
+     "bwd_ratio_vs_tape": 1.17875
+    }
+   },
+   "recommended": "boundary_states",
+   "transient_cxc_bytes_per_chunk": {
+    "forward": 1179648,
+    "backward": 3276800
+   },
+   "sequential": {
+    "fwd_mults": 6442450944,
+    "bwd_mults": 12884901888,
+    "retained_scalars": 2147483648
+   },
+   "wire": {
+    "shards": 4,
+    "scalars_forward": 786432,
+    "scalars_backward": 786432,
+    "scalars_total": 1572864,
+    "scalars_if_tape_were_shipped": 71303168
+   }
+  },
+  {
+   "N": 16384,
+   "C": 64,
+   "n": 64,
+   "p": 64,
+   "H": 64,
+   "Gr": 8,
+   "Q": 256,
+   "budget_bytes": 268435456,
+   "schemes": {
+    "tape": {
+     "fwd_mults": 13421772800.0,
+     "bwd_mults": 26843545600.0,
+     "retained_scalars": 346030080,
+     "peak_transient_states": 0,
+     "retained_bytes": 1384120320,
+     "bwd_ratio_vs_tape": 1.0
+    },
+    "boundary_states": {
+     "fwd_mults": 13421772800.0,
+     "bwd_mults": 27380416512.0,
+     "retained_scalars": 66846720,
+     "peak_transient_states": 0,
+     "retained_bytes": 267386880,
+     "bwd_ratio_vs_tape": 1.02
+    },
+    "checkpoint_sqrtQ": {
+     "fwd_mults": 13421772800.0,
+     "bwd_mults": 31406948352.0,
+     "retained_scalars": 3932160,
+     "peak_transient_states": 3932160,
+     "k": 16,
+     "retained_bytes": 15728640,
+     "bwd_ratio_vs_tape": 1.17
+    },
+    "zero_state": {
+     "fwd_mults": 13421772800.0,
+     "bwd_mults": 31658606592.0,
+     "retained_scalars": 0,
+     "peak_transient_states": 66846720,
+     "retained_bytes": 0,
+     "bwd_ratio_vs_tape": 1.179375
+    }
+   },
+   "recommended": "boundary_states",
+   "transient_cxc_bytes_per_chunk": {
+    "forward": 1179648,
+    "backward": 3276800
+   },
+   "sequential": {
+    "fwd_mults": 12884901888,
+    "bwd_mults": 25769803776,
+    "retained_scalars": 4294967296
+   },
+   "wire": {
+    "shards": 4,
+    "scalars_forward": 786432,
+    "scalars_backward": 786432,
+    "scalars_total": 1572864,
+    "scalars_if_tape_were_shipped": 142606336
+   }
+  },
+  {
+   "N": 32768,
+   "C": 64,
+   "n": 64,
+   "p": 64,
+   "H": 64,
+   "Gr": 8,
+   "Q": 512,
+   "budget_bytes": 268435456,
+   "schemes": {
+    "tape": {
+     "fwd_mults": 26843545600.0,
+     "bwd_mults": 53687091200.0,
+     "retained_scalars": 692060160,
+     "peak_transient_states": 0,
+     "retained_bytes": 2768240640,
+     "bwd_ratio_vs_tape": 1.0
+    },
+    "boundary_states": {
+     "fwd_mults": 26843545600.0,
+     "bwd_mults": 54760833024.0,
+     "retained_scalars": 133955584,
+     "peak_transient_states": 0,
+     "retained_bytes": 535822336,
+     "bwd_ratio_vs_tape": 1.02
+    },
+    "checkpoint_sqrtQ": {
+     "fwd_mults": 26843545600.0,
+     "bwd_mults": 62964891648.0,
+     "retained_scalars": 5767168,
+     "peak_transient_states": 5767168,
+     "k": 23,
+     "retained_bytes": 23068672,
+     "bwd_ratio_vs_tape": 1.1728125
+    },
+    "zero_state": {
+     "fwd_mults": 26843545600.0,
+     "bwd_mults": 63333990400.0,
+     "retained_scalars": 0,
+     "peak_transient_states": 133955584,
+     "retained_bytes": 0,
+     "bwd_ratio_vs_tape": 1.1796875
+    }
+   },
+   "recommended": "checkpoint_sqrtQ",
+   "transient_cxc_bytes_per_chunk": {
+    "forward": 1179648,
+    "backward": 3276800
+   },
+   "sequential": {
+    "fwd_mults": 25769803776,
+    "bwd_mults": 51539607552,
+    "retained_scalars": 8589934592
+   },
+   "wire": {
+    "shards": 4,
+    "scalars_forward": 786432,
+    "scalars_backward": 786432,
+    "scalars_total": 1572864,
+    "scalars_if_tape_were_shipped": 285212672
+   }
+  }
+ ],
+ "rows_C256": [
+  {
+   "N": 1024,
+   "C": 256,
+   "n": 64,
+   "p": 64,
+   "H": 64,
+   "Gr": 8,
+   "Q": 4,
+   "budget_bytes": 268435456,
+   "schemes": {
+    "tape": {
+     "fwd_mults": 1744830464.0,
+     "bwd_mults": 3489660928.0,
+     "retained_scalars": 45219840,
+     "peak_transient_states": 0,
+     "retained_bytes": 180879360,
+     "bwd_ratio_vs_tape": 1.0
+    },
+    "boundary_states": {
+     "fwd_mults": 1744830464.0,
+     "bwd_mults": 3623878656.0,
+     "retained_scalars": 786432,
+     "peak_transient_states": 0,
+     "retained_bytes": 3145728,
+     "bwd_ratio_vs_tape": 1.0384615384615385
+    },
+    "checkpoint_sqrtQ": {
+     "fwd_mults": 1744830464.0,
+     "bwd_mults": 3758096384.0,
+     "retained_scalars": 262144,
+     "peak_transient_states": 262144,
+     "k": 2,
+     "retained_bytes": 1048576,
+     "bwd_ratio_vs_tape": 1.0769230769230769
+    },
+    "zero_state": {
+     "fwd_mults": 1744830464.0,
+     "bwd_mults": 3825205248.0,
+     "retained_scalars": 0,
+     "peak_transient_states": 786432,
+     "retained_bytes": 0,
+     "bwd_ratio_vs_tape": 1.0961538461538463
+    }
+   },
+   "recommended": "tape",
+   "transient_cxc_bytes_per_chunk": {
+    "forward": 18874368,
+    "backward": 52428800
+   },
+   "sequential": {
+    "fwd_mults": 805306368,
+    "bwd_mults": 1610612736,
+    "retained_scalars": 268435456
+   },
+   "wire": {
+    "shards": 4,
+    "scalars_forward": 786432,
+    "scalars_backward": 786432,
+    "scalars_total": 1572864,
+    "scalars_if_tape_were_shipped": 35651584
+   }
+  },
+  {
+   "N": 2048,
+   "C": 256,
+   "n": 64,
+   "p": 64,
+   "H": 64,
+   "Gr": 8,
+   "Q": 8,
+   "budget_bytes": 268435456,
+   "schemes": {
+    "tape": {
+     "fwd_mults": 3489660928.0,
+     "bwd_mults": 6979321856.0,
+     "retained_scalars": 90439680,
+     "peak_transient_states": 0,
+     "retained_bytes": 361758720,
+     "bwd_ratio_vs_tape": 1.0
+    },
+    "boundary_states": {
+     "fwd_mults": 3489660928.0,
+     "bwd_mults": 7247757312.0,
+     "retained_scalars": 1835008,
+     "peak_transient_states": 0,
+     "retained_bytes": 7340032,
+     "bwd_ratio_vs_tape": 1.0384615384615385
+    },
+    "checkpoint_sqrtQ": {
+     "fwd_mults": 3489660928.0,
+     "bwd_mults": 7583301632.0,
+     "retained_scalars": 524288,
+     "peak_transient_states": 524288,
+     "k": 3,
+     "retained_bytes": 2097152,
+     "bwd_ratio_vs_tape": 1.0865384615384615
+    },
+    "zero_state": {
+     "fwd_mults": 3489660928.0,
+     "bwd_mults": 7717519360.0,
+     "retained_scalars": 0,
+     "peak_transient_states": 1835008,
+     "retained_bytes": 0,
+     "bwd_ratio_vs_tape": 1.1057692307692308
+    }
+   },
+   "recommended": "boundary_states",
+   "transient_cxc_bytes_per_chunk": {
+    "forward": 18874368,
+    "backward": 52428800
+   },
+   "sequential": {
+    "fwd_mults": 1610612736,
+    "bwd_mults": 3221225472,
+    "retained_scalars": 536870912
+   },
+   "wire": {
+    "shards": 4,
+    "scalars_forward": 786432,
+    "scalars_backward": 786432,
+    "scalars_total": 1572864,
+    "scalars_if_tape_were_shipped": 71303168
+   }
+  },
+  {
+   "N": 4096,
+   "C": 256,
+   "n": 64,
+   "p": 64,
+   "H": 64,
+   "Gr": 8,
+   "Q": 16,
+   "budget_bytes": 268435456,
+   "schemes": {
+    "tape": {
+     "fwd_mults": 6979321856.0,
+     "bwd_mults": 13958643712.0,
+     "retained_scalars": 180879360,
+     "peak_transient_states": 0,
+     "retained_bytes": 723517440,
+     "bwd_ratio_vs_tape": 1.0
+    },
+    "boundary_states": {
+     "fwd_mults": 6979321856.0,
+     "bwd_mults": 14495514624.0,
+     "retained_scalars": 3932160,
+     "peak_transient_states": 0,
+     "retained_bytes": 15728640,
+     "bwd_ratio_vs_tape": 1.0384615384615385
+    },
+    "checkpoint_sqrtQ": {
+     "fwd_mults": 6979321856.0,
+     "bwd_mults": 15300820992.0,
+     "retained_scalars": 786432,
+     "peak_transient_states": 786432,
+     "k": 4,
+     "retained_bytes": 3145728,
+     "bwd_ratio_vs_tape": 1.0961538461538463
+    },
+    "zero_state": {
+     "fwd_mults": 6979321856.0,
+     "bwd_mults": 15502147584.0,
+     "retained_scalars": 0,
+     "peak_transient_states": 3932160,
+     "retained_bytes": 0,
+     "bwd_ratio_vs_tape": 1.1105769230769231
+    }
+   },
+   "recommended": "boundary_states",
+   "transient_cxc_bytes_per_chunk": {
+    "forward": 18874368,
+    "backward": 52428800
+   },
+   "sequential": {
+    "fwd_mults": 3221225472,
+    "bwd_mults": 6442450944,
+    "retained_scalars": 1073741824
+   },
+   "wire": {
+    "shards": 4,
+    "scalars_forward": 786432,
+    "scalars_backward": 786432,
+    "scalars_total": 1572864,
+    "scalars_if_tape_were_shipped": 142606336
+   }
+  },
+  {
+   "N": 8192,
+   "C": 256,
+   "n": 64,
+   "p": 64,
+   "H": 64,
+   "Gr": 8,
+   "Q": 32,
+   "budget_bytes": 268435456,
+   "schemes": {
+    "tape": {
+     "fwd_mults": 13958643712.0,
+     "bwd_mults": 27917287424.0,
+     "retained_scalars": 361758720,
+     "peak_transient_states": 0,
+     "retained_bytes": 1447034880,
+     "bwd_ratio_vs_tape": 1.0
+    },
+    "boundary_states": {
+     "fwd_mults": 13958643712.0,
+     "bwd_mults": 28991029248.0,
+     "retained_scalars": 8126464,
+     "peak_transient_states": 0,
+     "retained_bytes": 32505856,
+     "bwd_ratio_vs_tape": 1.0384615384615385
+    },
+    "checkpoint_sqrtQ": {
+     "fwd_mults": 13958643712.0,
+     "bwd_mults": 30735859712.0,
+     "retained_scalars": 1310720,
+     "peak_transient_states": 1310720,
+     "k": 6,
+     "retained_bytes": 5242880,
+     "bwd_ratio_vs_tape": 1.1009615384615385
+    },
+    "zero_state": {
+     "fwd_mults": 13958643712.0,
+     "bwd_mults": 31071404032.0,
+     "retained_scalars": 0,
+     "peak_transient_states": 8126464,
+     "retained_bytes": 0,
+     "bwd_ratio_vs_tape": 1.1129807692307692
+    }
+   },
+   "recommended": "boundary_states",
+   "transient_cxc_bytes_per_chunk": {
+    "forward": 18874368,
+    "backward": 52428800
+   },
+   "sequential": {
+    "fwd_mults": 6442450944,
+    "bwd_mults": 12884901888,
+    "retained_scalars": 2147483648
+   },
+   "wire": {
+    "shards": 4,
+    "scalars_forward": 786432,
+    "scalars_backward": 786432,
+    "scalars_total": 1572864,
+    "scalars_if_tape_were_shipped": 285212672
+   }
+  },
+  {
+   "N": 16384,
+   "C": 256,
+   "n": 64,
+   "p": 64,
+   "H": 64,
+   "Gr": 8,
+   "Q": 64,
+   "budget_bytes": 268435456,
+   "schemes": {
+    "tape": {
+     "fwd_mults": 27917287424.0,
+     "bwd_mults": 55834574848.0,
+     "retained_scalars": 723517440,
+     "peak_transient_states": 0,
+     "retained_bytes": 2894069760,
+     "bwd_ratio_vs_tape": 1.0
+    },
+    "boundary_states": {
+     "fwd_mults": 27917287424.0,
+     "bwd_mults": 57982058496.0,
+     "retained_scalars": 16515072,
+     "peak_transient_states": 0,
+     "retained_bytes": 66060288,
+     "bwd_ratio_vs_tape": 1.0384615384615385
+    },
+    "checkpoint_sqrtQ": {
+     "fwd_mults": 27917287424.0,
+     "bwd_mults": 61740154880.0,
+     "retained_scalars": 1835008,
+     "peak_transient_states": 1835008,
+     "k": 8,
+     "retained_bytes": 7340032,
+     "bwd_ratio_vs_tape": 1.1057692307692308
+    },
+    "zero_state": {
+     "fwd_mults": 27917287424.0,
+     "bwd_mults": 62209916928.0,
+     "retained_scalars": 0,
+     "peak_transient_states": 16515072,
+     "retained_bytes": 0,
+     "bwd_ratio_vs_tape": 1.1141826923076923
+    }
+   },
+   "recommended": "boundary_states",
+   "transient_cxc_bytes_per_chunk": {
+    "forward": 18874368,
+    "backward": 52428800
+   },
+   "sequential": {
+    "fwd_mults": 12884901888,
+    "bwd_mults": 25769803776,
+    "retained_scalars": 4294967296
+   },
+   "wire": {
+    "shards": 4,
+    "scalars_forward": 786432,
+    "scalars_backward": 786432,
+    "scalars_total": 1572864,
+    "scalars_if_tape_were_shipped": 570425344
+   }
+  },
+  {
+   "N": 32768,
+   "C": 256,
+   "n": 64,
+   "p": 64,
+   "H": 64,
+   "Gr": 8,
+   "Q": 128,
+   "budget_bytes": 268435456,
+   "schemes": {
+    "tape": {
+     "fwd_mults": 55834574848.0,
+     "bwd_mults": 111669149696.0,
+     "retained_scalars": 1447034880,
+     "peak_transient_states": 0,
+     "retained_bytes": 5788139520,
+     "bwd_ratio_vs_tape": 1.0
+    },
+    "boundary_states": {
+     "fwd_mults": 55834574848.0,
+     "bwd_mults": 115964116992.0,
+     "retained_scalars": 33292288,
+     "peak_transient_states": 0,
+     "retained_bytes": 133169152,
+     "bwd_ratio_vs_tape": 1.0384615384615385
+    },
+    "checkpoint_sqrtQ": {
+     "fwd_mults": 55834574848.0,
+     "bwd_mults": 123815854080.0,
+     "retained_scalars": 2621440,
+     "peak_transient_states": 2883584,
+     "k": 12,
+     "retained_bytes": 10485760,
+     "bwd_ratio_vs_tape": 1.1087740384615385
+    },
+    "zero_state": {
+     "fwd_mults": 55834574848.0,
+     "bwd_mults": 124486942720.0,
+     "retained_scalars": 0,
+     "peak_transient_states": 33292288,
+     "retained_bytes": 0,
+     "bwd_ratio_vs_tape": 1.1147836538461537
+    }
+   },
+   "recommended": "boundary_states",
+   "transient_cxc_bytes_per_chunk": {
+    "forward": 18874368,
+    "backward": 52428800
+   },
+   "sequential": {
+    "fwd_mults": 25769803776,
+    "bwd_mults": 51539607552,
+    "retained_scalars": 8589934592
+   },
+   "wire": {
+    "shards": 4,
+    "scalars_forward": 786432,
+    "scalars_backward": 786432,
+    "scalars_total": 1572864,
+    "scalars_if_tape_were_shipped": 1140850688
+   }
+  }
+ ]
+}

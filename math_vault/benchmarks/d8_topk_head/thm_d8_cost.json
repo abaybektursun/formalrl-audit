@@ -1,0 +1,134 @@
+[
+ {
+  "macs": 1649267441664,
+  "staged": true,
+  "stage_bytes": 16777216,
+  "teacher_dense_bytes": 268435456,
+  "teacher_oracle_bytes": 532480,
+  "wire_scalars_per_row": 130,
+  "N": 1024,
+  "M": 131072,
+  "teacher_ratio": 504.12307692307695
+ },
+ {
+  "macs": 3298534883328,
+  "staged": true,
+  "stage_bytes": 33554432,
+  "teacher_dense_bytes": 536870912,
+  "teacher_oracle_bytes": 532480,
+  "wire_scalars_per_row": 130,
+  "N": 1024,
+  "M": 262144,
+  "teacher_ratio": 1008.2461538461539
+ },
+ {
+  "macs": 3298534883328,
+  "staged": true,
+  "stage_bytes": 16777216,
+  "teacher_dense_bytes": 536870912,
+  "teacher_oracle_bytes": 1064960,
+  "wire_scalars_per_row": 130,
+  "N": 2048,
+  "M": 131072,
+  "teacher_ratio": 504.12307692307695
+ },
+ {
+  "macs": 6597069766656,
+  "staged": true,
+  "stage_bytes": 33554432,
+  "teacher_dense_bytes": 1073741824,
+  "teacher_oracle_bytes": 1064960,
+  "wire_scalars_per_row": 130,
+  "N": 2048,
+  "M": 262144,
+  "teacher_ratio": 1008.2461538461539
+ },
+ {
+  "macs": 6597069766656,
+  "staged": true,
+  "stage_bytes": 16777216,
+  "teacher_dense_bytes": 1073741824,
+  "teacher_oracle_bytes": 2129920,
+  "wire_scalars_per_row": 130,
+  "N": 4096,
+  "M": 131072,
+  "teacher_ratio": 504.12307692307695
+ },
+ {
+  "macs": 13194139533312,
+  "staged": true,
+  "stage_bytes": 33554432,
+  "teacher_dense_bytes": 2147483648,
+  "teacher_oracle_bytes": 2129920,
+  "wire_scalars_per_row": 130,
+  "N": 4096,
+  "M": 262144,
+  "teacher_ratio": 1008.2461538461539
+ },
+ {
+  "macs": 13194139533312,
+  "staged": true,
+  "stage_bytes": 16777216,
+  "teacher_dense_bytes": 2147483648,
+  "teacher_oracle_bytes": 4259840,
+  "wire_scalars_per_row": 130,
+  "N": 8192,
+  "M": 131072,
+  "teacher_ratio": 504.12307692307695
+ },
+ {
+  "macs": 26388279066624,
+  "staged": true,
+  "stage_bytes": 33554432,
+  "teacher_dense_bytes": 4294967296,
+  "teacher_oracle_bytes": 4259840,
+  "wire_scalars_per_row": 130,
+  "N": 8192,
+  "M": 262144,
+  "teacher_ratio": 1008.2461538461539
+ },
+ {
+  "macs": 26388279066624,
+  "staged": true,
+  "stage_bytes": 16777216,
+  "teacher_dense_bytes": 4294967296,
+  "teacher_oracle_bytes": 8519680,
+  "wire_scalars_per_row": 130,
+  "N": 16384,
+  "M": 131072,
+  "teacher_ratio": 504.12307692307695
+ },
+ {
+  "macs": 52776558133248,
+  "staged": true,
+  "stage_bytes": 33554432,
+  "teacher_dense_bytes": 8589934592,
+  "teacher_oracle_bytes": 8519680,
+  "wire_scalars_per_row": 130,
+  "N": 16384,
+  "M": 262144,
+  "teacher_ratio": 1008.2461538461539
+ },
+ {
+  "macs": 52776558133248,
+  "staged": true,
+  "stage_bytes": 16777216,
+  "teacher_dense_bytes": 8589934592,
+  "teacher_oracle_bytes": 17039360,
+  "wire_scalars_per_row": 130,
+  "N": 32768,
+  "M": 131072,
+  "teacher_ratio": 504.12307692307695
+ },
+ {
+  "macs": 105553116266496,
+  "staged": true,
+  "stage_bytes": 33554432,
+  "teacher_dense_bytes": 17179869184,
+  "teacher_oracle_bytes": 17039360,
+  "wire_scalars_per_row": 130,
+  "N": 32768,
+  "M": 262144,
+  "teacher_ratio": 1008.2461538461539
+ }
+]

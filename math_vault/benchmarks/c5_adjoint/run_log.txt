@@ -1,0 +1,46 @@
+2880 16 fused_fwd 1.418 ms 0.0107 ns/MAC
+2880 16 fused_adj 2.577 ms 0.0194 ns/MAC
+2880 16 materialise 0.732 ms 0.0055 ns/MAC
+2880 16 dense_fwd 1.717 ms 0.0129 ns/MAC
+2880 16 dense_adj 2.224 ms 0.0168 ns/MAC
+2880 64 fused_fwd 4.915 ms 0.0093 ns/MAC
+2880 64 fused_adj 5.327 ms 0.0100 ns/MAC
+2880 64 materialise 1.251 ms 0.0024 ns/MAC
+2880 64 dense_fwd 3.335 ms 0.0063 ns/MAC
+2880 64 dense_adj 4.930 ms 0.0093 ns/MAC
+2880 256 fused_fwd 14.205 ms 0.0067 ns/MAC
+2880 256 fused_adj 20.507 ms 0.0097 ns/MAC
+2880 256 materialise 0.690 ms 0.0003 ns/MAC
+2880 256 dense_fwd 15.947 ms 0.0075 ns/MAC
+2880 256 dense_adj 30.556 ms 0.0144 ns/MAC
+2880 1024 fused_fwd 65.083 ms 0.0077 ns/MAC
+2880 1024 fused_adj 98.032 ms 0.0115 ns/MAC
+2880 1024 materialise 1.248 ms 0.0001 ns/MAC
+2880 1024 dense_fwd 62.348 ms 0.0073 ns/MAC
+2880 1024 dense_adj 78.056 ms 0.0092 ns/MAC
+4096 16 fused_fwd 2.272 ms 0.0085 ns/MAC
+4096 16 fused_adj 4.175 ms 0.0156 ns/MAC
+4096 16 materialise 1.764 ms 0.0066 ns/MAC
+4096 16 dense_fwd 2.900 ms 0.0108 ns/MAC
+4096 16 dense_adj 7.511 ms 0.0280 ns/MAC
+4096 64 fused_fwd 6.747 ms 0.0063 ns/MAC
+4096 64 fused_adj 11.028 ms 0.0103 ns/MAC
+4096 64 materialise 1.774 ms 0.0017 ns/MAC
+4096 64 dense_fwd 6.854 ms 0.0064 ns/MAC
+4096 64 dense_adj 12.895 ms 0.0120 ns/MAC
+4096 256 fused_fwd 31.595 ms 0.0074 ns/MAC
+4096 256 fused_adj 39.750 ms 0.0093 ns/MAC
+4096 256 materialise 1.577 ms 0.0004 ns/MAC
+4096 256 dense_fwd 31.214 ms 0.0073 ns/MAC
+4096 256 dense_adj 36.392 ms 0.0085 ns/MAC
+4096 1024 fused_fwd 135.636 ms 0.0079 ns/MAC
+4096 1024 fused_adj 193.373 ms 0.0113 ns/MAC
+4096 1024 materialise 1.760 ms 0.0001 ns/MAC
+4096 1024 dense_fwd 144.014 ms 0.0084 ns/MAC
+4096 1024 dense_adj 190.138 ms 0.0111 ns/MAC
+CAL = {
+    2880: {"fused_fwd": (0.0595021, 0.00722374), "fused_adj": (0.136887, 0.00943457), "materialise": (0.101419, 0), "dense_fwd": (0.082355, 0.00643958), "dense_adj": (0.0985413, 0.00951715)},
+    4096: {"fused_fwd": (0.0168122, 0.00700586), "fused_adj": (0.0879849, 0.00958663), "materialise": (0.10195, 0), "dense_fwd": (0.0489859, 0.00689238), "dense_adj": (0.28511, 0.00844633)},
+}
+CAL_REL_ERR = 0.3276
+{"calibration_rel_err_e": 0.3276349479497932, "thresholds_fitted": {"2880": {"inference": 158.4783379884759, "training_remat1": 122.47648644777757, "training_remat2": 267.0353465370091}, "4096": {"inference": 1181.9477583996252, "training_remat1": 264.1997700765155, "training_remat2": 345.513923804409}}}

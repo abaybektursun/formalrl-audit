@@ -1,0 +1,86 @@
+{
+  "slug": "tempo_2509_18314",
+  "title": "Exploiting Tree Structure for Credit Assignment in Reinforcement Learning with Large Language Models (TEMPO)",
+  "authors": [
+    "Hieu Tran",
+    "Zonghai Yao",
+    "Hong Yu"
+  ],
+  "year": 2026,
+  "venue": "ACL Findings 2026",
+  "arxiv_id": "2509.18314",
+  "tier": "tier4_tree_shrinkage_quant",
+  "audit_status": "PROVEN_LEAN",
+  "badge": "HEURISTIC_NO_PROOF",
+  "finding_tags": [
+    "IMPLICIT_GUARANTEE_BROKEN"
+  ],
+  "cohomological_level": {
+    "binary": "NON_EXACT_REVERSAL",
+    "graded": "NON_EXACT_REVERSAL",
+    "bf16": "L2_FROBENIUS_NON_INTEGRABLE",
+    "details": "Inclusive prefix-subtree mean baselines attenuate every prefix stratum h by exact factor w_G(pi_h) = 1 - (1 - (1-pi_h)^G)/(G*pi_h) <= ((G-1)/2)*pi_h -> 0 as pi_h -> 0+, distorting relative branch weights and flipping expected shared-parameter gradient signs."
+  },
+  "claimed_result": {
+    "summary": "Prefix-to-Tree (P2T) groups trajectories sharing token prefixes into a tree and computes critic-free token-level advantages via inclusive nonparametric subtree value estimates and tree-gated TD residuals; claims improved fine-grained credit assignment without formal unbiasedness proofs.",
+    "primary_source_ref": "Section 3.2-3.3 (arXiv:2509.18314v2, ACL Findings 2026)",
+    "formal_claim_exists": false
+  },
+  "valid_scope": "At the tree root (prefix probability pi = 1), the inclusive group-mean scaling w_G(1) = 1 - 1/G is a uniform constant Bessel factor across all rollouts (Wave5THME2.wG_one), preserving unbiasedness up to scalar step-size rescaling. For fixed non-branching prompts with identical prefix probabilities, relative gradient directions are preserved.",
+  "obstruction_summary": "Wave5THME2 proves the exact closed-form inclusive subtree attenuation law: for any prefix stratum h with visit probability pi in (0, 1] and G >= 2 independent rollouts, using the inclusive subtree mean (including sample g itself) scales the stratum's expected policy gradient by w_G(pi) = 1 - (1 - (1-pi)^G)/(G*pi) (E2_1_InclusiveSubtreeMeanWeightBias). Lean proves w_G(pi) < 1 strictly (wG_lt_one), w_G is strictly increasing in pi (wG_strictMono), and w_G(pi) <= ((G-1)/2)*pi -> 0 as pi -> 0+ (wG_le_linear, wG_tendsto_zero). Consequently, deep rare reasoning branches are systematically starved relative to shallow common prefixes — and under shared parameters across two branches, uneven attenuation strictly flips the expected gradient sign downhill (E2_1_SharedParamSignFlip)!",
+  "zero_overhead_fix": {
+    "name": "LOO-Sibling Exclusive Subtree Baseline (Wave5THME2.E2_1_LOOSubtreeMeanUnbiased)",
+    "description": "Compute each prefix-node baseline strictly from the OTHER rollouts passing through that node (leave-one-out sibling mean when n_h >= 2, falling back to an independent peer baseline such as LOO root mean when n_h = 1). Lean certifies weight = 1 identically across every depth and prefix probability (E2_1_LOOSubtreeMeanUnbiased).",
+    "overhead": "0 extra rollouts; O(G * depth) exact exclusive prefix counts",
+    "lean_certified": true
+  },
+  "lean_theorems": [
+    {
+      "declaration": "Wave5THME2.E2_1_InclusiveSubtreeMeanWeightBias",
+      "module": "HaloUnified.Wave5.Wave5THME2",
+      "status": "PROVEN_LEAN",
+      "summary": "Proves inclusive subtree-mean baselines attenuate stratum policy gradients by exact factor w_G(pi) = 1 - (1-(1-pi)^G)/(G*pi)."
+    },
+    {
+      "declaration": "Wave5THME2.wG_strictMono",
+      "module": "HaloUnified.Wave5.Wave5THME2",
+      "status": "PROVEN_LEAN",
+      "summary": "Proves w_G(pi) is strictly monotone in prefix probability pi, systematically downweighting deeper rarer branches."
+    },
+    {
+      "declaration": "Wave5THME2.wG_le_linear",
+      "module": "HaloUnified.Wave5.Wave5THME2",
+      "status": "PROVEN_LEAN",
+      "summary": "Proves linear vanishing envelope w_G(pi) <= ((G-1)/2)*pi -> 0 as pi -> 0+."
+    },
+    {
+      "declaration": "Wave5THME2.E2_1_SharedParamSignFlip",
+      "module": "HaloUnified.Wave5.Wave5THME2",
+      "status": "PROVEN_LEAN",
+      "summary": "Explicit witness showing uneven inclusive-subtree attenuation flips the expected shared-parameter gradient sign."
+    },
+    {
+      "declaration": "Wave5THME2.E2_1_LOOSubtreeMeanUnbiased",
+      "module": "HaloUnified.Wave5.Wave5THME2",
+      "status": "PROVEN_LEAN",
+      "summary": "Certifies that exclusive LOO-sibling subtree baselines restore exact unbiasedness (weight = 1) at every tree node."
+    }
+  ],
+  "reproducer": {
+    "script": "reproducers/05_prefix_tree_blup_shrinkage.py",
+    "command": "python3 reproducers/05_prefix_tree_blup_shrinkage.py",
+    "runtime_seconds": 0.3,
+    "expected_witness": "Exact w_G(pi) attenuation matches 1-(1-(1-pi)^G)/(G*pi); shared-param inner product < 0; LOO-sibling exact weight = 1.0"
+  },
+  "code_bridge": [
+    {
+      "framework": "Official TEMPO",
+      "location": "Prefix-to-Tree (P2T) inclusive subtree value average (Section 3.2)",
+      "status": "AFFECTED",
+      "notes": "Includes trajectory g inside its own node mean V(node), attenuating rare branches by w_G(pi) and creating shared-parameter sign-flip risk."
+    }
+  ],
+  "priority_verdict": "GENUINELY_FIRST",
+  "author_disclosure_status": "CVD_SCHEDULED",
+  "prior_art_notes": "BPO (2607.14171) analyzes actively forked sibling snapshots rather than passive inclusive prefix trees over independent rollouts. Deriving the closed-form inclusive attenuation law w_G(pi), proving shared-parameter sign flip, and certifying the LOO-sibling repair in Lean 4 are genuinely first."
+}

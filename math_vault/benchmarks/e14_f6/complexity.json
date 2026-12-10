@@ -1,0 +1,202 @@
+{
+ "theorems": [
+  "theorems/THM-E14-energy-guard-tree-td.md",
+  "theorems/THM-F6-extrapolation-certificate.md"
+ ],
+ "impl": [
+  "impl/e14_energy_guard_tree_td.py",
+  "impl/f6_extrapolation_certificate.py",
+  "impl/f6_exact_kappa.py"
+ ],
+ "source": "scratch/coord-3/wave5/build/IMPL_NOTES.md",
+ "tables": {
+  "E14: energy-dispersion guard on impl/e11 (spec: e14-theorist, guard B)": [
+   [
+    {
+     "N": "1024",
+     "nodes": "1756",
+     "pairs": "2996",
+     "tree tokens": "4952",
+     "further entries": "3627",
+     "cv2 rows read": "4667",
+     "extra flops (30 E)": "108810",
+     "fused cv2 flops (4 V rows)": "2.45e9",
+     "/ score pass": "2.97e-3",
+     "e11 \u00b5s": "820",
+     "e14 counts \u00b5s": "1038",
+     "e14 carry \u00b5s": "1049"
+    },
+    {
+     "N": "2048",
+     "nodes": "3487",
+     "pairs": "5974",
+     "tree tokens": "9854",
+     "further entries": "7171",
+     "cv2 rows read": "9250",
+     "extra flops (30 E)": "215130",
+     "fused cv2 flops (4 V rows)": "4.85e9",
+     "/ score pass": "2.94e-3",
+     "e11 \u00b5s": "1256",
+     "e14 counts \u00b5s": "1825",
+     "e14 carry \u00b5s": "1781"
+    },
+    {
+     "N": "4096",
+     "nodes": "7050",
+     "pairs": "12021",
+     "tree tokens": "20140",
+     "further entries": "14884",
+     "cv2 rows read": "18951",
+     "extra flops (30 E)": "446520",
+     "fused cv2 flops (4 V rows)": "9.94e9",
+     "/ score pass": "3.01e-3",
+     "e11 \u00b5s": "2323",
+     "e14 counts \u00b5s": "3271",
+     "e14 carry \u00b5s": "3292"
+    },
+    {
+     "N": "8192",
+     "nodes": "14113",
+     "pairs": "24154",
+     "tree tokens": "39797",
+     "further entries": "29185",
+     "cv2 rows read": "37418",
+     "extra flops (30 E)": "875550",
+     "fused cv2 flops (4 V rows)": "1.96e10",
+     "/ score pass": "2.97e-3",
+     "e11 \u00b5s": "4611",
+     "e14 counts \u00b5s": "6370",
+     "e14 carry \u00b5s": "6403"
+    },
+    {
+     "N": "16384",
+     "nodes": "28259",
+     "pairs": "48276",
+     "tree tokens": "79610",
+     "further entries": "58240",
+     "cv2 rows read": "74815",
+     "extra flops (30 E)": "1747200",
+     "fused cv2 flops (4 V rows)": "3.92e10",
+     "/ score pass": "2.97e-3",
+     "e11 \u00b5s": "9569",
+     "e14 counts \u00b5s": "13156",
+     "e14 carry \u00b5s": "13159"
+    },
+    {
+     "N": "32768",
+     "nodes": "56235",
+     "pairs": "96120",
+     "tree tokens": "159600",
+     "further entries": "116951",
+     "cv2 rows read": "149933",
+     "extra flops (30 E)": "3508530",
+     "fused cv2 flops (4 V rows)": "7.86e10",
+     "/ score pass": "2.98e-3",
+     "e11 \u00b5s": "18957",
+     "e14 counts \u00b5s": "27186",
+     "e14 carry \u00b5s": "28203"
+    }
+   ]
+  ],
+  "F6: certified extrapolation certificate (spec: f6-theorist)": [
+   [
+    {
+     "d": "1024",
+     "grams flops (fwd-eq)": "4.03e8 (383)",
+     "exact tier (fwd-eq)": "4.96e8 (472)",
+     "Lanczos k = 32 (fwd-eq)": "6.97e7 (66.2)",
+     "exact-tier bytes": "6.3 MB"
+    },
+    {
+     "d": "2048",
+     "grams flops (fwd-eq)": "3.22e9 (767)",
+     "exact tier (fwd-eq)": "3.95e9 (941)",
+     "Lanczos k = 32 (fwd-eq)": "2.74e8 (65.1)",
+     "exact-tier bytes": "25 MB"
+    },
+    {
+     "d": "4096",
+     "grams flops (fwd-eq)": "2.58e10 (1535)",
+     "exact tier (fwd-eq)": "3.16e10 (1880)",
+     "Lanczos k = 32 (fwd-eq)": "1.08e9 (64.6)",
+     "exact-tier bytes": "101 MB"
+    },
+    {
+     "d": "8192",
+     "grams flops (fwd-eq)": "2.06e11 (3071)",
+     "exact tier (fwd-eq)": "2.52e11 (3757)",
+     "Lanczos k = 32 (fwd-eq)": "4.32e9 (64.3)",
+     "exact-tier bytes": "403 MB"
+    },
+    {
+     "d": "16384",
+     "grams flops (fwd-eq)": "1.65e12 (6143)",
+     "exact tier (fwd-eq)": "2.02e12 (7512)",
+     "Lanczos k = 32 (fwd-eq)": "1.72e10 (64.1)",
+     "exact-tier bytes": "1.6 GB"
+    },
+    {
+     "d": "32768",
+     "grams flops (fwd-eq)": "1.32e13 (12287)",
+     "exact tier (fwd-eq)": "1.61e13 (15021)",
+     "Lanczos k = 32 (fwd-eq)": "6.88e10 (64.1)",
+     "exact-tier bytes": "6.4 GB"
+    }
+   ],
+   [
+    {
+     "d": "1024",
+     "grams s": "0.01",
+     "exact m s": "0.03",
+     "Lanczos m s": "0.01",
+     "m exact": "0.730411",
+     "m Lanczos (m_low)": "0.793908 (0.730411)",
+     "certified": "yes",
+     "h": "0.043",
+     "q": "0.7363",
+     "p = 4 s": "0.06",
+     "p = 4 \u03c1_ub": "0.7337"
+    },
+    {
+     "d": "2048",
+     "grams s": "0.04",
+     "exact m s": "0.11",
+     "Lanczos m s": "0.02",
+     "m exact": "0.723383",
+     "m Lanczos (m_low)": "0.788276 (0.723365)",
+     "certified": "yes",
+     "h": "0.059",
+     "q": "0.7317",
+     "p = 4 s": "0.19",
+     "p = 4 \u03c1_ub": "0.7408"
+    },
+    {
+     "d": "4096",
+     "grams s": "0.25",
+     "exact m s": "0.72",
+     "Lanczos m s": "0.09",
+     "m exact": "0.722573",
+     "m Lanczos (m_low)": "0.789472 (0.722565)",
+     "certified": "yes",
+     "h": "0.084",
+     "q": "0.7345",
+     "p = 4 s": "1.02",
+     "p = 4 \u03c1_ub": "0.7548"
+    },
+    {
+     "d": "8192",
+     "grams s": "1.78",
+     "exact m s": "\u2014 (auto: Lanczos)",
+     "Lanczos m s": "0.62",
+     "m exact": "\u2014",
+     "m Lanczos (m_low)": "0.795190 (0.725857)",
+     "certified": "yes",
+     "h": "0.188",
+     "q": "0.8154",
+     "p = 4 s": "3.10",
+     "p = 4 \u03c1_ub": "0.8037"
+    }
+   ]
+  ]
+ }
+}

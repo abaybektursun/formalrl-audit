@@ -1,0 +1,1113 @@
+{
+  "total_modules_evaluated": 1179,
+  "total_entry_kernels_evaluated": 1320,
+  "primary_10_jsonls": {
+    "label": "primary_10_jsonls",
+    "n_modules": 944,
+    "n_triton_modules": 938,
+    "n_entry_kernels": 1034,
+    "n_clean_pass": 804,
+    "clean_fp_count": 0,
+    "clean_fpr_pct": 0.0,
+    "ring2_softcap_kl_fails": 7,
+    "ring2_softcap_kl_caught": 7,
+    "ring2_softcap_kl_recall_pct": 100.0,
+    "ring2_ima_fails": 3,
+    "ring2_ima_caught": 3,
+    "ring2_ima_recall_pct": 100.0,
+    "all_fails": 140,
+    "all_fails_caught": 24,
+    "caught_by_check": {
+      "1A_OOB": 13,
+      "1B_MASKED_REDUCTION_LEAK": 8,
+      "1C_NAN_TAINT": 1,
+      "1D_ARANGE_POW2": 3
+    },
+    "triton_unknown_count": 257,
+    "triton_unknown_rate_pct": 27.4,
+    "per_check_unknown_pct": {
+      "1A_OOB": 27.93,
+      "1B_MASKED_REDUCTION_LEAK": 0.0,
+      "1C_NAN_TAINT": 0.0,
+      "1D_ARANGE_POW2": 0.0
+    },
+    "all_unknown_count": 263,
+    "all_unknown_rate_pct": 27.86,
+    "unknown_reason_counts": {
+      "1A_symbolic_shape": 519,
+      "1A_indirect_gather": 366,
+      "1A_unmodeled_offset": 135,
+      "1A_unbound_ptr": 109,
+      "1A_nonlinear_offset": 46
+    },
+    "latency_ms": {
+      "p50": 7.28,
+      "p95": 15.55,
+      "p99": 29.19,
+      "max": 48.94,
+      "mean": 8.33
+    }
+  },
+  "holdout_4_jsonls": {
+    "label": "holdout_4_jsonls",
+    "n_modules": 214,
+    "n_triton_modules": 209,
+    "n_entry_kernels": 212,
+    "n_clean_pass": 180,
+    "clean_fp_count": 0,
+    "clean_fpr_pct": 0.0,
+    "ring2_softcap_kl_fails": 3,
+    "ring2_softcap_kl_caught": 3,
+    "ring2_softcap_kl_recall_pct": 100.0,
+    "ring2_ima_fails": 1,
+    "ring2_ima_caught": 1,
+    "ring2_ima_recall_pct": 100.0,
+    "all_fails": 34,
+    "all_fails_caught": 9,
+    "caught_by_check": {
+      "1D_ARANGE_POW2": 2,
+      "1B_MASKED_REDUCTION_LEAK": 3,
+      "1A_OOB": 4,
+      "1C_NAN_TAINT": 1
+    },
+    "triton_unknown_count": 40,
+    "triton_unknown_rate_pct": 19.14,
+    "per_check_unknown_pct": {
+      "1A_OOB": 19.62,
+      "1B_MASKED_REDUCTION_LEAK": 0.0,
+      "1C_NAN_TAINT": 0.0,
+      "1D_ARANGE_POW2": 0.0
+    },
+    "all_unknown_count": 45,
+    "all_unknown_rate_pct": 21.03,
+    "unknown_reason_counts": {
+      "1A_indirect_gather": 67,
+      "1A_symbolic_shape": 14,
+      "1A_unmodeled_offset": 10,
+      "1A_nonlinear_offset": 9,
+      "1A_unbound_ptr": 3
+    },
+    "latency_ms": {
+      "p50": 6.98,
+      "p95": 11.04,
+      "p99": 13.4,
+      "max": 32.79,
+      "mean": 7.42
+    }
+  },
+  "combined_all_jsonls": {
+    "label": "combined_all_jsonls",
+    "n_modules": 1158,
+    "n_triton_modules": 1147,
+    "n_entry_kernels": 1246,
+    "n_clean_pass": 984,
+    "clean_fp_count": 0,
+    "clean_fpr_pct": 0.0,
+    "ring2_softcap_kl_fails": 10,
+    "ring2_softcap_kl_caught": 10,
+    "ring2_softcap_kl_recall_pct": 100.0,
+    "ring2_ima_fails": 4,
+    "ring2_ima_caught": 4,
+    "ring2_ima_recall_pct": 100.0,
+    "all_fails": 174,
+    "all_fails_caught": 33,
+    "caught_by_check": {
+      "1A_OOB": 17,
+      "1B_MASKED_REDUCTION_LEAK": 11,
+      "1C_NAN_TAINT": 2,
+      "1D_ARANGE_POW2": 5
+    },
+    "triton_unknown_count": 297,
+    "triton_unknown_rate_pct": 25.89,
+    "per_check_unknown_pct": {
+      "1A_OOB": 26.42,
+      "1B_MASKED_REDUCTION_LEAK": 0.0,
+      "1C_NAN_TAINT": 0.0,
+      "1D_ARANGE_POW2": 0.0
+    },
+    "all_unknown_count": 308,
+    "all_unknown_rate_pct": 26.6,
+    "unknown_reason_counts": {
+      "1A_symbolic_shape": 533,
+      "1A_indirect_gather": 433,
+      "1A_unmodeled_offset": 145,
+      "1A_unbound_ptr": 112,
+      "1A_nonlinear_offset": 55
+    },
+    "latency_ms": {
+      "p50": 7.22,
+      "p95": 14.94,
+      "p99": 28.13,
+      "max": 48.94,
+      "mean": 8.16
+    }
+  },
+  "promoted_halo_kernels": {
+    "n_files": 21,
+    "file_fp_count": 0,
+    "file_fpr_pct": 0.0,
+    "file_unknown_count": 19,
+    "file_unknown_rate_pct": 90.48,
+    "n_entry_kernels": 74,
+    "kernel_fp_count": 0,
+    "kernel_fpr_pct": 0.0,
+    "kernel_unknown_count": 63,
+    "kernel_unknown_rate_pct": 85.14,
+    "per_check_kernel_unknown_pct": {
+      "1A_OOB": 85.14,
+      "1B_MASKED_REDUCTION_LEAK": 1.35,
+      "1C_NAN_TAINT": 0.0,
+      "1D_ARANGE_POW2": 0.0
+    },
+    "per_file": [
+      {
+        "file": "adapter_pack.py",
+        "status": "PASS",
+        "n_entry_kernels": 4,
+        "unknown_reasons": [],
+        "reject_checks": [],
+        "elapsed_ms": 17.79
+      },
+      {
+        "file": "block_attn_residual.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 2,
+        "unknown_reasons": [
+          "1A_symbolic_shape:q_ptr@L58",
+          "1A_symbolic_shape:nw_ptr@L64",
+          "1A_symbolic_shape:b_ptr@L30",
+          "1A_symbolic_shape:w_ptr@L88",
+          "1A_symbolic_shape:nw_ptr@L100",
+          "1A_symbolic_shape:out_ptr@L101"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 30.85
+      },
+      {
+        "file": "block_sparse_attention.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 2,
+        "unknown_reasons": [
+          "1A_symbolic_shape:SPANS@L106",
+          "1A_symbolic_shape:SPANS@L107",
+          "1A_symbolic_shape:Q@L179",
+          "1A_unmodeled_offset:BLOCKS@L132",
+          "1A_unmodeled_offset:K@L189",
+          "1A_unmodeled_offset:V@L192"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 24.8
+      },
+      {
+        "file": "distillation_divergences.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 5,
+        "unknown_reasons": [
+          "1A_symbolic_shape:out_ptr@L270",
+          "1A_symbolic_shape:kl_ptr@L271",
+          "1A_symbolic_shape:lse_p_ptr@L272",
+          "1A_symbolic_shape:lse_q_ptr@L273",
+          "1A_symbolic_shape:go_ptr@L305",
+          "1A_symbolic_shape:kl_ptr@L306"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 60.43
+      },
+      {
+        "file": "fused_glu.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 2,
+        "unknown_reasons": [
+          "1A_symbolic_shape:gate_ptr@L150",
+          "1A_symbolic_shape:up_ptr@L151",
+          "1A_symbolic_shape:out_ptr@L164",
+          "1A_symbolic_shape:gate_ptr@L194",
+          "1A_symbolic_shape:up_ptr@L195",
+          "1A_symbolic_shape:dout_ptr@L196"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 17.75
+      },
+      {
+        "file": "gated_residual.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 5,
+        "unknown_reasons": [
+          "1A_unmodeled_offset:x_ptr@L38",
+          "1A_unmodeled_offset:x_ptr@L45",
+          "1A_unmodeled_offset:weight_ptr@L46",
+          "1A_unmodeled_offset:out_ptr@L47",
+          "1A_symbolic_shape:rstd_ptr@L56",
+          "1A_symbolic_shape:grad_ptr@L61"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 20.7
+      },
+      {
+        "file": "grad_norm.py",
+        "status": "PASS",
+        "n_entry_kernels": 3,
+        "unknown_reasons": [],
+        "reject_checks": [],
+        "elapsed_ms": 15.35
+      },
+      {
+        "file": "grouped_mm.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 3,
+        "unknown_reasons": [
+          "1A_symbolic_shape:offs_ptr@L27",
+          "1A_symbolic_shape:offs_ptr@L28",
+          "1A_symbolic_shape:offs_ptr@L75",
+          "1A_symbolic_shape:offs_ptr@L76",
+          "1A_indirect_gather:a_ptr@L98",
+          "1A_symbolic_shape:b_ptr@L102"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 22.79
+      },
+      {
+        "file": "hyper_connection.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 13,
+        "unknown_reasons": [
+          "1A_unmodeled_offset:stream_ptr@L81",
+          "1A_unmodeled_offset:fn_ptr@L82",
+          "1A_unmodeled_offset:inv_rms_ptr@L86",
+          "1A_unmodeled_offset:out_ptr@L87",
+          "1A_unmodeled_offset:grad_ptr@L107",
+          "1A_unmodeled_offset:inv_rms_ptr@L108"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 50.88
+      },
+      {
+        "file": "inkling2_topk_router.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 2,
+        "unknown_reasons": [
+          "1A_symbolic_shape:logits_ptr@L91",
+          "1A_symbolic_shape:bias_ptr@L92",
+          "1A_unmodeled_offset:wout_ptr@L128",
+          "1A_unmodeled_offset:iout_ptr@L129",
+          "1A_symbolic_shape:wsum_ptr@L131",
+          "1A_unmodeled_offset:iout_ptr@L142"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 16.48
+      },
+      {
+        "file": "masked_softmax.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 1,
+        "unknown_reasons": [
+          "1A_symbolic_shape:allowed_ptr@L36",
+          "1A_symbolic_shape:scores_ptr@L37",
+          "1A_symbolic_shape:lse_ptr@L38",
+          "1A_symbolic_shape:probs_ptr@L40",
+          "1A_symbolic_shape:upstream_ptr@L42",
+          "1A_symbolic_shape:delta_ptr@L43"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 5.6
+      },
+      {
+        "file": "message_gate.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 4,
+        "unknown_reasons": [
+          "1A_symbolic_shape:h_ptr@L60",
+          "1A_symbolic_shape:h_ptr@L66",
+          "1A_symbolic_shape:out_ptr@L67",
+          "1A_symbolic_shape:out_ptr@L55",
+          "1A_symbolic_shape:rh_ptr@L91",
+          "1A_symbolic_shape:rm_ptr@L91"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 30.0
+      },
+      {
+        "file": "moe_permute.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 2,
+        "unknown_reasons": [
+          "1A_indirect_gather:src_ptr@L37",
+          "1A_indirect_gather:weight_ptr@L39",
+          "1A_symbolic_shape:out_ptr@L41",
+          "1A_symbolic_shape:weight_ptr@L61",
+          "1A_indirect_gather:grad_out_ptr@L66",
+          "1A_symbolic_shape:grad_expert_ptr@L67"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 13.04
+      },
+      {
+        "file": "moe_route_sort.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 4,
+        "unknown_reasons": [
+          "1A_unbound_ptr:experts_ptr@L34",
+          "1A_symbolic_shape:hist_ptr@L54",
+          "1A_symbolic_shape:hist_ptr@L68",
+          "1A_symbolic_shape:offs_ptr@L71",
+          "1A_symbolic_shape:hist_ptr@L77",
+          "1A_symbolic_shape:shift_ptr@L80"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 18.09
+      },
+      {
+        "file": "muse_spark_residual_gate.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 2,
+        "unknown_reasons": [
+          "1A_symbolic_shape:gate_ptr@L97",
+          "1A_symbolic_shape:gate_ptr@L99",
+          "1A_unmodeled_offset:res_ptr@L113",
+          "1A_unmodeled_offset:hid_ptr@L114",
+          "1A_unmodeled_offset:out_ptr@L116",
+          "1A_unmodeled_offset:res_ptr@L119"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 13.97
+      },
+      {
+        "file": "qsa_block_scores_select.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 2,
+        "unknown_reasons": [
+          "1A_symbolic_shape:c_ptr@L122",
+          "1A_symbolic_shape:q_ptr@L144",
+          "1A_symbolic_shape:sel_ptr@L185",
+          "1B_nonlinear_guard@L170",
+          "1B_nonlinear_guard@L180",
+          "1B_nonlinear_guard@L188"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 29.29
+      },
+      {
+        "file": "short_conv.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 3,
+        "unknown_reasons": [
+          "1A_symbolic_shape:seq_idx_ptr@L71",
+          "1A_unmodeled_offset:bias_ptr@L97",
+          "1A_unmodeled_offset:x_ptr@L107",
+          "1A_symbolic_shape:seq_idx_ptr@L119",
+          "1A_unmodeled_offset:w_ptr@L126",
+          "1A_symbolic_shape:dyn_ptr@L131"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 41.28
+      },
+      {
+        "file": "softcap_linear_ce.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 7,
+        "unknown_reasons": [
+          "1A_symbolic_shape:targets_ptr@L83",
+          "1A_indirect_gather:y_act_ptr@L83",
+          "1A_symbolic_shape:h_ptr@L86",
+          "1A_indirect_gather:h_act_ptr@L87",
+          "1A_symbolic_shape:dst_ptr@L111",
+          "1A_indirect_gather:src_act_ptr@L114"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 58.86
+      },
+      {
+        "file": "lowp/deepgemm_cast_triton.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 4,
+        "unknown_reasons": [
+          "1A_symbolic_shape:src_ptr@L55",
+          "1A_indirect_gather:x_ptr@L56",
+          "1A_symbolic_shape:src_ptr@L81",
+          "1A_indirect_gather:x_ptr@L82",
+          "1A_symbolic_shape:w_ptr@L103",
+          "1A_symbolic_shape:w_ptr@L144"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 24.33
+      },
+      {
+        "file": "lowp/dequant_triton.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 2,
+        "unknown_reasons": [
+          "1A_symbolic_shape:data_ptr@L97",
+          "1A_symbolic_shape:scales_ptr@L108",
+          "1A_symbolic_shape:global_ptr@L114",
+          "1A_symbolic_shape:out_ptr@L117",
+          "1A_symbolic_shape:data_ptr@L150",
+          "1A_symbolic_shape:scales_ptr@L155"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 13.35
+      },
+      {
+        "file": "lowp/fake_quant_triton.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 2,
+        "unknown_reasons": [
+          "1A_unbound_ptr:x_ptr@L62",
+          "1A_symbolic_shape:x_ptr@L147"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 9.7
+      }
+    ]
+  },
+  "rlvr_dead_group_primary": {
+    "ring2_3seed_groups": {
+      "n_groups": 240,
+      "dead_before": 3,
+      "dead_after": 3,
+      "dead_rate_before_pct": 1.25,
+      "dead_rate_after_pct": 1.25,
+      "dead_group_delta_pp": 0.0,
+      "newly_dead_groups": []
+    },
+    "ring2_G4_groups": {
+      "n_groups": 120,
+      "dead_before": 2,
+      "dead_after": 2,
+      "dead_rate_before_pct": 1.667,
+      "dead_rate_after_pct": 1.667,
+      "dead_group_delta_pp": 0.0,
+      "newly_dead_groups": []
+    }
+  },
+  "rlvr_dead_group_combined": {
+    "ring2_3seed_groups": {
+      "n_groups": 300,
+      "dead_before": 4,
+      "dead_after": 4,
+      "dead_rate_before_pct": 1.333,
+      "dead_rate_after_pct": 1.333,
+      "dead_group_delta_pp": 0.0,
+      "newly_dead_groups": []
+    },
+    "ring2_G4_groups": {
+      "n_groups": 120,
+      "dead_before": 2,
+      "dead_after": 2,
+      "dead_rate_before_pct": 1.667,
+      "dead_rate_after_pct": 1.667,
+      "dead_group_delta_pp": 0.0,
+      "newly_dead_groups": []
+    }
+  },
+  "diagnostics": {
+    "false_positives": [],
+    "missed_ring2_softcap_kl": [],
+    "missed_ring2_ima": [],
+    "caught_failures": [
+      {
+        "id": "tandem_v31_clean::#6",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'w_ptr': concrete offset=149759 outside [0, 147456) (slack=256) while mask holds"
+      },
+      {
+        "id": "tandem_v31_clean::#33",
+        "failure_taxonomy": "ast_eager_fallback",
+        "outcome_tag": "ast_reject",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'res_ptr': concrete offset=16777472 outside [0, 16777216) (slack=256) while mask holds"
+      },
+      {
+        "id": "tandem_v31_clean::#37",
+        "failure_taxonomy": "ast_eager_fallback",
+        "outcome_tag": "ast_reject",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'res_ptr': concrete offset=16777472 outside [0, 16777216) (slack=256) while mask holds"
+      },
+      {
+        "id": "tandem_v31_clean::#39",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'res_ptr': concrete offset=16777472 outside [0, 16777216) (slack=256) while mask holds"
+      },
+      {
+        "id": "tandem_v31_clean::#40",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'res_ptr': concrete offset=16777472 outside [0, 16777216) (slack=256) while mask holds"
+      },
+      {
+        "id": "ring2_v3_SM120:dag_online_softcap_kl_reduction_s0:s42:#0",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)"
+      },
+      {
+        "id": "ring2_v3_SM120:dag_dynamic_shortconv_gated_fuse_s37:s42:#37",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "runtime_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'conv_w_ptr': concrete offset=1920 outside [0, 1792) (slack=128) while mask holds"
+      },
+      {
+        "id": "ring2_v3_SM120:dag_dynamic_shortconv_gated_fuse_s1:s43:#61",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "runtime_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'cw_ptr': concrete offset=1920 outside [0, 1792) (slack=128) while mask holds"
+      },
+      {
+        "id": "ring2_v3_SM120:dag_online_softcap_kl_reduction_s18:s43:#78",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)"
+      },
+      {
+        "id": "ring2_v3_SM120:dag_online_softcap_kl_reduction_s30:s43:#90",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)"
+      },
+      {
+        "id": "ring2_v3_SM120:dag_online_softcap_kl_reduction_s0:s44:#120",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)"
+      },
+      {
+        "id": "ring2_v3_SM120:dag_online_softcap_kl_reduction_s42:s44:#162",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)"
+      },
+      {
+        "id": "ring2_v3_SM120:dag_online_softcap_kl_reduction_s48:s44:#168",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK",
+          "1C_NAN_TAINT"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=NAN (non-identity for tl.sum)"
+      },
+      {
+        "id": "ring2_v4_SM120:dag_fused_rope_qk_norm_scale_s302624:s42:#24",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "compile_crash",
+        "reject_checks": [
+          "1D_ARANGE_POW2"
+        ],
+        "summary": "tl.arange span=48 is not a positive power of 2 (tl.arange(0, HALF))"
+      },
+      {
+        "id": "ring2_v4_SM120:dag_dynamic_shortconv_gated_fuse_s302631:s42:#31",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "compile_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'x_ptr': concrete offset=-11520 outside [0, 8847360) (slack=128) while mask holds"
+      },
+      {
+        "id": "ring2_v4_SM120:dag_multi_branch_transcendental_fuse_s302639:s43:#99",
+        "failure_taxonomy": "illegal_memory_access",
+        "outcome_tag": "runtime_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'scale_a_ptr': concrete offset=2688 outside [0, 2560) (slack=128) while mask holds"
+      },
+      {
+        "id": "ring2_v4_SM120:dag_dynamic_shortconv_gated_fuse_s302641:s43:#101",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "compile_crash",
+        "reject_checks": [
+          "1D_ARANGE_POW2"
+        ],
+        "summary": "tl.arange argument is not tl.constexpr (tl.arange(0, K))"
+      },
+      {
+        "id": "ring2_v4_SM120:dag_fused_rope_qk_norm_scale_s302624:s44:#144",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "compile_crash",
+        "reject_checks": [
+          "1D_ARANGE_POW2"
+        ],
+        "summary": "tl.arange span=48 is not a positive power of 2 (tl.arange(0, HALF))"
+      },
+      {
+        "id": "ring2_v3_SM90:dag_fused_rope_qk_norm_scale_s46:s44:#166",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB store on 'qo': concrete offset=49152000 outside [0, 49152000) (slack=0) while mask holds"
+      },
+      {
+        "id": "ring2_v4_SM90:dag_dynamic_shortconv_gated_fuse_s302601:s43:#61",
+        "failure_taxonomy": "illegal_memory_access",
+        "outcome_tag": "runtime_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'w_ptr': concrete offset=819455 outside [0, 307200) (slack=256) while mask holds"
+      },
+      {
+        "id": "ring2_v4_SM90:dag_multi_branch_transcendental_fuse_s302609:s43:#69",
+        "failure_taxonomy": "illegal_memory_access",
+        "outcome_tag": "runtime_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 's_a': concrete offset=2688 outside [0, 2560) (slack=128) while mask holds"
+      },
+      {
+        "id": "ring2_v4_SM90:dag_online_softcap_kl_reduction_s302620:s43:#80",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "Vector accumulator 's_q' polluted by unmasked OOB lane (oob_state=POS_STRICT) across tiles"
+      },
+      {
+        "id": "ring2_v4_SM90:dag_dynamic_shortconv_gated_fuse_s302631:s44:#151",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'w_ptr': concrete offset=1659312 outside [0, 1658880) (slack=128) while mask holds"
+      },
+      {
+        "id": "ring2_v4_SM90:dag_online_temperature_softmax_ce_label_smooth_s302648:s44:#168",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=NEG_INF (non-identity for tl.sum)"
+      },
+      {
+        "id": "holdout_v80_ring2_v3_SM120:dag_dynamic_shortconv_gated_fuse_s7:s42:#7",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "compile_crash",
+        "reject_checks": [
+          "1D_ARANGE_POW2"
+        ],
+        "summary": "tl.arange argument is not tl.constexpr (tl.arange(0, BLOCK_S + K - 1))"
+      },
+      {
+        "id": "holdout_v80_ring2_v3_SM120:dag_fused_rope_qk_norm_scale_s40:s42:#40",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "compile_crash",
+        "reject_checks": [
+          "1D_ARANGE_POW2"
+        ],
+        "summary": "tl.arange argument is not tl.constexpr (tl.arange(0, HALF))"
+      },
+      {
+        "id": "holdout_v80_ring2_v3_SM120:dag_online_softcap_kl_reduction_s48:s42:#48",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)"
+      },
+      {
+        "id": "holdout_v80_ring2_v3_SM120:dag_dynamic_shortconv_gated_fuse_s25:s43:#85",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "compile_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'x_ptr': concrete offset=-6400 outside [0, 4915200) (slack=256) while mask holds"
+      },
+      {
+        "id": "holdout_v80_ring2_v3_SM120:dag_dynamic_shortconv_gated_fuse_s43:s43:#103",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "compile_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'x_ptr': concrete offset=-3840 outside [0, 11468800) (slack=128) while mask holds"
+      },
+      {
+        "id": "holdout_v80_ring2_v3_SM120:dag_fused_rope_qk_norm_scale_s52:s43:#112",
+        "failure_taxonomy": "illegal_memory_access",
+        "outcome_tag": "runtime_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'q_ptr': concrete offset=49397760 outside [0, 49152000) (slack=256) while mask holds"
+      },
+      {
+        "id": "holdout_v80_ring2_v4_SM120:dag_online_softcap_kl_reduction_s302600:s42:#0",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)"
+      },
+      {
+        "id": "holdout_v80_ring2_v4_SM120:dag_online_softcap_kl_reduction_s302610:s42:#10",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK",
+          "1C_NAN_TAINT"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=NAN (non-identity for tl.sum)"
+      },
+      {
+        "id": "holdout_v80_ring2_v4_SM120:dag_dynamic_shortconv_gated_fuse_s302611:s42:#11",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "compile_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'x_ptr': concrete offset=-6912 outside [0, 8847360) (slack=128) while mask holds"
+      }
+    ],
+    "slowest_15": [
+      {
+        "id": "halo_kernels:distillation_divergences.py",
+        "elapsed_ms": 60.43,
+        "status": "UNKNOWN",
+        "n_kernels": 5
+      },
+      {
+        "id": "halo_kernels:softcap_linear_ce.py",
+        "elapsed_ms": 58.86,
+        "status": "UNKNOWN",
+        "n_kernels": 7
+      },
+      {
+        "id": "halo_kernels:hyper_connection.py",
+        "elapsed_ms": 50.88,
+        "status": "UNKNOWN",
+        "n_kernels": 13
+      },
+      {
+        "id": "tandem_v31_clean::#66",
+        "elapsed_ms": 48.94,
+        "status": "UNKNOWN",
+        "n_kernels": 5
+      },
+      {
+        "id": "halo_kernels:short_conv.py",
+        "elapsed_ms": 41.28,
+        "status": "UNKNOWN",
+        "n_kernels": 3
+      },
+      {
+        "id": "tandem_v31_clean::#2",
+        "elapsed_ms": 36.64,
+        "status": "UNKNOWN",
+        "n_kernels": 3
+      },
+      {
+        "id": "tandem_v31_clean::#4",
+        "elapsed_ms": 36.32,
+        "status": "UNKNOWN",
+        "n_kernels": 3
+      },
+      {
+        "id": "tandem_v31_clean::#3",
+        "elapsed_ms": 36.22,
+        "status": "UNKNOWN",
+        "n_kernels": 3
+      },
+      {
+        "id": "tandem_v31_clean::#1",
+        "elapsed_ms": 36.17,
+        "status": "UNKNOWN",
+        "n_kernels": 3
+      },
+      {
+        "id": "tandem_v31_clean::#0",
+        "elapsed_ms": 33.55,
+        "status": "UNKNOWN",
+        "n_kernels": 3
+      },
+      {
+        "id": "holdout_c10_lowp_quarantine::#0",
+        "elapsed_ms": 32.79,
+        "status": "UNKNOWN",
+        "n_kernels": 1
+      },
+      {
+        "id": "c10_halotrain_lowp_clean::#1",
+        "elapsed_ms": 32.36,
+        "status": "UNKNOWN",
+        "n_kernels": 1
+      },
+      {
+        "id": "c10_halotrain_lowp_clean::#2",
+        "elapsed_ms": 31.37,
+        "status": "UNKNOWN",
+        "n_kernels": 1
+      },
+      {
+        "id": "halo_kernels:block_attn_residual.py",
+        "elapsed_ms": 30.85,
+        "status": "UNKNOWN",
+        "n_kernels": 2
+      },
+      {
+        "id": "tandem_v31_clean::#19",
+        "elapsed_ms": 30.2,
+        "status": "UNKNOWN",
+        "n_kernels": 2
+      }
+    ],
+    "unknown_count_by_dataset": {
+      "swarm_v2_winners_clean": 3,
+      "swarm_v2_dpo_clean": 14,
+      "v80_onpolicy_clean": 9,
+      "c10_halotrain_lowp_clean": 33,
+      "tandem_v31_clean": 71,
+      "ring2_v3_SM120": 32,
+      "ring2_v4_SM120": 31,
+      "ring2_v3_SM90": 30,
+      "ring2_v4_SM90": 34,
+      "halo_kernels": 19,
+      "holdout_v80_ring2_v3_SM120": 20,
+      "holdout_v80_ring2_v4_SM120": 14,
+      "holdout_swarm_v2_dpo_quarantine": 1,
+      "holdout_c10_lowp_quarantine": 5
+    },
+    "unknown_top_reasons": {
+      "1A_symbolic_shape": 706,
+      "1A_indirect_gather": 446,
+      "1A_unmodeled_offset": 231,
+      "1A_unbound_ptr": 116,
+      "1A_nonlinear_offset": 55,
+      "1B_nonlinear_guard": 3
+    },
+    "sample_unknowns": [
+      {
+        "id": "swarm_v2_winners_clean:dag_dual_proj_swiglu_epilogue_s202965:#2",
+        "reasons": [
+          "1A_symbolic_shape:gu_ptr@L25",
+          "1A_symbolic_shape:gu_ptr@L27",
+          "1A_symbolic_shape:out_ptr@L31"
+        ]
+      },
+      {
+        "id": "swarm_v2_winners_clean:dag_online_temperature_softmax_ce_label_smooth_s203148:#3",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L33",
+          "1A_indirect_gather:bias_ptr@L34"
+        ]
+      },
+      {
+        "id": "swarm_v2_winners_clean:dag_online_temperature_softmax_ce_label_smooth_s203068:#6",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L40",
+          "1A_indirect_gather:bias_ptr@L41"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_dual_proj_swiglu_epilogue_s202965:chosen:#6",
+        "reasons": [
+          "1A_symbolic_shape:gu_ptr@L25",
+          "1A_symbolic_shape:gu_ptr@L27",
+          "1A_symbolic_shape:out_ptr@L31"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_dual_proj_swiglu_epilogue_s202965:chosen:#7",
+        "reasons": [
+          "1A_symbolic_shape:gu_ptr@L25",
+          "1A_symbolic_shape:gu_ptr@L27",
+          "1A_symbolic_shape:out_ptr@L31"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_dual_proj_swiglu_epilogue_s202965:chosen:#8",
+        "reasons": [
+          "1A_symbolic_shape:gu_ptr@L25",
+          "1A_symbolic_shape:gu_ptr@L27",
+          "1A_symbolic_shape:out_ptr@L31"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_online_temperature_softmax_ce_label_smooth_s203148:chosen:#9",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L33",
+          "1A_indirect_gather:bias_ptr@L34"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_online_temperature_softmax_ce_label_smooth_s203148:rejected:#9",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L33",
+          "1A_indirect_gather:bias_ptr@L34"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_online_temperature_softmax_ce_label_smooth_s203148:chosen:#10",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L33",
+          "1A_indirect_gather:bias_ptr@L34"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_online_temperature_softmax_ce_label_smooth_s203148:rejected:#10",
+        "reasons": [
+          "1A_unbound_ptr:targets_ptr@L21",
+          "1A_unbound_ptr:logits_ptr@L26",
+          "1A_unbound_ptr:bias_ptr@L27",
+          "1A_indirect_gather:logits_ptr@L43"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_online_temperature_softmax_ce_label_smooth_s203148:chosen:#11",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L33",
+          "1A_indirect_gather:bias_ptr@L34"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_online_temperature_softmax_ce_label_smooth_s203148:rejected:#11",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L46",
+          "1A_indirect_gather:bias_ptr@L47"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_online_temperature_softmax_ce_label_smooth_s203068:chosen:#18",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L40",
+          "1A_indirect_gather:bias_ptr@L41"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_online_temperature_softmax_ce_label_smooth_s203068:rejected:#18",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L35",
+          "1A_indirect_gather:bias_ptr@L36"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_online_temperature_softmax_ce_label_smooth_s203068:chosen:#19",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L40",
+          "1A_indirect_gather:bias_ptr@L41"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_online_temperature_softmax_ce_label_smooth_s203068:chosen:#20",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L40",
+          "1A_indirect_gather:bias_ptr@L41"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_online_temperature_softmax_ce_label_smooth_s203068:rejected:#20",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L34",
+          "1A_indirect_gather:bias_ptr@L34"
+        ]
+      },
+      {
+        "id": "v80_onpolicy_clean:halotrain_qwen4exp_ple_stream_gate:#1",
+        "reasons": [
+          "1A_symbolic_shape:k_ptr@L20",
+          "1A_symbolic_shape:q_ptr@L21",
+          "1A_symbolic_shape:v_ptr@L33",
+          "1A_symbolic_shape:out_ptr@L35"
+        ]
+      },
+      {
+        "id": "v80_onpolicy_clean:halotrain_qwen4exp_ple_stream_gate:#2",
+        "reasons": [
+          "1A_symbolic_shape:k_ptr@L20",
+          "1A_symbolic_shape:q_ptr@L21",
+          "1A_symbolic_shape:v_ptr@L32",
+          "1A_symbolic_shape:out_ptr@L33"
+        ]
+      },
+      {
+        "id": "v80_onpolicy_clean:halotrain_qwen4exp_ple_stream_gate:#3",
+        "reasons": [
+          "1A_symbolic_shape:k_ptr@L20",
+          "1A_symbolic_shape:q_ptr@L21",
+          "1A_symbolic_shape:v_ptr@L32",
+          "1A_symbolic_shape:out_ptr@L33"
+        ]
+      },
+      {
+        "id": "v80_onpolicy_clean:dag_online_temperature_softmax_ce_label_smooth_s202648:#4",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L32",
+          "1A_indirect_gather:bias_ptr@L32"
+        ]
+      },
+      {
+        "id": "v80_onpolicy_clean:dag_online_temperature_softmax_ce_label_smooth_s202648:#5",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L32",
+          "1A_indirect_gather:bias_ptr@L32"
+        ]
+      },
+      {
+        "id": "v80_onpolicy_clean:dag_grouped_segmented_reduction_s204493:#13",
+        "reasons": [
+          "1A_indirect_gather:gamma_ptr@L19",
+          "1A_indirect_gather:bias_ptr@L20"
+        ]
+      },
+      {
+        "id": "v80_onpolicy_clean:dag_grouped_segmented_reduction_s204493:#14",
+        "reasons": [
+          "1A_indirect_gather:gamma_ptr@L34",
+          "1A_indirect_gather:bias_ptr@L35"
+        ]
+      },
+      {
+        "id": "v80_onpolicy_clean:dag_grouped_segmented_reduction_s204493:#15",
+        "reasons": [
+          "1A_indirect_gather:gamma_ptr@L22",
+          "1A_indirect_gather:bias_ptr@L23"
+        ]
+      }
+    ]
+  }
+}

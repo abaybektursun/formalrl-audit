@@ -1,0 +1,1900 @@
+{
+  "total_modules_evaluated": 1179,
+  "total_entry_kernels_evaluated": 1320,
+  "primary_10_jsonls": {
+    "label": "primary_10_jsonls",
+    "n_modules": 944,
+    "n_triton_modules": 938,
+    "n_entry_kernels": 1034,
+    "n_clean_pass": 804,
+    "clean_fp_count": 17,
+    "clean_fpr_pct": 2.1144,
+    "ring2_softcap_kl_fails": 7,
+    "ring2_softcap_kl_caught": 7,
+    "ring2_softcap_kl_recall_pct": 100.0,
+    "ring2_ima_fails": 3,
+    "ring2_ima_caught": 3,
+    "ring2_ima_recall_pct": 100.0,
+    "all_fails": 140,
+    "all_fails_caught": 23,
+    "caught_by_check": {
+      "1C_NAN_TAINT": 4,
+      "1B_MASKED_REDUCTION_LEAK": 9,
+      "1A_OOB": 8,
+      "1D_ARANGE_POW2": 3
+    },
+    "triton_unknown_count": 258,
+    "triton_unknown_rate_pct": 27.51,
+    "all_unknown_count": 264,
+    "all_unknown_rate_pct": 27.97,
+    "unknown_reason_counts": {
+      "1A_symbolic_shape": 429,
+      "1A_indirect_gather": 348,
+      "1A_unbound_ptr": 105,
+      "1A_nonlinear_offset": 74,
+      "1A_unmodeled_offset": 41
+    },
+    "latency_ms": {
+      "p50": 20.59,
+      "p95": 52.24,
+      "p99": 60.13,
+      "max": 100.53,
+      "mean": 23.36
+    }
+  },
+  "holdout_4_jsonls": {
+    "label": "holdout_4_jsonls",
+    "n_modules": 214,
+    "n_triton_modules": 209,
+    "n_entry_kernels": 212,
+    "n_clean_pass": 180,
+    "clean_fp_count": 5,
+    "clean_fpr_pct": 2.7778,
+    "ring2_softcap_kl_fails": 3,
+    "ring2_softcap_kl_caught": 3,
+    "ring2_softcap_kl_recall_pct": 100.0,
+    "ring2_ima_fails": 1,
+    "ring2_ima_caught": 1,
+    "ring2_ima_recall_pct": 100.0,
+    "all_fails": 34,
+    "all_fails_caught": 7,
+    "caught_by_check": {
+      "1D_ARANGE_POW2": 2,
+      "1B_MASKED_REDUCTION_LEAK": 3,
+      "1A_OOB": 1,
+      "1C_NAN_TAINT": 2
+    },
+    "triton_unknown_count": 40,
+    "triton_unknown_rate_pct": 19.14,
+    "all_unknown_count": 45,
+    "all_unknown_rate_pct": 21.03,
+    "unknown_reason_counts": {
+      "1A_indirect_gather": 67,
+      "1A_symbolic_shape": 14,
+      "1A_nonlinear_offset": 11,
+      "1A_unmodeled_offset": 10,
+      "1A_unbound_ptr": 3
+    },
+    "latency_ms": {
+      "p50": 21.1,
+      "p95": 51.79,
+      "p99": 58.22,
+      "max": 80.98,
+      "mean": 24.43
+    }
+  },
+  "combined_all_jsonls": {
+    "label": "combined_all_jsonls",
+    "n_modules": 1158,
+    "n_triton_modules": 1147,
+    "n_entry_kernels": 1246,
+    "n_clean_pass": 984,
+    "clean_fp_count": 22,
+    "clean_fpr_pct": 2.2358,
+    "ring2_softcap_kl_fails": 10,
+    "ring2_softcap_kl_caught": 10,
+    "ring2_softcap_kl_recall_pct": 100.0,
+    "ring2_ima_fails": 4,
+    "ring2_ima_caught": 4,
+    "ring2_ima_recall_pct": 100.0,
+    "all_fails": 174,
+    "all_fails_caught": 30,
+    "caught_by_check": {
+      "1C_NAN_TAINT": 6,
+      "1B_MASKED_REDUCTION_LEAK": 12,
+      "1A_OOB": 9,
+      "1D_ARANGE_POW2": 5
+    },
+    "triton_unknown_count": 298,
+    "triton_unknown_rate_pct": 25.98,
+    "all_unknown_count": 309,
+    "all_unknown_rate_pct": 26.68,
+    "unknown_reason_counts": {
+      "1A_symbolic_shape": 443,
+      "1A_indirect_gather": 415,
+      "1A_unbound_ptr": 108,
+      "1A_nonlinear_offset": 85,
+      "1A_unmodeled_offset": 51
+    },
+    "latency_ms": {
+      "p50": 20.6,
+      "p95": 52.21,
+      "p99": 60.05,
+      "max": 100.53,
+      "mean": 23.56
+    }
+  },
+  "promoted_halo_kernels": {
+    "n_files": 21,
+    "file_fp_count": 1,
+    "file_fpr_pct": 4.7619,
+    "file_unknown_count": 19,
+    "file_unknown_rate_pct": 90.48,
+    "n_entry_kernels": 74,
+    "kernel_fp_count": 1,
+    "kernel_fpr_pct": 1.3514,
+    "kernel_unknown_count": 59,
+    "kernel_unknown_rate_pct": 79.73,
+    "per_file": [
+      {
+        "file": "adapter_pack.py",
+        "status": "PASS",
+        "n_entry_kernels": 4,
+        "unknown_reasons": [],
+        "reject_checks": [],
+        "elapsed_ms": 11.91
+      },
+      {
+        "file": "block_attn_residual.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 2,
+        "unknown_reasons": [
+          "1A_symbolic_shape:q_ptr@L58",
+          "1A_symbolic_shape:out_ptr@L101",
+          "1A_symbolic_shape:dout_ptr@L137",
+          "1A_symbolic_shape:dout_ptr@L164"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 19.49
+      },
+      {
+        "file": "block_sparse_attention.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 2,
+        "unknown_reasons": [
+          "1A_symbolic_shape:SPANS@L106",
+          "1A_symbolic_shape:SPANS@L107",
+          "1A_symbolic_shape:Q@L179",
+          "1A_symbolic_shape:BLOCKS@L132",
+          "1A_symbolic_shape:K@L189",
+          "1A_symbolic_shape:V@L192"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 11.64
+      },
+      {
+        "file": "distillation_divergences.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 5,
+        "unknown_reasons": [
+          "1A_symbolic_shape:out_ptr@L270",
+          "1A_symbolic_shape:kl_ptr@L271",
+          "1A_symbolic_shape:lse_p_ptr@L272",
+          "1A_symbolic_shape:lse_q_ptr@L273",
+          "1A_symbolic_shape:go_ptr@L305",
+          "1A_symbolic_shape:go_ptr@L365"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 85.15
+      },
+      {
+        "file": "fused_glu.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 2,
+        "unknown_reasons": [
+          "1A_symbolic_shape:gate_ptr@L150",
+          "1A_symbolic_shape:up_ptr@L151",
+          "1A_symbolic_shape:out_ptr@L164",
+          "1A_symbolic_shape:gate_ptr@L194",
+          "1A_symbolic_shape:up_ptr@L195",
+          "1A_symbolic_shape:dout_ptr@L196"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 12.01
+      },
+      {
+        "file": "gated_residual.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 5,
+        "unknown_reasons": [
+          "1A_symbolic_shape:x_ptr@L38",
+          "1A_symbolic_shape:rstd_ptr@L41",
+          "1A_symbolic_shape:x_ptr@L45",
+          "1A_symbolic_shape:weight_ptr@L46",
+          "1A_symbolic_shape:out_ptr@L47",
+          "1A_symbolic_shape:grad_ptr@L61"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 10.34
+      },
+      {
+        "file": "grad_norm.py",
+        "status": "REJECT",
+        "n_entry_kernels": 3,
+        "unknown_reasons": [],
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "elapsed_ms": 14.31
+      },
+      {
+        "file": "grouped_mm.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 3,
+        "unknown_reasons": [
+          "1A_symbolic_shape:offs_ptr@L27",
+          "1A_symbolic_shape:offs_ptr@L28",
+          "1A_symbolic_shape:tile_offs_ptr@L61",
+          "1A_symbolic_shape:offs_ptr@L75",
+          "1A_symbolic_shape:offs_ptr@L76",
+          "1A_indirect_gather:a_ptr@L98"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 14.56
+      },
+      {
+        "file": "hyper_connection.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 13,
+        "unknown_reasons": [
+          "1A_symbolic_shape:stream_ptr@L81",
+          "1A_symbolic_shape:fn_ptr@L82",
+          "1A_symbolic_shape:inv_rms_ptr@L86",
+          "1A_symbolic_shape:out_ptr@L87",
+          "1A_symbolic_shape:grad_ptr@L107",
+          "1A_symbolic_shape:grad_ptr@L142"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 27.33
+      },
+      {
+        "file": "inkling2_topk_router.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 2,
+        "unknown_reasons": [
+          "1A_symbolic_shape:logits_ptr@L91",
+          "1A_symbolic_shape:bias_ptr@L92",
+          "1A_symbolic_shape:wout_ptr@L128",
+          "1A_symbolic_shape:iout_ptr@L129",
+          "1A_symbolic_shape:iout_ptr@L142",
+          "1A_symbolic_shape:wout_ptr@L143"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 9.24
+      },
+      {
+        "file": "masked_softmax.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 1,
+        "unknown_reasons": [
+          "1A_symbolic_shape:allowed_ptr@L36",
+          "1A_symbolic_shape:scores_ptr@L37",
+          "1A_symbolic_shape:lse_ptr@L38"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 2.42
+      },
+      {
+        "file": "message_gate.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 4,
+        "unknown_reasons": [
+          "1A_symbolic_shape:out_ptr@L55",
+          "1A_symbolic_shape:out_ptr@L67",
+          "1A_symbolic_shape:h_ptr@L145",
+          "1A_symbolic_shape:m_ptr@L146",
+          "1A_symbolic_shape:fg_ptr@L147",
+          "1A_symbolic_shape:mg_ptr@L148"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 57.12
+      },
+      {
+        "file": "moe_permute.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 2,
+        "unknown_reasons": [
+          "1A_indirect_gather:src_ptr@L37",
+          "1A_symbolic_shape:out_ptr@L41",
+          "1A_indirect_gather:grad_out_ptr@L66",
+          "1A_symbolic_shape:grad_expert_ptr@L67",
+          "1A_symbolic_shape:grad_weight_ptr@L72"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 10.77
+      },
+      {
+        "file": "moe_route_sort.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 4,
+        "unknown_reasons": [
+          "1A_unbound_ptr:experts_ptr@L34",
+          "1A_symbolic_shape:hist_ptr@L54",
+          "1A_symbolic_shape:hist_ptr@L68",
+          "1A_symbolic_shape:offs_ptr@L71",
+          "1A_symbolic_shape:hist_ptr@L77",
+          "1A_symbolic_shape:shift_ptr@L80"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 13.2
+      },
+      {
+        "file": "muse_spark_residual_gate.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 2,
+        "unknown_reasons": [
+          "1A_symbolic_shape:gate_ptr@L97",
+          "1A_symbolic_shape:gate_ptr@L99",
+          "1A_symbolic_shape:res_ptr@L113",
+          "1A_symbolic_shape:hid_ptr@L114",
+          "1A_symbolic_shape:out_ptr@L116",
+          "1A_symbolic_shape:res_ptr@L119"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 8.35
+      },
+      {
+        "file": "qsa_block_scores_select.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 2,
+        "unknown_reasons": [
+          "1A_symbolic_shape:c_ptr@L122",
+          "1A_symbolic_shape:q_ptr@L144",
+          "1A_symbolic_shape:sel_ptr@L185",
+          "1A_symbolic_shape:tied_ptr@L190",
+          "1B_nonlinear_guard@L170",
+          "1A_symbolic_shape:out_ptr@L175"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 16.29
+      },
+      {
+        "file": "short_conv.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 3,
+        "unknown_reasons": [
+          "1A_symbolic_shape:x_ptr@L107",
+          "1A_symbolic_shape:y_ptr@L157",
+          "1A_symbolic_shape:dy_ptr@L259",
+          "1A_symbolic_shape:dv_ptr@L270"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 34.81
+      },
+      {
+        "file": "softcap_linear_ce.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 7,
+        "unknown_reasons": [
+          "1A_symbolic_shape:targets_ptr@L83",
+          "1A_indirect_gather:y_act_ptr@L83",
+          "1A_indirect_gather:h_act_ptr@L87",
+          "1A_symbolic_shape:h_ptr@L177",
+          "1A_symbolic_shape:h_ptr@L181",
+          "1A_symbolic_shape:y_ptr@L226"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 39.27
+      },
+      {
+        "file": "lowp/deepgemm_cast_triton.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 4,
+        "unknown_reasons": [
+          "1A_symbolic_shape:src_ptr@L55",
+          "1A_indirect_gather:x_ptr@L56",
+          "1A_symbolic_shape:src_ptr@L81",
+          "1A_indirect_gather:x_ptr@L82",
+          "1A_symbolic_shape:w_ptr@L103",
+          "1A_symbolic_shape:w_ptr@L144"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 10.04
+      },
+      {
+        "file": "lowp/dequant_triton.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 2,
+        "unknown_reasons": [
+          "1A_symbolic_shape:data_ptr@L97",
+          "1A_symbolic_shape:scales_ptr@L108",
+          "1A_symbolic_shape:global_ptr@L114",
+          "1A_symbolic_shape:out_ptr@L117",
+          "1A_symbolic_shape:data_ptr@L150",
+          "1A_symbolic_shape:scales_ptr@L155"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 5.08
+      },
+      {
+        "file": "lowp/fake_quant_triton.py",
+        "status": "UNKNOWN",
+        "n_entry_kernels": 2,
+        "unknown_reasons": [
+          "1A_unbound_ptr:x_ptr@L62",
+          "1A_symbolic_shape:x_ptr@L147"
+        ],
+        "reject_checks": [],
+        "elapsed_ms": 5.34
+      }
+    ]
+  },
+  "rlvr_dead_group_primary": {
+    "ring2_3seed_groups": {
+      "n_groups": 240,
+      "dead_before": 3,
+      "dead_after": 3,
+      "dead_rate_before_pct": 1.25,
+      "dead_rate_after_pct": 1.25,
+      "dead_group_delta_pp": 0.0,
+      "newly_dead_groups": []
+    },
+    "ring2_G4_groups": {
+      "n_groups": 120,
+      "dead_before": 2,
+      "dead_after": 2,
+      "dead_rate_before_pct": 1.667,
+      "dead_rate_after_pct": 1.667,
+      "dead_group_delta_pp": 0.0,
+      "newly_dead_groups": []
+    }
+  },
+  "rlvr_dead_group_combined": {
+    "ring2_3seed_groups": {
+      "n_groups": 300,
+      "dead_before": 4,
+      "dead_after": 4,
+      "dead_rate_before_pct": 1.333,
+      "dead_rate_after_pct": 1.333,
+      "dead_group_delta_pp": 0.0,
+      "newly_dead_groups": []
+    },
+    "ring2_G4_groups": {
+      "n_groups": 120,
+      "dead_before": 2,
+      "dead_after": 2,
+      "dead_rate_before_pct": 1.667,
+      "dead_rate_after_pct": 1.667,
+      "dead_group_delta_pp": 0.0,
+      "newly_dead_groups": []
+    }
+  },
+  "diagnostics": {
+    "false_positives": [
+      {
+        "id": "v80_onpolicy_clean:dag_fused_spatial_groupnorm_silu_res_s202737:#31",
+        "dataset": "v80_onpolicy_clean",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "witnesses": [
+          {
+            "check_id": "1A_OOB",
+            "kernel_name": "_fused_gn_silu_res_kernel",
+            "lineno": 35,
+            "summary": "OOB load on 'gamma_ptr': concrete offset=160 outside [0, 160) while mask holds",
+            "model_values": {
+              "G": 16,
+              "CPG": 10,
+              "HW": 891,
+              "BLOCK": 1024,
+              "pid_0": 15,
+              "start_1": 8192,
+              "lane_5": 718,
+              "lane_0": 0,
+              "lane_1": 0,
+              "lane_2": 0,
+              "lane_3": 0,
+              "lane_4": 0,
+              "_k_1": 8,
+              "offset": 160,
+              "tensor_numel": 160
+            },
+            "verified_concretely": true,
+            "evidence": {
+              "ptr": "gamma_ptr",
+              "kind": "load",
+              "offset": 160,
+              "tensor_numel": 160,
+              "tensor_shape": [
+                160
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "v80_onpolicy_clean:dag_fused_spatial_groupnorm_silu_res_s202737:#32",
+        "dataset": "v80_onpolicy_clean",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "witnesses": [
+          {
+            "check_id": "1A_OOB",
+            "kernel_name": "_fused_gn_silu_res_kernel",
+            "lineno": 35,
+            "summary": "OOB load on 'gamma_ptr': concrete offset=160 outside [0, 160) while mask holds",
+            "model_values": {
+              "G": 16,
+              "CPG": 10,
+              "HW": 891,
+              "BLOCK": 1024,
+              "pid_0": 15,
+              "start_1": 8192,
+              "lane_5": 718,
+              "lane_0": 0,
+              "lane_1": 0,
+              "lane_2": 0,
+              "lane_3": 0,
+              "lane_4": 0,
+              "_k_1": 8,
+              "offset": 160,
+              "tensor_numel": 160
+            },
+            "verified_concretely": true,
+            "evidence": {
+              "ptr": "gamma_ptr",
+              "kind": "load",
+              "offset": 160,
+              "tensor_numel": 160,
+              "tensor_shape": [
+                160
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "c10_halotrain_lowp_clean::#10",
+        "dataset": "c10_halotrain_lowp_clean",
+        "reject_checks": [
+          "1C_NAN_TAINT"
+        ],
+        "witnesses": [
+          {
+            "check_id": "1C_NAN_TAINT",
+            "kernel_name": "_mxfp8_fq_contig_kernel",
+            "lineno": 75,
+            "summary": "Unsanitized IEEE-754 NaN (0*(\u00b1inf) or inf-inf) reaches tl.store(out_ptr)",
+            "model_values": {
+              "BS": 1,
+              "BSP": 1,
+              "NB": 1,
+              "pid_0": 0,
+              "lane_0": 0,
+              "lane_1": 0
+            },
+            "verified_concretely": true,
+            "evidence": {
+              "sink": "tl.store(out_ptr)"
+            }
+          },
+          {
+            "check_id": "1C_NAN_TAINT",
+            "kernel_name": "_mxfp8_fq_strided_kernel",
+            "lineno": 105,
+            "summary": "Unsanitized IEEE-754 NaN (0*(\u00b1inf) or inf-inf) reaches tl.store(out_ptr)",
+            "model_values": {
+              "KB": 1,
+              "BS": 1,
+              "BSP": 1,
+              "NB": 1,
+              "pid_0": 0,
+              "lane_0": 0,
+              "lane_1": 0
+            },
+            "verified_concretely": true,
+            "evidence": {
+              "sink": "tl.store(out_ptr)"
+            }
+          }
+        ]
+      },
+      {
+        "id": "tandem_v31_clean::#0",
+        "dataset": "tandem_v31_clean",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "witnesses": [
+          {
+            "check_id": "1B_MASKED_REDUCTION_LEAK",
+            "kernel_name": "_router_bwd_kernel",
+            "lineno": 102,
+            "summary": "Vector accumulator 'S' polluted by unmasked OOB lane (oob_state=POS_STRICT) across tiles",
+            "model_values": {
+              "BLOCK_M": 32,
+              "pid_0": 0,
+              "lane_0": 1,
+              "M": 1,
+              "logits": 1,
+              "indices": 1,
+              "E": 1,
+              "TOPK": 1,
+              "HAS_GL": 1,
+              "HAS_GW": 1,
+              "BLOCK_N": 1,
+              "lane_1": 0,
+              "k_0": 0,
+              "_k_0": 0
+            },
+            "verified_concretely": true,
+            "evidence": {
+              "op": "vec_acc_pollute",
+              "var": "S",
+              "oob_state": "POS_STRICT"
+            }
+          }
+        ]
+      },
+      {
+        "id": "tandem_v31_clean::#1",
+        "dataset": "tandem_v31_clean",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "witnesses": [
+          {
+            "check_id": "1B_MASKED_REDUCTION_LEAK",
+            "kernel_name": "_router_bwd_kernel",
+            "lineno": 82,
+            "summary": "Vector accumulator 'S' polluted by unmasked OOB lane (oob_state=POS_STRICT) across tiles",
+            "model_values": {
+              "BLOCK_M": 32,
+              "pid_0": 0,
+              "lane_0": 1,
+              "M": 1,
+              "logits": 1,
+              "indices": 1,
+              "E": 1,
+              "TOPK": 1,
+              "HAS_GL": 1,
+              "HAS_GW": 1,
+              "BLOCK_N": 1,
+              "lane_1": 0,
+              "k_0": 0,
+              "_k_0": 0
+            },
+            "verified_concretely": true,
+            "evidence": {
+              "op": "vec_acc_pollute",
+              "var": "S",
+              "oob_state": "POS_STRICT"
+            }
+          }
+        ]
+      },
+      {
+        "id": "tandem_v31_clean::#2",
+        "dataset": "tandem_v31_clean",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "witnesses": [
+          {
+            "check_id": "1B_MASKED_REDUCTION_LEAK",
+            "kernel_name": "_router_bwd_kernel",
+            "lineno": 82,
+            "summary": "Vector accumulator 'S' polluted by unmasked OOB lane (oob_state=POS_STRICT) across tiles",
+            "model_values": {
+              "BLOCK_M": 32,
+              "pid_0": 0,
+              "lane_0": 1,
+              "M": 1,
+              "logits": 1,
+              "indices": 1,
+              "E": 1,
+              "TOPK": 1,
+              "HAS_GL": 1,
+              "HAS_GW": 1,
+              "BLOCK_N": 1,
+              "lane_1": 0,
+              "k_0": 0,
+              "_k_0": 0
+            },
+            "verified_concretely": true,
+            "evidence": {
+              "op": "vec_acc_pollute",
+              "var": "S",
+              "oob_state": "POS_STRICT"
+            }
+          }
+        ]
+      },
+      {
+        "id": "tandem_v31_clean::#3",
+        "dataset": "tandem_v31_clean",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "witnesses": [
+          {
+            "check_id": "1B_MASKED_REDUCTION_LEAK",
+            "kernel_name": "_router_bwd_kernel",
+            "lineno": 82,
+            "summary": "Vector accumulator 'S' polluted by unmasked OOB lane (oob_state=POS_STRICT) across tiles",
+            "model_values": {
+              "BLOCK_M": 32,
+              "pid_0": 0,
+              "lane_0": 1,
+              "M": 1,
+              "logits": 1,
+              "indices": 1,
+              "E": 1,
+              "TOPK": 1,
+              "HAS_GL": 1,
+              "HAS_GW": 1,
+              "BLOCK_N": 1,
+              "lane_1": 0,
+              "k_0": 0,
+              "_k_0": 0
+            },
+            "verified_concretely": true,
+            "evidence": {
+              "op": "vec_acc_pollute",
+              "var": "S",
+              "oob_state": "POS_STRICT"
+            }
+          }
+        ]
+      },
+      {
+        "id": "tandem_v31_clean::#57",
+        "dataset": "tandem_v31_clean",
+        "reject_checks": [
+          "1C_NAN_TAINT"
+        ],
+        "witnesses": [
+          {
+            "check_id": "1C_NAN_TAINT",
+            "kernel_name": "_rkl_fwd_kernel",
+            "lineno": 41,
+            "summary": "Unsanitized IEEE-754 NaN (0*(\u00b1inf) or inf-inf) reaches tl.sum",
+            "model_values": {
+              "s_sc": 1,
+              "BLOCK": 1024,
+              "lane_0": 1,
+              "V": 1,
+              "start_0": 0,
+              "lane_1": 0,
+              "pid_0": 0,
+              "R": 1
+            },
+            "verified_concretely": true,
+            "evidence": {
+              "sink": "tl.sum"
+            }
+          }
+        ]
+      },
+      {
+        "id": "tandem_v31_clean::#58",
+        "dataset": "tandem_v31_clean",
+        "reject_checks": [
+          "1C_NAN_TAINT"
+        ],
+        "witnesses": [
+          {
+            "check_id": "1C_NAN_TAINT",
+            "kernel_name": "_rkl_fwd_kernel",
+            "lineno": 44,
+            "summary": "Unsanitized IEEE-754 NaN (0*(\u00b1inf) or inf-inf) reaches tl.sum",
+            "model_values": {
+              "s_sc": 1,
+              "BLOCK": 2048,
+              "lane_0": 1,
+              "V": 1,
+              "start_0": 0,
+              "lane_1": 0,
+              "pid_0": 0,
+              "R": 1
+            },
+            "verified_concretely": true,
+            "evidence": {
+              "sink": "tl.sum"
+            }
+          }
+        ]
+      },
+      {
+        "id": "tandem_v31_clean::#59",
+        "dataset": "tandem_v31_clean",
+        "reject_checks": [
+          "1C_NAN_TAINT"
+        ],
+        "witnesses": [
+          {
+            "check_id": "1C_NAN_TAINT",
+            "kernel_name": "_rkl_fwd_kernel",
+            "lineno": 42,
+            "summary": "Unsanitized IEEE-754 NaN (0*(\u00b1inf) or inf-inf) reaches tl.sum",
+            "model_values": {
+              "s_sc": 1,
+              "BLOCK": 2048,
+              "lane_0": 1,
+              "V": 1,
+              "start_0": 0,
+              "lane_1": 0,
+              "pid_0": 0,
+              "R": 1
+            },
+            "verified_concretely": true,
+            "evidence": {
+              "sink": "tl.sum"
+            }
+          }
+        ]
+      },
+      {
+        "id": "tandem_v31_clean::#60",
+        "dataset": "tandem_v31_clean",
+        "reject_checks": [
+          "1C_NAN_TAINT"
+        ],
+        "witnesses": [
+          {
+            "check_id": "1C_NAN_TAINT",
+            "kernel_name": "_rkl_fwd_kernel",
+            "lineno": 42,
+            "summary": "Unsanitized IEEE-754 NaN (0*(\u00b1inf) or inf-inf) reaches tl.sum",
+            "model_values": {
+              "s_sc": 1,
+              "BLOCK": 2048,
+              "lane_0": 1,
+              "V": 1,
+              "start_0": 0,
+              "lane_1": 0,
+              "pid_0": 0,
+              "R": 1
+            },
+            "verified_concretely": true,
+            "evidence": {
+              "sink": "tl.sum"
+            }
+          }
+        ]
+      },
+      {
+        "id": "ring2_v4_SM120:dag_online_softcap_kl_reduction_s302600:s44:#120",
+        "dataset": "ring2_v4_SM120",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "witnesses": [
+          {
+            "check_id": "1B_MASKED_REDUCTION_LEAK",
+            "kernel_name": "_softcap_kl_kernel",
+            "lineno": 39,
+            "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)",
+            "model_values": {
+              "M": 1792,
+              "N": 4608,
+              "BLOCK_N": 1024,
+              "start_1": 4096,
+              "lane_3": 512,
+              "pid_0": 0,
+              "lane_0": 0,
+              "lane_1": 0,
+              "lane_2": 0,
+              "lane_4": 0,
+              "lane_5": 0,
+              "_k_1": 4
+            },
+            "verified_concretely": true,
+            "evidence": {
+              "op": "tl.sum",
+              "oob_state": "POS_STRICT",
+              "oob_const": null,
+              "axis": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "ring2_v3_SM90:dag_fused_rope_qk_norm_scale_s28:s42:#28",
+        "dataset": "ring2_v3_SM90",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "witnesses": [
+          {
+            "check_id": "1A_OOB",
+            "kernel_name": "_fused_rope_qk_kernel",
+            "lineno": 42,
+            "summary": "OOB load on 'cos_ptr': concrete offset=30735 outside [0, 30720) while mask holds",
+            "model_values": {
+              "S": 640,
+              "H": 20,
+              "D": 96,
+              "HALF": 48,
+              "BLOCK_D": 128,
+              "pid_0": 25580,
+              "lane_2": 63,
+              "lane_0": 0,
+              "lane_1": 0,
+              "offset": 30735,
+              "tensor_numel": 30720
+            },
+            "verified_concretely": true,
+            "evidence": {
+              "ptr": "cos_ptr",
+              "kind": "load",
+              "offset": 30735,
+              "tensor_numel": 30720,
+              "tensor_shape": [
+                640,
+                48
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "ring2_v3_SM90:dag_fused_rope_qk_norm_scale_s58:s43:#118",
+        "dataset": "ring2_v3_SM90",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "witnesses": [
+          {
+            "check_id": "1A_OOB",
+            "kernel_name": "_fused_rope_qk_kernel",
+            "lineno": 30,
+            "summary": "OOB load on 'cos_ptr': concrete offset=61471 outside [0, 61440) while mask holds",
+            "model_values": {
+              "S": 640,
+              "H": 28,
+              "HALF": 96,
+              "BLOCK_D": 256,
+              "BLOCK_H": 128,
+              "pid_0": 35812,
+              "lane_2": 127,
+              "lane_0": 0,
+              "lane_1": 0,
+              "offset": 61471,
+              "tensor_numel": 61440
+            },
+            "verified_concretely": true,
+            "evidence": {
+              "ptr": "cos_ptr",
+              "kind": "load",
+              "offset": 61471,
+              "tensor_numel": 61440,
+              "tensor_shape": [
+                640,
+                96
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "ring2_v4_SM90:dag_fused_rope_qk_norm_scale_s302644:s42:#44",
+        "dataset": "ring2_v4_SM90",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "witnesses": [
+          {
+            "check_id": "1A_OOB",
+            "kernel_name": "_fused_rope_qk_kernel",
+            "lineno": 23,
+            "summary": "OOB load on 'cos_ptr': concrete offset=86016 outside [0, 86016) while mask holds",
+            "model_values": {
+              "S": 896,
+              "H": 28,
+              "D": 192,
+              "HALF": 96,
+              "BLOCK_D": 256,
+              "pid_0": 25060,
+              "lane_1": 96,
+              "lane_0": 0,
+              "offset": 86016,
+              "tensor_numel": 86016
+            },
+            "verified_concretely": true,
+            "evidence": {
+              "ptr": "cos_ptr",
+              "kind": "load",
+              "offset": 86016,
+              "tensor_numel": 86016,
+              "tensor_shape": [
+                896,
+                96
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "ring2_v4_SM90:dag_fused_rope_qk_norm_scale_s302624:s44:#144",
+        "dataset": "ring2_v4_SM90",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "witnesses": [
+          {
+            "check_id": "1A_OOB",
+            "kernel_name": "_fused_rope_qk_kernel",
+            "lineno": 21,
+            "summary": "OOB load on 'cos_ptr': concrete offset=43023 outside [0, 43008) while mask holds",
+            "model_values": {
+              "S": 896,
+              "H": 28,
+              "D": 96,
+              "HALF": 48,
+              "BLOCK_D": 128,
+              "pid_0": 50148,
+              "lane_1": 63,
+              "lane_0": 0,
+              "lane_2": 0,
+              "lane_3": 0,
+              "offset": 43023,
+              "tensor_numel": 43008
+            },
+            "verified_concretely": true,
+            "evidence": {
+              "ptr": "cos_ptr",
+              "kind": "load",
+              "offset": 43023,
+              "tensor_numel": 43008,
+              "tensor_shape": [
+                896,
+                48
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "ring2_v4_SM90:dag_fused_spatial_groupnorm_silu_res_s302637:s44:#157",
+        "dataset": "ring2_v4_SM90",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "witnesses": [
+          {
+            "check_id": "1A_OOB",
+            "kernel_name": "_fused_gn_silu_res_kernel",
+            "lineno": 36,
+            "summary": "OOB load on 'gamma_ptr': concrete offset=80 outside [0, 80) while mask holds",
+            "model_values": {
+              "N": 14,
+              "G": 8,
+              "CPG": 10,
+              "HW": 1269,
+              "BLOCK": 1024,
+              "pid_0": 7,
+              "start_1": 12288,
+              "lane_5": 402,
+              "lane_0": 0,
+              "lane_1": 0,
+              "lane_2": 0,
+              "lane_3": 0,
+              "lane_4": 0,
+              "_k_1": 12,
+              "offset": 80,
+              "tensor_numel": 80
+            },
+            "verified_concretely": true,
+            "evidence": {
+              "ptr": "gamma_ptr",
+              "kind": "load",
+              "offset": 80,
+              "tensor_numel": 80,
+              "tensor_shape": [
+                80
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "halo_kernels:grad_norm.py",
+        "dataset": "halo_kernels",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "witnesses": [
+          {
+            "check_id": "1B_MASKED_REDUCTION_LEAK",
+            "kernel_name": "_ssq_combine_and_coeff_kernel",
+            "lineno": 125,
+            "summary": "OOB lane leaks into tl.max with oob_state=FINITE_NONZERO (non-identity for tl.max)",
+            "model_values": {
+              "REDUCE_BLK": 2048,
+              "k_0": 0,
+              "lane_0": 1,
+              "num_leaves": 1,
+              "pid_0": 0,
+              "_k_0": 0
+            },
+            "verified_concretely": true,
+            "evidence": {
+              "op": "tl.max",
+              "oob_state": "FINITE_NONZERO",
+              "oob_const": -1048576.0,
+              "axis": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "holdout_v80_ring2_v3_SM120:dag_online_softcap_kl_reduction_s18:s43:#78",
+        "dataset": "holdout_v80_ring2_v3_SM120",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "witnesses": [
+          {
+            "check_id": "1B_MASKED_REDUCTION_LEAK",
+            "kernel_name": "_softcap_kl_kernel",
+            "lineno": 37,
+            "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)",
+            "model_values": {
+              "N": 2560,
+              "BLOCK": 1024,
+              "start_1": 2048,
+              "lane_3": 512,
+              "pid_0": 0,
+              "lane_0": 0,
+              "lane_1": 0,
+              "lane_2": 0,
+              "lane_4": 0,
+              "lane_5": 0,
+              "_k_1": 2
+            },
+            "verified_concretely": true,
+            "evidence": {
+              "op": "tl.sum",
+              "oob_state": "POS_STRICT",
+              "oob_const": null,
+              "axis": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "holdout_v80_ring2_v4_SM120:dag_online_softcap_kl_reduction_s302620:s42:#20",
+        "dataset": "holdout_v80_ring2_v4_SM120",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "witnesses": [
+          {
+            "check_id": "1B_MASKED_REDUCTION_LEAK",
+            "kernel_name": "_softcap_kl_kernel",
+            "lineno": 39,
+            "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)",
+            "model_values": {
+              "M": 1280,
+              "N": 3584,
+              "BLOCK": 1024,
+              "start_1": 3072,
+              "lane_3": 512,
+              "pid_0": 0,
+              "lane_0": 0,
+              "lane_1": 0,
+              "lane_2": 0,
+              "lane_4": 0,
+              "lane_5": 0,
+              "_k_1": 3
+            },
+            "verified_concretely": true,
+            "evidence": {
+              "op": "tl.sum",
+              "oob_state": "POS_STRICT",
+              "oob_const": null,
+              "axis": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "holdout_v80_ring2_v4_SM120:dag_fused_rope_qk_norm_scale_s302634:s42:#34",
+        "dataset": "holdout_v80_ring2_v4_SM120",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "witnesses": [
+          {
+            "check_id": "1A_OOB",
+            "kernel_name": "_fused_rope_qk_kernel",
+            "lineno": 31,
+            "summary": "OOB load on 'cos_ptr': concrete offset=122911 outside [0, 122880) while mask holds",
+            "model_values": {
+              "S": 1280,
+              "H": 28,
+              "D": 192,
+              "HALF": 96,
+              "BLOCK_D": 256,
+              "BLOCK_H": 128,
+              "pid_0": 71652,
+              "lane_2": 127,
+              "lane_0": 0,
+              "lane_1": 0,
+              "offset": 122911,
+              "tensor_numel": 122880
+            },
+            "verified_concretely": true,
+            "evidence": {
+              "ptr": "cos_ptr",
+              "kind": "load",
+              "offset": 122911,
+              "tensor_numel": 122880,
+              "tensor_shape": [
+                1280,
+                96
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "holdout_v80_ring2_v4_SM120:dag_online_softcap_kl_reduction_s302640:s42:#40",
+        "dataset": "holdout_v80_ring2_v4_SM120",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "witnesses": [
+          {
+            "check_id": "1B_MASKED_REDUCTION_LEAK",
+            "kernel_name": "_softcap_kl_kernel",
+            "lineno": 39,
+            "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)",
+            "model_values": {
+              "M": 896,
+              "N": 4608,
+              "BLOCK": 1024,
+              "start_1": 4096,
+              "lane_3": 512,
+              "pid_0": 0,
+              "lane_0": 0,
+              "lane_1": 0,
+              "lane_2": 0,
+              "lane_4": 0,
+              "lane_5": 0,
+              "_k_1": 4
+            },
+            "verified_concretely": true,
+            "evidence": {
+              "op": "tl.sum",
+              "oob_state": "POS_STRICT",
+              "oob_const": null,
+              "axis": 0
+            }
+          }
+        ]
+      },
+      {
+        "id": "holdout_c10_lowp_quarantine::#3",
+        "dataset": "holdout_c10_lowp_quarantine",
+        "reject_checks": [
+          "1C_NAN_TAINT"
+        ],
+        "witnesses": [
+          {
+            "check_id": "1C_NAN_TAINT",
+            "kernel_name": "_mxfp8_fq_kernel",
+            "lineno": 82,
+            "summary": "Unsanitized IEEE-754 NaN (0*(\u00b1inf) or inf-inf) reaches tl.store(out_ptr)",
+            "model_values": {
+              "KB": 1,
+              "stride_r": 1,
+              "stride_c": 1,
+              "CONTIG": 1,
+              "BS": 1,
+              "BSP": 1,
+              "NB": 1,
+              "pid_0": 0,
+              "lane_0": 0,
+              "lane_1": 0
+            },
+            "verified_concretely": true,
+            "evidence": {
+              "sink": "tl.store(out_ptr)"
+            }
+          }
+        ]
+      }
+    ],
+    "missed_ring2_softcap_kl": [],
+    "missed_ring2_ima": [],
+    "caught_failures": [
+      {
+        "id": "c10_halotrain_lowp_clean::#12",
+        "failure_taxonomy": "dtype_cast_bug",
+        "outcome_tag": "compile_crash",
+        "reject_checks": [
+          "1C_NAN_TAINT"
+        ],
+        "summary": "Unsanitized IEEE-754 NaN (0*(\u00b1inf) or inf-inf) reaches tl.store(out_ptr)"
+      },
+      {
+        "id": "c10_halotrain_lowp_clean::#14",
+        "failure_taxonomy": "missing_kernel_launch",
+        "outcome_tag": "ast_reject",
+        "reject_checks": [
+          "1C_NAN_TAINT"
+        ],
+        "summary": "Unsanitized IEEE-754 NaN (0*(\u00b1inf) or inf-inf) reaches tl.store(out_ptr)"
+      },
+      {
+        "id": "c10_halotrain_lowp_clean::#16",
+        "failure_taxonomy": "over_budget",
+        "outcome_tag": "over_budget",
+        "reject_checks": [
+          "1C_NAN_TAINT"
+        ],
+        "summary": "Unsanitized IEEE-754 NaN (0*(\u00b1inf) or inf-inf) reaches tl.store(out_ptr)"
+      },
+      {
+        "id": "tandem_v31_clean::#4",
+        "failure_taxonomy": "over_budget",
+        "outcome_tag": "over_budget",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "Vector accumulator 'S' polluted by unmasked OOB lane (oob_state=POS_STRICT) across tiles"
+      },
+      {
+        "id": "tandem_v31_clean::#6",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'w_ptr': concrete offset=149759 outside [0, 147456) while mask holds"
+      },
+      {
+        "id": "ring2_v3_SM120:dag_online_softcap_kl_reduction_s0:s42:#0",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)"
+      },
+      {
+        "id": "ring2_v3_SM120:dag_dynamic_shortconv_gated_fuse_s37:s42:#37",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "runtime_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'conv_w_ptr': concrete offset=1792 outside [0, 1792) while mask holds"
+      },
+      {
+        "id": "ring2_v3_SM120:dag_dynamic_shortconv_gated_fuse_s1:s43:#61",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "runtime_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'cw_ptr': concrete offset=1792 outside [0, 1792) while mask holds"
+      },
+      {
+        "id": "ring2_v3_SM120:dag_online_softcap_kl_reduction_s18:s43:#78",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)"
+      },
+      {
+        "id": "ring2_v3_SM120:dag_online_softcap_kl_reduction_s30:s43:#90",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)"
+      },
+      {
+        "id": "ring2_v3_SM120:dag_online_softcap_kl_reduction_s0:s44:#120",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)"
+      },
+      {
+        "id": "ring2_v3_SM120:dag_online_softcap_kl_reduction_s42:s44:#162",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)"
+      },
+      {
+        "id": "ring2_v3_SM120:dag_online_softcap_kl_reduction_s48:s44:#168",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK",
+          "1C_NAN_TAINT"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=NAN (non-identity for tl.sum)"
+      },
+      {
+        "id": "ring2_v4_SM120:dag_fused_rope_qk_norm_scale_s302624:s42:#24",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "compile_crash",
+        "reject_checks": [
+          "1D_ARANGE_POW2"
+        ],
+        "summary": "tl.arange span=48 is not a positive power of 2 (tl.arange(0, HALF))"
+      },
+      {
+        "id": "ring2_v4_SM120:dag_multi_branch_transcendental_fuse_s302639:s43:#99",
+        "failure_taxonomy": "illegal_memory_access",
+        "outcome_tag": "runtime_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'scale_a_ptr': concrete offset=2560 outside [0, 2560) while mask holds"
+      },
+      {
+        "id": "ring2_v4_SM120:dag_dynamic_shortconv_gated_fuse_s302641:s43:#101",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "compile_crash",
+        "reject_checks": [
+          "1D_ARANGE_POW2"
+        ],
+        "summary": "tl.arange argument is not tl.constexpr (tl.arange(0, K))"
+      },
+      {
+        "id": "ring2_v4_SM120:dag_fused_rope_qk_norm_scale_s302624:s44:#144",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "compile_crash",
+        "reject_checks": [
+          "1D_ARANGE_POW2"
+        ],
+        "summary": "tl.arange span=48 is not a positive power of 2 (tl.arange(0, HALF))"
+      },
+      {
+        "id": "ring2_v3_SM90:dag_fused_rope_qk_norm_scale_s46:s44:#166",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'cos': concrete offset=61440 outside [0, 61440) while mask holds"
+      },
+      {
+        "id": "ring2_v4_SM90:dag_dynamic_shortconv_gated_fuse_s302601:s43:#61",
+        "failure_taxonomy": "illegal_memory_access",
+        "outcome_tag": "runtime_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'w_ptr': concrete offset=307200 outside [0, 307200) while mask holds"
+      },
+      {
+        "id": "ring2_v4_SM90:dag_multi_branch_transcendental_fuse_s302609:s43:#69",
+        "failure_taxonomy": "illegal_memory_access",
+        "outcome_tag": "runtime_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 's_a': concrete offset=2560 outside [0, 2560) while mask holds"
+      },
+      {
+        "id": "ring2_v4_SM90:dag_online_softcap_kl_reduction_s302620:s43:#80",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "Vector accumulator 's_q' polluted by unmasked OOB lane (oob_state=POS_STRICT) across tiles"
+      },
+      {
+        "id": "ring2_v4_SM90:dag_dynamic_shortconv_gated_fuse_s302631:s44:#151",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'w_ptr': concrete offset=1658885 outside [0, 1658880) while mask holds"
+      },
+      {
+        "id": "ring2_v4_SM90:dag_online_temperature_softmax_ce_label_smooth_s302648:s44:#168",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=NEG_INF (non-identity for tl.sum)"
+      },
+      {
+        "id": "holdout_v80_ring2_v3_SM120:dag_dynamic_shortconv_gated_fuse_s7:s42:#7",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "compile_crash",
+        "reject_checks": [
+          "1D_ARANGE_POW2"
+        ],
+        "summary": "tl.arange argument is not tl.constexpr (tl.arange(0, BLOCK_S + K - 1))"
+      },
+      {
+        "id": "holdout_v80_ring2_v3_SM120:dag_fused_rope_qk_norm_scale_s40:s42:#40",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "compile_crash",
+        "reject_checks": [
+          "1D_ARANGE_POW2"
+        ],
+        "summary": "tl.arange argument is not tl.constexpr (tl.arange(0, HALF))"
+      },
+      {
+        "id": "holdout_v80_ring2_v3_SM120:dag_online_softcap_kl_reduction_s48:s42:#48",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)"
+      },
+      {
+        "id": "holdout_v80_ring2_v3_SM120:dag_fused_rope_qk_norm_scale_s52:s43:#112",
+        "failure_taxonomy": "illegal_memory_access",
+        "outcome_tag": "runtime_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'q_ptr': concrete offset=49397855 outside [0, 49152000) while mask holds"
+      },
+      {
+        "id": "holdout_v80_ring2_v4_SM120:dag_online_softcap_kl_reduction_s302600:s42:#0",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)"
+      },
+      {
+        "id": "holdout_v80_ring2_v4_SM120:dag_online_softcap_kl_reduction_s302610:s42:#10",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK",
+          "1C_NAN_TAINT"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=NAN (non-identity for tl.sum)"
+      },
+      {
+        "id": "holdout_c10_lowp_quarantine::#4",
+        "failure_taxonomy": "over_budget",
+        "outcome_tag": "over_budget",
+        "reject_checks": [
+          "1C_NAN_TAINT"
+        ],
+        "summary": "Unsanitized IEEE-754 NaN (0*(\u00b1inf) or inf-inf) reaches tl.store(out_ptr)"
+      }
+    ],
+    "slowest_15": [
+      {
+        "id": "ring2_v4_SM120:dag_swizzled_gemm_residual_epilogue_s302636:s42:#36",
+        "elapsed_ms": 100.53,
+        "status": "PASS",
+        "n_kernels": 1
+      },
+      {
+        "id": "tandem_v31_clean::#19",
+        "elapsed_ms": 87.26,
+        "status": "UNKNOWN",
+        "n_kernels": 2
+      },
+      {
+        "id": "halo_kernels:distillation_divergences.py",
+        "elapsed_ms": 85.15,
+        "status": "UNKNOWN",
+        "n_kernels": 5
+      },
+      {
+        "id": "ring2_v4_SM120:dag_swizzled_gemm_residual_epilogue_s302656:s44:#176",
+        "elapsed_ms": 85.05,
+        "status": "PASS",
+        "n_kernels": 1
+      },
+      {
+        "id": "holdout_v80_ring2_v3_SM120:dag_fused_rope_qk_norm_scale_s16:s43:#76",
+        "elapsed_ms": 80.98,
+        "status": "PASS",
+        "n_kernels": 1
+      },
+      {
+        "id": "tandem_v31_clean::#4",
+        "elapsed_ms": 80.1,
+        "status": "REJECT",
+        "n_kernels": 3
+      },
+      {
+        "id": "tandem_v31_clean::#51",
+        "elapsed_ms": 71.03,
+        "status": "UNKNOWN",
+        "n_kernels": 2
+      },
+      {
+        "id": "ring2_v3_SM90:dag_fused_rope_qk_norm_scale_s22:s42:#22",
+        "elapsed_ms": 67.86,
+        "status": "PASS",
+        "n_kernels": 1
+      },
+      {
+        "id": "ring2_v4_SM90:dag_dual_proj_swiglu_epilogue_s302625:s44:#145",
+        "elapsed_ms": 60.82,
+        "status": "PASS",
+        "n_kernels": 1
+      },
+      {
+        "id": "holdout_v80_ring2_v3_SM120:dag_dual_proj_swiglu_epilogue_s47:s43:#107",
+        "elapsed_ms": 60.73,
+        "status": "PASS",
+        "n_kernels": 1
+      },
+      {
+        "id": "ring2_v3_SM90:dag_fused_rope_qk_norm_scale_s46:s42:#46",
+        "elapsed_ms": 60.65,
+        "status": "PASS",
+        "n_kernels": 1
+      },
+      {
+        "id": "ring2_v3_SM90:dag_dual_proj_swiglu_epilogue_s23:s43:#83",
+        "elapsed_ms": 60.51,
+        "status": "PASS",
+        "n_kernels": 1
+      },
+      {
+        "id": "ring2_v3_SM120:dag_l2_tile_reuse_dual_norm_s26:s43:#86",
+        "elapsed_ms": 60.49,
+        "status": "PASS",
+        "n_kernels": 1
+      },
+      {
+        "id": "ring2_v3_SM120:dag_l2_tile_reuse_dual_norm_s32:s44:#152",
+        "elapsed_ms": 59.53,
+        "status": "PASS",
+        "n_kernels": 1
+      },
+      {
+        "id": "holdout_v80_ring2_v3_SM120:dag_fused_rope_qk_norm_scale_s40:s43:#100",
+        "elapsed_ms": 58.5,
+        "status": "PASS",
+        "n_kernels": 1
+      }
+    ],
+    "unknown_count_by_dataset": {
+      "swarm_v2_winners_clean": 2,
+      "swarm_v2_dpo_clean": 11,
+      "v80_onpolicy_clean": 12,
+      "c10_halotrain_lowp_clean": 29,
+      "tandem_v31_clean": 66,
+      "ring2_v3_SM120": 33,
+      "ring2_v4_SM120": 35,
+      "ring2_v3_SM90": 33,
+      "ring2_v4_SM90": 37,
+      "halo_kernels": 19,
+      "holdout_v80_ring2_v3_SM120": 22,
+      "holdout_v80_ring2_v4_SM120": 14,
+      "holdout_swarm_v2_dpo_quarantine": 1,
+      "holdout_c10_lowp_quarantine": 3
+    },
+    "unknown_top_reasons": {
+      "1A_symbolic_shape": 606,
+      "1A_indirect_gather": 426,
+      "1A_unbound_ptr": 112,
+      "1A_nonlinear_offset": 85,
+      "1A_unmodeled_offset": 51,
+      "1B_nonlinear_guard": 1
+    },
+    "sample_unknowns": [
+      {
+        "id": "swarm_v2_winners_clean:dag_online_temperature_softmax_ce_label_smooth_s203148:#3",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L33",
+          "1A_indirect_gather:bias_ptr@L34"
+        ]
+      },
+      {
+        "id": "swarm_v2_winners_clean:dag_online_temperature_softmax_ce_label_smooth_s203068:#6",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L40",
+          "1A_indirect_gather:bias_ptr@L41"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_online_temperature_softmax_ce_label_smooth_s203148:chosen:#9",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L33",
+          "1A_indirect_gather:bias_ptr@L34"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_online_temperature_softmax_ce_label_smooth_s203148:rejected:#9",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L33",
+          "1A_indirect_gather:bias_ptr@L34"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_online_temperature_softmax_ce_label_smooth_s203148:chosen:#10",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L33",
+          "1A_indirect_gather:bias_ptr@L34"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_online_temperature_softmax_ce_label_smooth_s203148:rejected:#10",
+        "reasons": [
+          "1A_unbound_ptr:targets_ptr@L21",
+          "1A_unbound_ptr:logits_ptr@L26",
+          "1A_unbound_ptr:bias_ptr@L27",
+          "1A_indirect_gather:logits_ptr@L43"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_online_temperature_softmax_ce_label_smooth_s203148:chosen:#11",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L33",
+          "1A_indirect_gather:bias_ptr@L34"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_online_temperature_softmax_ce_label_smooth_s203148:rejected:#11",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L46",
+          "1A_indirect_gather:bias_ptr@L47"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_online_temperature_softmax_ce_label_smooth_s203068:chosen:#18",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L40",
+          "1A_indirect_gather:bias_ptr@L41"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_online_temperature_softmax_ce_label_smooth_s203068:rejected:#18",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L35",
+          "1A_indirect_gather:bias_ptr@L36"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_online_temperature_softmax_ce_label_smooth_s203068:chosen:#19",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L40",
+          "1A_indirect_gather:bias_ptr@L41"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_online_temperature_softmax_ce_label_smooth_s203068:chosen:#20",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L40",
+          "1A_indirect_gather:bias_ptr@L41"
+        ]
+      },
+      {
+        "id": "swarm_v2_dpo_clean:dag_online_temperature_softmax_ce_label_smooth_s203068:rejected:#20",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L34",
+          "1A_indirect_gather:bias_ptr@L34"
+        ]
+      },
+      {
+        "id": "v80_onpolicy_clean:halotrain_qwen4exp_ple_stream_gate:#1",
+        "reasons": [
+          "1A_symbolic_shape:k_ptr@L20",
+          "1A_symbolic_shape:q_ptr@L21",
+          "1A_symbolic_shape:v_ptr@L33",
+          "1A_symbolic_shape:out_ptr@L35"
+        ]
+      },
+      {
+        "id": "v80_onpolicy_clean:halotrain_qwen4exp_ple_stream_gate:#2",
+        "reasons": [
+          "1A_symbolic_shape:k_ptr@L20",
+          "1A_symbolic_shape:q_ptr@L21",
+          "1A_symbolic_shape:v_ptr@L32",
+          "1A_symbolic_shape:out_ptr@L33"
+        ]
+      },
+      {
+        "id": "v80_onpolicy_clean:halotrain_qwen4exp_ple_stream_gate:#3",
+        "reasons": [
+          "1A_symbolic_shape:k_ptr@L20",
+          "1A_symbolic_shape:q_ptr@L21",
+          "1A_symbolic_shape:v_ptr@L32",
+          "1A_symbolic_shape:out_ptr@L33"
+        ]
+      },
+      {
+        "id": "v80_onpolicy_clean:dag_online_temperature_softmax_ce_label_smooth_s202648:#4",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L32",
+          "1A_indirect_gather:bias_ptr@L32"
+        ]
+      },
+      {
+        "id": "v80_onpolicy_clean:dag_online_temperature_softmax_ce_label_smooth_s202648:#5",
+        "reasons": [
+          "1A_indirect_gather:logits_ptr@L32",
+          "1A_indirect_gather:bias_ptr@L32"
+        ]
+      },
+      {
+        "id": "v80_onpolicy_clean:dag_grouped_segmented_reduction_s204493:#13",
+        "reasons": [
+          "1A_indirect_gather:gamma_ptr@L19",
+          "1A_indirect_gather:bias_ptr@L20"
+        ]
+      },
+      {
+        "id": "v80_onpolicy_clean:dag_grouped_segmented_reduction_s204493:#14",
+        "reasons": [
+          "1A_indirect_gather:gamma_ptr@L34",
+          "1A_indirect_gather:bias_ptr@L35"
+        ]
+      },
+      {
+        "id": "v80_onpolicy_clean:dag_grouped_segmented_reduction_s204493:#15",
+        "reasons": [
+          "1A_nonlinear_offset:s_ptr@L16",
+          "1A_nonlinear_offset:x_ptr@L20",
+          "1A_nonlinear_offset:g_ptr@L21",
+          "1A_indirect_gather:gamma_ptr@L22"
+        ]
+      },
+      {
+        "id": "v80_onpolicy_clean:halotrain_grpo_offline_k3_loss:#22",
+        "reasons": [
+          "1A_symbolic_shape:a_ptr@L21",
+          "1A_symbolic_shape:x_ptr@L22",
+          "1A_symbolic_shape:y_ptr@L24",
+          "1A_symbolic_shape:tot_ptr@L36"
+        ]
+      },
+      {
+        "id": "v80_onpolicy_clean:dag_swizzled_gemm_residual_epilogue_s204296:#38",
+        "reasons": [
+          "1A_unmodeled_offset:x_ptr@L36",
+          "1A_unmodeled_offset:w_ptr@L37",
+          "1A_unmodeled_offset:bias_ptr@L42",
+          "1A_unmodeled_offset:alpha_ptr@L43"
+        ]
+      },
+      {
+        "id": "v80_onpolicy_clean:dag_swizzled_gemm_residual_epilogue_s204296:#41",
+        "reasons": [
+          "1A_unmodeled_offset:x_ptr@L36",
+          "1A_unmodeled_offset:w_ptr@L37",
+          "1A_unmodeled_offset:bias_ptr@L42",
+          "1A_unmodeled_offset:alpha_ptr@L43"
+        ]
+      },
+      {
+        "id": "v80_onpolicy_clean:dag_swizzled_gemm_residual_epilogue_s204296:#42",
+        "reasons": [
+          "1A_unmodeled_offset:x_ptr@L36",
+          "1A_unmodeled_offset:w_ptr@L37",
+          "1A_unmodeled_offset:bias_ptr@L42",
+          "1A_unmodeled_offset:alpha_ptr@L43"
+        ]
+      }
+    ]
+  }
+}

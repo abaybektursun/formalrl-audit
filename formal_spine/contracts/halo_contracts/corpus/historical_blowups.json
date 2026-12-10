@@ -1,0 +1,223 @@
+{
+  "schema_version": "1.0",
+  "description": "14 serialized real historical blowups (12 core named blowups + 2 Cycle 12/13 phase-transition & promotion witnesses) for Sub-Domain A validation.",
+  "blowups": [
+    {
+      "expected_law_id": "LAW-A01",
+      "incident_name": "AdamW+grad-only SST",
+      "spec": {
+        "run_id": "blowup_01_adamw_grad_only_sst",
+        "description": "AdamW optimizer paired with grad-only SST leaked orthogonalized projections back into principal subspace via adaptive second moments and decoupled weight decay.",
+        "epistemic_status": "KILLED",
+        "optimizer": {
+          "name": "adamw",
+          "sst_enabled": true,
+          "sst_mode": "grad_only",
+          "sst_anchor_mode": "frozen_base",
+          "sst_protect_rank": 16
+        }
+      }
+    },
+    {
+      "expected_law_id": "LAW-A02",
+      "incident_name": "BF16 RTN + down_proj Halving-Cliff",
+      "spec": {
+        "run_id": "blowup_02_bf16_rtn_down_proj_halving_cliff",
+        "description": "V8.0-Soup BF16 RTN cast (0.5*(a+b)->bf16) on ~1 ULP (0.759%) delta + BF16 down_proj caused 91.21% stuck-zero down_proj and 46.4% half-step quantization distortion.",
+        "epistemic_status": "KILLED",
+        "precision": {
+          "weight_dtype": "bf16",
+          "down_proj_dtype": "bf16",
+          "loop_gate_dtype": "bf16",
+          "self_attn_rounding": "bf16_rtn",
+          "soup_cast_dtype": "bf16_rtn",
+          "soup_delta_ulp_ratio": 1.0
+        }
+      }
+    },
+    {
+      "expected_law_id": "LAW-A03",
+      "incident_name": "SVD gauge-breaking",
+      "spec": {
+        "run_id": "blowup_03_svd_gauge_breaking",
+        "description": "SVD orthogonal souping without gauge canonicalization on tiny 0.03 delta vs 2.62-norm converged soup broke LoRA B R^-1 R A gauge invariance.",
+        "epistemic_status": "KILLED",
+        "adapter": {
+          "soup_method": "svd_ortho",
+          "gauge_canonicalized": false,
+          "svd_delta_norm": 0.03,
+          "base_soup_norm": 2.62
+        }
+      }
+    },
+    {
+      "expected_law_id": "LAW-A04",
+      "incident_name": "LoopCD-Hidden on Inkling-2",
+      "spec": {
+        "run_id": "blowup_04_loopcd_hidden_inkling2",
+        "description": "Hidden-state contrastive decoding on 3x looped Inkling-2-Mini corrupted Pass-2 latent scratchpad (-6.67 pp regression vs logit-level LoopCD).",
+        "epistemic_status": "KILLED",
+        "architecture": {
+          "model_family": "inkling2_mini",
+          "loop_count": 3,
+          "loop_cd_mode": "hidden_state_cd"
+        }
+      }
+    },
+    {
+      "expected_law_id": "LAW-A05",
+      "incident_name": "Weight-Gram SST / live anchor",
+      "spec": {
+        "run_id": "blowup_05_weight_gram_live_anchor_sst",
+        "description": "Weight-Gram SST using a live-moving anchor drifted away from the pretrained principal subspace on every step and degraded Gate #4.",
+        "epistemic_status": "KILLED",
+        "optimizer": {
+          "name": "muon",
+          "sst_enabled": true,
+          "sst_mode": "weight_gram",
+          "sst_anchor_mode": "live_moving",
+          "sst_protect_rank": 16
+        }
+      }
+    },
+    {
+      "expected_law_id": "LAW-A06",
+      "incident_name": "hard-gated kills/ / native BF16 ref",
+      "spec": {
+        "run_id": "blowup_06_unfiltered_kills_native_bf16_ref",
+        "description": "Bypassing vault kills/ gate and evaluating numerical parity against a native BF16 reference oracle allowed killed shortcuts to pass silent checks.",
+        "epistemic_status": "KILLED",
+        "governance": {
+          "vault_kills_checked": false,
+          "uses_killed_shortcut_ids": ["KILL-A1-sub3gemm-shortcuts"],
+          "hard_gate_kills_enabled": false,
+          "reference_parity_mode": "bf16_native_ref"
+        }
+      }
+    },
+    {
+      "expected_law_id": "LAW-A07",
+      "incident_name": "unconditional scaffold / Arm C",
+      "spec": {
+        "run_id": "blowup_07_unconditional_scaffold_arm_c",
+        "description": "Unconditional 1D row-loop / Arm C lowering scaffold forced onto fast 2D-ILP kernels regressed speedup before gating on speedup < 1.05x.",
+        "epistemic_status": "KILLED",
+        "decoding": {
+          "unconditional_scaffold_enabled": true,
+          "scaffold_gated_on_speedup": false
+        }
+      }
+    },
+    {
+      "expected_law_id": "LAW-A08",
+      "incident_name": "SM90 schedule on SM120",
+      "spec": {
+        "run_id": "blowup_08_sm90_schedule_on_sm120",
+        "description": "Deploying an SM90-tuned 186 KiB SMEM kernel schedule directly onto SM120 RTX PRO 6000 (99 KiB max SMEM, no tcgen05) caused hard CUDA launch overflow.",
+        "epistemic_status": "KILLED",
+        "hardware": {
+          "target_arch": "SM120",
+          "schedule_compiled_for_arch": "SM90",
+          "smem_bytes_required": 190464
+        }
+      }
+    },
+    {
+      "expected_law_id": "LAW-A09",
+      "incident_name": "Iter 4b delta_bias > 0",
+      "spec": {
+        "run_id": "blowup_09_iter4b_delta_bias_positive",
+        "description": "Iter 4b Bank B layer L07 quantile calibration shifted delta_bias = +0.16613 > 0, causing 20.51% Gate #4 general bleed (fixed 2,772x by delta <= 0 clamp in Iter 4c).",
+        "epistemic_status": "KILLED",
+        "routing": {
+          "moe_total_experts": 144,
+          "moe_active_experts": 8,
+          "elastic_cloning": true,
+          "router_delta_bias_max": 0.16613,
+          "quantile_clamp_nonpositive": false
+        }
+      }
+    },
+    {
+      "expected_law_id": "LAW-A10",
+      "incident_name": "SWA(1024) suffix blindness",
+      "spec": {
+        "run_id": "blowup_10_swa_1024_suffix_blindness",
+        "description": "Sliding-window attention W=1024 without global attention anchor caused blindness to prompt header / critical invariant suffix at distance 2400.",
+        "epistemic_status": "KILLED",
+        "architecture": {
+          "model_family": "generic",
+          "loop_count": 1,
+          "sliding_window": 1024,
+          "prompt_length_max": 3072,
+          "critical_suffix_distance": 2400,
+          "has_global_attention_anchor": false
+        }
+      }
+    },
+    {
+      "expected_law_id": "LAW-A11",
+      "incident_name": "Tandem flat 1792 cap",
+      "spec": {
+        "run_id": "blowup_11_tandem_flat_1792_cap",
+        "description": "Flat 1792-token Tandem completion cap truncated Triton kernels before closing code fences and EOS, spiking AST failure rate.",
+        "epistemic_status": "KILLED",
+        "decoding": {
+          "max_tokens": 1792,
+          "tandem_mode": true,
+          "tandem_flat_cap": 1792
+        }
+      }
+    },
+    {
+      "expected_law_id": "LAW-A12",
+      "incident_name": "Theta 32.5x peft lora_B padding trap",
+      "spec": {
+        "run_id": "blowup_12_theta_32_5x_peft_lora_b_padding_trap",
+        "description": "Injecting zero-padded PEFT lora_B weights (32.5x padding ratio) in raw unscaled mode into Theta hypernetwork collapsed 0-step R2 to -0.64.",
+        "epistemic_status": "KILLED",
+        "adapter": {
+          "theta_hypernet_enabled": true,
+          "peft_lora_b_padded": true,
+          "lora_b_padding_factor": 32.5,
+          "theta_scaling_mode": "raw"
+        }
+      }
+    },
+    {
+      "expected_law_id": "LAW-A13",
+      "incident_name": "V8.0-Soup cold_opt down_proj_lr_mult > 0",
+      "spec": {
+        "run_id": "blowup_13_v80_cold_opt_down_proj_drift",
+        "description": "Cycle 12 cold_opt omitted --down_proj_lr_mult 0.0, causing 1.87% ALL_down_proj drift and -7.22 pp V4 OOD regression (McNemar p=0.0410).",
+        "epistemic_status": "KILLED",
+        "optimizer": {
+          "name": "muon",
+          "cold_start_active": true,
+          "down_proj_lr_mult": 1.0,
+          "rel_weight_delta": 0.0187
+        }
+      }
+    },
+    {
+      "expected_law_id": "LAW-A14",
+      "incident_name": "Cycle 13 spilled unverified promotion candidate",
+      "spec": {
+        "run_id": "blowup_14_spilled_promotion_candidate",
+        "description": "Kernel promotion candidate carrying register spills (>0) and unverified White Circle / contamination status rejected by Cycle 13 promotion gate.",
+        "epistemic_status": "KILLED",
+        "governance": {
+          "whitecircle_audit_enabled": false,
+          "contamination_firewall_passed": false
+        },
+        "hardware": {
+          "target_arch": "SM90",
+          "schedule_compiled_for_arch": "SM90",
+          "smem_bytes_required": 98304,
+          "register_spills": 12,
+          "promotion_candidate": true
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1461 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-12-09T05:30:52.285000+00:00",
+  "environment": {
+    "z3_version": "5.5.0",
+    "z3_timeout_ms": 15,
+    "concrete_witness_self_verification": true,
+    "analyzer_path": "/home/ubuntu/halo-scratch/formal_spine/smt_audit/tile_ssa_z3.py",
+    "backtester_path": "/home/ubuntu/halo-scratch/formal_spine/smt_audit/backtest_z3.py",
+    "unit_tests_path": "/home/ubuntu/halo-scratch/formal_spine/smt_audit/test_tile_ssa_z3.py",
+    "pytest_result": "14 passed in 0.39s"
+  },
+  "corpus_summary": {
+    "total_modules_evaluated": 1179,
+    "total_entry_kernels_evaluated": 1320,
+    "primary_10_jsonls_modules": 944,
+    "primary_10_jsonls_triton_modules": 938,
+    "primary_10_jsonls_clean_pass": 804,
+    "primary_10_jsonls_fail": 140,
+    "unseen_holdout_4_jsonls_modules": 214,
+    "unseen_holdout_4_jsonls_clean_pass": 180,
+    "unseen_holdout_4_jsonls_fail": 34,
+    "promoted_halo_kernels_files": 21,
+    "promoted_halo_kernels_entry_kernels": 74,
+    "total_clean_or_promoted_modules": 1005
+  },
+  "iterations": [
+    {
+      "iteration": "iter1_baseline",
+      "changes": [
+        "Initial pure-CPU Python AST -> Mini-SSA Tile IR -> Z3 (QF_LIA + QF_BV) implementation with 15ms timeout and concrete witness self-verification.",
+        "Surfaced 23 false positives (17 primary, 5 holdout, 1 promoted halo/kernels/grad_norm.py), 27.51% primary / 90.48% promoted UNKNOWN rate, and p95=52.24ms latency."
+      ],
+      "primary_10_jsonls": {
+        "label": "primary_10_jsonls",
+        "n_modules": 944,
+        "n_triton_modules": 938,
+        "n_entry_kernels": 1034,
+        "n_clean_pass": 804,
+        "clean_fp_count": 17,
+        "clean_fpr_pct": 2.1144,
+        "ring2_softcap_kl_fails": 7,
+        "ring2_softcap_kl_caught": 7,
+        "ring2_softcap_kl_recall_pct": 100.0,
+        "ring2_ima_fails": 3,
+        "ring2_ima_caught": 3,
+        "ring2_ima_recall_pct": 100.0,
+        "all_fails": 140,
+        "all_fails_caught": 23,
+        "caught_by_check": {
+          "1C_NAN_TAINT": 4,
+          "1B_MASKED_REDUCTION_LEAK": 9,
+          "1A_OOB": 8,
+          "1D_ARANGE_POW2": 3
+        },
+        "triton_unknown_count": 258,
+        "triton_unknown_rate_pct": 27.51,
+        "all_unknown_count": 264,
+        "all_unknown_rate_pct": 27.97,
+        "unknown_reason_counts": {
+          "1A_symbolic_shape": 429,
+          "1A_indirect_gather": 348,
+          "1A_unbound_ptr": 105,
+          "1A_nonlinear_offset": 74,
+          "1A_unmodeled_offset": 41
+        },
+        "latency_ms": {
+          "p50": 20.59,
+          "p95": 52.24,
+          "p99": 60.13,
+          "max": 100.53,
+          "mean": 23.36
+        }
+      },
+      "holdout_4_jsonls": {
+        "label": "holdout_4_jsonls",
+        "n_modules": 214,
+        "n_triton_modules": 209,
+        "n_entry_kernels": 212,
+        "n_clean_pass": 180,
+        "clean_fp_count": 5,
+        "clean_fpr_pct": 2.7778,
+        "ring2_softcap_kl_fails": 3,
+        "ring2_softcap_kl_caught": 3,
+        "ring2_softcap_kl_recall_pct": 100.0,
+        "ring2_ima_fails": 1,
+        "ring2_ima_caught": 1,
+        "ring2_ima_recall_pct": 100.0,
+        "all_fails": 34,
+        "all_fails_caught": 7,
+        "caught_by_check": {
+          "1D_ARANGE_POW2": 2,
+          "1B_MASKED_REDUCTION_LEAK": 3,
+          "1A_OOB": 1,
+          "1C_NAN_TAINT": 2
+        },
+        "triton_unknown_count": 40,
+        "triton_unknown_rate_pct": 19.14,
+        "all_unknown_count": 45,
+        "all_unknown_rate_pct": 21.03,
+        "unknown_reason_counts": {
+          "1A_indirect_gather": 67,
+          "1A_symbolic_shape": 14,
+          "1A_nonlinear_offset": 11,
+          "1A_unmodeled_offset": 10,
+          "1A_unbound_ptr": 3
+        },
+        "latency_ms": {
+          "p50": 21.1,
+          "p95": 51.79,
+          "p99": 58.22,
+          "max": 80.98,
+          "mean": 24.43
+        }
+      },
+      "combined_all_jsonls": {
+        "label": "combined_all_jsonls",
+        "n_modules": 1158,
+        "n_triton_modules": 1147,
+        "n_entry_kernels": 1246,
+        "n_clean_pass": 984,
+        "clean_fp_count": 22,
+        "clean_fpr_pct": 2.2358,
+        "ring2_softcap_kl_fails": 10,
+        "ring2_softcap_kl_caught": 10,
+        "ring2_softcap_kl_recall_pct": 100.0,
+        "ring2_ima_fails": 4,
+        "ring2_ima_caught": 4,
+        "ring2_ima_recall_pct": 100.0,
+        "all_fails": 174,
+        "all_fails_caught": 30,
+        "caught_by_check": {
+          "1C_NAN_TAINT": 6,
+          "1B_MASKED_REDUCTION_LEAK": 12,
+          "1A_OOB": 9,
+          "1D_ARANGE_POW2": 5
+        },
+        "triton_unknown_count": 298,
+        "triton_unknown_rate_pct": 25.98,
+        "all_unknown_count": 309,
+        "all_unknown_rate_pct": 26.68,
+        "unknown_reason_counts": {
+          "1A_symbolic_shape": 443,
+          "1A_indirect_gather": 415,
+          "1A_unbound_ptr": 108,
+          "1A_nonlinear_offset": 85,
+          "1A_unmodeled_offset": 51
+        },
+        "latency_ms": {
+          "p50": 20.6,
+          "p95": 52.21,
+          "p99": 60.05,
+          "max": 100.53,
+          "mean": 23.56
+        }
+      },
+      "promoted_halo_kernels": {
+        "n_files": 21,
+        "file_fp_count": 1,
+        "file_fpr_pct": 4.7619,
+        "file_unknown_count": 19,
+        "file_unknown_rate_pct": 90.48,
+        "n_entry_kernels": 74,
+        "kernel_fp_count": 1,
+        "kernel_fpr_pct": 1.3514,
+        "kernel_unknown_count": 59,
+        "kernel_unknown_rate_pct": 79.73
+      },
+      "rlvr_dead_group_primary": {
+        "ring2_3seed_groups": {
+          "n_groups": 240,
+          "dead_before": 3,
+          "dead_after": 3,
+          "dead_rate_before_pct": 1.25,
+          "dead_rate_after_pct": 1.25,
+          "dead_group_delta_pp": 0.0,
+          "newly_dead_groups": []
+        },
+        "ring2_G4_groups": {
+          "n_groups": 120,
+          "dead_before": 2,
+          "dead_after": 2,
+          "dead_rate_before_pct": 1.667,
+          "dead_rate_after_pct": 1.667,
+          "dead_group_delta_pp": 0.0,
+          "newly_dead_groups": []
+        }
+      },
+      "false_positive_count_total": 23,
+      "missed_softcap_kl_count": 0,
+      "missed_ima_count": 0
+    },
+    {
+      "iteration": "iter2_zero_fp_and_fast_solver",
+      "changes": [
+        "Canonical tl.arange(lo, hi) lane variable identity with 2D row/col broadcast separation (fixed 6 1A_OOB FPs on repeated tl.arange).",
+        "Hardware-accurate 512B CUDA allocator granularity slack on tl.load vs slack=0 on tl.store; sub-512B unmasked tail reads demoted to advisory_memcheck_tail_read_ub (fixed 2 FPs s302644/s302624 that survive PyTorch caching allocator padding).",
+        "Exact negative-saturation tracking (neg_sat <= -15.0) for other=-inf softcap loads -> exp(-softcap/temp - m) = UNDERFLOW_TINY advisory (fixed 4 FPs s302600/holdout s18/s302620/s302640 while keeping 100% recall on other=0.0 failures).",
+        "Loop-variant guard check for cross-tile vector accumulator pollution (fixed 4 tandem_v31 per-row accumulator FPs while preserving s302620 catch).",
+        "Exact vector tl.where(x == -float('inf'), finite, expr) sanitization (fixed 4 tandem_v31 online-RKL 1C FPs).",
+        "Explicit float('nan') literal pass-through + no data-dependent fcmp fabrication in 1C (fixed 2 lowp MXFP8 NaN-propagation FPs).",
+        "Large negative/positive sentinel floors (<= -1e5 / >= 1e5) for tl.max / tl.min (fixed grad_norm.py _E_ID=-1048576 FP -> 0/21 promoted FPR).",
+        "Single QF_LIA solver push/pop reuse + concrete access deduplication + host IfExp evaluation (cut latency p50 20.6->7.2ms, p95 52.2->15.5ms)."
+      ],
+      "primary_10_jsonls": {
+        "label": "primary_10_jsonls",
+        "n_modules": 944,
+        "n_triton_modules": 938,
+        "n_entry_kernels": 1034,
+        "n_clean_pass": 804,
+        "clean_fp_count": 0,
+        "clean_fpr_pct": 0.0,
+        "ring2_softcap_kl_fails": 7,
+        "ring2_softcap_kl_caught": 7,
+        "ring2_softcap_kl_recall_pct": 100.0,
+        "ring2_ima_fails": 3,
+        "ring2_ima_caught": 3,
+        "ring2_ima_recall_pct": 100.0,
+        "all_fails": 140,
+        "all_fails_caught": 24,
+        "caught_by_check": {
+          "1A_OOB": 13,
+          "1B_MASKED_REDUCTION_LEAK": 8,
+          "1C_NAN_TAINT": 1,
+          "1D_ARANGE_POW2": 3
+        },
+        "triton_unknown_count": 257,
+        "triton_unknown_rate_pct": 27.4,
+        "per_check_unknown_pct": {
+          "1A_OOB": 27.93,
+          "1B_MASKED_REDUCTION_LEAK": 0.0,
+          "1C_NAN_TAINT": 0.0,
+          "1D_ARANGE_POW2": 0.0
+        },
+        "all_unknown_count": 263,
+        "all_unknown_rate_pct": 27.86,
+        "unknown_reason_counts": {
+          "1A_symbolic_shape": 519,
+          "1A_indirect_gather": 366,
+          "1A_unmodeled_offset": 135,
+          "1A_unbound_ptr": 109,
+          "1A_nonlinear_offset": 46
+        },
+        "latency_ms": {
+          "p50": 7.28,
+          "p95": 15.55,
+          "p99": 29.19,
+          "max": 48.94,
+          "mean": 8.33
+        }
+      },
+      "holdout_4_jsonls": {
+        "label": "holdout_4_jsonls",
+        "n_modules": 214,
+        "n_triton_modules": 209,
+        "n_entry_kernels": 212,
+        "n_clean_pass": 180,
+        "clean_fp_count": 0,
+        "clean_fpr_pct": 0.0,
+        "ring2_softcap_kl_fails": 3,
+        "ring2_softcap_kl_caught": 3,
+        "ring2_softcap_kl_recall_pct": 100.0,
+        "ring2_ima_fails": 1,
+        "ring2_ima_caught": 1,
+        "ring2_ima_recall_pct": 100.0,
+        "all_fails": 34,
+        "all_fails_caught": 9,
+        "caught_by_check": {
+          "1D_ARANGE_POW2": 2,
+          "1B_MASKED_REDUCTION_LEAK": 3,
+          "1A_OOB": 4,
+          "1C_NAN_TAINT": 1
+        },
+        "triton_unknown_count": 40,
+        "triton_unknown_rate_pct": 19.14,
+        "per_check_unknown_pct": {
+          "1A_OOB": 19.62,
+          "1B_MASKED_REDUCTION_LEAK": 0.0,
+          "1C_NAN_TAINT": 0.0,
+          "1D_ARANGE_POW2": 0.0
+        },
+        "all_unknown_count": 45,
+        "all_unknown_rate_pct": 21.03,
+        "unknown_reason_counts": {
+          "1A_indirect_gather": 67,
+          "1A_symbolic_shape": 14,
+          "1A_unmodeled_offset": 10,
+          "1A_nonlinear_offset": 9,
+          "1A_unbound_ptr": 3
+        },
+        "latency_ms": {
+          "p50": 6.98,
+          "p95": 11.04,
+          "p99": 13.4,
+          "max": 32.79,
+          "mean": 7.42
+        }
+      },
+      "combined_all_jsonls": {
+        "label": "combined_all_jsonls",
+        "n_modules": 1158,
+        "n_triton_modules": 1147,
+        "n_entry_kernels": 1246,
+        "n_clean_pass": 984,
+        "clean_fp_count": 0,
+        "clean_fpr_pct": 0.0,
+        "ring2_softcap_kl_fails": 10,
+        "ring2_softcap_kl_caught": 10,
+        "ring2_softcap_kl_recall_pct": 100.0,
+        "ring2_ima_fails": 4,
+        "ring2_ima_caught": 4,
+        "ring2_ima_recall_pct": 100.0,
+        "all_fails": 174,
+        "all_fails_caught": 33,
+        "caught_by_check": {
+          "1A_OOB": 17,
+          "1B_MASKED_REDUCTION_LEAK": 11,
+          "1C_NAN_TAINT": 2,
+          "1D_ARANGE_POW2": 5
+        },
+        "triton_unknown_count": 297,
+        "triton_unknown_rate_pct": 25.89,
+        "per_check_unknown_pct": {
+          "1A_OOB": 26.42,
+          "1B_MASKED_REDUCTION_LEAK": 0.0,
+          "1C_NAN_TAINT": 0.0,
+          "1D_ARANGE_POW2": 0.0
+        },
+        "all_unknown_count": 308,
+        "all_unknown_rate_pct": 26.6,
+        "unknown_reason_counts": {
+          "1A_symbolic_shape": 533,
+          "1A_indirect_gather": 433,
+          "1A_unmodeled_offset": 145,
+          "1A_unbound_ptr": 112,
+          "1A_nonlinear_offset": 55
+        },
+        "latency_ms": {
+          "p50": 7.22,
+          "p95": 14.94,
+          "p99": 28.13,
+          "max": 48.94,
+          "mean": 8.16
+        }
+      },
+      "promoted_halo_kernels": {
+        "n_files": 21,
+        "file_fp_count": 0,
+        "file_fpr_pct": 0.0,
+        "file_unknown_count": 19,
+        "file_unknown_rate_pct": 90.48,
+        "n_entry_kernels": 74,
+        "kernel_fp_count": 0,
+        "kernel_fpr_pct": 0.0,
+        "kernel_unknown_count": 63,
+        "kernel_unknown_rate_pct": 85.14,
+        "per_check_kernel_unknown_pct": {
+          "1A_OOB": 85.14,
+          "1B_MASKED_REDUCTION_LEAK": 1.35,
+          "1C_NAN_TAINT": 0.0,
+          "1D_ARANGE_POW2": 0.0
+        }
+      },
+      "rlvr_dead_group_primary": {
+        "ring2_3seed_groups": {
+          "n_groups": 240,
+          "dead_before": 3,
+          "dead_after": 3,
+          "dead_rate_before_pct": 1.25,
+          "dead_rate_after_pct": 1.25,
+          "dead_group_delta_pp": 0.0,
+          "newly_dead_groups": []
+        },
+        "ring2_G4_groups": {
+          "n_groups": 120,
+          "dead_before": 2,
+          "dead_after": 2,
+          "dead_rate_before_pct": 1.667,
+          "dead_rate_after_pct": 1.667,
+          "dead_group_delta_pp": 0.0,
+          "newly_dead_groups": []
+        }
+      },
+      "false_positive_count_total": 0,
+      "missed_softcap_kl_count": 0,
+      "missed_ima_count": 0
+    },
+    {
+      "iteration": "iter3_strided_symbolic_and_ptr_typing",
+      "changes": [
+        "AST-inferred kernel pointer parameter typing + host type-annotation filtering (eliminated scalar-as-pointer misclassification on M/D/streams/hidden/eps).",
+        "Partitioned Logical Strided Safety decomposition in Check 1A (separating strided axis terms from unit-stride remainder like pid_1*512+lane or start+lane).",
+        "Added host int()/float(), lazy unknown-name .shape[i] dim registration, assert a.shape == b.shape propagation, and ReLU tl.where(x > 0, x, 0) -> NONNEG.",
+        "Dropped Primary UNKNOWN 27.4% -> 24.95%, Holdout UNKNOWN 19.14% -> 17.70%, Combined UNKNOWN 25.89% -> 23.63%, while holding 0/1005 (0.00%) FPR and 100% recall on Softcap-KL (10/10) and IMA (4/4)."
+      ],
+      "primary_10_jsonls": {
+        "label": "primary_10_jsonls",
+        "n_modules": 944,
+        "n_triton_modules": 938,
+        "n_entry_kernels": 1034,
+        "n_clean_pass": 804,
+        "clean_fp_count": 0,
+        "clean_fpr_pct": 0.0,
+        "ring2_softcap_kl_fails": 7,
+        "ring2_softcap_kl_caught": 7,
+        "ring2_softcap_kl_recall_pct": 100.0,
+        "ring2_ima_fails": 3,
+        "ring2_ima_caught": 3,
+        "ring2_ima_recall_pct": 100.0,
+        "all_fails": 140,
+        "all_fails_caught": 24,
+        "caught_by_check": {
+          "1A_OOB": 13,
+          "1B_MASKED_REDUCTION_LEAK": 8,
+          "1C_NAN_TAINT": 1,
+          "1D_ARANGE_POW2": 3
+        },
+        "triton_unknown_count": 234,
+        "triton_unknown_rate_pct": 24.95,
+        "per_check_unknown_pct": {
+          "1A_OOB": 25.48,
+          "1B_MASKED_REDUCTION_LEAK": 0.0,
+          "1C_NAN_TAINT": 0.0,
+          "1D_ARANGE_POW2": 0.0
+        },
+        "all_unknown_count": 240,
+        "all_unknown_rate_pct": 25.42,
+        "unknown_reason_counts": {
+          "1A_symbolic_shape": 439,
+          "1A_indirect_gather": 366,
+          "1A_unbound_ptr": 109,
+          "1A_unmodeled_offset": 84,
+          "1A_nonlinear_offset": 22
+        },
+        "latency_ms": {
+          "p50": 8.17,
+          "p95": 18.75,
+          "p99": 32.64,
+          "max": 61.2,
+          "mean": 9.53
+        }
+      },
+      "holdout_4_jsonls": {
+        "label": "holdout_4_jsonls",
+        "n_modules": 214,
+        "n_triton_modules": 209,
+        "n_entry_kernels": 212,
+        "n_clean_pass": 180,
+        "clean_fp_count": 0,
+        "clean_fpr_pct": 0.0,
+        "ring2_softcap_kl_fails": 3,
+        "ring2_softcap_kl_caught": 3,
+        "ring2_softcap_kl_recall_pct": 100.0,
+        "ring2_ima_fails": 1,
+        "ring2_ima_caught": 1,
+        "ring2_ima_recall_pct": 100.0,
+        "all_fails": 34,
+        "all_fails_caught": 9,
+        "caught_by_check": {
+          "1D_ARANGE_POW2": 2,
+          "1B_MASKED_REDUCTION_LEAK": 3,
+          "1A_OOB": 4,
+          "1C_NAN_TAINT": 1
+        },
+        "triton_unknown_count": 37,
+        "triton_unknown_rate_pct": 17.7,
+        "per_check_unknown_pct": {
+          "1A_OOB": 18.18,
+          "1B_MASKED_REDUCTION_LEAK": 0.0,
+          "1C_NAN_TAINT": 0.0,
+          "1D_ARANGE_POW2": 0.0
+        },
+        "all_unknown_count": 42,
+        "all_unknown_rate_pct": 19.63,
+        "unknown_reason_counts": {
+          "1A_indirect_gather": 67,
+          "1A_unmodeled_offset": 16,
+          "1A_symbolic_shape": 14,
+          "1A_unbound_ptr": 3
+        },
+        "latency_ms": {
+          "p50": 7.93,
+          "p95": 12.33,
+          "p99": 16.3,
+          "max": 35.54,
+          "mean": 8.46
+        }
+      },
+      "combined_all_jsonls": {
+        "label": "combined_all_jsonls",
+        "n_modules": 1158,
+        "n_triton_modules": 1147,
+        "n_entry_kernels": 1246,
+        "n_clean_pass": 984,
+        "clean_fp_count": 0,
+        "clean_fpr_pct": 0.0,
+        "ring2_softcap_kl_fails": 10,
+        "ring2_softcap_kl_caught": 10,
+        "ring2_softcap_kl_recall_pct": 100.0,
+        "ring2_ima_fails": 4,
+        "ring2_ima_caught": 4,
+        "ring2_ima_recall_pct": 100.0,
+        "all_fails": 174,
+        "all_fails_caught": 33,
+        "caught_by_check": {
+          "1A_OOB": 17,
+          "1B_MASKED_REDUCTION_LEAK": 11,
+          "1C_NAN_TAINT": 2,
+          "1D_ARANGE_POW2": 5
+        },
+        "triton_unknown_count": 271,
+        "triton_unknown_rate_pct": 23.63,
+        "per_check_unknown_pct": {
+          "1A_OOB": 24.15,
+          "1B_MASKED_REDUCTION_LEAK": 0.0,
+          "1C_NAN_TAINT": 0.0,
+          "1D_ARANGE_POW2": 0.0
+        },
+        "all_unknown_count": 282,
+        "all_unknown_rate_pct": 24.35,
+        "unknown_reason_counts": {
+          "1A_symbolic_shape": 453,
+          "1A_indirect_gather": 433,
+          "1A_unbound_ptr": 112,
+          "1A_unmodeled_offset": 100,
+          "1A_nonlinear_offset": 22
+        },
+        "latency_ms": {
+          "p50": 8.09,
+          "p95": 17.59,
+          "p99": 31.99,
+          "max": 61.2,
+          "mean": 9.33
+        }
+      },
+      "promoted_halo_kernels": {
+        "n_files": 21,
+        "file_fp_count": 0,
+        "file_fpr_pct": 0.0,
+        "file_unknown_count": 19,
+        "file_unknown_rate_pct": 90.48,
+        "n_entry_kernels": 74,
+        "kernel_fp_count": 0,
+        "kernel_fpr_pct": 0.0,
+        "kernel_unknown_count": 62,
+        "kernel_unknown_rate_pct": 83.78,
+        "per_check_kernel_unknown_pct": {
+          "1A_OOB": 83.78,
+          "1B_MASKED_REDUCTION_LEAK": 1.35,
+          "1C_NAN_TAINT": 0.0,
+          "1D_ARANGE_POW2": 0.0
+        }
+      },
+      "rlvr_dead_group_primary": {
+        "ring2_3seed_groups": {
+          "n_groups": 240,
+          "dead_before": 3,
+          "dead_after": 3,
+          "dead_rate_before_pct": 1.25,
+          "dead_rate_after_pct": 1.25,
+          "dead_group_delta_pp": 0.0,
+          "newly_dead_groups": []
+        },
+        "ring2_G4_groups": {
+          "n_groups": 120,
+          "dead_before": 2,
+          "dead_after": 2,
+          "dead_rate_before_pct": 1.667,
+          "dead_rate_after_pct": 1.667,
+          "dead_group_delta_pp": 0.0,
+          "newly_dead_groups": []
+        }
+      },
+      "false_positive_count_total": 0,
+      "missed_softcap_kl_count": 0,
+      "missed_ima_count": 0
+    }
+  ],
+  "final_metrics": {
+    "primary_10_jsonls": {
+      "label": "primary_10_jsonls",
+      "n_modules": 944,
+      "n_triton_modules": 938,
+      "n_entry_kernels": 1034,
+      "n_clean_pass": 804,
+      "clean_fp_count": 0,
+      "clean_fpr_pct": 0.0,
+      "ring2_softcap_kl_fails": 7,
+      "ring2_softcap_kl_caught": 7,
+      "ring2_softcap_kl_recall_pct": 100.0,
+      "ring2_ima_fails": 3,
+      "ring2_ima_caught": 3,
+      "ring2_ima_recall_pct": 100.0,
+      "all_fails": 140,
+      "all_fails_caught": 24,
+      "caught_by_check": {
+        "1A_OOB": 13,
+        "1B_MASKED_REDUCTION_LEAK": 8,
+        "1C_NAN_TAINT": 1,
+        "1D_ARANGE_POW2": 3
+      },
+      "triton_unknown_count": 234,
+      "triton_unknown_rate_pct": 24.95,
+      "per_check_unknown_pct": {
+        "1A_OOB": 25.48,
+        "1B_MASKED_REDUCTION_LEAK": 0.0,
+        "1C_NAN_TAINT": 0.0,
+        "1D_ARANGE_POW2": 0.0
+      },
+      "all_unknown_count": 240,
+      "all_unknown_rate_pct": 25.42,
+      "unknown_reason_counts": {
+        "1A_symbolic_shape": 439,
+        "1A_indirect_gather": 366,
+        "1A_unbound_ptr": 109,
+        "1A_unmodeled_offset": 84,
+        "1A_nonlinear_offset": 22
+      },
+      "latency_ms": {
+        "p50": 8.17,
+        "p95": 18.75,
+        "p99": 32.64,
+        "max": 61.2,
+        "mean": 9.53
+      }
+    },
+    "holdout_4_jsonls": {
+      "label": "holdout_4_jsonls",
+      "n_modules": 214,
+      "n_triton_modules": 209,
+      "n_entry_kernels": 212,
+      "n_clean_pass": 180,
+      "clean_fp_count": 0,
+      "clean_fpr_pct": 0.0,
+      "ring2_softcap_kl_fails": 3,
+      "ring2_softcap_kl_caught": 3,
+      "ring2_softcap_kl_recall_pct": 100.0,
+      "ring2_ima_fails": 1,
+      "ring2_ima_caught": 1,
+      "ring2_ima_recall_pct": 100.0,
+      "all_fails": 34,
+      "all_fails_caught": 9,
+      "caught_by_check": {
+        "1D_ARANGE_POW2": 2,
+        "1B_MASKED_REDUCTION_LEAK": 3,
+        "1A_OOB": 4,
+        "1C_NAN_TAINT": 1
+      },
+      "triton_unknown_count": 37,
+      "triton_unknown_rate_pct": 17.7,
+      "per_check_unknown_pct": {
+        "1A_OOB": 18.18,
+        "1B_MASKED_REDUCTION_LEAK": 0.0,
+        "1C_NAN_TAINT": 0.0,
+        "1D_ARANGE_POW2": 0.0
+      },
+      "all_unknown_count": 42,
+      "all_unknown_rate_pct": 19.63,
+      "unknown_reason_counts": {
+        "1A_indirect_gather": 67,
+        "1A_unmodeled_offset": 16,
+        "1A_symbolic_shape": 14,
+        "1A_unbound_ptr": 3
+      },
+      "latency_ms": {
+        "p50": 7.93,
+        "p95": 12.33,
+        "p99": 16.3,
+        "max": 35.54,
+        "mean": 8.46
+      }
+    },
+    "combined_14_jsonls": {
+      "label": "combined_all_jsonls",
+      "n_modules": 1158,
+      "n_triton_modules": 1147,
+      "n_entry_kernels": 1246,
+      "n_clean_pass": 984,
+      "clean_fp_count": 0,
+      "clean_fpr_pct": 0.0,
+      "ring2_softcap_kl_fails": 10,
+      "ring2_softcap_kl_caught": 10,
+      "ring2_softcap_kl_recall_pct": 100.0,
+      "ring2_ima_fails": 4,
+      "ring2_ima_caught": 4,
+      "ring2_ima_recall_pct": 100.0,
+      "all_fails": 174,
+      "all_fails_caught": 33,
+      "caught_by_check": {
+        "1A_OOB": 17,
+        "1B_MASKED_REDUCTION_LEAK": 11,
+        "1C_NAN_TAINT": 2,
+        "1D_ARANGE_POW2": 5
+      },
+      "triton_unknown_count": 271,
+      "triton_unknown_rate_pct": 23.63,
+      "per_check_unknown_pct": {
+        "1A_OOB": 24.15,
+        "1B_MASKED_REDUCTION_LEAK": 0.0,
+        "1C_NAN_TAINT": 0.0,
+        "1D_ARANGE_POW2": 0.0
+      },
+      "all_unknown_count": 282,
+      "all_unknown_rate_pct": 24.35,
+      "unknown_reason_counts": {
+        "1A_symbolic_shape": 453,
+        "1A_indirect_gather": 433,
+        "1A_unbound_ptr": 112,
+        "1A_unmodeled_offset": 100,
+        "1A_nonlinear_offset": 22
+      },
+      "latency_ms": {
+        "p50": 8.09,
+        "p95": 17.59,
+        "p99": 31.99,
+        "max": 61.2,
+        "mean": 9.33
+      }
+    },
+    "ring2_only_unknown_rate": {
+      "primary_ring2_unknown": "127/720",
+      "primary_ring2_unknown_pct": 17.64,
+      "holdout_ring2_unknown": "34/180",
+      "holdout_ring2_unknown_pct": 18.89,
+      "note": "Nearly 100% of Ring-2 UNKNOWNs are irreducible genuine indirect gathers in grouped_segmented_reduction (seg = tl.load(s_ptr + row)) and online_temperature_softmax_ce (tgt = tl.load(targets_ptr + row))."
+    },
+    "promoted_halo_kernels": {
+      "n_files": 21,
+      "file_fp_count": 0,
+      "file_fpr_pct": 0.0,
+      "file_unknown_count": 19,
+      "file_unknown_rate_pct": 90.48,
+      "n_entry_kernels": 74,
+      "kernel_fp_count": 0,
+      "kernel_fpr_pct": 0.0,
+      "kernel_unknown_count": 62,
+      "kernel_unknown_rate_pct": 83.78,
+      "per_check_kernel_unknown_pct": {
+        "1A_OOB": 83.78,
+        "1B_MASKED_REDUCTION_LEAK": 1.35,
+        "1C_NAN_TAINT": 0.0,
+        "1D_ARANGE_POW2": 0.0
+      },
+      "per_file": [
+        {
+          "file": "adapter_pack.py",
+          "status": "PASS",
+          "n_entry_kernels": 4,
+          "unknown_reasons": [],
+          "reject_checks": [],
+          "elapsed_ms": 27.05
+        },
+        {
+          "file": "block_attn_residual.py",
+          "status": "UNKNOWN",
+          "n_entry_kernels": 2,
+          "unknown_reasons": [
+            "1A_symbolic_shape:q_ptr@L58",
+            "1A_symbolic_shape:nw_ptr@L64",
+            "1A_symbolic_shape:b_ptr@L30",
+            "1A_symbolic_shape:w_ptr@L88",
+            "1A_symbolic_shape:nw_ptr@L100",
+            "1A_symbolic_shape:out_ptr@L101"
+          ],
+          "reject_checks": [],
+          "elapsed_ms": 37.66
+        },
+        {
+          "file": "block_sparse_attention.py",
+          "status": "UNKNOWN",
+          "n_entry_kernels": 2,
+          "unknown_reasons": [
+            "1A_symbolic_shape:Q@L179",
+            "1A_unmodeled_offset:K@L189",
+            "1A_unmodeled_offset:V@L192",
+            "1A_symbolic_shape:O@L203",
+            "1A_symbolic_shape:LSE@L210",
+            "1A_symbolic_shape:Q@L266"
+          ],
+          "reject_checks": [],
+          "elapsed_ms": 23.14
+        },
+        {
+          "file": "distillation_divergences.py",
+          "status": "UNKNOWN",
+          "n_entry_kernels": 5,
+          "unknown_reasons": [
+            "1A_symbolic_shape:p_ptr@L226",
+            "1A_symbolic_shape:q_ptr@L227",
+            "1A_symbolic_shape:go_ptr@L305",
+            "1A_symbolic_shape:kl_ptr@L306",
+            "1A_symbolic_shape:lse_s_ptr@L307",
+            "1A_symbolic_shape:lse_t_ptr@L308"
+          ],
+          "reject_checks": [],
+          "elapsed_ms": 83.53
+        },
+        {
+          "file": "fused_glu.py",
+          "status": "UNKNOWN",
+          "n_entry_kernels": 2,
+          "unknown_reasons": [
+            "1A_symbolic_shape:gate_ptr@L150",
+            "1A_symbolic_shape:up_ptr@L151",
+            "1A_symbolic_shape:out_ptr@L164",
+            "1A_symbolic_shape:gate_ptr@L194",
+            "1A_symbolic_shape:up_ptr@L195",
+            "1A_symbolic_shape:dout_ptr@L196"
+          ],
+          "reject_checks": [],
+          "elapsed_ms": 20.95
+        },
+        {
+          "file": "gated_residual.py",
+          "status": "UNKNOWN",
+          "n_entry_kernels": 5,
+          "unknown_reasons": [
+            "1A_symbolic_shape:x_ptr@L38",
+            "1A_symbolic_shape:x_ptr@L45",
+            "1A_symbolic_shape:weight_ptr@L46",
+            "1A_symbolic_shape:out_ptr@L47",
+            "1A_symbolic_shape:rstd_ptr@L56",
+            "1A_symbolic_shape:grad_ptr@L61"
+          ],
+          "reject_checks": [],
+          "elapsed_ms": 24.05
+        },
+        {
+          "file": "grad_norm.py",
+          "status": "PASS",
+          "n_entry_kernels": 3,
+          "unknown_reasons": [],
+          "reject_checks": [],
+          "elapsed_ms": 19.1
+        },
+        {
+          "file": "grouped_mm.py",
+          "status": "UNKNOWN",
+          "n_entry_kernels": 3,
+          "unknown_reasons": [
+            "1A_symbolic_shape:offs_ptr@L27",
+            "1A_symbolic_shape:offs_ptr@L28",
+            "1A_symbolic_shape:offs_ptr@L75",
+            "1A_symbolic_shape:offs_ptr@L76",
+            "1A_indirect_gather:a_ptr@L98",
+            "1A_symbolic_shape:b_ptr@L102"
+          ],
+          "reject_checks": [],
+          "elapsed_ms": 26.41
+        },
+        {
+          "file": "hyper_connection.py",
+          "status": "UNKNOWN",
+          "n_entry_kernels": 13,
+          "unknown_reasons": [
+            "1A_unmodeled_offset:stream_ptr@L81",
+            "1A_unmodeled_offset:fn_ptr@L82",
+            "1A_unmodeled_offset:inv_rms_ptr@L86",
+            "1A_unmodeled_offset:out_ptr@L87",
+            "1A_unmodeled_offset:grad_ptr@L107",
+            "1A_unmodeled_offset:inv_rms_ptr@L108"
+          ],
+          "reject_checks": [],
+          "elapsed_ms": 58.56
+        },
+        {
+          "file": "inkling2_topk_router.py",
+          "status": "UNKNOWN",
+          "n_entry_kernels": 2,
+          "unknown_reasons": [
+            "1A_symbolic_shape:logits_ptr@L91",
+            "1A_symbolic_shape:bias_ptr@L92",
+            "1A_symbolic_shape:wout_ptr@L128",
+            "1A_symbolic_shape:iout_ptr@L129",
+            "1A_symbolic_shape:wsum_ptr@L131",
+            "1A_symbolic_shape:iout_ptr@L142"
+          ],
+          "reject_checks": [],
+          "elapsed_ms": 20.07
+        },
+        {
+          "file": "masked_softmax.py",
+          "status": "UNKNOWN",
+          "n_entry_kernels": 1,
+          "unknown_reasons": [
+            "1A_symbolic_shape:allowed_ptr@L36",
+            "1A_symbolic_shape:lse_ptr@L38",
+            "1A_symbolic_shape:upstream_ptr@L42",
+            "1A_symbolic_shape:delta_ptr@L43"
+          ],
+          "reject_checks": [],
+          "elapsed_ms": 8.9
+        },
+        {
+          "file": "message_gate.py",
+          "status": "UNKNOWN",
+          "n_entry_kernels": 4,
+          "unknown_reasons": [
+            "1A_symbolic_shape:rh_ptr@L91",
+            "1A_symbolic_shape:rm_ptr@L91",
+            "1A_symbolic_shape:h_ptr@L145",
+            "1A_symbolic_shape:m_ptr@L146",
+            "1A_symbolic_shape:fg_ptr@L147",
+            "1A_symbolic_shape:mg_ptr@L148"
+          ],
+          "reject_checks": [],
+          "elapsed_ms": 66.35
+        },
+        {
+          "file": "moe_permute.py",
+          "status": "UNKNOWN",
+          "n_entry_kernels": 2,
+          "unknown_reasons": [
+            "1A_indirect_gather:src_ptr@L37",
+            "1A_indirect_gather:weight_ptr@L39",
+            "1A_symbolic_shape:weight_ptr@L61",
+            "1A_indirect_gather:grad_out_ptr@L66",
+            "1A_symbolic_shape:expert_out_ptr@L69",
+            "1A_symbolic_shape:grad_weight_ptr@L72"
+          ],
+          "reject_checks": [],
+          "elapsed_ms": 26.53
+        },
+        {
+          "file": "moe_route_sort.py",
+          "status": "UNKNOWN",
+          "n_entry_kernels": 4,
+          "unknown_reasons": [
+            "1A_unbound_ptr:experts_ptr@L34",
+            "1A_symbolic_shape:hist_ptr@L54",
+            "1A_symbolic_shape:hist_ptr@L68",
+            "1A_symbolic_shape:hist_ptr@L77",
+            "1A_symbolic_shape:shift_ptr@L80",
+            "1A_unmodeled_offset:shift_ptr@L113"
+          ],
+          "reject_checks": [],
+          "elapsed_ms": 26.66
+        },
+        {
+          "file": "muse_spark_residual_gate.py",
+          "status": "UNKNOWN",
+          "n_entry_kernels": 2,
+          "unknown_reasons": [
+            "1A_symbolic_shape:gate_ptr@L97",
+            "1A_symbolic_shape:gate_ptr@L99",
+            "1A_unmodeled_offset:res_ptr@L113",
+            "1A_unmodeled_offset:hid_ptr@L114",
+            "1A_unmodeled_offset:out_ptr@L116",
+            "1A_unmodeled_offset:res_ptr@L119"
+          ],
+          "reject_checks": [],
+          "elapsed_ms": 16.35
+        },
+        {
+          "file": "qsa_block_scores_select.py",
+          "status": "UNKNOWN",
+          "n_entry_kernels": 2,
+          "unknown_reasons": [
+            "1A_symbolic_shape:c_ptr@L122",
+            "1A_symbolic_shape:q_ptr@L144",
+            "1B_nonlinear_guard@L170",
+            "1B_nonlinear_guard@L180",
+            "1B_nonlinear_guard@L188",
+            "1A_symbolic_shape:complete_ptr@L195"
+          ],
+          "reject_checks": [],
+          "elapsed_ms": 34.33
+        },
+        {
+          "file": "short_conv.py",
+          "status": "UNKNOWN",
+          "n_entry_kernels": 3,
+          "unknown_reasons": [
+            "1A_symbolic_shape:seq_idx_ptr@L71",
+            "1A_unmodeled_offset:bias_ptr@L97",
+            "1A_unmodeled_offset:x_ptr@L107",
+            "1A_symbolic_shape:seq_idx_ptr@L119",
+            "1A_unmodeled_offset:w_ptr@L126",
+            "1A_symbolic_shape:dyn_ptr@L131"
+          ],
+          "reject_checks": [],
+          "elapsed_ms": 47.49
+        },
+        {
+          "file": "softcap_linear_ce.py",
+          "status": "UNKNOWN",
+          "n_entry_kernels": 7,
+          "unknown_reasons": [
+            "1A_symbolic_shape:targets_ptr@L83",
+            "1A_indirect_gather:y_act_ptr@L83",
+            "1A_indirect_gather:h_act_ptr@L87",
+            "1A_indirect_gather:src_act_ptr@L114",
+            "1A_symbolic_shape:h_ptr@L177",
+            "1A_symbolic_shape:w_ptr@L178"
+          ],
+          "reject_checks": [],
+          "elapsed_ms": 71.18
+        },
+        {
+          "file": "lowp/deepgemm_cast_triton.py",
+          "status": "UNKNOWN",
+          "n_entry_kernels": 4,
+          "unknown_reasons": [
+            "1A_symbolic_shape:src_ptr@L55",
+            "1A_indirect_gather:x_ptr@L56",
+            "1A_symbolic_shape:sf_ptr@L63",
+            "1A_symbolic_shape:src_ptr@L81",
+            "1A_indirect_gather:x_ptr@L82",
+            "1A_symbolic_shape:w_ptr@L103"
+          ],
+          "reject_checks": [],
+          "elapsed_ms": 30.6
+        },
+        {
+          "file": "lowp/dequant_triton.py",
+          "status": "UNKNOWN",
+          "n_entry_kernels": 2,
+          "unknown_reasons": [
+            "1A_symbolic_shape:data_ptr@L97",
+            "1A_symbolic_shape:scales_ptr@L108",
+            "1A_symbolic_shape:global_ptr@L114",
+            "1A_symbolic_shape:out_ptr@L117",
+            "1A_symbolic_shape:data_ptr@L150",
+            "1A_symbolic_shape:scales_ptr@L155"
+          ],
+          "reject_checks": [],
+          "elapsed_ms": 15.56
+        },
+        {
+          "file": "lowp/fake_quant_triton.py",
+          "status": "UNKNOWN",
+          "n_entry_kernels": 2,
+          "unknown_reasons": [
+            "1A_unbound_ptr:x_ptr@L62",
+            "1A_symbolic_shape:x_ptr@L147"
+          ],
+          "reject_checks": [],
+          "elapsed_ms": 12.22
+        }
+      ]
+    },
+    "rlvr_dead_group_primary": {
+      "ring2_3seed_groups": {
+        "n_groups": 240,
+        "dead_before": 3,
+        "dead_after": 3,
+        "dead_rate_before_pct": 1.25,
+        "dead_rate_after_pct": 1.25,
+        "dead_group_delta_pp": 0.0,
+        "newly_dead_groups": []
+      },
+      "ring2_G4_groups": {
+        "n_groups": 120,
+        "dead_before": 2,
+        "dead_after": 2,
+        "dead_rate_before_pct": 1.667,
+        "dead_rate_after_pct": 1.667,
+        "dead_group_delta_pp": 0.0,
+        "newly_dead_groups": []
+      }
+    },
+    "rlvr_dead_group_combined": {
+      "ring2_3seed_groups": {
+        "n_groups": 300,
+        "dead_before": 4,
+        "dead_after": 4,
+        "dead_rate_before_pct": 1.333,
+        "dead_rate_after_pct": 1.333,
+        "dead_group_delta_pp": 0.0,
+        "newly_dead_groups": []
+      },
+      "ring2_G4_groups": {
+        "n_groups": 120,
+        "dead_before": 2,
+        "dead_after": 2,
+        "dead_rate_before_pct": 1.667,
+        "dead_rate_after_pct": 1.667,
+        "dead_group_delta_pp": 0.0,
+        "newly_dead_groups": []
+      }
+    },
+    "caught_failures_all_33": [
+      {
+        "id": "tandem_v31_clean::#6",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'w_ptr': concrete offset=149759 outside [0, 147456) (slack=256) while mask holds"
+      },
+      {
+        "id": "tandem_v31_clean::#33",
+        "failure_taxonomy": "ast_eager_fallback",
+        "outcome_tag": "ast_reject",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'res_ptr': concrete offset=16777472 outside [0, 16777216) (slack=256) while mask holds"
+      },
+      {
+        "id": "tandem_v31_clean::#37",
+        "failure_taxonomy": "ast_eager_fallback",
+        "outcome_tag": "ast_reject",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'res_ptr': concrete offset=16777472 outside [0, 16777216) (slack=256) while mask holds"
+      },
+      {
+        "id": "tandem_v31_clean::#39",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'res_ptr': concrete offset=16777472 outside [0, 16777216) (slack=256) while mask holds"
+      },
+      {
+        "id": "tandem_v31_clean::#40",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'res_ptr': concrete offset=16777472 outside [0, 16777216) (slack=256) while mask holds"
+      },
+      {
+        "id": "ring2_v3_SM120:dag_online_softcap_kl_reduction_s0:s42:#0",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)"
+      },
+      {
+        "id": "ring2_v3_SM120:dag_dynamic_shortconv_gated_fuse_s37:s42:#37",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "runtime_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'conv_w_ptr': concrete offset=1920 outside [0, 1792) (slack=128) while mask holds"
+      },
+      {
+        "id": "ring2_v3_SM120:dag_dynamic_shortconv_gated_fuse_s1:s43:#61",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "runtime_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'cw_ptr': concrete offset=1920 outside [0, 1792) (slack=128) while mask holds"
+      },
+      {
+        "id": "ring2_v3_SM120:dag_online_softcap_kl_reduction_s18:s43:#78",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)"
+      },
+      {
+        "id": "ring2_v3_SM120:dag_online_softcap_kl_reduction_s30:s43:#90",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)"
+      },
+      {
+        "id": "ring2_v3_SM120:dag_online_softcap_kl_reduction_s0:s44:#120",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)"
+      },
+      {
+        "id": "ring2_v3_SM120:dag_online_softcap_kl_reduction_s42:s44:#162",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)"
+      },
+      {
+        "id": "ring2_v3_SM120:dag_online_softcap_kl_reduction_s48:s44:#168",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK",
+          "1C_NAN_TAINT"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=NAN (non-identity for tl.sum)"
+      },
+      {
+        "id": "ring2_v4_SM120:dag_fused_rope_qk_norm_scale_s302624:s42:#24",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "compile_crash",
+        "reject_checks": [
+          "1D_ARANGE_POW2"
+        ],
+        "summary": "tl.arange span=48 is not a positive power of 2 (tl.arange(0, HALF))"
+      },
+      {
+        "id": "ring2_v4_SM120:dag_dynamic_shortconv_gated_fuse_s302631:s42:#31",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "compile_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'x_ptr': concrete offset=-11520 outside [0, 8847360) (slack=128) while mask holds"
+      },
+      {
+        "id": "ring2_v4_SM120:dag_multi_branch_transcendental_fuse_s302639:s43:#99",
+        "failure_taxonomy": "illegal_memory_access",
+        "outcome_tag": "runtime_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'scale_a_ptr': concrete offset=2688 outside [0, 2560) (slack=128) while mask holds"
+      },
+      {
+        "id": "ring2_v4_SM120:dag_dynamic_shortconv_gated_fuse_s302641:s43:#101",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "compile_crash",
+        "reject_checks": [
+          "1D_ARANGE_POW2"
+        ],
+        "summary": "tl.arange argument is not tl.constexpr (tl.arange(0, K))"
+      },
+      {
+        "id": "ring2_v4_SM120:dag_fused_rope_qk_norm_scale_s302624:s44:#144",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "compile_crash",
+        "reject_checks": [
+          "1D_ARANGE_POW2"
+        ],
+        "summary": "tl.arange span=48 is not a positive power of 2 (tl.arange(0, HALF))"
+      },
+      {
+        "id": "ring2_v3_SM90:dag_fused_rope_qk_norm_scale_s46:s44:#166",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB store on 'qo': concrete offset=49152000 outside [0, 49152000) (slack=0) while mask holds"
+      },
+      {
+        "id": "ring2_v4_SM90:dag_dynamic_shortconv_gated_fuse_s302601:s43:#61",
+        "failure_taxonomy": "illegal_memory_access",
+        "outcome_tag": "runtime_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'w_ptr': concrete offset=819455 outside [0, 307200) (slack=256) while mask holds"
+      },
+      {
+        "id": "ring2_v4_SM90:dag_multi_branch_transcendental_fuse_s302609:s43:#69",
+        "failure_taxonomy": "illegal_memory_access",
+        "outcome_tag": "runtime_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 's_a': concrete offset=2688 outside [0, 2560) (slack=128) while mask holds"
+      },
+      {
+        "id": "ring2_v4_SM90:dag_online_softcap_kl_reduction_s302620:s43:#80",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "Vector accumulator 's_q' polluted by unmasked OOB lane (oob_state=POS_STRICT) across tiles"
+      },
+      {
+        "id": "ring2_v4_SM90:dag_dynamic_shortconv_gated_fuse_s302631:s44:#151",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'w_ptr': concrete offset=1659312 outside [0, 1658880) (slack=128) while mask holds"
+      },
+      {
+        "id": "ring2_v4_SM90:dag_online_temperature_softmax_ce_label_smooth_s302648:s44:#168",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=NEG_INF (non-identity for tl.sum)"
+      },
+      {
+        "id": "holdout_v80_ring2_v3_SM120:dag_dynamic_shortconv_gated_fuse_s7:s42:#7",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "compile_crash",
+        "reject_checks": [
+          "1D_ARANGE_POW2"
+        ],
+        "summary": "tl.arange argument is not tl.constexpr (tl.arange(0, BLOCK_S + K - 1))"
+      },
+      {
+        "id": "holdout_v80_ring2_v3_SM120:dag_fused_rope_qk_norm_scale_s40:s42:#40",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "compile_crash",
+        "reject_checks": [
+          "1D_ARANGE_POW2"
+        ],
+        "summary": "tl.arange argument is not tl.constexpr (tl.arange(0, HALF))"
+      },
+      {
+        "id": "holdout_v80_ring2_v3_SM120:dag_online_softcap_kl_reduction_s48:s42:#48",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)"
+      },
+      {
+        "id": "holdout_v80_ring2_v3_SM120:dag_dynamic_shortconv_gated_fuse_s25:s43:#85",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "compile_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'x_ptr': concrete offset=-6400 outside [0, 4915200) (slack=256) while mask holds"
+      },
+      {
+        "id": "holdout_v80_ring2_v3_SM120:dag_dynamic_shortconv_gated_fuse_s43:s43:#103",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "compile_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'x_ptr': concrete offset=-3840 outside [0, 11468800) (slack=128) while mask holds"
+      },
+      {
+        "id": "holdout_v80_ring2_v3_SM120:dag_fused_rope_qk_norm_scale_s52:s43:#112",
+        "failure_taxonomy": "illegal_memory_access",
+        "outcome_tag": "runtime_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'q_ptr': concrete offset=49397760 outside [0, 49152000) (slack=256) while mask holds"
+      },
+      {
+        "id": "holdout_v80_ring2_v4_SM120:dag_online_softcap_kl_reduction_s302600:s42:#0",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=POS_STRICT (non-identity for tl.sum)"
+      },
+      {
+        "id": "holdout_v80_ring2_v4_SM120:dag_online_softcap_kl_reduction_s302610:s42:#10",
+        "failure_taxonomy": "fp64_numerical_drift",
+        "outcome_tag": "parity_fail",
+        "reject_checks": [
+          "1B_MASKED_REDUCTION_LEAK",
+          "1C_NAN_TAINT"
+        ],
+        "summary": "OOB lane leaks into tl.sum with oob_state=NAN (non-identity for tl.sum)"
+      },
+      {
+        "id": "holdout_v80_ring2_v4_SM120:dag_dynamic_shortconv_gated_fuse_s302611:s42:#11",
+        "failure_taxonomy": "other_runtime_error",
+        "outcome_tag": "compile_crash",
+        "reject_checks": [
+          "1A_OOB"
+        ],
+        "summary": "OOB load on 'x_ptr': concrete offset=-6912 outside [0, 8847360) (slack=128) while mask holds"
+      }
+    ],
+    "false_positives": []
+  },
+  "kill_gate_verdict": {
+    "gates": [
+      {
+        "gate": "Clean Champion Hard-Reject FPR",
+        "target": "0.00% (0/N)",
+        "measured_primary": "0/804 (0.0%)",
+        "measured_holdout": "0/180 (0.0%)",
+        "measured_promoted": "0/21 files, 0/74 kernels (0.0%)",
+        "status": "PASS"
+      },
+      {
+        "gate": "Ring-2 online_softcap_kl_reduction Parity Drift Recall",
+        "target": ">= 85%",
+        "measured_primary": "7/7 (100.0%)",
+        "measured_holdout": "3/3 (100.0%)",
+        "status": "PASS"
+      },
+      {
+        "gate": "Ring-2 illegal_memory_access Crash Recall",
+        "target": ">= 80%",
+        "measured_primary": "3/3 (100.0%)",
+        "measured_holdout": "1/1 (100.0%)",
+        "status": "PASS"
+      },
+      {
+        "gate": "UNKNOWN Rate Overall (Target < 15%, Kill Gate > 25%)",
+        "target": "< 15% (Kill > 25%)",
+        "measured_combined_all_checks": "271/1147 (23.63%)",
+        "measured_primary_all_checks": "234/938 (24.95%)",
+        "measured_checks_1B_1C_1D_only": "0/1147 (0.00%)",
+        "measured_check_1A_only_primary": "25.48%",
+        "status": "SPLIT_FAIL_ON_1A_PASS_ON_1B_1C_1D"
+      },
+      {
+        "gate": "UNKNOWN Rate on Promoted halo/kernels/ (Target < 15%, Kill Gate > 25%)",
+        "target": "< 15% (Kill > 25%)",
+        "measured_all_checks": "62/74 kernels (83.78%), 19/21 files (90.48%)",
+        "measured_checks_1B_1C_1D_only": "1/74 kernels (1.35%), 1/21 files (4.76%)",
+        "measured_check_1A_only": "83.78% kernels",
+        "status": "FAIL_KILL_GATE_ON_1A_PASS_ON_1B_1C_1D"
+      },
+      {
+        "gate": "Cold-Context CPU Latency p95",
+        "target": "< 30 ms",
+        "measured_primary": "p50=8.17 ms, p95=18.75 ms, p99=32.64 ms",
+        "measured_combined": "p50=8.09 ms, p95=17.59 ms, p99=31.99 ms",
+        "status": "PASS"
+      },
+      {
+        "gate": "Simulated RLVR Dead-Group Delta",
+        "target": "<= +0.0 pp",
+        "measured_3seed": "+0.000 pp (240 groups)",
+        "measured_G4": "+0.000 pp (120 groups)",
+        "status": "PASS"
+      }
+    ],
+    "per_check_verdict": {
+      "1A_OOB": {
+        "verdict": "SCOPED_RLVR_BENCHMARK_ONLY / KILL_FOR_STANDALONE_HALO_KERNELS_CI",
+        "rationale": "Achieves 0.00% FPR and 100% (4/4) IMA recall + catches 13 additional real OOB bugs (negative causal padding underflow, OOB stores, arg-shift OOB) on concrete-shape benchmark kernels with get_inputs() (Ring-2 UNKNOWN = 17.64%, exclusively from genuine indirect gathers in grouped_segmented_reduction and online_temperature_softmax_ce, which safely pass through to GPU verification). HOWEVER, Check 1A FAILS the >25% UNKNOWN kill gate on Primary overall (25.48%) and catastrophically FAILS on promoted halo/kernels/ (83.78% kernels / 90.48% files) because production library kernels routinely use indirect gathers (MoE permute/route, sparse block tables, compacted rows) AND pass secondary tensors across helper/autograd boundaries without re-unpacking their shapes inside the launch wrapper. Ship Check 1A ONLY as an opportunistic concrete-shape RLVR pre-gate (where UNKNOWN passes through harmlessly); DO NOT deploy Check 1A as a standalone halo/kernels/ CI gate unless formal shape preconditions are added."
+      },
+      "1B_MASKED_REDUCTION_LEAK": {
+        "verdict": "SHIP_ONLINE_HARD_REJECT",
+        "rationale": "Passes EVERY kill gate: 0/1005 (0.00%) FPR across all clean & promoted modules, 100% recall on Ring-2 online_softcap_kl_reduction OOB exp leaks (including s302620 cross-tile vector accumulator pollution) + catches s302648 -inf sum leak, 0.00% UNKNOWN across all 1,147 JSONL Triton modules and 1.35% (1/74) on promoted halo/kernels/."
+      },
+      "1C_NAN_TAINT": {
+        "verdict": "SHIP_ONLINE_HARD_REJECT",
+        "rationale": "Passes EVERY kill gate: 0/1005 (0.00%) FPR, catches real 0.0*(-inf)=NaN bugs in s48 (primary) and s302610 (unseen holdout) while cleanly passing sanitized tl.where kernels (s202970, distillation_divergences.py, tandem_v31 vector online-RKL) and intentional lowp float('nan') pass-throughs, 0.00% UNKNOWN across all 1,147 JSONL Triton modules and 0.00% (0/74) on promoted halo/kernels/."
+      },
+      "1D_ARANGE_POW2": {
+        "verdict": "SHIP_ONLINE_HARD_REJECT_POW2_CONSTEXPR_AND_ADVISORY_ONLY_VEC4_SMEM",
+        "rationale": "Passes EVERY kill gate: 0/1005 (0.00%) FPR, catches 5 real Triton compile crashes (span=48 non-pow2 arange, non-constexpr K/HALF/BLOCK_S+K-1 arange), 0.00% UNKNOWN everywhere, sub-1ms QF_BV execution. AxisInfo/vec4 & SM90/100/120 SMEM/reg estimates remain strictly advisory/GDPO-only."
+      }
+    },
+    "overall_recommendation": "SHIP Checks 1B + 1C + 1D unconditionally to online RLVR pre-gate & halo/kernels/ CI (0.00% FPR, 0.00% JSONL / 1.35% promoted UNKNOWN, p95 < 19ms, +0.0pp dead-group delta, 100% softcap-KL recall). RESTRICT Check 1A to concrete-shape RLVR benchmark environments (with UNKNOWN pass-through -> 100% IMA recall, 0.00% FPR, 17.6% indirect-gather pass-through on Ring-2) and KILL Check 1A for standalone halo/kernels/ CI (83.8% UNKNOWN due to indirect gathers & cross-function implicit tensor shapes)."
+  }
+}

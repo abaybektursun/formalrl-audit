@@ -1,0 +1,190 @@
+{
+ "checks": [
+  {
+   "check": "Python `bfd_interval_sweep` (IS-BFD / A1) vs `bfd_naive` (literal REF-BFD), random small instances (N <= 60, C <= 40, 11 generator kinds); also `bfd_tree`, `bfd_l1_sweep` (L1 alone), histogram-only bin count, literal counting sort, record tiling, final interval state == true residuals, L2 (<= 2 new intervals per sweep), L3 bound",
+   "instances": "33,000",
+   "result": "all identical; no L2/L3 violation"
+  },
+  {
+   "check": "edge-case coverage inside those instances",
+   "instances": "C=1: 3,706; N=1: 3,402; all-equal weights: 12,187; contains a weight == C: 11,196; with >= 1 split: 11,261; sweeps ending mid-bin: 44,504; sweeps ending exactly at a bin boundary: 105,103",
+   "result": "covered"
+  },
+  {
+   "check": "Python, exhaustive: every weight sequence with C <= 4, N <= 5 (same checks)",
+   "instances": "1,794",
+   "result": "all identical"
+  },
+  {
+   "check": "Python `bfd_interval_sweep` vs `bfd_tree`, mid-size (N = 500 .. 200,000; C in {1,2,7,64,100,1000,1024,4097,32768})",
+   "instances": "124",
+   "result": "all identical"
+  },
+  {
+   "check": "C++ built-in fuzzer: `ref_set` (3 sort modes), `ref_segtree`, `is_seq`, `is_small`, `is_auto`, `is_sparse`, `is_fused`, `is_par` and `is_fused_par` (1-5 threads) vs a literal O(N * bins) REF-BFD; asserts T <= L3 bound and <= 2 new intervals per sweep on every instance",
+   "instances": "500,000 x 11 variants (final binary)",
+   "result": "all identical; no violation"
+  },
+  {
+   "check": "same fuzzer under `-fsanitize=address,undefined`",
+   "instances": "20,000 x 11 variants",
+   "result": "clean, all identical"
+  },
+  {
+   "check": "C++ (all benchmark variants) vs Python (`bfd_interval_sweep`, `bfd_tree`, and `bfd_naive` when N <= 3000) on shared instances dumped by the C++ generators (8 distributions x 4 (N, C) pairs + large / degenerate cases); bins, bin count, T, D, full visits, splits and new-interval counters compared",
+   "instances": "39",
+   "result": "all identical"
+  },
+  {
+   "check": "benchmark-grid instances themselves (N = 1,000,000; uniform_1_C and adv_dense at C = 32768, zipf at C = 1024): C++ bins vs Python `bfd_interval_sweep` and `bfd_tree`, and FNV hash vs the hash recorded in `results.jsonl`",
+   "instances": "3",
+   "result": "all identical"
+  },
+  {
+   "check": "greedy adversarial instances (section 5) packed by all C++ variants and the Python reference",
+   "instances": "5",
+   "result": "all identical"
+  }
+ ],
+ "adversarial": [
+  {
+   "name": "`adv_chain` (N = 1,000,000)",
+   "C": 32768,
+   "D": 15,
+   "T": "197",
+   "ratio": "0.876",
+   "T_over_bound": "0.386",
+   "note": "benchmark family 'reservoir ones-chain': weight C/2+1, then C/4, C/8, .., 1 with adaptive multiplicities"
+  },
+  {
+   "name": "`adv_chain` (N = 1,000,000)",
+   "C": 1024,
+   "D": 10,
+   "T": "82",
+   "ratio": "0.820",
+   "T_over_bound": "0.342",
+   "note": "same family, C = 1024"
+  },
+  {
+   "name": "`adv_dense` (N = 1,000,000)",
+   "C": 32768,
+   "D": 16389,
+   "T": "131,003",
+   "ratio": "0.533",
+   "T_over_bound": "0.235",
+   "note": "benchmark family 'top half + binary chain' (N = 1e6): every interval is visited popcount(residual) times"
+  },
+  {
+   "name": "`adv_dense` (N = 100,000)",
+   "C": 32768,
+   "D": 8798,
+   "T": "70,218",
+   "ratio": "0.532",
+   "T_over_bound": "0.235",
+   "note": "same, N = 1e5: T = 0.70 N (records barely compress the output here)"
+  },
+  {
+   "name": "`adv_dense` (N = 5,000,000)",
+   "C": 32768,
+   "D": 16398,
+   "T": "131,073",
+   "ratio": "0.533",
+   "T_over_bound": "0.235",
+   "note": "same, N = 5e6"
+  },
+  {
+   "name": "`zipf` (N = 1,000,000)",
+   "C": 32768,
+   "D": 32310,
+   "T": "86,936",
+   "ratio": "0.179",
+   "T_over_bound": "0.079",
+   "note": "largest T among the five non-adversarial distributions at N = 1e6"
+  },
+  {
+   "name": "power-of-two chain, C = 2^k - 1 (k = 5, 10, 15)",
+   "C": "31 / 1023 / 32767",
+   "D": "k",
+   "T": "k^2 (25 / 100 / 225)",
+   "ratio": "1.000",
+   "T_over_bound": "k/(2(k+1)) = 0.42 / 0.45 / 0.47",
+   "note": "weights 2^(k-1), .., 1; each sweep fills every bin, then opens one full and one 1-item bin (Python reference)"
+  },
+  {
+   "name": "greedy search (N = 17,014)",
+   "C": 4095,
+   "D": 34,
+   "T": 566,
+   "ratio": "1.387",
+   "T_over_bound": "0.640",
+   "note": "free 'creation' weights + adaptive power-of-two chain; instance in scratch/coord-4/g2-bfd-cpp/greedy_best.json"
+  },
+  {
+   "name": "greedy search (N = 4,532)",
+   "C": 1023,
+   "D": 30,
+   "T": 404,
+   "ratio": "1.347",
+   "T_over_bound": "0.612",
+   "note": "free 'creation' weights + adaptive power-of-two chain; instance in scratch/coord-4/g2-bfd-cpp/greedy_best.json"
+  },
+  {
+   "name": "greedy search (N = 131,755)",
+   "C": 32767,
+   "D": 32,
+   "T": 626,
+   "ratio": "1.304",
+   "T_over_bound": "0.611",
+   "note": "free 'creation' weights + adaptive power-of-two chain; instance in scratch/coord-4/g2-bfd-cpp/greedy_best.json"
+  },
+  {
+   "name": "greedy search (N = 4,859)",
+   "C": 1024,
+   "D": 51,
+   "T": 602,
+   "ratio": "1.180",
+   "T_over_bound": "0.492",
+   "note": "free 'creation' weights + adaptive power-of-two chain; instance in scratch/coord-4/g2-bfd-cpp/greedy_best.json"
+  },
+  {
+   "name": "greedy search (N = 132,466)",
+   "C": 32768,
+   "D": 56,
+   "T": 951,
+   "ratio": "1.132",
+   "T_over_bound": "0.499",
+   "note": "free 'creation' weights + adaptive power-of-two chain; instance in scratch/coord-4/g2-bfd-cpp/greedy_best.json"
+  },
+  {
+   "name": "hill-climb, C = 63 (N = 426)",
+   "C": 63,
+   "D": 10,
+   "T": 73,
+   "ratio": "1.217",
+   "T_over_bound": "0.521",
+   "note": "weights 28,26,25,24,20,16,8,4,2,1"
+  },
+  {
+   "name": "exhaustive, C <= 7, D >= 2, multiplicities <= 4..12",
+   "C": "2..7",
+   "D": 2,
+   "T": "3..5",
+   "ratio": "<= 1.077",
+   "T_over_bound": "<= 0.333",
+   "note": "maximum at C = 4: seven 1s and three 2s"
+  },
+  {
+   "name": "degenerate: C = 2, all weights 1 (odd N)",
+   "C": 2,
+   "D": 1,
+   "T": 2,
+   "ratio": "1.262",
+   "T_over_bound": "0.333",
+   "note": "D = 1; ratio is large only because log2(C+1) is tiny"
+  }
+ ],
+ "adversarial_text": "**Largest observed T/(D log2(C+1)) = 1.387** (greedy instance at C = 4095); at the benchmark capacity C = 32768 the largest is 1.132. The L3 bound corresponds to a ratio of 2(ceil(log2(C+1)) + 1)/log2(C+1), i.e. 2.13 at C = 32768 and 2.17 at C = 4095, and the largest observed T / B_log is 0.64: the bound was never violated in any run, and no instance came within a factor 1.5 of it. Largest absolute T on the benchmark grid: see the `adv_dense` rows (the state-machine stress case). The ratio-maximising instances have D of a few dozen and T below 1000, so they are trivial for the state machine; that is why two adversarial families are benchmarked (`adv_chain` for the ratio, `adv_dense` for absolute T). The geometric-cluster idea 'weights near C/2^a + j with equal multiplicities' reached only 0.07-0.10: a sweep stops at the first interval it cannot fill, so the multiplicities must be tuned adaptively.",
+ "small_text": "**Finding.** The dense A1 path (`is_seq`) pays a per-call O(C) cost of roughly 20-30 microseconds at C = 32768 (memset of the histogram, the prefix pass, the distinct-weight scan), so for N << C it loses to a plain `std::set`: at N = 1024 it is up to **1.86x slower** than the best baseline (`uniform_C4_C2`), at N = 2048 up to 1.23x, and it reaches parity around N = 4096 = C/8 (worst ratio 1.04); below N = 256 it is 3-60x slower. So A1 as written does NOT satisfy 'no regression at N = 1024' for C = 32768.\n\n**Guard.** `is_auto` uses `is_small` when **4N < C** and `is_seq` otherwise. `is_small` replaces the C-way counting sort by an LSD radix sort on packed (C - w, index) keys (2 byte passes for C < 65536; std::sort below 64 items), reads the runs off the sorted keys, and runs the same bucket machine on a persistent bucket array that is cleaned lazily (only the buckets still non-empty at the end are reset), so a call costs O(N + T log T) with no C term once the O(C) workspace exists. With the guard the worst ratio at N = 1024 is **0.95** against all four baseline configurations (`uniform_C4_C2`, where nearly every weight is distinct and T ~ N: a tie within noise, the win there comes only from constant factors) and **0.79** against the three baselines without radix sort; the worst over all N >= 1024 in the table is 0.95. So with the guard there is no regression at N = 1024 on any of the five distributions. Below that the guard path and `std::set` are within noise of each other: worst ratio 1.06 at N = 256, 1.42 at N = 64, 1.08 at N = 16 (calls of 0.3-8 microseconds; at T ~ N the interval structure cannot help because every record is a single item).\n\n**Why not `is_sparse`.** The `std::map`-bucket variant has no O(C) state at all but only ties with `ref_set` + `std::sort` when all weights are distinct (same asymptotics, slightly more work per record), so it is not a safe guard.\n\n**Cold calls.** With a fresh workspace per call `is_small` additionally pays the one-time O(C) bucket-array allocation and fill (a few microseconds at C = 32768); see the cold table: at N = 1024 it then roughly ties with `ref_set` + radix sort on the least favourable distribution instead of beating it. A caller that packs once should treat N = 1024, C = 32768 as break-even; a caller that packs repeatedly keeps the workspace.",
+ "model_text": "Notation: N items, capacity C, D distinct weights (= sweeps), T records, B bucket visits. `is_seq` performs, per call:\n\n1. **Counting sort**: 2 sequential read passes over `w[]` (2N item visits). Pass 1: N increments of `hist[]`. Pass 2: N increments of `start[]` and N scattered writes into `order[]` (D concurrent write streams). Plus 2 C-length steps (memset of `hist`, descending prefix sum).\n2. **State machine** (independent of N): 1 C-length scan for the distinct weights; per sweep 1 successor query on the 64-ary bitmap; per bucket visit 1 integer division and, unless the sweep ended there, 1 more successor query; per record 1 append (20 bytes) and one pairing-heap pop + insert (the `heap links` column is the total number of link steps, i.e. the whole comparison cost of keeping buckets ordered by `lo`). Bounds: B <= full visits + splits <= T, successor queries <= D + B, T <= min(N, 2D(ceil(log2(C+1)) + 1)), alive intervals <= 2D.\n3. **Expansion**: N sequential reads of `order[]` and N scattered writes of `bin[]`; no division per item (each record is expanded bin by bin).\n\nLeading terms: **5N** touches of N-sized arrays (2 reads of `w`, 1 write + 1 read of `order`, 1 write of `bin`) + **2N** read-modify-writes on C-sized tables + **3(C+1)** C-length steps + **Theta(T + D)** machine steps (measured 9-20 ns per (T + D), table below).\n\nPeak workspace in bytes, excluding the input `w[]` and the output `bin[]` (4N each):\n\n* `is_seq`: 4N (`order`) + 8(C+2) (`hist`, `start`) + 4(C+1) (bucket heads) + about (C+1)/8 * 65/64 + 24 (successor bitmap) + 16(2D+2) (interval pool, reserved up front) + at most 28D (distinct-weight lists, run index, free list) + 20 cap(T) (records; cap(T) <= 2T from vector doubling). At C = 32768 the C-dependent part is 397 KB.\n* `is_par` with P threads: the above + 4(C+2)P (per-chunk offset tables).\n* `is_fused`: 4(C+2) + 24(C+1) (cursor table) + machine + records, and **no N-sized workspace at all**; `is_fused_par`: 4(C+2)(P+1) + 24(C+1)P + machine + records.\n* `is_small`: 16N (packed keys + radix buffer) + machine + records.\n* The compressed output alone (records) is 20T bytes.",
+ "caveats_text": "* Shared 8-core / 16-thread box with other jobs running (load average 4-7): expect 10-30% run-to-run noise, more on sub-millisecond rows; best-of-k (3 for the baselines, 5 for sequential IS variants, 7 for OpenMP variants; 400 for the small-N table) is reported, raw rows are in `results.jsonl`.\n* 16-thread rows are 8 physical cores with SMT under a 14-CPU cgroup quota. They are not 16-core scaling. The `default` wait-policy 16-thread rows include cgroup throttling.\n* Parallel speed-ups are modest by construction: the state machine is sequential, the whole call is only milliseconds, and `is_par`'s scatter into `order[]` has false sharing when runs are short. A first version of `is_par` that partitioned the expansion by sorted position (as A1 (iii) literally suggests) barely scaled (expansion phase 4.25 ms on 1 thread, 4.11 ms on 2, 1.81 ms on 8 at N = 1e6 uniform) because every cache line of `bin[]` was written by several threads; partitioning by original-index chunk fixed that (2.23 ms on 2 threads, 1.15 ms on 8) and is what is benchmarked.\n* `is_fused` keeps one counter per weight in memory, so consecutive items of the same weight form a serial store-to-load dependency chain: when one weight dominates (`adv_chain`: about 3/4 of the items share one weight) its histogram pass runs 2-3x slower per item than on the other distributions. In both grid passes `is_fused` was faster than `is_seq` on every instance except `adv_dense` at N = 1e5 (2.7 ms vs 2.6 ms, where T = 0.70 N and the cursor pass reloads a record for most items).\n* `adv_chain` is the scalable high-ratio family (T/(D log2(C+1)) = 0.88 at C = 32768) but has T = 197 or less, so it is the easiest instance for the state machine; the greedy instances reach higher ratios but are fixed small instances; `adv_dense` is the state-machine stress case.\n* `is_fused` / `is_fused_par` / `is_small` / `is_sparse` / `is_auto` are additions to the four variants that were asked for; they emit the same records and are covered by the same fuzzing.\n* Weights, indices, bins and record fields are int32 (N < 2^31). The Python reference realises the stable counting sort with numpy's stable argsort (the literal two-pass loop is asserted equal in the fuzz).\n* Not measured: N > 5e6, C > 32768, NUMA effects, other compilers."
+}

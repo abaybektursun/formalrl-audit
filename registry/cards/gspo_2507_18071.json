@@ -1,0 +1,102 @@
+{
+  "slug": "gspo_2507_18071",
+  "title": "Group Sequence Policy Optimization (GSPO)",
+  "authors": [
+    "Chujie Zheng",
+    "Shixuan Liu",
+    "Mingze Li",
+    "Xiong-Hui Chen",
+    "Bowen Yu",
+    "Chang Gao",
+    "Kai Dang",
+    "Yuqiong Liu",
+    "Rui Men",
+    "An Yang",
+    "Jingren Zhou",
+    "Junyang Lin"
+  ],
+  "year": 2025,
+  "venue": "arXiv preprint",
+  "arxiv_id": "2507.18071",
+  "tier": "tier3_rlvr",
+  "audit_status": "PROVEN_LEAN",
+  "badge": "CONDITIONALLY_VALID",
+  "finding_tags": [
+    "IMPLICIT_GUARANTEE_BROKEN",
+    "SCOPE_BOUNDARY_IDENTIFIED"
+  ],
+  "cohomological_level": {
+    "binary": "NON_EXACT_BIASED",
+    "graded": "NON_EXACT_BIASED",
+    "bf16": "L2_FROBENIUS_NON_INTEGRABLE",
+    "details": "At exact on-policy initialization (pi_theta = pi_old), s_i(theta) = 1 identically and the first-order gradient matches the sequence-level policy gradient. Whenever pi_theta != pi_old and |y_i| > 1, the geometric-mean importance ratio s_i = rho_i^{1/|y_i|} satisfies E_{pi_old}[s_i] < 1 strictly by Jensen's inequality and leaks an exponentially wide trust region (1+eps)^{|y_i|}."
+  },
+  "claimed_result": {
+    "summary": "Replacing token-level importance ratios with the length-normalized geometric-mean sequence ratio s_i(theta) = (pi_theta(y_i|x) / pi_old(y_i|x))^{1/|y_i|} aligns reward and clipping granularity and stabilizes MoE RLVR.",
+    "primary_source_ref": "Section 3, Eq. (6)-(7) (arXiv:2507.18071)",
+    "formal_claim_exists": false
+  },
+  "valid_scope": "Strictly on-policy (single gradient step at pi_theta = pi_old), s_i(theta_old) = 1 and grad log s_i = (1/|y_i|) grad log pi_theta(y_i|x), eliminating per-token MoE router ratio variance across positions within a sequence. Empirically effective for stabilizing multi-expert routing variance.",
+  "obstruction_summary": "Two exact off-policy obstructions proven in Wave 6 (W6_3_GeometricMeanRatioJensenBias): (1) Strict Jensen tempering bias: because x -> x^{1/L} is strictly concave for L = |y_i| >= 2, E_{pi_old}[s_i(theta)] = exp(-((L-1)/L) D_{1/L}(pi_theta || pi_old)) < 1 strictly whenever pi_theta != pi_old, so s_i(theta) is NOT an unbiased importance weight for off-policy / multi-epoch updates (it targets a tempered Rényi-skewed distribution rather than pi_theta). (2) Length-exponential trust-region leak: clipping s_i in [1-eps, 1+eps] allows the true sequence likelihood ratio rho_i = s_i^L to reach (1+eps)^L (e.g., 1.0004^4096 = 5.15x, or 1.01^500 = 144.8x) on long chains of thought.",
+  "zero_overhead_fix": {
+    "name": "Length-Scaled Sequence Log-Ratio Cap + Self-Normalized IS Check",
+    "description": "Use exact on-policy single-step updates where feasible; for multi-epoch / off-policy updates, bound total sequence log-ratio |log rho_i| <= delta_seq (rather than per-token eps independent of L) and audit truncation mass loss against the exact Scarf/Lo frontier B(c, V) (THM-E3 Q2.3).",
+    "overhead": "0 extra rollouts; O(1) log-sum clamp per sequence",
+    "lean_certified": true
+  },
+  "lean_theorems": [
+    {
+      "declaration": "PureMathWave6.M3.M3_1_TemperedRatioStrictSubNormalized",
+      "module": "HaloUnified.Wave6.W6_3_GeometricMeanRatioJensenBias",
+      "status": "PROVEN_LEAN",
+      "summary": "Universal strict Jensen sub-normalization: for every p != q and length L >= 2, E_q[(p/q)^(1/L)] < 1 strictly."
+    },
+    {
+      "declaration": "PureMathWave6.M3.M3_2_ConcreteRationalWitnessL2",
+      "module": "HaloUnified.Wave6.W6_3_GeometricMeanRatioJensenBias",
+      "status": "PROVEN_LEAN",
+      "summary": "Exact rational witness at L=2: q=(1/5, 4/5), p=(4/5, 1/5) gives exact E_q[sqrt(p/q)] = 4/5 < 1."
+    },
+    {
+      "declaration": "PureMathWave6.M3.M3_3_ClippedRootExponentialExpansion",
+      "module": "HaloUnified.Wave6.W6_3_GeometricMeanRatioJensenBias",
+      "status": "PROVEN_LEAN",
+      "summary": "Proves clipping (p/q)^(1/L) <= 1+eps permits raw sequence likelihood ratio (1+eps)^L >= 1 + L*eps."
+    },
+    {
+      "declaration": "PureMathWave6.M3.M3_4_ClippedRootUnboundedInLength",
+      "module": "HaloUnified.Wave6.W6_3_GeometricMeanRatioJensenBias",
+      "status": "PROVEN_LEAN",
+      "summary": "Proves that for any eps > 0 and threshold M, raw likelihood ratio (1+eps)^L exceeds M for large L (length-exponential trust-region leak)."
+    },
+    {
+      "declaration": "HaloUnified.Wave3.Proofs.Q2.Q2_TruncationFrontierAndGuardImpossibility",
+      "module": "HaloUnified.Wave3.Proofs.Q2",
+      "status": "PROVEN_LEAN",
+      "summary": "Establishes the sharp two-branch Scarf/Lo truncation bias frontier for clipped importance ratios."
+    }
+  ],
+  "reproducer": {
+    "script": "reproducers/07_wave_a_dapo_gspo_dpo_notathomas.py",
+    "command": "python3 reproducers/07_wave_a_dapo_gspo_dpo_notathomas.py",
+    "runtime_seconds": 0.3,
+    "expected_witness": "L=64 strict Jensen deficit E[s_i] < 1 and raw sequence ratio leak (1+eps)^L >> 1+eps"
+  },
+  "code_bridge": [
+    {
+      "framework": "verl",
+      "location": "verl/trainer/ppo/core_algos.py::compute_policy_loss_gspo",
+      "status": "AFFECTED",
+      "notes": "Implements geometric-mean sequence ratio exp(mean(log_ratio)) with constant clip range independent of sequence length L."
+    },
+    {
+      "framework": "TRL",
+      "location": "trl/trainer/grpo_trainer.py (importance_sampling_level='sequence')",
+      "status": "AFFECTED",
+      "notes": "Uses sequence-averaged log-ratios with fixed epsilon clipping; multi-epoch updates inherit Jensen tempering bias."
+    }
+  ],
+  "priority_verdict": "FIRST_FORMAL_PROOF_OF_NEW_OBSTRUCTION",
+  "author_disclosure_status": "CVD_SCHEDULED",
+  "prior_art_notes": "Strict concavity of x^{1/L} (Jensen's inequality / Rényi divergence) is classical; formally proving GSPO's off-policy geometric-mean IS bias and length-exponential trust-region leak in Lean 4 is the first formal analysis of GSPO."
+}
