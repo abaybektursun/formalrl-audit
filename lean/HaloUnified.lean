@@ -88,5 +88,30 @@ import HaloUnified.Wave6.W6_3_GeometricMeanRatioJensenBias
 import HaloUnified.Wave6.W6_4_LogisticMarginCollapseVsQuadratic
 import HaloUnified.Wave6.W6_5_DiscountedChainNonExactCurl
 
+-- Wave 7: 30 Formal Theorems (Air-Gapped Fable 5.2: Dr. GRPO, REINFORCE++/VAPO, IPO, Fair Cast Edge, BPO, TIS/MIS/CISPO)
+import HaloUnified.Wave7.W7_1_WeightedMeanAndBesselScaling
+import HaloUnified.Wave7.W7_2_GlobalBatchWhiteningAndMixtureShift
+import HaloUnified.Wave7.W7_3_QuadraticPairwiseSupportShift
+import HaloUnified.Wave7.W7_4_DyadicBinadeEdgeAsymmetry
+import HaloUnified.Wave7.W7_5_RetrospectiveSelectionBias
+import HaloUnified.Wave7.W7_6_MaskedRatioBiasAndPositiveDrift
+
+-- Wave 8: 33 Formal Theorems (Air-Gapped Fable 5.2: Tier 2 RLHF — InstructGPT/BT, KTO, SimPO, ORPO, Nash-MD, DPO Razin)
+import HaloUnified.Wave8.W8_1_CyclicTournamentAndGibbsMax
+import HaloUnified.Wave8.W8_2_AsymmetricSigmoidUtilityObstructions
+import HaloUnified.Wave8.W8_3_LengthDividedPartitionObstruction
+import HaloUnified.Wave8.W8_4_LogOddsBoundarySingularity
+import HaloUnified.Wave8.W8_5_ZeroSumSaddleVsCyclicReplicator
+import HaloUnified.Wave8.W8_6_LinearEmbeddingLikelihoodDisplacement
+
+-- Wave 9: 37 Formal Theorems (Air-Gapped Fable 5.2: Tier 1 Classic Canon — REINFORCE, NPG, TRPO, GAE, PPO, SAC, IMPALA/V-trace)
+import HaloUnified.Wave9.W9_1_VariableHorizonScoreAndBaseline
+import HaloUnified.Wave9.W9_2_MetricSteepestAscentAndDiscountBias
+import HaloUnified.Wave9.W9_3_PerformanceDiffAndMeanKLObstruction
+import HaloUnified.Wave9.W9_4_ExponentialTDTelescopingAndTimeoutBias
+import HaloUnified.Wave9.W9_5_ClippedSurrogateUnboundedAndDrop
+import HaloUnified.Wave9.W9_6_SoftBackupContractionAndTanhSingularity
+import HaloUnified.Wave9.W9_7_TruncatedImportanceContractionAndShift
+
 -- Unified Audit Infrastructure
 import HaloUnified.Audit.AxiomCheck

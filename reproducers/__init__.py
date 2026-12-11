@@ -1,6 +1,6 @@
 """Standalone exact counterexample & verification suite for FormalRL-Audit.
 
-Every reproducer module (`01_` .. `07_`) is both standalone-executable
+Every reproducer module (`01_` .. `10_`) is both standalone-executable
 (`python3 reproducers/01_...py`) and exposes a `verify() -> dict` entrypoint
 returning structured exact metrics and `"passed": True`.
 """
@@ -13,6 +13,9 @@ REPRODUCER_MODULES: tuple[str, ...] = (
     "05_prefix_tree_blup_shrinkage",
     "06_fp4_lora_42tie_faircast",
     "07_wave_a_dapo_gspo_dpo_notathomas",
+    "08_wave7_rlvr_partials",
+    "09_wave8_tier2_rlhf",
+    "10_wave9_tier1_classics",
 )
 
 __all__ = ["REPRODUCER_MODULES"]

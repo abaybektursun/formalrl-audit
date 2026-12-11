@@ -1,0 +1,165 @@
+# Priority #2 — Exp A2-Fast: Multi-Prompt Length-Reward Cycling (Naive ALP / DDCA vs THM-E9 Theorem LP)
+# Pilot (1 seed): ~3.0 GPU-hrs (~$11 on H200) -> 3-Seed Lock: ~9.0 GPU-hrs (~$32 on H200)
+# Stratified Easy/Med/Hard math measuring Green's-theorem A_loop, winding W, and scalar U_LP.
+experiment_id: exp_a2_alp_vs_thm_e9
+stage: priority_2
+priority: 2
+estimated_gpu_hours_pilot: 3.0
+estimated_gpu_hours_3seed: 9.0
+estimated_cost_usd_pilot_h200: 11.0
+estimated_cost_usd_3seed_h200: 32.0
+description: "Stratified 3-difficulty math ablation isolating E9 multi-prompt curl & Hopf cycling vs THM-E9 Theorem LP."
+
+model:
+  path: Qwen/Qwen3-4B-Base
+  trust_remote_code: false
+
+data:
+  stratified_batch:
+    easy_prompts_per_batch: 21
+    medium_prompts_per_batch: 21
+    hard_prompts_per_batch: 22
+    easy_source: openai/gsm8k+MATH-L1-2
+    medium_source: MATH-L3-4
+    hard_source: BytedTsinghua-SIA/DAPO-Math-17k
+  reward_fn: countdown_binary
+  train_batch_size: 64
+  max_prompt_length: 512
+  max_response_length: 2048
+  length_normalization_denom: 2048
+
+algorithm:
+  adv_estimator: thm_e9_lp
+  norm_adv_by_std_in_grpo: false
+  group_size: 4
+  use_kl_loss: true
+  kl_loss_coef: 0.001
+  length_penalty_mode: thm_e9_lp
+  length_penalty_beta: 0.35
+  length_penalty_l0: 0.0
+  length_penalty_l1: 1.0
+  high_pressure_stress_beta: 0.65
+
+actor_rollout_ref:
+  actor:
+    strategy: fsdp2
+    ppo_epochs: 1
+    ppo_mini_batch_size: 64
+    loss_agg_mode: seq-mean-token-sum-norm
+    grad_clip: 1.0
+    optim:
+      optimizer: adamw
+      lr: 1.0e-6
+      betas: [0.9, 0.999]
+      eps: 1.0e-8
+      weight_decay: 0.0
+      lr_warmup_steps: 10
+  rollout:
+    name: vllm
+    version: v1
+    tensor_model_parallel_size: 1
+    temperature: 1.0
+    top_p: 1.0
+    do_sample: true
+    n: 4
+
+probes:
+  phase_plane_probe_every_steps: 10
+  phase_plane_probe_prompts: 300
+  phase_plane_strata: [100, 100, 100]
+  phase_plane_eval_k: 4
+  post_warmup_window: [80, 300]
+  ood_benchmarks:
+    - HuggingFaceH4/MATH-500
+    - AIME-2024-2025
+    - OlympiadBench-Math
+    - Minerva-Math
+
+trainer:
+  total_training_steps: 300
+  pilot_seeds: [42]
+  lock_seeds: [42, 137, 2027]
+  save_freq: 50
+  test_freq: 10
+
+rl_audit:
+  reward_regime: binary
+  dtype: fp32
+  advantage_dtype: fp32
+  sr_mode: none
+  clip_cov_enabled: false
+  budget_gate: false
+  ar3po_option2: false
+  stale_replay: false
+  tp_size: 1
+
+stop_gate:
+  pilot_to_3seed:
+    min_u_lp_delta: 0.005
+    min_loop_area_ratio_naive_over_e9: 2.0
+    max_loop_perm_p: 0.10
+    min_iso_accuracy_token_saving_frac: 0.08
+  falsification_null:
+    max_u_lp_delta: 0.005
+    min_loop_perm_p: 0.10
+
+arms:
+  - name: a2_no_len
+    role: anchor_no_penalty
+    estimator_fn: exact_loo_advantage
+    expected_curl_level: LEVEL_0_EXACT
+    expected_contract_blocking: false
+    expected_violation_laws: []
+    overrides:
+      algorithm:
+        adv_estimator: exact_loo
+        length_penalty_mode: none
+        length_penalty_beta: 0.0
+  - name: a2_naive_loo_alp
+    role: exact_1var_counterfactual
+    estimator_fn: naive_loo_alp_advantage
+    expected_curl_level: LEVEL_1_CONFORMALLY_EXACT
+    expected_multi_prompt_level: LEVEL_2_FROBENIUS_NON_INTEGRABLE
+    expected_contract_blocking: true
+    expected_violation_laws: [RL-LAW-04]
+    overrides:
+      algorithm:
+        adv_estimator: naive_loo_alp
+        length_penalty_mode: alp_naive
+        length_penalty_beta: 0.35
+  - name: a2_published_alp
+    role: baseline_literature_alp
+    estimator_fn: naive_loo_alp_advantage
+    expected_curl_level: LEVEL_1_CONFORMALLY_EXACT
+    expected_multi_prompt_level: LEVEL_2_FROBENIUS_NON_INTEGRABLE
+    expected_contract_blocking: true
+    expected_violation_laws: [RL-LAW-04]
+    overrides:
+      algorithm:
+        adv_estimator: published_alp
+        length_penalty_mode: alp_naive
+        length_penalty_beta: 0.35
+  - name: a2_published_ddca
+    role: baseline_literature_ddca
+    estimator_fn: naive_loo_alp_advantage
+    expected_curl_level: LEVEL_1_CONFORMALLY_EXACT
+    expected_multi_prompt_level: LEVEL_2_FROBENIUS_NON_INTEGRABLE
+    expected_contract_blocking: true
+    expected_violation_laws: [RL-LAW-04]
+    overrides:
+      algorithm:
+        adv_estimator: published_ddca
+        length_penalty_mode: ddca_naive
+        length_penalty_beta: 0.35
+  - name: a2_thm_e9_lp
+    role: certified_zero_curl_fix
+    estimator_fn: thm_e9_lp_advantage
+    expected_curl_level: LEVEL_0_EXACT
+    expected_multi_prompt_level: LEVEL_0_EXACT
+    expected_contract_blocking: false
+    expected_violation_laws: []
+    overrides:
+      algorithm:
+        adv_estimator: thm_e9_lp
+        length_penalty_mode: thm_e9_lp
+        length_penalty_beta: 0.35

@@ -1,0 +1,148 @@
+# Priority #3 — Exp A3-Fast: BF16-RTN Quantization Curl & Weight Sticking vs THM-H10 Keyed SR
+# Pilot (1 seed): ~3.0 GPU-hrs (~$11 on H200) -> 3-Seed Lock: ~9.0 GPU-hrs (~$32 on H200)
+# Non-dyadic graded rewards {0.0, 0.37, 1.13, 3.71} cleanly separating W4.1 advantage curl
+# (A3.2 - A3.1) from Fair Cast weight sticking (A3.3 - A3.2) and certifying THM-H10 splitmix1 SR.
+experiment_id: exp_a3_bf16_vs_keyed_sr
+stage: priority_3
+priority: 3
+estimated_gpu_hours_pilot: 3.0
+estimated_gpu_hours_3seed: 9.0
+estimated_cost_usd_pilot_h200: 11.0
+estimated_cost_usd_3seed_h200: 32.0
+description: "Causal decoupling of W4.1 BF16 advantage curl vs Fair Cast weight sticking vs THM-H10 keyed SR."
+
+model:
+  path: Qwen/Qwen3-4B-Base
+  trust_remote_code: false
+
+data:
+  datasets:
+    - name: PrimeIntellect/verifiable-coding-problems
+      weight: 0.7
+    - name: Jiayi-Pan/Countdown-Tasks-3to4
+      weight: 0.3
+  reward_fn: non_dyadic_graded
+  reward_support: [0.0, 0.37, 1.13, 3.71]
+  train_batch_size: 64
+  val_size: 500
+  val_eval_k: 4
+  max_prompt_length: 512
+  max_response_length: 1536
+
+algorithm:
+  adv_estimator: exact_loo
+  norm_adv_by_std_in_grpo: false
+  group_size: 4
+  use_kl_loss: false
+  kl_loss_coef: 0.0
+  length_penalty_mode: none
+  length_penalty_beta: 0.0
+
+actor_rollout_ref:
+  actor:
+    strategy: fsdp2
+    ppo_epochs: 1
+    ppo_mini_batch_size: 64
+    loss_agg_mode: seq-mean-token-sum-norm
+    grad_clip: 1.0
+    optim:
+      optimizer: adamw
+      lr: 1.0e-6
+      betas: [0.9, 0.999]
+      eps: 1.0e-8
+      weight_decay: 0.0
+      lr_warmup_steps: 10
+  rollout:
+    name: vllm
+    version: v1
+    tensor_model_parallel_size: 1
+    temperature: 1.0
+    top_p: 1.0
+    do_sample: true
+    n: 4
+    weight_sync:
+      clamp_max_bf16: true
+      keyed_sr_mixer: splitmix1
+      keyed_sr_kbits: 16
+
+probes:
+  fp32_kl_probe_every_steps: 25
+  curl_2form_probe_every_steps: 25
+  curl_2form_delta: 1.0e-3
+  track_weight_survival_fraction: true
+  assert_tp_invariance_sizes: [1, 2, 4]
+  max_sr_wallclock_overhead_pct: 1.0
+
+trainer:
+  total_training_steps: 250
+  pilot_seeds: [42]
+  lock_seeds: [42, 137, 2027]
+  save_freq: 50
+  test_freq: 25
+
+rl_audit:
+  reward_regime: graded
+  dtype: bf16_sr_keyed_h10
+  advantage_dtype: fp32
+  sr_mode: keyed_h10
+  clip_cov_enabled: false
+  budget_gate: false
+  ar3po_option2: false
+  stale_replay: false
+  tp_size: 1
+
+stop_gate:
+  pilot_to_3seed:
+    min_kl_reduction_ratio: 1.5
+    min_weight_survival_lift_ratio: 1.5
+    min_curl_2form_reduction_ratio: 5.0
+    min_steps_to_90pct_speedup_frac: 0.10
+  falsification_null:
+    max_reward_speed_gain: 0.005
+    max_adv_curl_reward_delta: 0.003
+
+arms:
+  - name: a3_1_bf16_rtn_both
+    role: both_curl_and_sticking
+    estimator_fn: bf16_rtn_loo_advantage
+    expected_curl_level: LEVEL_2_FROBENIUS_NON_INTEGRABLE
+    expected_contract_blocking: true
+    expected_violation_laws: [RL-LAW-02, RL-LAW-02B]
+    overrides:
+      rl_audit:
+        dtype: bf16_rtn
+        advantage_dtype: bf16_rtn
+        sr_mode: none
+  - name: a3_2_fp32_adv_rtn_export
+    role: weight_sticking_only
+    estimator_fn: exact_loo_advantage
+    expected_curl_level: LEVEL_0_EXACT
+    expected_contract_blocking: true
+    expected_violation_laws: [RL-LAW-02]
+    overrides:
+      rl_audit:
+        dtype: bf16_rtn
+        advantage_dtype: fp32
+        sr_mode: none
+  - name: a3_3_fp32_adv_h10_sr_export
+    role: neither_certified_fix
+    estimator_fn: exact_loo_advantage
+    expected_curl_level: LEVEL_0_EXACT
+    expected_contract_blocking: false
+    expected_violation_laws: []
+    overrides:
+      rl_audit:
+        dtype: bf16_sr_keyed_h10
+        advantage_dtype: fp32
+        sr_mode: keyed_h10
+  - name: a3_4_h10_sr_adv_h10_sr_export
+    role: bf16_sr_adv_and_export_fix
+    estimator_fn: keyed_sr_loo_advantage
+    expected_curl_level: LEVEL_0_EXACT
+    expected_contract_blocking: false
+    expected_violation_laws: []
+    overrides:
+      rl_audit:
+        dtype: bf16_sr_keyed_h10
+        advantage_dtype: bf16_sr_keyed_h10
+        sr_mode: keyed_h10

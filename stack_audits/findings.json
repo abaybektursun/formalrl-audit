@@ -1,0 +1,998 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-11T01:18:55Z",
+  "rl_audit_version": "0.2.0",
+  "torch_version": "2.15.0+cpu",
+  "repos": {
+    "verl": {
+      "url": "https://github.com/volcengine/verl",
+      "commit_sha": "9326c6ee8c988e35461a8ca9550ffa678492938f",
+      "commit_date_utc": "2026-12-10T22:05:26+08:00",
+      "checkout_timestamp_utc": "2026-12-11T01:01:14Z",
+      "audited_files": [
+        "verl/trainer/ppo/core_algos.py",
+        "verl/trainer/ppo/rollout_corr_helper.py"
+      ]
+    },
+    "trl": {
+      "url": "https://github.com/huggingface/trl",
+      "commit_sha": "8864049914322fa101ce64acaabf111243e96f81",
+      "commit_date_utc": "2026-12-10T06:57:35+01:00",
+      "checkout_timestamp_utc": "2026-12-11T01:01:14Z",
+      "audited_files": [
+        "trl/experimental/cpo/cpo_trainer.py",
+        "trl/experimental/orpo/orpo_trainer.py",
+        "trl/trainer/dpo_trainer.py",
+        "trl/trainer/grpo_config.py",
+        "trl/trainer/grpo_trainer.py",
+        "trl/trainer/kto_trainer.py",
+        "trl/trainer/rloo_trainer.py",
+        "trl/trainer/utils.py"
+      ]
+    },
+    "openrlhf": {
+      "url": "https://github.com/OpenRLHF/OpenRLHF",
+      "commit_sha": "83b31eca3a5cf17afb46263cb33d518f519cffb9",
+      "commit_date_utc": "2026-11-27T09:38:45+08:00",
+      "checkout_timestamp_utc": "2026-12-11T01:01:14Z",
+      "audited_files": [
+        "openrlhf/models/loss.py",
+        "openrlhf/trainer/ppo_utils/experience_maker.py"
+      ]
+    },
+    "tinker_cookbook": {
+      "url": "https://github.com/thinking-machines-lab/tinker-cookbook",
+      "commit_sha": "17b46ad987955559cee37195b0ee09f90897e4a0",
+      "commit_date_utc": "2026-12-10T23:53:07+00:00",
+      "checkout_timestamp_utc": "2026-12-11T01:01:14Z",
+      "audited_files": [
+        "tinker_cookbook/rl/data_processing.py",
+        "tinker_cookbook/rl/train.py"
+      ]
+    },
+    "cleanrl": {
+      "url": "https://github.com/vwxyzjn/cleanrl",
+      "commit_sha": "fe8d8a03c41a7ef5b523e2e354bd01c363e786bb",
+      "commit_date_utc": "2026-04-20T11:57:15+01:00",
+      "checkout_timestamp_utc": "2026-12-11T01:01:14Z",
+      "audited_files": [
+        "cleanrl/ppo.py",
+        "cleanrl/ppo_continuous_action.py",
+        "cleanrl/sac_continuous_action.py"
+      ]
+    }
+  },
+  "summary_counts": {
+    "total_targets": 21,
+    "CERTIFIED_EXACT": 5,
+    "SCOPE_BOUNDARY_IDENTIFIED": 11,
+    "IMPLEMENTATION_DRIFT": 5
+  },
+  "findings": [
+    {
+      "id": "STACK-VERL-001",
+      "repo": "verl",
+      "commit_sha": "9326c6ee8c988e35461a8ca9550ffa678492938f",
+      "file": "verl/trainer/ppo/core_algos.py",
+      "function": "compute_grpo_outcome_advantage",
+      "lines": [
+        268,
+        331
+      ],
+      "github_permalink": "https://github.com/volcengine/verl/blob/9326c6ee8c988e35461a8ca9550ffa678492938f/verl/trainer/ppo/core_algos.py#L268-L331",
+      "category": "SCOPE_BOUNDARY_IDENTIFIED",
+      "severity": "ADVISORY",
+      "valid_scope_praise": "Faithfully implements GRPO (Shao et al., 2024), certified Level-0 exact on binary verifiable rewards (W4_2b: binary_exact=True, binary_curl=0.0), and already exposes norm_adv_by_std_in_grpo=False for Dr. GRPO exactness.",
+      "obstruction_summary": "Default norm_adv_by_std_in_grpo=True divides centered advantages by sample-inclusive group std, inducing a Level-2 Frobenius non-integrable contact form (omega ^ d(omega) != 0) and Safe-vs-Jackpot ascent reversal when extrapolated from binary {0,1} verifiers to multi-level graded reward rubrics.",
+      "lean_theorems": [
+        "Wave4GRPOContact.W4_2a_UniversalRegularizedGRPOContactTheorem",
+        "Wave4GRPOContact.W4_2b_BinaryGRPO2ExactMiracle"
+      ],
+      "ast_findings": [],
+      "live_probe": {
+        "executed_upstream_code": true,
+        "dtype": "torch.float32",
+        "classification": "LEVEL_2_FROBENIUS_NON_INTEGRABLE",
+        "binary_exact": true,
+        "d_omega_max_curl": 3.06438437,
+        "omega_wedge_d_omega": 1.7455286,
+        "multi_prompt_frobenius": -0.99999769,
+        "batch_coupled_curl": 0.0,
+        "jackpot_ratio": -119.42278969,
+        "runtime_ms": 57.462
+      },
+      "live_witness": {
+        "reproduced": true,
+        "command": "python3 stack_audits/run_stack_audit.py --id STACK-VERL-001 --use-pinned stack_audits/pinned_commits.json",
+        "measured_error": 119.42279,
+        "metric": "jackpot_ascent_ratio_sign_reversal"
+      },
+      "recommended_action": {
+        "user_workaround": "Set algorithm.norm_adv_by_std_in_grpo=False when training on graded or composite rewards.",
+        "upstream_pr_candidate": true,
+        "pr_track": "02_volcengine_verl.diff"
+      }
+    },
+    {
+      "id": "STACK-VERL-002",
+      "repo": "verl",
+      "commit_sha": "9326c6ee8c988e35461a8ca9550ffa678492938f",
+      "file": "verl/trainer/ppo/core_algos.py",
+      "function": "compute_grpo_outcome_advantage+agg_loss(seq-mean-token-sum-norm)",
+      "lines": [
+        268,
+        331
+      ],
+      "github_permalink": "https://github.com/volcengine/verl/blob/9326c6ee8c988e35461a8ca9550ffa678492938f/verl/trainer/ppo/core_algos.py#L268-L331",
+      "category": "CERTIFIED_EXACT",
+      "severity": "CERTIFIED",
+      "valid_scope_praise": "Certified Level-0 exact across all binary and graded rewards: norm_adv_by_std_in_grpo=False paired with agg_loss(loss_agg_mode='seq-mean-token-sum-norm') yields machine-zero curl (d(omega) = 0, omega ^ d(omega) = 0) and strictly positive jackpot ascent (+0.7500).",
+      "obstruction_summary": "None in FP32 with fixed loss_scale_factor (certified exact conservative gradient field).",
+      "lean_theorems": [
+        "W4_2c_UniversalSymmetricRLVRExactness",
+        "Wave5THME2.inclusive_eq_bessel_loo"
+      ],
+      "ast_findings": [],
+      "live_probe": {
+        "executed_upstream_code": true,
+        "dtype": "torch.float32",
+        "classification": "LEVEL_0_EXACT",
+        "binary_exact": true,
+        "d_omega_max_curl": 0.0,
+        "omega_wedge_d_omega": 0.0,
+        "multi_prompt_frobenius": 0.0,
+        "batch_coupled_curl": 0.0,
+        "jackpot_ratio": 0.74999931,
+        "runtime_ms": 505.28
+      },
+      "live_witness": {
+        "reproduced": true,
+        "command": "python3 stack_audits/run_stack_audit.py --id STACK-VERL-002 --use-pinned stack_audits/pinned_commits.json",
+        "measured_error": 0.0,
+        "metric": "certified_level_0_exact_curl"
+      },
+      "recommended_action": {
+        "user_workaround": "Recommended production configuration for graded RLVR in verl: norm_adv_by_std_in_grpo=False + loss_agg_mode='seq-mean-token-sum-norm'.",
+        "upstream_pr_candidate": false,
+        "pr_track": null
+      }
+    },
+    {
+      "id": "STACK-VERL-003",
+      "repo": "verl",
+      "commit_sha": "9326c6ee8c988e35461a8ca9550ffa678492938f",
+      "file": "verl/trainer/ppo/core_algos.py",
+      "function": "compute_rloo_outcome_advantage",
+      "lines": [
+        588,
+        636
+      ],
+      "github_permalink": "https://github.com/volcengine/verl/blob/9326c6ee8c988e35461a8ca9550ffa678492938f/verl/trainer/ppo/core_algos.py#L588-L636",
+      "category": "IMPLEMENTATION_DRIFT",
+      "severity": "PRECISION_DEFECT",
+      "valid_scope_praise": "Exact Level-0 RLOO mathematics in exact real arithmetic (W4_2c) with clean per-prompt group indexing and zero cross-prompt coupling.",
+      "obstruction_summary": "Computes scores[i] * G / (G - 1) - id2mean[idx] * G / (G - 1) in the input tensor dtype instead of FP32 exclusive prefix/suffix sums. On r = [1e7, 1e7+3, 1e7+6, 1e7+9] (exact advantages [-6, -2, +2, +6], sum=0), verl returns [-7, -3, +1, +5] (max_err=1.0, zero-sum drift=-4.0); on bfloat16 graded rewards it induces Level-2 Frobenius curl (d(omega)=0.01648, omega ^ d(omega)=0.02498). Exclusive prefix/suffix LOO in PR #2 restores exact 0.0 error and Level-0 exactness in both FP32 and BF16. The same total-minus-self structure appears in compute_rloo_vectorized_outcome_advantage (L834-L868).",
+      "lean_theorems": [
+        "THM-E9 Cor 6 (Exclusive Prefix/Suffix LOO)",
+        "THM-E1 FP Thm 1.1 (IEEE-754 Self-Leakage)",
+        "W4_1b_BF16RTNGradedCurlObstruction"
+      ],
+      "ast_findings": [],
+      "live_probe": {
+        "executed_upstream_code": true,
+        "dtype": "torch.bfloat16",
+        "classification": "LEVEL_2_FROBENIUS_NON_INTEGRABLE",
+        "binary_exact": true,
+        "d_omega_max_curl": 2.5e-07,
+        "omega_wedge_d_omega": 1.3e-07,
+        "batch_coupled_curl": 0.0,
+        "jackpot_ratio": 0.99999514,
+        "bf16_d_omega_max_curl": 0.01647949,
+        "bf16_omega_wedge_d_omega": 0.02497512,
+        "bf16_precision_loss_detected": true,
+        "loo_cancellation_err": 1.0,
+        "runtime_ms": 138.436
+      },
+      "live_witness": {
+        "reproduced": true,
+        "command": "python3 stack_audits/run_stack_audit.py --id STACK-VERL-003 --use-pinned stack_audits/pinned_commits.json",
+        "measured_error": 1.0,
+        "metric": "loo_cancellation_err_fp32_and_bf16_curl"
+      },
+      "recommended_action": {
+        "user_workaround": "Apply PR #2 (02_volcengine_verl.diff) to compute exclusive prefix/suffix LOO baselines in float32.",
+        "upstream_pr_candidate": true,
+        "pr_track": "02_volcengine_verl.diff"
+      }
+    },
+    {
+      "id": "STACK-VERL-004",
+      "repo": "verl",
+      "commit_sha": "9326c6ee8c988e35461a8ca9550ffa678492938f",
+      "file": "verl/trainer/ppo/core_algos.py",
+      "function": "compute_reinforce_plus_plus_baseline_outcome_advantage",
+      "lines": [
+        536,
+        584
+      ],
+      "github_permalink": "https://github.com/volcengine/verl/blob/9326c6ee8c988e35461a8ca9550ffa678492938f/verl/trainer/ppo/core_algos.py#L536-L584",
+      "category": "SCOPE_BOUNDARY_IDENTIFIED",
+      "severity": "ADVISORY",
+      "valid_scope_praise": "Faithfully implements REINFORCE++-baseline (Hu, 2025), providing strong variance stabilization on homogeneous single-distribution batches while remaining exact on binary single-group rewards.",
+      "obstruction_summary": "Global batch whitening via verl_F.masked_whiten(scores, response_mask) couples independent prompts through a shared batch standard deviation, inducing cross-prompt curl (batch_coupled_curl > 0) and graded jackpot reversal on heterogeneous multi-prompt batches. The same global whitening pattern appears in compute_reinforce_plus_plus_outcome_advantage (L694-L731).",
+      "lean_theorems": [
+        "reinforce_pp_vapo_2501_03262",
+        "Wave4GRPOContact.W4_2a_UniversalRegularizedGRPOContactTheorem"
+      ],
+      "ast_findings": [],
+      "live_probe": {
+        "executed_upstream_code": true,
+        "dtype": "torch.float32",
+        "classification": "LEVEL_2_FROBENIUS_NON_INTEGRABLE",
+        "binary_exact": true,
+        "d_omega_max_curl": 3.06438711,
+        "omega_wedge_d_omega": 1.74553288,
+        "multi_prompt_frobenius": -0.99999997,
+        "batch_coupled_curl": 0.24369006,
+        "jackpot_ratio": -119.4232659,
+        "runtime_ms": 39.7
+      },
+      "live_witness": {
+        "reproduced": true,
+        "command": "python3 stack_audits/run_stack_audit.py --id STACK-VERL-004 --use-pinned stack_audits/pinned_commits.json",
+        "measured_error": 0.24369,
+        "metric": "batch_coupled_cross_prompt_curl"
+      },
+      "recommended_action": {
+        "user_workaround": "Use norm_adv_by_std_in_grpo=False (Dr. GRPO) or exclusive LOO without global whitening on heterogeneous multi-prompt rubrics.",
+        "upstream_pr_candidate": false,
+        "pr_track": null
+      }
+    },
+    {
+      "id": "STACK-VERL-005",
+      "repo": "verl",
+      "commit_sha": "9326c6ee8c988e35461a8ca9550ffa678492938f",
+      "file": "verl/trainer/ppo/core_algos.py",
+      "function": "agg_loss",
+      "lines": [
+        1140,
+        1212
+      ],
+      "github_permalink": "https://github.com/volcengine/verl/blob/9326c6ee8c988e35461a8ca9550ffa678492938f/verl/trainer/ppo/core_algos.py#L1140-L1212",
+      "category": "SCOPE_BOUNDARY_IDENTIFIED",
+      "severity": "ADVISORY",
+      "valid_scope_praise": "Faithfully implements DAPO token-level aggregation while also shipping exact constant-divisor loss_agg_mode='seq-mean-token-sum-norm' (Dr. GRPO) with configurable loss_scale_factor.",
+      "obstruction_summary": "Under loss_agg_mode='token-mean', dividing the batch policy loss by the realized group token count sum_j L_j introduces a response-length-coupled denominator that breaks exactness even on binary rewards (binary_exact=False, d(omega)=0.466667, omega ^ d(omega)=0.081746) whenever completions vary in length. Note: DAPO's filter_groups dynamic sampler now lives in the pinned verl-recipe submodule.",
+      "lean_theorems": [
+        "PureMathWave6.M2.M2_3",
+        "PureMathWave6.M2.M2_1"
+      ],
+      "ast_findings": [],
+      "live_probe": {
+        "executed_upstream_code": true,
+        "dtype": "torch.float32",
+        "classification": "LEVEL_2_FROBENIUS_NON_INTEGRABLE",
+        "binary_exact": false,
+        "d_omega_max_curl": 0.46666665,
+        "omega_wedge_d_omega": 0.08174602,
+        "multi_prompt_frobenius": 0.12165674,
+        "batch_coupled_curl": 0.0,
+        "jackpot_ratio": 0.18749983,
+        "runtime_ms": 34.419
+      },
+      "live_witness": {
+        "reproduced": true,
+        "command": "python3 stack_audits/run_stack_audit.py --id STACK-VERL-005 --use-pinned stack_audits/pinned_commits.json",
+        "measured_error": 0.466667,
+        "metric": "token_mean_length_denominator_curl"
+      },
+      "recommended_action": {
+        "user_workaround": "Switch loss_agg_mode='seq-mean-token-sum-norm' with fixed loss_scale_factor (Dr. GRPO) for exact length-unbiased gradients.",
+        "upstream_pr_candidate": false,
+        "pr_track": null
+      }
+    },
+    {
+      "id": "STACK-VERL-006",
+      "repo": "verl",
+      "commit_sha": "9326c6ee8c988e35461a8ca9550ffa678492938f",
+      "file": "verl/trainer/ppo/core_algos.py",
+      "function": "compute_policy_loss_gspo",
+      "lines": [
+        1573,
+        1646
+      ],
+      "github_permalink": "https://github.com/volcengine/verl/blob/9326c6ee8c988e35461a8ca9550ffa678492938f/verl/trainer/ppo/core_algos.py#L1573-L1646",
+      "category": "SCOPE_BOUNDARY_IDENTIFIED",
+      "severity": "ADVISORY",
+      "valid_scope_praise": "Faithfully implements GSPO (Zheng et al., 2025), achieving exact Level-0 on-policy gradients (d(omega) = 7.11e-12) while stabilizing sequence-level MoE router importance ratios.",
+      "obstruction_summary": "Geometric-mean sequence importance ratio s_i = exp(mean(log_ratio)) exhibits strict Jensen sub-normalization off-policy (E[w] = 0.988810 < 1, deficit = 0.011190 on L=4, shift=0.35) and permits cumulative sequence ratio drift up to (1 + eps)^L on long-CoT multi-epoch updates.",
+      "lean_theorems": [
+        "PureMathWave6.M3.M3_1",
+        "PureMathWave6.M3.M3_2",
+        "PureMathWave6.M3.M3_3",
+        "PureMathWave6.M3.M3_4"
+      ],
+      "ast_findings": [],
+      "live_probe": {
+        "executed_upstream_code": true,
+        "dtype": "torch.float32",
+        "classification": "LEVEL_0_EXACT",
+        "binary_exact": true,
+        "d_omega_max_curl": 0.0,
+        "omega_wedge_d_omega": -0.0,
+        "jackpot_ratio": 0.99999905,
+        "off_policy_is_weight_mean": 0.98880978,
+        "off_policy_jensen_deficit": 0.01119022,
+        "off_policy_grad_bias_norm": 0.0158788,
+        "runtime_ms": 408.89
+      },
+      "live_witness": {
+        "reproduced": true,
+        "command": "python3 stack_audits/run_stack_audit.py --id STACK-VERL-006 --use-pinned stack_audits/pinned_commits.json",
+        "measured_error": 0.01119,
+        "metric": "off_policy_jensen_deficit"
+      },
+      "recommended_action": {
+        "user_workaround": "Keep GSPO near-on-policy (1 PPO epoch / small KL step) or monitor cumulative sequence log-ratio on long CoT.",
+        "upstream_pr_candidate": false,
+        "pr_track": null
+      }
+    },
+    {
+      "id": "STACK-VERL-007",
+      "repo": "verl",
+      "commit_sha": "9326c6ee8c988e35461a8ca9550ffa678492938f",
+      "file": "verl/trainer/ppo/core_algos.py",
+      "function": "compute_policy_loss_cispo+rollout_corr_helper.compute_rollout_correction_weights",
+      "lines": [
+        2075,
+        2132
+      ],
+      "github_permalink": "https://github.com/volcengine/verl/blob/9326c6ee8c988e35461a8ca9550ffa678492938f/verl/trainer/ppo/core_algos.py#L2075-L2132",
+      "category": "SCOPE_BOUNDARY_IDENTIFIED",
+      "severity": "ADVISORY",
+      "valid_scope_praise": "Properly detaches rollout IS weights (rollout_corr_helper.py:L638), cleanly separates continuous TIS/IcePop reweighting from RS rejection filtering, and achieves exact on-policy CISPO gradients.",
+      "obstruction_summary": "Off-policy ratio clipping in CISPO (off_policy_jensen_deficit=0.001482) and TIS/IcePop upper truncation in rollout_corr_helper.py (L531-L670) are governed by the sharp Scarf-Lo two-branch truncation bias frontier B(c, V) and universal finite-sample staleness-guard impossibility (Q2) under unbounded chi-squared train-rollout mismatch.",
+      "lean_theorems": [
+        "Q2_TruncationFrontierAndGuardImpossibility",
+        "cispo_2506_13585"
+      ],
+      "ast_findings": [],
+      "live_probe": {
+        "executed_upstream_code": true,
+        "dtype": "torch.float32",
+        "classification": "LEVEL_0_EXACT",
+        "binary_exact": true,
+        "d_omega_max_curl": 0.0,
+        "omega_wedge_d_omega": -0.0,
+        "off_policy_is_weight_mean": 0.99851804,
+        "off_policy_jensen_deficit": 0.00148196,
+        "off_policy_grad_bias_norm": 0.00048409,
+        "runtime_ms": 296.341
+      },
+      "live_witness": {
+        "reproduced": true,
+        "command": "python3 stack_audits/run_stack_audit.py --id STACK-VERL-007 --use-pinned stack_audits/pinned_commits.json",
+        "measured_error": 0.620422,
+        "metric": "cispo_and_tis_truncation_mass_deficit"
+      },
+      "recommended_action": {
+        "user_workaround": "Track rollout_is_eff_sample_size and chi-squared mismatch metrics in rollout_corr_helper.py; tighten sync cadence rather than relying on low TIS caps alone.",
+        "upstream_pr_candidate": false,
+        "pr_track": null
+      }
+    },
+    {
+      "id": "STACK-TRL-001",
+      "repo": "trl",
+      "commit_sha": "8864049914322fa101ce64acaabf111243e96f81",
+      "file": "trl/trainer/grpo_trainer.py",
+      "function": "GRPOTrainer._generate_and_score_completions+_compute_loss",
+      "lines": [
+        2977,
+        3004
+      ],
+      "github_permalink": "https://github.com/huggingface/trl/blob/8864049914322fa101ce64acaabf111243e96f81/trl/trainer/grpo_trainer.py#L2977-L3004",
+      "category": "SCOPE_BOUNDARY_IDENTIFIED",
+      "severity": "ADVISORY",
+      "valid_scope_praise": "Faithfully implements GRPO, DAPO, Dr. GRPO, BNPO, CISPO, SAPO, and GSPO with explicit unscorable-completion NaN exclusion, trainer config conflict guards, and first-class scale_rewards='none' + loss_type='dr_grpo' support.",
+      "obstruction_summary": "Default scale_rewards='group' is exact on binary rewards (W4_2b) but induces Level-2 Frobenius contact-form curl (d(omega)=3.06412, omega ^ d(omega)=1.74510, jackpot=-119.38) on graded rewards; scale_rewards='batch' induces cross-prompt batch curl (1.31785); default loss_type='dapo' uses a shared active-token denominator (M2_3); importance_sampling_level='sequence' carries GSPO's off-policy Jensen sub-normalization (deficit=0.011190).",
+      "lean_theorems": [
+        "Wave4GRPOContact.W4_2a_UniversalRegularizedGRPOContactTheorem",
+        "Wave4GRPOContact.W4_2b_BinaryGRPO2ExactMiracle",
+        "PureMathWave6.M2.M2_3",
+        "PureMathWave6.M3.M3_1"
+      ],
+      "ast_findings": [],
+      "live_probe": {
+        "executed_upstream_code": true,
+        "dtype": "torch.float32",
+        "classification": "LEVEL_2_FROBENIUS_NON_INTEGRABLE",
+        "binary_exact": true,
+        "d_omega_max_curl": 3.0641181,
+        "omega_wedge_d_omega": 1.74509726,
+        "multi_prompt_frobenius": -0.99977546,
+        "batch_coupled_curl": 1.317846,
+        "jackpot_ratio": -119.37505015,
+        "off_policy_is_weight_mean": 0.98880978,
+        "off_policy_jensen_deficit": 0.01119022,
+        "runtime_ms": 115.164
+      },
+      "live_witness": {
+        "reproduced": true,
+        "command": "python3 stack_audits/run_stack_audit.py --id STACK-TRL-001 --use-pinned stack_audits/pinned_commits.json",
+        "measured_error": 119.37505,
+        "metric": "jackpot_ascent_ratio_sign_reversal"
+      },
+      "recommended_action": {
+        "user_workaround": "Set GRPOConfig(scale_rewards='none', loss_type='dr_grpo') for exact Level-0 gradients on graded rewards.",
+        "upstream_pr_candidate": true,
+        "pr_track": "01_huggingface_trl.diff"
+      }
+    },
+    {
+      "id": "STACK-TRL-002",
+      "repo": "trl",
+      "commit_sha": "8864049914322fa101ce64acaabf111243e96f81",
+      "file": "trl/trainer/grpo_trainer.py",
+      "function": "GRPOTrainer(scale_rewards='none', loss_type='dr_grpo')",
+      "lines": [
+        3398,
+        3402
+      ],
+      "github_permalink": "https://github.com/huggingface/trl/blob/8864049914322fa101ce64acaabf111243e96f81/trl/trainer/grpo_trainer.py#L3398-L3402",
+      "category": "CERTIFIED_EXACT",
+      "severity": "CERTIFIED",
+      "valid_scope_praise": "Certified Level-0 exact across all binary and graded rewards: scale_rewards='none' with loss_type='dr_grpo' eliminates both std-norm contact curl and length-denominator coupling (d(omega) = 0, omega ^ d(omega) = 0, jackpot = +0.7500).",
+      "obstruction_summary": "None in FP32 (certified exact conservative policy gradient field).",
+      "lean_theorems": [
+        "W4_2c_UniversalSymmetricRLVRExactness",
+        "Wave5THME2.inclusive_eq_bessel_loo"
+      ],
+      "ast_findings": [],
+      "live_probe": {
+        "executed_upstream_code": true,
+        "dtype": "torch.float32",
+        "classification": "LEVEL_0_EXACT",
+        "binary_exact": true,
+        "d_omega_max_curl": 0.0,
+        "omega_wedge_d_omega": 0.0,
+        "multi_prompt_frobenius": 0.0,
+        "batch_coupled_curl": 0.0,
+        "jackpot_ratio": 0.74999931,
+        "runtime_ms": 72.846
+      },
+      "live_witness": {
+        "reproduced": true,
+        "command": "python3 stack_audits/run_stack_audit.py --id STACK-TRL-002 --use-pinned stack_audits/pinned_commits.json",
+        "measured_error": 0.0,
+        "metric": "certified_level_0_exact_curl"
+      },
+      "recommended_action": {
+        "user_workaround": "Recommended production configuration for graded RLVR in TRL: GRPOConfig(scale_rewards='none', loss_type='dr_grpo').",
+        "upstream_pr_candidate": false,
+        "pr_track": null
+      }
+    },
+    {
+      "id": "STACK-TRL-003",
+      "repo": "trl",
+      "commit_sha": "8864049914322fa101ce64acaabf111243e96f81",
+      "file": "trl/trainer/rloo_trainer.py",
+      "function": "RLOOTrainer._generate_and_score_completions",
+      "lines": [
+        1829,
+        1843
+      ],
+      "github_permalink": "https://github.com/huggingface/trl/blob/8864049914322fa101ce64acaabf111243e96f81/trl/trainer/rloo_trainer.py#L1829-L1843",
+      "category": "IMPLEMENTATION_DRIFT",
+      "severity": "PRECISION_DEFECT",
+      "valid_scope_praise": "Exact Level-0 RLOO mathematics in exact real arithmetic (W4_2c), defaults normalize_advantages=False, and cleanly excludes unscorable NaN completions via scorable_counts.",
+      "obstruction_summary": "Total-minus-self subtraction baselines = (grouped_sum - grouped_rewards) / (scorable_counts - 1) leaks own reward into its own baseline under FP32/BF16 catastrophic cancellation: on r = [1e7, 1e7+3, 1e7+6, 1e7+9] (exact [-6, -2, +2, +6], sum=0), TRL returns [-7, -2, +1, +5] (max_err=1.0, zero-sum drift=-3.0); on outlier r=[1e8,1,2,3], baseline[0] collapses from 2.0 to 0.0 (leak_err=2.0). In bfloat16 on graded rewards, it induces Level-2 Frobenius curl (d(omega)=0.01494, omega ^ d(omega)=0.01758). Exclusive prefix/suffix LOO in PR #1 restores exact 0.0 error on all three witnesses. (Optional normalize_advantages=True adds batch_coupled_curl=0.24368.)",
+      "lean_theorems": [
+        "THM-E9 Cor 6 (Exclusive Prefix/Suffix LOO)",
+        "THM-E1 FP Thm 1.1 (IEEE-754 Self-Leakage)",
+        "W4_1b_BF16RTNGradedCurlObstruction"
+      ],
+      "ast_findings": [],
+      "live_probe": {
+        "executed_upstream_code": true,
+        "dtype": "torch.bfloat16",
+        "classification": "LEVEL_2_FROBENIUS_NON_INTEGRABLE",
+        "binary_exact": true,
+        "d_omega_max_curl": 2.3e-07,
+        "omega_wedge_d_omega": 4.8e-07,
+        "batch_coupled_curl": 0.24367929,
+        "jackpot_ratio": 1.00000021,
+        "bf16_d_omega_max_curl": 0.01494141,
+        "bf16_omega_wedge_d_omega": 0.01757866,
+        "bf16_precision_loss_detected": true,
+        "loo_cancellation_err": 2.0,
+        "runtime_ms": 83.159
+      },
+      "live_witness": {
+        "reproduced": true,
+        "command": "python3 stack_audits/run_stack_audit.py --id STACK-TRL-003 --use-pinned stack_audits/pinned_commits.json",
+        "measured_error": 2.0,
+        "metric": "loo_cancellation_err_self_leakage"
+      },
+      "recommended_action": {
+        "user_workaround": "Apply PR #1 (01_huggingface_trl.diff) to compute NaN-aware exclusive prefix/suffix LOO baselines in float32.",
+        "upstream_pr_candidate": true,
+        "pr_track": "01_huggingface_trl.diff"
+      }
+    },
+    {
+      "id": "STACK-TRL-004",
+      "repo": "trl",
+      "commit_sha": "8864049914322fa101ce64acaabf111243e96f81",
+      "file": "trl/trainer/dpo_trainer.py",
+      "function": "DPOTrainer._compute_loss+CPOTrainer.cpo_loss",
+      "lines": [
+        1518,
+        1535
+      ],
+      "github_permalink": "https://github.com/huggingface/trl/blob/8864049914322fa101ce64acaabf111243e96f81/trl/trainer/dpo_trainer.py#L1518-L1535",
+      "category": "SCOPE_BOUNDARY_IDENTIFIED",
+      "severity": "ADVISORY",
+      "valid_scope_praise": "Exact Bradley-Terry Gibbs optimum on interior stochastic preferences; ships built-in label_smoothing, IPO, robust DPO, and UDPO regularizers, plus explicit author-verified length normalization notes on IPO.",
+      "obstruction_summary": "On deterministic preference pairs (p=1), default sigmoid DPO with label_smoothing=0.0 retains strictly negative margin gradient at large margin (grad=-0.026894, M4_3..M4_5 KL collapse); IPO reverses sign past 1/(2*beta) (grad=-9.0 -> +10.0, M4_7); SimPO in cpo_trainer.py (L676-L747) breaks partition-function Z(x) cancellation when |y+| != |y-| (shift error=0.566931).",
+      "lean_theorems": [
+        "PureMathWave6.M4.M4_3",
+        "PureMathWave6.M4.M4_5",
+        "PureMathWave6.M4.M4_7",
+        "simpo_2405_14734"
+      ],
+      "ast_findings": [
+        "RL-AST-002:L1533 (WARN)",
+        "RL-AST-002:L1639 (WARN)",
+        "RL-AST-001:L1649 (ERROR)"
+      ],
+      "live_probe": {
+        "executed_upstream_code": true,
+        "dtype": "torch.float32",
+        "classification": "PREFERENCE_SCOPE_BOUNDARY",
+        "preference_grad_small_margin": -0.04875026,
+        "preference_grad_large_margin": -0.02689414,
+        "preference_z_shift_err": 0.56693149,
+        "runtime_ms": 1.143
+      },
+      "live_witness": {
+        "reproduced": true,
+        "command": "python3 stack_audits/run_stack_audit.py --id STACK-TRL-004 --use-pinned stack_audits/pinned_commits.json",
+        "measured_error": 0.566931,
+        "metric": "simpo_z_shift_err_and_dpo_deterministic_margin_descent"
+      },
+      "recommended_action": {
+        "user_workaround": "Use label_smoothing > 0 or loss_type='ipo' on deterministic preference datasets; retain a reference anchor when response lengths differ sharply.",
+        "upstream_pr_candidate": false,
+        "pr_track": null
+      }
+    },
+    {
+      "id": "STACK-TRL-005",
+      "repo": "trl",
+      "commit_sha": "8864049914322fa101ce64acaabf111243e96f81",
+      "file": "trl/trainer/kto_trainer.py",
+      "function": "KTOTrainer._compute_loss+ORPOTrainer.odds_ratio_loss",
+      "lines": [
+        1563,
+        1594
+      ],
+      "github_permalink": "https://github.com/huggingface/trl/blob/8864049914322fa101ce64acaabf111243e96f81/trl/trainer/kto_trainer.py#L1563-L1594",
+      "category": "SCOPE_BOUNDARY_IDENTIFIED",
+      "severity": "ADVISORY",
+      "valid_scope_praise": "Clean numerical hygiene verified live in both trainers: KTOTrainer correctly calls .detach() on z_ref/kl (L1563, verified=True), preventing cross-sample gradient leakage, and ORPOTrainer (trl/experimental/orpo/orpo_trainer.py:L87-L91, L689-L693) upcasts to float32 and uses exact branched log1mexp instead of naive log(1 - exp(x)).",
+      "obstruction_summary": "No implementation drift detected. Remaining boundaries are inherent paper regimes: KTO requires balanced effective class weights (lambda_D n_D ~ lambda_U n_U) to prevent unpaired collapse, and ORPO's log-odds derivative exhibits a 1/(1 - P_theta(y+)) boundary singularity (d(log_odds)/d(logP) = 10000.50 at logP = -1e-4) without a reference-model KL anchor.",
+      "lean_theorems": [
+        "kto_2402_01306",
+        "orpo_2403_07691"
+      ],
+      "ast_findings": [],
+      "live_probe": {
+        "executed_upstream_code": true,
+        "dtype": "torch.float32",
+        "classification": "PREFERENCE_SCOPE_BOUNDARY",
+        "orpo_boundary_log_odds_grad": 10000.5,
+        "runtime_ms": 0.325
+      },
+      "live_witness": {
+        "reproduced": true,
+        "command": "python3 stack_audits/run_stack_audit.py --id STACK-TRL-005 --use-pinned stack_audits/pinned_commits.json",
+        "measured_error": 10000.5,
+        "metric": "orpo_boundary_log_odds_grad_at_logP_neg1e4"
+      },
+      "recommended_action": {
+        "user_workaround": "Keep KTO desirable/undesirable weights matched to dataset ratio; clip or regularize ORPO when chosen sequence probabilities approach 1.",
+        "upstream_pr_candidate": false,
+        "pr_track": null
+      }
+    },
+    {
+      "id": "STACK-OPENRLHF-001",
+      "repo": "openrlhf",
+      "commit_sha": "83b31eca3a5cf17afb46263cb33d518f519cffb9",
+      "file": "openrlhf/trainer/ppo_utils/experience_maker.py",
+      "function": "RemoteExperienceMaker.compute_advantages_and_returns[rloo]",
+      "lines": [
+        278,
+        280
+      ],
+      "github_permalink": "https://github.com/OpenRLHF/OpenRLHF/blob/83b31eca3a5cf17afb46263cb33d518f519cffb9/openrlhf/trainer/ppo_utils/experience_maker.py#L278-L280",
+      "category": "IMPLEMENTATION_DRIFT",
+      "severity": "PRECISION_DEFECT",
+      "valid_scope_praise": "Automatically promotes rewards to at least float32 (L254), preventing BF16 rounding drift, and implements exact Level-0 RLOO mathematics in exact real arithmetic (W4_2c).",
+      "obstruction_summary": "The rloo branch computes baseline = (rewards.sum(-1, keepdim=True) - rewards) / (n - 1) (flagged statically by rl_audit.ast_loo_gate RL-AST-002 at L279). On r = [1e7, 1e7+3, 1e7+6, 1e7+9] (exact [-6, -2, +2, +6], sum=0), OpenRLHF returns [-7, -2, +1, +5] (max_err=1.0, zero-sum drift=-3.0); on outlier r=[1e8,1,2,3], baseline[0] collapses from 2.0 to 0.0 (leak_err=2.0). Exclusive prefix/suffix LOO in PR #3 restores exact 0.0 error on both witnesses.",
+      "lean_theorems": [
+        "THM-E9 Cor 6 (Exclusive Prefix/Suffix LOO)",
+        "THM-E1 FP Thm 1.1 (IEEE-754 Self-Leakage)"
+      ],
+      "ast_findings": [
+        "RL-AST-002:L279 (WARN)"
+      ],
+      "live_probe": {
+        "executed_upstream_code": true,
+        "dtype": "torch.float32",
+        "classification": "LEVEL_0_EXACT",
+        "binary_exact": true,
+        "d_omega_max_curl": 2.3e-07,
+        "omega_wedge_d_omega": 4.8e-07,
+        "batch_coupled_curl": 0.0,
+        "jackpot_ratio": 1.00000021,
+        "loo_cancellation_err": 2.0,
+        "runtime_ms": 30.15
+      },
+      "live_witness": {
+        "reproduced": true,
+        "command": "python3 stack_audits/run_stack_audit.py --id STACK-OPENRLHF-001 --use-pinned stack_audits/pinned_commits.json",
+        "measured_error": 2.0,
+        "metric": "loo_cancellation_err_self_leakage"
+      },
+      "recommended_action": {
+        "user_workaround": "Apply PR #3 (03_openrlhf.diff) to replace total-minus-self subtraction with exclusive prefix/suffix sums.",
+        "upstream_pr_candidate": true,
+        "pr_track": "03_openrlhf.diff"
+      }
+    },
+    {
+      "id": "STACK-OPENRLHF-002",
+      "repo": "openrlhf",
+      "commit_sha": "83b31eca3a5cf17afb46263cb33d518f519cffb9",
+      "file": "openrlhf/trainer/ppo_utils/experience_maker.py",
+      "function": "RemoteExperienceMaker.compute_advantages_and_returns[group_norm,reinforce]",
+      "lines": [
+        283,
+        290
+      ],
+      "github_permalink": "https://github.com/OpenRLHF/OpenRLHF/blob/83b31eca3a5cf17afb46263cb33d518f519cffb9/openrlhf/trainer/ppo_utils/experience_maker.py#L283-L290",
+      "category": "SCOPE_BOUNDARY_IDENTIFIED",
+      "severity": "ADVISORY",
+      "valid_scope_praise": "Exact Level-0 on binary verifiable rewards (W4_2b), explicitly zeroes identical-reward groups to prevent 1e-8/1e-9 float32 residue amplification (L290), and ships dr_grpo + no_std_norm options.",
+      "obstruction_summary": "group_norm std-division (flagged by RL-AST-001 at L286) induces Level-2 Frobenius contact curl (d(omega)=3.06439, omega ^ d(omega)=1.74553, jackpot=-119.42) on graded rewards; global batch whitening in reinforce (and reinforce_baseline when no_std_norm=False) couples independent prompts (batch_coupled_curl=3.39785).",
+      "lean_theorems": [
+        "Wave4GRPOContact.W4_2a_UniversalRegularizedGRPOContactTheorem",
+        "Wave4GRPOContact.W4_2b_BinaryGRPO2ExactMiracle"
+      ],
+      "ast_findings": [
+        "RL-AST-001:L286 (ERROR)"
+      ],
+      "live_probe": {
+        "executed_upstream_code": true,
+        "dtype": "torch.float32",
+        "classification": "LEVEL_2_FROBENIUS_NON_INTEGRABLE",
+        "binary_exact": true,
+        "d_omega_max_curl": 3.06438693,
+        "omega_wedge_d_omega": 1.74553284,
+        "multi_prompt_frobenius": -0.99999992,
+        "batch_coupled_curl": 3.39784917,
+        "jackpot_ratio": -119.42327278,
+        "runtime_ms": 201.422
+      },
+      "live_witness": {
+        "reproduced": true,
+        "command": "python3 stack_audits/run_stack_audit.py --id STACK-OPENRLHF-002 --use-pinned stack_audits/pinned_commits.json",
+        "measured_error": 119.423273,
+        "metric": "jackpot_ascent_ratio_sign_reversal"
+      },
+      "recommended_action": {
+        "user_workaround": "Use --advantage_estimator dr_grpo (or reinforce_baseline with --no_advantage_std_norm) on graded rewards.",
+        "upstream_pr_candidate": false,
+        "pr_track": null
+      }
+    },
+    {
+      "id": "STACK-OPENRLHF-003",
+      "repo": "openrlhf",
+      "commit_sha": "83b31eca3a5cf17afb46263cb33d518f519cffb9",
+      "file": "openrlhf/trainer/ppo_utils/experience_maker.py",
+      "function": "RemoteExperienceMaker.compute_advantages_and_returns[dr_grpo]",
+      "lines": [
+        281,
+        282
+      ],
+      "github_permalink": "https://github.com/OpenRLHF/OpenRLHF/blob/83b31eca3a5cf17afb46263cb33d518f519cffb9/openrlhf/trainer/ppo_utils/experience_maker.py#L281-L282",
+      "category": "CERTIFIED_EXACT",
+      "severity": "CERTIFIED",
+      "valid_scope_praise": "Certified Level-0 exact across binary and graded rewards even on bfloat16 reward inputs: automatic torch.promote_types(..., float32) upcast (L254) paired with dr_grpo mean-centering yields machine-zero curl (1.78e-14), zero batch coupling, and positive jackpot ascent (+0.7500).",
+      "obstruction_summary": "None (certified exact conservative gradient field; reinforce_baseline with no_std_norm=True is equally exact).",
+      "lean_theorems": [
+        "W4_2c_UniversalSymmetricRLVRExactness",
+        "Wave5THME2.inclusive_eq_bessel_loo"
+      ],
+      "ast_findings": [],
+      "live_probe": {
+        "executed_upstream_code": true,
+        "dtype": "torch.float32",
+        "classification": "LEVEL_0_EXACT",
+        "binary_exact": true,
+        "d_omega_max_curl": 0.0,
+        "omega_wedge_d_omega": 0.0,
+        "multi_prompt_frobenius": 0.0,
+        "batch_coupled_curl": 0.0,
+        "jackpot_ratio": 0.73242187,
+        "bf16_precision_loss_detected": false,
+        "runtime_ms": 29.767
+      },
+      "live_witness": {
+        "reproduced": true,
+        "command": "python3 stack_audits/run_stack_audit.py --id STACK-OPENRLHF-003 --use-pinned stack_audits/pinned_commits.json",
+        "measured_error": 0.0,
+        "metric": "certified_level_0_exact_curl"
+      },
+      "recommended_action": {
+        "user_workaround": "Recommended production configuration for graded RLVR in OpenRLHF: --advantage_estimator dr_grpo.",
+        "upstream_pr_candidate": false,
+        "pr_track": null
+      }
+    },
+    {
+      "id": "STACK-OPENRLHF-004",
+      "repo": "openrlhf",
+      "commit_sha": "83b31eca3a5cf17afb46263cb33d518f519cffb9",
+      "file": "openrlhf/models/loss.py",
+      "function": "PolicyLoss.forward+DPOLoss.forward",
+      "lines": [
+        174,
+        259
+      ],
+      "github_permalink": "https://github.com/OpenRLHF/OpenRLHF/blob/83b31eca3a5cf17afb46263cb33d518f519cffb9/openrlhf/models/loss.py#L174-L259",
+      "category": "SCOPE_BOUNDARY_IDENTIFIED",
+      "severity": "ADVISORY",
+      "valid_scope_praise": "Clean, unified PolicyLoss supporting configurable TIS/MIS/ICEPOP gating (token/seq, clip/mask, ratio/binary_kl/tv) with exact on-policy GSPO gradients (7.11e-12), plus built-in DPOLoss label_smoothing and IPO modes.",
+      "obstruction_summary": "PolicyLoss(policy_loss_type='gspo') has no cumulative sequence log-ratio guard, exposing long-CoT multi-epoch updates to geometric-mean Jensen sub-normalization (E[w]=0.988810, deficit=0.011190) and (1+eps)^L trust-region leakage (M3_1..M3_4); IS clip/mask modes sit on the Q2 Scarf-Lo truncation frontier; DPOLoss with label_smoothing=0.0 retains unbounded margin descent (-0.026894) on deterministic pairs.",
+      "lean_theorems": [
+        "PureMathWave6.M3.M3_1",
+        "PureMathWave6.M3.M3_4",
+        "Q2_TruncationFrontierAndGuardImpossibility",
+        "PureMathWave6.M4.M4_3"
+      ],
+      "ast_findings": [],
+      "live_probe": {
+        "executed_upstream_code": true,
+        "dtype": "torch.float32",
+        "classification": "LEVEL_0_EXACT",
+        "binary_exact": true,
+        "d_omega_max_curl": 0.0,
+        "omega_wedge_d_omega": -0.0,
+        "off_policy_is_weight_mean": 0.98880978,
+        "off_policy_jensen_deficit": 0.01119022,
+        "off_policy_grad_bias_norm": 0.0158788,
+        "preference_grad_large_margin": -0.02689414,
+        "runtime_ms": 69.406
+      },
+      "live_witness": {
+        "reproduced": true,
+        "command": "python3 stack_audits/run_stack_audit.py --id STACK-OPENRLHF-004 --use-pinned stack_audits/pinned_commits.json",
+        "measured_error": 0.01119,
+        "metric": "off_policy_jensen_deficit"
+      },
+      "recommended_action": {
+        "user_workaround": "Apply PR #3 (03_openrlhf.diff) to enable optional gspo_max_seq_log_ratio guard on long-CoT multi-epoch GSPO runs.",
+        "upstream_pr_candidate": true,
+        "pr_track": "03_openrlhf.diff"
+      }
+    },
+    {
+      "id": "STACK-TINKER-001",
+      "repo": "tinker_cookbook",
+      "commit_sha": "17b46ad987955559cee37195b0ee09f90897e4a0",
+      "file": "tinker_cookbook/rl/data_processing.py",
+      "function": "compute_advantages",
+      "lines": [
+        24,
+        43
+      ],
+      "github_permalink": "https://github.com/thinking-machines-lab/tinker-cookbook/blob/17b46ad987955559cee37195b0ee09f90897e4a0/tinker_cookbook/rl/data_processing.py#L24-L43",
+      "category": "CERTIFIED_EXACT",
+      "severity": "CERTIFIED",
+      "valid_scope_praise": "Flagship positive certification: default out-of-the-box compute_advantages computes rewards_G - rewards_G.mean() in FP32 with NO std-division, achieving Level-0 exactness (d(omega) = 1.78e-14, omega ^ d(omega) = 9.33e-15, batch_curl = 0.0, jackpot = +0.7500) across all binary and graded reward rubrics.",
+      "obstruction_summary": "None for fixed group size G (certified exact Level-0 conservative gradient field; note only the benign Bessel factor (1 - 1/G) if group size G varies dynamically across prompts).",
+      "lean_theorems": [
+        "W4_2c_UniversalSymmetricRLVRExactness",
+        "Wave5THME2.inclusive_eq_bessel_loo"
+      ],
+      "ast_findings": [],
+      "live_probe": {
+        "executed_upstream_code": true,
+        "dtype": "torch.float32",
+        "classification": "LEVEL_0_EXACT",
+        "binary_exact": true,
+        "d_omega_max_curl": 0.0,
+        "omega_wedge_d_omega": 0.0,
+        "multi_prompt_frobenius": 0.0,
+        "batch_coupled_curl": 0.0,
+        "jackpot_ratio": 0.74999931,
+        "runtime_ms": 31.43
+      },
+      "live_witness": {
+        "reproduced": true,
+        "command": "python3 stack_audits/run_stack_audit.py --id STACK-TINKER-001 --use-pinned stack_audits/pinned_commits.json",
+        "measured_error": 0.0,
+        "metric": "certified_level_0_exact_curl"
+      },
+      "recommended_action": {
+        "user_workaround": "No change needed: default compute_advantages is already Level-0 exact.",
+        "upstream_pr_candidate": false,
+        "pr_track": null
+      }
+    },
+    {
+      "id": "STACK-TINKER-002",
+      "repo": "tinker_cookbook",
+      "commit_sha": "17b46ad987955559cee37195b0ee09f90897e4a0",
+      "file": "tinker_cookbook/rl/data_processing.py",
+      "function": "remove_constant_reward_groups+train.drop_constant_reward_group",
+      "lines": [
+        305,
+        332
+      ],
+      "github_permalink": "https://github.com/thinking-machines-lab/tinker-cookbook/blob/17b46ad987955559cee37195b0ee09f90897e4a0/tinker_cookbook/rl/data_processing.py#L305-L332",
+      "category": "SCOPE_BOUNDARY_IDENTIFIED",
+      "severity": "ADVISORY",
+      "valid_scope_praise": "Exact Level-0 direction on single-prompt (B=1) batches (M2_1), gracefully guards against all-uniform batches (L328-L331), and logs discarded sampling work in train.py (L1007-L1030) alongside explicit off-policy staleness provenance checks.",
+      "obstruction_summary": "Dropping zero-variance groups without Horvitz-Thompson 1/P_accept(x) prompt weighting reweights heterogeneous prompts by their non-constant acceptance probability: at G=4, a p=0.5 prompt (P_accept=0.8750) receives 2.545x the batch weight of a p=0.9 prompt (P_accept=0.3438), inducing multi-prompt selection curl (M2_2) when batch-averaged.",
+      "lean_theorems": [
+        "PureMathWave6.M2.M2_1",
+        "PureMathWave6.M2.M2_2"
+      ],
+      "ast_findings": [],
+      "live_probe": {
+        "executed_upstream_code": true,
+        "dtype": "float64",
+        "classification": "MULTI_PROMPT_SELECTION_SCOPE_BOUNDARY",
+        "ht_prompt_weight_ratio": 2.54508435,
+        "runtime_ms": 0.08
+      },
+      "live_witness": {
+        "reproduced": true,
+        "command": "python3 stack_audits/run_stack_audit.py --id STACK-TINKER-002 --use-pinned stack_audits/pinned_commits.json",
+        "measured_error": 1.545084,
+        "metric": "horvitz_thompson_prompt_weight_distortion_excess"
+      },
+      "recommended_action": {
+        "user_workaround": "Keep remove_constant_reward_groups=False when optimizing exact uniform multi-prompt objective, or divide surviving prompt contributions by P_accept(x).",
+        "upstream_pr_candidate": false,
+        "pr_track": null
+      }
+    },
+    {
+      "id": "STACK-CLEANRL-001",
+      "repo": "cleanrl",
+      "commit_sha": "fe8d8a03c41a7ef5b523e2e354bd01c363e786bb",
+      "file": "cleanrl/ppo.py",
+      "function": "__main__[rollout_and_gae_loop]",
+      "lines": [
+        205,
+        231
+      ],
+      "github_permalink": "https://github.com/vwxyzjn/cleanrl/blob/fe8d8a03c41a7ef5b523e2e354bd01c363e786bb/cleanrl/ppo.py#L205-L231",
+      "category": "IMPLEMENTATION_DRIFT",
+      "severity": "PRECISION_DEFECT",
+      "valid_scope_praise": "Clean, self-contained single-file reference implementation with explicit ablation flags (--norm-adv, --clip-vloss) that is exact on non-truncated episodic MDPs.",
+      "obstruction_summary": "Both cleanrl/ppo.py (L206, L224-L230) and cleanrl/ppo_continuous_action.py (L221, L239-L245) collapse next_done = np.logical_or(terminations, truncations) and zero nextnonterminal without bootstrapping V(infos['final_observation']) on TimeLimit truncations (Pardo et al., 2018), omitting gamma*V(s_T) = 9.90 (exact delta=5.90 vs CleanRL=-4.00). (Minibatch --norm-adv and --clip-vloss are intentional paper defaults / scope boundaries.)",
+      "lean_theorems": [
+        "gae_1506_02438",
+        "ppo_1707_06347",
+        "pardo_2018_time_limits_truncation_bootstrap"
+      ],
+      "ast_findings": [],
+      "live_probe": {
+        "executed_upstream_code": true,
+        "dtype": "torch.float32",
+        "classification": "TRUNCATION_BOOTSTRAP_DRIFT",
+        "truncation_bootstrap_err": 9.9,
+        "runtime_ms": 0.043
+      },
+      "live_witness": {
+        "reproduced": true,
+        "command": "python3 stack_audits/run_stack_audit.py --id STACK-CLEANRL-001 --use-pinned stack_audits/pinned_commits.json",
+        "measured_error": 9.9,
+        "metric": "truncation_bootstrap_td_error"
+      },
+      "recommended_action": {
+        "user_workaround": "On TimeLimit-truncated episodes, add gamma * agent.get_value(infos['final_observation'][idx]) to rewards[step][idx] when truncations[idx] and not terminations[idx].",
+        "upstream_pr_candidate": false,
+        "pr_track": null
+      }
+    },
+    {
+      "id": "STACK-CLEANRL-002",
+      "repo": "cleanrl",
+      "commit_sha": "fe8d8a03c41a7ef5b523e2e354bd01c363e786bb",
+      "file": "cleanrl/sac_continuous_action.py",
+      "function": "Actor.get_action",
+      "lines": [
+        139,
+        151
+      ],
+      "github_permalink": "https://github.com/vwxyzjn/cleanrl/blob/fe8d8a03c41a7ef5b523e2e354bd01c363e786bb/cleanrl/sac_continuous_action.py#L139-L151",
+      "category": "IMPLEMENTATION_DRIFT",
+      "severity": "PRECISION_DEFECT",
+      "valid_scope_praise": "Accurately implements squashed Gaussian reparameterization for moderate pre-tanh activations (|x| <= 5, error <= 5.3e-3 nats) and cleanly scales action_scale/action_bias buffers.",
+      "obstruction_summary": "Line 148 computes torch.log(self.action_scale * (1 - y_t.pow(2)) + 1e-6), where 1 - tanh(x)^2 catastrophically cancels to 0.0 in FP32 for |x| > 9, clamping the log-Jacobian at log(1e-6) = -13.8155. Live execution of Actor.get_action at x_t=10.0104 yields 4.8190 nats error (14.7982 nats at x=15.0) vs exact 2*(log(2) - x - softplus(-2x)) + log(action_scale).",
+      "lean_theorems": [
+        "sac_1801_01290"
+      ],
+      "ast_findings": [],
+      "live_probe": {
+        "executed_upstream_code": true,
+        "dtype": "torch.float32",
+        "classification": "TANH_JACOBIAN_PRECISION_DRIFT",
+        "tanh_jacobian_err": 4.8189621,
+        "runtime_ms": 2.442
+      },
+      "live_witness": {
+        "reproduced": true,
+        "command": "python3 stack_audits/run_stack_audit.py --id STACK-CLEANRL-002 --use-pinned stack_audits/pinned_commits.json",
+        "measured_error": 4.818962,
+        "metric": "tanh_jacobian_log_prob_err_nats_at_x10"
+      },
+      "recommended_action": {
+        "user_workaround": "Replace log(action_scale * (1 - y_t^2) + 1e-6) with log(action_scale) + 2 * (math.log(2) - x_t - F.softplus(-2 * x_t)).",
+        "upstream_pr_candidate": false,
+        "pr_track": null
+      }
+    },
+    {
+      "id": "STACK-CLEANRL-003",
+      "repo": "cleanrl",
+      "commit_sha": "fe8d8a03c41a7ef5b523e2e354bd01c363e786bb",
+      "file": "cleanrl/sac_continuous_action.py",
+      "function": "__main__[real_next_obs_and_bellman_target]",
+      "lines": [
+        245,
+        262
+      ],
+      "github_permalink": "https://github.com/vwxyzjn/cleanrl/blob/fe8d8a03c41a7ef5b523e2e354bd01c363e786bb/cleanrl/sac_continuous_action.py#L245-L262",
+      "category": "CERTIFIED_EXACT",
+      "severity": "CERTIFIED",
+      "valid_scope_praise": "Certified exact time-limit truncation handling: CleanRL SAC explicitly copies infos['final_observation'][idx] into real_next_obs[idx] on truncations (L245-L248) and passes ONLY terminations (not truncations) to rb.add (L249), achieving 0.0000 truncation bootstrap error in the Bellman target (L262).",
+      "obstruction_summary": "None in truncation bootstrapping (exact Pardo et al., 2018 separation).",
+      "lean_theorems": [
+        "sac_1801_01290",
+        "pardo_2018_time_limits_truncation_bootstrap"
+      ],
+      "ast_findings": [],
+      "live_probe": {
+        "executed_upstream_code": true,
+        "dtype": "torch.float32",
+        "classification": "LEVEL_0_EXACT",
+        "truncation_bootstrap_err": 0.0,
+        "runtime_ms": 0.05
+      },
+      "live_witness": {
+        "reproduced": true,
+        "command": "python3 stack_audits/run_stack_audit.py --id STACK-CLEANRL-003 --use-pinned stack_audits/pinned_commits.json",
+        "measured_error": 0.0,
+        "metric": "truncation_bootstrap_td_error"
+      },
+      "recommended_action": {
+        "user_workaround": "Reference pattern for Gymnasium truncation handling: pass only terminations to replay buffer and substitute infos['final_observation'] on truncations.",
+        "upstream_pr_candidate": false,
+        "pr_track": null
+      }
+    }
+  ]
+}

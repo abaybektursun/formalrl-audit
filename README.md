@@ -3,20 +3,22 @@
 **Machine-Checked Lean 4.36 Verification, Pre-Flight CI Linting (`rl-audit`), Exact Counterexamples, and Living Paper Verification Registry (`FormalRL-Audit-35`) for Reinforcement Learning Theory & Frontier Post-Training Stacks**
 
 [![Lean 4.36](https://img.shields.io/badge/Lean-4.36.0%20%7C%20Mathlib-blue.svg)](lean/lean-toolchain)
-[![Theorems](https://img.shields.io/badge/Theorems-310%2F310%20AUDIT%20PASS-brightgreen.svg)](lean/certificates.json)
+[![Theorems](https://img.shields.io/badge/Theorems-410%2F410%20AUDIT%20PASS-brightgreen.svg)](lean/certificates.json)
 [![Sorry Count](https://img.shields.io/badge/sorry-0-brightgreen.svg)](lean/scripts/verify_all.sh)
-[![leanchecker](https://img.shields.io/badge/C%2B%2B%20leanchecker-77%2F77%20EXIT%200-brightgreen.svg)](lean/README.md)
-[![Registry](https://img.shields.io/badge/Registry-FormalRL--Audit--35%20(21%20Cards)-orange.svg)](registry/index.json)
+[![leanchecker](https://img.shields.io/badge/C%2B%2B%20leanchecker-96%2F96%20EXIT%200-brightgreen.svg)](lean/README.md)
+[![Registry](https://img.shields.io/badge/Registry-36%2F36%20PROVEN__LEAN-brightgreen.svg)](registry/index.json)
+[![Stack Audit](https://img.shields.io/badge/Live%20Stack%20Audit-5%20Repos%20%7C%203%20PRs-blue.svg)](stack_audits/STACK_AUDIT_REPORT.md)
 [![License](https://img.shields.io/badge/License-Apache--2.0-lightgrey.svg)](LICENSE)
 
-> **What is FormalRL-Audit?**  
+> **What is FormalRL-Audit (`v0.2.0`)?**  
 > Modern LLM post-training (`GRPO`, `DAPO`, `GSPO`, `ALP`/`DDCA`, `Clip-Cov`, `ExGRPO`, `AR3PO`, `TEMPO`/`TreePO`/`BPO`/`RTMC`, `EBPO`/James–Stein, and `BF16`/`FP4` RL kernels) ships into `verl`, `TRL`, `OpenRLHF`, `Tinker`, and frontier GPU clusters within weeks of arXiv posting—carrying silent non-integrable vector fields (`dω ≠ 0`, `ω ∧ dω ≠ 0`), live Hopf limit cycles, downhill gradient sign reversals (`-10.46 ‖∇J‖²`, `-137.90 ‖∇J‖²`), broken unbiasedness proofs, and quantization-induced curl.
 >
-> **FormalRL-Audit** closes the loop from mathematics to production hardware:
-> 1. **Machine-Checked Lean 4.36 Certificates (`lean/`):** **`310` audited theorems** across `21+` mathematical families (**`107` RLVR & RL theory theorems** across Waves 1–6), `0 sorry`, `0 native_decide`, strictly standard axioms `{propext, Classical.choice, Quot.sound}`, and **`77/77` external C++ `leanchecker` PASS** (286 baseline Waves 1–5 + **24 net-new Wave 6 theorems** covering Zeng ICML 2026 / EBPO, DAPO, GSPO, DPO/IPO, and Nota–Thomas AAMAS 2020!).
-> 2. **Pre-Flight CI Gate & RL Linter (`rl_audit/`):** Zero-dependency Python CLI (`rl-audit`) catching Level-2 contact forms, AST self-inclusion/cancellation bugs, BF16/FP4 Voronoi tie-flips, and recipe instabilities in `< 5 seconds` before a single GPU is allocated.
-> 3. **Exact Sub-Second Counterexamples (`reproducers/`):** Standalone `Fraction`/numeric scripts reproducing every obstruction and its zero-overhead exact fix.
-> 4. **Living Paper Registry (`registry/`):** Schema-validated JSON Audit Cards for **21 audited papers** inside the **35-paper `FormalRL-Audit-35`** corpus spanning 34 years of RL (1992–2026), graded with strict 2-axis epistemic attribution and a 14-day Coordinated Disclosure charter ([GOVERNANCE.md](GOVERNANCE.md)).
+> **FormalRL-Audit** closes the loop from mathematics to production hardware across **34 years of Reinforcement Learning (1992–2026)**:
+> 1. **Machine-Checked Lean 4.36 Certificates (`lean/`):** **`410` audited theorems** across Waves 1–9 (**`207` RL & RLVR theory theorems** spanning all 4 Tiers), `0 sorry`, `0 native_decide`, strictly standard axioms `{propext, Classical.choice, Quot.sound}`, and **`96/96` external C++ `leanchecker` PASS**!
+> 2. **Pre-Flight CI Gate, PyTorch Autograd Probe & `pytest` Plugin (`rl_audit/`):** Zero-dependency Python CLI (`rl-audit`) + optional **`rl_audit.torch_probe`** (`~24 ms` `torch.func.jacrev` exact curl/Frobenius/BF16 probing) + **`pytest11` plugin** (`@pytest.mark.rl_exact_gradient`) catching obstructions before a single GPU is allocated.
+> 3. **Live 5-Repo Production Stack Audit (`stack_audits/`):** Forensic line-by-line audit of pinned Dec 2026 commits of **`verl`**, **Hugging Face `TRL`**, **`OpenRLHF`**, **`tinker-cookbook`**, and **`CleanRL`** (`21` targets audited live with `torch_probe` + `ast_loo_gate`: `5 CERTIFIED_EXACT`, `11 SCOPE_BOUNDARY_IDENTIFIED`, `5 IMPLEMENTATION_DRIFT`) + **3 surgical `< 25`-LoC `git apply --check`-verified upstream PRs**.
+> 4. **Complete `36/36 PROVEN_LEAN` Living Registry (`registry/`) & `10` Sub-Second Reproducers (`reproducers/`):** **`36/36`** foundational & modern RL papers (`0` queued, `0` partial, `183` verbatim Lean certificate links) + `10` standalone exact `Fraction` reproducers running in `0.68 s` total.
+> 5. **Interactive Playground (`web/`), HF Space (`hf_space/`), Watermarked Figures (`figures/`) & Zero-Waste Open-Weight GPU Ablations (`experiments/`):** Zero-backend `Distill`-style 4-widget playground (Node v22 verified bit-for-bit against Lean `ℚ`), 4-layer sandboxed Gradio 5 HF Space, 3 dual-format watermarked `.svg`/`.pdf`/`.png` figures, hermetic private-vs-public exporter (`tools/export_public_release.py`), and a pre-registered shortest-first `Qwen3-4B-Base` GPU harness (`62/62` CPU preflight checks PASS).
 
 ---
 
@@ -52,7 +54,7 @@ Every obstruction below pairs an explicit certification of **where the paper DOE
 | **TEMPO & TreePO** | **ACL Findings 2026** `2509.18314`; **ICML 2026** `2508.17445` | `HEURISTIC_NO_PROOF` `IMPLICIT_GUARANTEE_BROKEN` | Inclusive subtree means attenuate branches by $w_G(\pi) = 1 - \frac{1-(1-\pi)^G}{G\pi} \le \frac{G-1}{2}\pi \to 0$ and **flip shared-parameter gradient signs**. Surprisal shaping has universal curl $\alpha(dH \wedge dJ) \neq 0$ and reverses for **every $\alpha > 0$** at $K \ge 3$. | Exclusive LOO-sibling subtree baseline (`weight = 1` identically) + exact `R2_3` entropy reg. | `Wave5THME2.E2_1_SharedParamSignFlip`, `E2_1_LOOSubtreeMeanUnbiased`, `PureMathWave5.R2.R2_2_NegLogProbG2UnboundedBelowK3` |
 | **BPO Thm 4.1 & RTMC §3** *(+ `BLUP(k)`)* | arXiv `2607.14171`; `2604.11037` | `COUNTEREXAMPLE_REFUTED` `LITERAL_THEOREM_REFUTED` | **BPO Thm 4.3 IS valid for scalar advantage variance**, not gradient MSE. Our `THM-E11` `BLUP(k)` proves $\forall G \ge 3, \forall k \ge 0$ gradient-MSE impossibility (`+50%` at $k=0$), and `Q3.3` (`-1/54`) exposes future-branch leakage breaking BPO Thm 4.1 (`cos = -0.23`) & RTMC §3 self-inclusion. | Causal prefix-predictable forking + LOO Bühlmann–GLS + `THM-E14` energy guard (`90–92%` excess cut). | `HaloUnified.Wave3.Proofs.Q3.Q3_UniformShrinkageImpossibility`, `Q3_RadixFutureLeakageBias` |
 | **Fair Cast & NVIDIA SR** *(vs off-grid FP4+LoRA)* | arXiv `2610.41073`; `2611.13545` | `CONDITIONALLY_VALID` / `CERTIFIED_LEAN` | **Fair Cast certified `256/256` on-grid** (`Q1.2` clause 1; minor §3 $k=128$ binade edge $h_- = u/4 = 2^{-9}|w|$). Off-grid FP4+LoRA (`THM-C2`, *not* Fair Cast!) flips at `42/128` BF16 scales (`Q1`). Stateful SR diverges on `18.7–37.5%` of TP shards. | `M8-Fast` FP32 `down_proj` (`+27 MiB`) + `THM-H10` 16-bit persistent-row-ID keyed SR (`0/7.08M` TP diffs, `7.36×` faster CPU). | `HaloUnified.Wave3.Proofs.Q1.Q1_VoronoiMidpointTieFlip`, `Wave4QuantCurl.W4_1d_THM_H10_SRUnbiased` |
-| **Wave 6 Expansion** *(Zeng ICML 2026 / EBPO, DAPO, GSPO, DPO/IPO, Nota–Thomas AAMAS 2020)* | `2511.03710`, `2602.05165`, `2503.14476`, `2507.18071`, `2305.18290`, `1906.07073` | **`PROVEN_LEAN`** *(24/24 Wave 6 certs)* | Score-energy JS outlier breakdown (`>5×` concrete witness `319/4 > 315/4`, crediting Efron & Morris 1971/72); DAPO multi-prompt reversal & `+1/4` denom curl; GSPO $\mathbb{E}[\rho^{1/L}] < 1$ (`4/5` witness) & unbounded $(1+\varepsilon)^L$ leak; DPO $p=1$ KL collapse vs IPO; Nota–Thomas `(1-γ)/16` universal no-$C^2$-potential curl. | Energy-weighted shrinkage + `λ=0` fallback (`M1_5`); Horvitz–Thompson filter weight; log-ratio cap; label-smoothed DPO/IPO (`M4_6`); exact $\gamma^t$ PGT. | `PureMathWave6.{M1,M2,M3,M4,M5}` (`W6_1`..`W6_5`, `leanchecker` EXIT `0`) |
+| **Wave 6–9 Full 34-Year RL Canon** *(Tier 1 Classics: REINFORCE, Nota–Thomas, NPG, TRPO, GAE, PPO, SAC, V-trace; Tier 2 RLHF: InstructGPT/BT, DPO+Razin, IPO, KTO, SimPO, ORPO, Nash-MD; Tier 3–4 Finish: Dr. GRPO, DAPO, GSPO, REINFORCE++/VAPO, Zeng ICML 2026, EBPO)* | `1992–2026` (`36/36 PROVEN_LEAN`) | **`PROVEN_LEAN`** *(124 new Wave 6–9 Lean certs)* | Score-energy JS outlier breakdown (`>5×`); DAPO log-odds reversal & `+1/4` denom curl; GSPO `E[ρ^{1/L}]<1` (`4/5`) & `(1+ε)^L`; REINFORCE++ binary exact vs heterogeneous scale universal curl; KTO detached-`z_ref` curl vs class collapse; SimPO `Z` non-cancellation; ORPO `P⁻`/near-tie blowup; DPO `p=1` collapse & Razin unit-norm `-56/5625` displacement; Nash-MD unique saddle vs replicator curl & conserved `xyz`; TRPO mean-KL drop (`-1/50`); PPO 2-state drop (`L_CLIP=+1/5, ΔJ=-3/10`); GAE timeout & `λ<2/3` reversal; V-trace Scarf mass-loss link (`-1/12` bias). | Exact certified fixes & sharp scope boundaries in all `36/36` Registry Cards + `reproducers/07..10`. | `PureMathWave6..9.*` (`W6_1..W9_7`, `24/24` `leanchecker` EXIT `0`) |
 
 ---
 
@@ -60,38 +62,36 @@ Every obstruction below pairs an explicit certification of **where the paper DOE
 
 ```text
 formalrl-audit/
-├── lean/                  # 310 Lean 4.36 theorems (0 sorry, 3 standard axioms, 77/77 C++ leanchecker PASS)
-│   ├── HaloUnified/       # Waves 1–6 (286 baseline + 24 Wave 6 RL theorems) + Audit/{CheckSpecs,AxiomCheck}.lean
-│   ├── certificates.json  # Machine-generated SHA-256 & axiom registry (schema 3.1.0)
+├── lean/                  # 410 Lean 4.36 theorems (0 sorry, 3 standard axioms, 96/96 C++ leanchecker PASS)
+│   ├── HaloUnified/       # Waves 1–9 (36/36 foundational & modern RL papers) + Audit/{CheckSpecs,AxiomCheck}.lean
+│   ├── certificates.json  # Machine-generated SHA-256 & axiom registry (schema 3.3.0, 410 certs)
 │   └── scripts/verify_all.sh
-├── rl_audit/              # Zero-dependency pre-flight RL verification CLI (`pip install -e .`)
+├── rl_audit/              # Zero-dep pre-flight CLI + optional PyTorch autograd probe & pytest11 plugin
 │   ├── cli.py             # `rl-audit {check, presets, repro, registry}`
 │   ├── curl_probe.py      # Exact d(omega), Frobenius omega ^ d(omega), B=2 multi-prompt & jackpot probes
+│   ├── torch_probe.py     # ~24ms PyTorch torch.func.jacrev probe (advantage, loss, preference, verl/TRL adapters)
+│   ├── pytest_plugin.py   # Zero-dep pytest11 plugin (`rl_audit_probe` fixture & `@pytest.mark.rl_exact_gradient`)
 │   ├── ast_loo_gate.py    # Pure-stdlib Python AST taint checker (self-inclusion, total-minus-self, round() curl)
 │   ├── quant_voronoi.py   # BF16-RTN curl, k=128 binade edge, 42-tie E2M1+LoRA Voronoi checker
 │   ├── recipe_contracts.py# Typed YAML/JSON training recipe safety laws
 │   └── fixes.py           # Certified drop-in Python implementations (THM-E9 Theorem LP, THM-H10 keyed SR, E13/E14)
-├── reproducers/           # 7 standalone sub-second exact rational/numeric reproducers + run_all.py
-│   ├── 01_alp_ddca_hopf_cycle.py
-│   ├── 02_graded_grpo_contact_form.py
-│   ├── 03_bf16_quant_curl_and_sr.py
-│   ├── 04_exgrpo_clipcov_ar3po.py
-│   ├── 05_prefix_tree_blup_shrinkage.py
-│   ├── 06_fp4_lora_42tie_faircast.py
-│   ├── 07_wave_a_dapo_gspo_dpo_notathomas.py
-│   └── run_all.py
-├── registry/              # Living FormalRL-Audit-35 Paper Verification Registry
-│   ├── schema.json        # Strict JSON Schema enforcing 2-axis epistemic grading & Governance invariants
-│   ├── index.json         # All 35 target papers (21 detailed Audit Cards + 14 queued Tier 1/2/3 targets)
-│   ├── cards/*.json       # 21 complete Audit Cards cross-checked against lean/certificates.json
-│   └── validate_registry.py
-├── formal_spine/          # Compositional verification spine (halo_contracts 14 laws, Z3 Tile-SSA 0.00% FPR,
-│                          # stdlib lane_a_proto, air-gapped fable_math_workspace, JSON validation reports)
-├── math_vault/            # Adversarial math research vault (111 problems, 57 manuscripts, 125 KILL-*.md refutations)
-├── evidence/              # Primary-source audit dossiers, novelty/prior-art audits, 26.4B GPU proof-of-impact, patch kits
+├── stack_audits/          # Live forensic audit of pinned Dec 2026 verl, TRL, OpenRLHF, tinker-cookbook & CleanRL
+│   ├── STACK_AUDIT_REPORT.md # 21 live-probed targets (5 CERTIFIED_EXACT, 11 SCOPE_BOUNDARY, 5 IMPLEMENTATION_DRIFT)
+│   ├── findings.json      # Schema-validated live torch_probe + AST results + pinned_commits.json
+│   └── pr_drafts/         # 3 surgical <25-LoC `git apply --check`-verified upstream PR diffs (TRL, verl, OpenRLHF)
+├── reproducers/           # 10 standalone sub-second exact rational/numeric reproducers (`01_`..`10_`, 0.68s total)
+├── registry/              # Complete 36/36 PROVEN_LEAN Living Paper Registry (`0` queued, `0` partial, 183 cert refs)
+├── web/                   # Zero-backend Distill-style 4-widget interactive playground (Node v22 verified vs Lean Q)
+├── hf_space/              # 4-layer sandboxed Gradio 5 Hugging Face Space (`app.py`, `sandbox.py`)
+├── figures/               # Watermarked dual-format ICML PDF/SVG & web SVG/PNG publication figures (`generate_figures.py`)
+├── experiments/           # Pre-registered, shortest-first, zero-waste open-weight Qwen3-4B GPU ablation harness
+├── tools/                 # Fail-closed pure-math sanitizer + hermetic private-vs-public exporter (`export_public_release.py`)
+├── formal_spine/          # Compositional verification spine (halo_contracts, Z3 Tile-SSA 0.00% FPR, lane_a_proto)
+├── math_vault/            # Private master math vault (111 problems, 57 manuscripts P1–P7, 125 KILL-*.md refutations)
+├── evidence/              # Primary-source audit dossiers, novelty/prior-art audits, 26.4B GPU proof-of-impact, launch guide
 ├── papers/                # Camera-ready Flagship Paper P6 (PAPER_P6_RLVR_CALCULUS.{tex,md}, references.bib)
-├── tests/                 # Automated pytest suite (registry, CLI, reproducers, engines)
-├── .github/workflows/     # python-ci.yml & lean-ci.yml (Lean 4.36 build + hygiene + axiom audit + leanchecker)
+├── tests/                 # Automated pytest suite (CLI, torch_probe, pytest11, stack_audits, web/export, ablations, registry)
+├── .github/workflows/     # python-ci.yml (zero-dep + [torch] matrix) & lean-ci.yml (410/410 + leanchecker)
 └── GOVERNANCE.md          # 5 Governance Rules, 4-Tier Finding Taxonomy, 14-Day CVD Template & Self-Errata Log
 ```
 
@@ -101,33 +101,33 @@ formalrl-audit/
 
 ### Install `rl-audit` & Run the Pre-Flight Verification Suite
 ```bash
-# Zero mandatory runtime dependencies; install with optional numpy/yaml/pytest extras
-pip install -e ".[dev,accel,yaml]"
+# Zero mandatory runtime dependencies; install `[all]` for PyTorch autograd probing & pytest plugin
+pip install -e ".[all]"
 
-# 1. Live Cohomological Scorecard across 7 canonical RLVR advantage estimators (~0.1s)
+# 1. Live Cohomological Scorecard across 7 canonical RLVR advantage estimators (~61 ms)
 rl-audit presets
 
-# 2. View the 35-paper FormalRL-Audit-35 Registry Scoreboard
+# 2. View the complete 36/36 PROVEN_LEAN Registry Scoreboard
 rl-audit registry
 
 # 3. Audit a specific preset, Python function, or YAML training recipe before GPU allocation
 rl-audit check grpo_std --reward-regime graded --dtype bf16_rtn
 
-# 4. Run all 7 standalone exact counterexample & zero-overhead-fix reproducers
+# 4. Run all 10 standalone exact counterexample & zero-overhead-fix reproducers (~0.68 s)
 python3 reproducers/run_all.py
 
-# 5. Validate the 35-paper Registry (schema, Governance invariants, Lean certs & reproducer paths)
+# 5. Validate the 36/36 Registry (schema, Governance invariants, 183 Lean certs & reproducer paths)
 python3 registry/validate_registry.py --require-reproducers
 
-# 6. Run the full test suite
+# 6. Run the full test suite (CLI, PyTorch torch_probe, pytest11, 5-repo stack_audits, web/export, ablation scaffold)
 pytest -v
 ```
 
-### Verify All 310 Lean 4.36 Theorems (Zero `sorry`, Standard Axioms Only)
+### Verify All 410 Lean 4.36 Theorems (Zero `sorry`, Standard Axioms Only)
 ```bash
 cd lean
 lake exe cache get          # pull prebuilt Mathlib v4.36.0 oleans (skips Mathlib rebuild)
-./scripts/verify_all.sh     # runs lake build, forbidden-token hygiene grep & 310/310 axiom/spec audit
+./scripts/verify_all.sh     # runs lake build, forbidden-token hygiene grep, 410/410 axiom/spec audit & C++ leanchecker
 ```
 
 ---
@@ -176,7 +176,7 @@ If you use **FormalRL-Audit**, `rl-audit`, the `FormalRL-Audit-35` registry, or 
   title        = {{FormalRL-Audit}: Machine-Checked {Lean 4} Verification, Pre-Flight {CI} Linting, and Living Registry for Reinforcement Learning Theory},
   year         = {2026},
   month        = dec,
-  version      = {0.1.0},
+  version      = {0.2.0},
   license      = {Apache-2.0},
   url          = {https://github.com/abaybektursun/formalrl-audit}
 }

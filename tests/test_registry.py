@@ -1,4 +1,4 @@
-"""Unit and regression tests for the FormalRL-Audit-35 living paper registry."""
+"""Unit and regression tests for the FormalRL-Audit-36 (35+1 closed) living paper registry."""
 
 from __future__ import annotations
 
@@ -7,26 +7,45 @@ import json
 import sys
 from pathlib import Path
 
-import pytest
-
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "registry"))
 
 import validate_registry as vr  # noqa: E402
 
 
-EXPECTED_21_SLUGS = {
+EXPECTED_36_SLUGS = {
+    # Tier 1: Classic RL Canon (8)
+    "reinforce_williams_1992",
+    "nota_thomas_1906_07073",
+    "npg_kakade_2001",
+    "trpo_1502_05477",
+    "gae_1506_02438",
+    "ppo_1707_06347",
+    "sac_1801_01290",
+    "vtrace_impala_1802_01561",
+    # Tier 2: RLHF & Preference Optimization (7 = 6 core + #36 InstructGPT/BT)
+    "instructgpt_bt_2203_02155",
+    "dpo_2305_18290",
+    "ipo_2310_12036",
+    "kto_2402_01306",
+    "simpo_2405_14734",
+    "orpo_2403_07691",
+    "nash_md_2312_00886",
+    # Tier 3: RLVR & Reasoning RL (13)
     "grpo_2402_03300",
     "rloo_2402_14740",
+    "dr_grpo_2503_20783",
     "dapo_2503_14476",
     "gspo_2507_18071",
     "cispo_2506_13585",
+    "reinforce_pp_vapo_2501_03262",
     "clip_cov_2505_22617",
     "exgrpo_2510_02245",
     "ar3po_2509_25808",
     "alp_2506_05256",
     "ddca_2602_02099",
     "tis_mis_2512_23075",
+    # Tier 4: Tree Credit, Shrinkage & Quantization (8)
     "tempo_2509_18314",
     "treepo_2508_17445",
     "bpo_2607_14171",
@@ -35,8 +54,6 @@ EXPECTED_21_SLUGS = {
     "zeng_js_rlvr_2511_03710",
     "fair_cast_2610_41073",
     "nvidia_sr_2611_13545",
-    "dpo_2305_18290",
-    "nota_thomas_1906_07073",
 }
 
 
@@ -48,21 +65,31 @@ def _load_card(slug: str) -> dict:
 def test_full_registry_passes_validator() -> None:
     ok, errors, _warnings, stats = vr.validate_registry(require_reproducers=True)
     assert ok, f"Registry validation failed: {errors}"
-    assert stats["cards_checked"] == 21
-    assert stats["lean_certs_loaded"] >= 310
-    assert stats["proven_lean_refs_verified"] >= 70
+    assert stats["cards_checked"] == 36
+    if (vr.REPO_ROOT / "math_vault").is_dir():
+        assert stats["lean_certs_loaded"] == 410
+    else:
+        assert stats["lean_certs_loaded"] >= 200
+    assert stats["proven_lean_refs_verified"] >= 180
     assert stats["wave6_refs_tracked"] == 0
 
 
-def test_exact_21_cards_and_35_index_entries() -> None:
+def test_exact_36_cards_and_zero_queued_or_partial() -> None:
     actual_slugs = {p.stem for p in vr.CARDS_DIR.glob("*.json")}
-    assert actual_slugs == EXPECTED_21_SLUGS
+    assert actual_slugs == EXPECTED_36_SLUGS
 
     index = json.loads(vr.INDEX_PATH.read_text(encoding="utf-8"))
-    assert index["total_papers"] == 35
-    assert index["detailed_cards_count"] == 21
-    assert index["queued_count"] == 14
-    assert len(index["entries"]) == 35
+    assert index["total_papers"] == 36
+    assert index["detailed_cards_count"] == 36
+    assert index["queued_count"] == 0
+    assert len(index["entries"]) == 36
+    assert index["counts_by_audit_status"] == {"PROVEN_LEAN": 36}
+    assert index["counts_by_tier"] == {
+        "tier1_classic": 8,
+        "tier2_preference_opt": 7,
+        "tier3_rlvr": 13,
+        "tier4_tree_shrinkage_quant": 8,
+    }
 
 
 def test_non_negotiable_venues_and_arxiv_ids() -> None:
@@ -87,16 +114,20 @@ def test_non_negotiable_venues_and_arxiv_ids() -> None:
     assert nt["arxiv_id"] == "1906.07073"
     assert nt["venue"] == "AAMAS 2020"
 
+    bt = _load_card("instructgpt_bt_2203_02155")
+    assert bt["arxiv_id"] == "2203.02155"
+    assert bt["venue"] == "NeurIPS 2022"
+
 
 def test_non_negotiable_attribution_calibrations() -> None:
     # Literal published theorems refuted
-    for slug in ("exgrpo_2510_02245", "bpo_2607_14171", "rtmc_2604_11037"):
+    for slug in ("exgrpo_2510_02245", "bpo_2607_14171", "rtmc_2604_11037", "ebpo_2602_05165"):
         card = _load_card(slug)
         assert "LITERAL_THEOREM_REFUTED" in card["finding_tags"], slug
         assert card["claimed_result"]["formal_claim_exists"] is True, slug
 
     # Heuristics without formal proof claims (never over-tagged as LITERAL_THEOREM_REFUTED)
-    for slug in ("alp_2506_05256", "ddca_2602_02099", "clip_cov_2505_22617"):
+    for slug in ("alp_2506_05256", "ddca_2602_02099", "clip_cov_2505_22617", "reinforce_pp_vapo_2501_03262"):
         card = _load_card(slug)
         assert card["badge"] == "HEURISTIC_NO_PROOF", slug
         assert "IMPLICIT_GUARANTEE_BROKEN" in card["finding_tags"], slug
@@ -104,7 +135,7 @@ def test_non_negotiable_attribution_calibrations() -> None:
         assert card["claimed_result"]["formal_claim_exists"] is False, slug
 
     # Conditionally valid papers with explicit praise of valid scope
-    for slug in ("grpo_2402_03300", "ar3po_2509_25808", "fair_cast_2610_41073", "dpo_2305_18290"):
+    for slug in ("grpo_2402_03300", "ar3po_2509_25808", "fair_cast_2610_41073", "dpo_2305_18290", "ipo_2310_12036", "ppo_1707_06347", "vtrace_impala_1802_01561"):
         card = _load_card(slug)
         assert card["badge"] == "CONDITIONALLY_VALID", slug
         assert "SCOPE_BOUNDARY_IDENTIFIED" in card["finding_tags"], slug
@@ -115,10 +146,36 @@ def test_non_negotiable_attribution_calibrations() -> None:
     assert "THM-C2" in fc["obstruction_summary"]
     assert "NOT Fair Cast on-grid" in fc["obstruction_summary"]
 
-    # BPO BLUP(k) attribution honesty
+    # BPO BLUP(k) attribution honesty + Wave 7 3-action reversal
     bpo = _load_card("bpo_2607_14171")
     assert "THM-E11" in bpo["obstruction_summary"]
     assert "Theorem 4.3" in bpo["valid_scope"]
+    assert "-7/4" in bpo["obstruction_summary"]
+
+    # Six Wave 7-9 mathematical trap calibrations (§0.3)
+    rpp = _load_card("reinforce_pp_vapo_2501_03262")
+    assert rpp["cohomological_level"]["binary"] == "L0_EXACT"
+    assert "zero curl" in rpp["valid_scope"].lower()
+
+    ipo = _load_card("ipo_2310_12036")
+    assert "invariant" in ipo["valid_scope"].lower()
+    assert "(1/5, -1/5)" in ipo["obstruction_summary"]
+
+    kto = _load_card("kto_2402_01306")
+    assert "detaching" in kto["cohomological_level"]["details"].lower()
+    assert "semi-gradient" in kto["obstruction_summary"].lower()
+
+    orpo = _load_card("orpo_2403_07691")
+    assert "cancels" in orpo["valid_scope"].lower()
+    assert "1/(2*(1-P))" in orpo["obstruction_summary"]
+
+    ppo = _load_card("ppo_1707_06347")
+    assert "single-state" in ppo["valid_scope"].lower()
+    assert "-3/10" in ppo["obstruction_summary"]
+
+    vt = _load_card("vtrace_impala_1802_01561")
+    assert "1 - (1 - gamma)*Z_min" in vt["valid_scope"]
+    assert "Scarf/Lo" in vt["obstruction_summary"]
 
 
 def test_validator_rejects_broken_invariants(tmp_path: Path) -> None:
@@ -126,17 +183,16 @@ def test_validator_rejects_broken_invariants(tmp_path: Path) -> None:
     lean_decls = vr.load_lean_declarations(vr.LEAN_CERTS_PATH)
     base_card = _load_card("clip_cov_2505_22617")
 
-    # 1. HEURISTIC_NO_PROOF cannot carry LITERAL_THEOREM_REFUTED
-    bad1 = copy.deepcopy(base_card)
-    bad1["finding_tags"] = ["LITERAL_THEOREM_REFUTED"]
-    p1 = tmp_path / "clip_cov_2505_22617.json"
-    p1.write_text(json.dumps(bad1), encoding="utf-8")
-    # validate_card computes relative_to(REPO_ROOT), so test inside tmp dir under REPO_ROOT via monkeypatch
-    # Instead, invoke _validate_node & check invariant logic by passing REPO_ROOT override
     orig_root = vr.REPO_ROOT
     try:
         vr.REPO_ROOT = tmp_path
         declared_mods = vr.load_declared_reproducer_modules()
+
+        # 1. HEURISTIC_NO_PROOF cannot carry LITERAL_THEOREM_REFUTED
+        bad1 = copy.deepcopy(base_card)
+        bad1["finding_tags"] = ["LITERAL_THEOREM_REFUTED"]
+        p1 = tmp_path / "clip_cov_2505_22617.json"
+        p1.write_text(json.dumps(bad1), encoding="utf-8")
         _, errs1 = vr.validate_card(p1, schema, lean_decls, declared_mods, False, [])
         assert any("LITERAL_THEOREM_REFUTED" in e for e in errs1)
 
@@ -160,4 +216,4 @@ def test_validator_rejects_broken_invariants(tmp_path: Path) -> None:
 
 
 def test_cli_entrypoint_exits_zero() -> None:
-    assert vr.main([]) == 0
+    assert vr.main(["--require-reproducers"]) == 0

@@ -1,0 +1,188 @@
+# Priority #4 (OPTIONAL — Triggered ONLY if Stage 0b shows >1.5x MSE OR >2% reversals)
+# Exp A4-Fast: Heterogeneous 60+4 Long-Dead Outlier Batch (Zeng JS / EBPO / Clip-Cov / AR3PO vs THM-E5 / THM-E13)
+# Pilot (1 seed): ~3.0 GPU-hrs (~$11 on H200) -> 3-Seed Lock: ~9.0 GPU-hrs (~$32 on H200)
+experiment_id: exp_a4_outlier_shrinkage
+stage: priority_4_optional
+priority: 4
+conditional_trigger_from: stage0b_frozen_oracle
+estimated_gpu_hours_pilot: 3.0
+estimated_gpu_hours_3seed: 9.0
+estimated_cost_usd_pilot_h200: 11.0
+estimated_cost_usd_3seed_h200: 32.0
+description: "Heterogeneous 60 regular + 4 long-dead outlier batch testing W6_1 shrinkage blowup & Q2 masking/replay reversals."
+
+model:
+  path: Qwen/Qwen3-4B-Base
+  trust_remote_code: false
+
+data:
+  batch_composition:
+    regular_graded_prompts: 60
+    long_dead_outlier_prompts: 4
+    total_prompts: 64
+  regular_dataset: PIE/CodeNet-Python+TACO
+  outlier_dataset: BytedTsinghua-SIA/DAPO-Math-17k
+  reward_fn: safe_vs_fast_speedup
+  reward_support: [0.0, 0.49, 2.0, 10.0]
+  train_batch_size: 64
+  val_size: 500
+  val_eval_k: 4
+  max_prompt_length: 512
+  max_response_length: 2560
+
+algorithm:
+  adv_estimator: exact_loo
+  norm_adv_by_std_in_grpo: false
+  group_size: 4
+  use_kl_loss: false
+  kl_loss_coef: 0.0
+  length_penalty_mode: none
+  length_penalty_beta: 0.0
+  ews_v22:
+    n_min: 31
+    z_guard: 1.645
+    r_out: 4.0
+    split: 0.5
+    c_near: 2.0
+  clip_cov:
+    ratio: 0.05
+    diagnostic_ratio_log: 0.002
+    omega: 0.0
+  thm_e13:
+    rho: 0.10
+    allow_graded_replay: false
+    order: stat
+
+actor_rollout_ref:
+  actor:
+    strategy: fsdp2
+    ppo_epochs: 1
+    ppo_mini_batch_size: 64
+    loss_agg_mode: seq-mean-token-sum-norm
+    grad_clip: 1.0
+    optim:
+      optimizer: adamw
+      lr: 1.0e-6
+      betas: [0.9, 0.999]
+      eps: 1.0e-8
+      weight_decay: 0.0
+      lr_warmup_steps: 10
+  rollout:
+    name: vllm
+    version: v1
+    tensor_model_parallel_size: 1
+    temperature: 1.0
+    top_p: 1.0
+    do_sample: true
+    n: 4
+
+probes:
+  mc_mse_probe_every_steps: 25
+  mc_replicates: 16
+  oracle_group_size: 64
+  ood_benchmarks:
+    - HuggingFaceH4/MATH-500
+    - livecodebench/code_generation_lite
+
+trainer:
+  total_training_steps: 250
+  pilot_seeds: [42]
+  lock_seeds: [42, 137, 2027]
+  save_freq: 50
+  test_freq: 25
+
+rl_audit:
+  reward_regime: graded
+  dtype: fp32
+  advantage_dtype: fp32
+  sr_mode: none
+  clip_cov_enabled: false
+  budget_gate: false
+  ar3po_option2: false
+  stale_replay: false
+  tp_size: 1
+
+stop_gate:
+  stage0b_entry_gate:
+    min_mse_ratio: 1.5
+    min_reversal_rate: 0.02
+  pilot_to_3seed:
+    min_training_mse_ratio: 1.3
+    min_reversal_reduction_pp: 1.5
+    min_rel_reward_delta: 0.015
+  falsification_null:
+    max_zeng_mse_ratio: 1.05
+    max_reversal_rate: 0.0
+
+arms:
+  - name: a4_exact_loo
+    role: shared_control
+    estimator_fn: exact_loo_advantage
+    expected_curl_level: LEVEL_0_EXACT
+    expected_contract_blocking: false
+    expected_violation_laws: []
+    overrides: {}
+  - name: a4_zeng_js_2511
+    role: baseline_unweighted_shrinkage
+    estimator_fn: zeng_js_advantage
+    expected_curl_level: CROSS_CONTEXT_L0_MSE_TEST
+    expected_contract_blocking: false
+    expected_violation_laws: []
+    overrides:
+      algorithm:
+        adv_estimator: zeng_js_2511
+  - name: a4_ebpo_2602
+    role: baseline_empirical_bayes
+    estimator_fn: ebpo_shrinkage_advantage
+    expected_curl_level: CROSS_CONTEXT_PRIOR_TEST
+    expected_contract_blocking: false
+    expected_violation_laws: []
+    overrides:
+      algorithm:
+        adv_estimator: ebpo_2602
+  - name: a4_thm_e5_ews_v22
+    role: certified_shrinkage_fix
+    estimator_fn: ews_v22_shrinkage_advantage
+    expected_curl_level: CROSS_CONTEXT_L0_PROTECTED
+    expected_contract_blocking: false
+    expected_violation_laws: []
+    overrides:
+      algorithm:
+        adv_estimator: thm_e5_ews_v22
+  - name: a4_clip_cov_r005
+    role: baseline_unbudgeted_masking
+    estimator_fn: clip_cov_mask_advantage
+    expected_curl_level: TOKEN_GATE_TEST
+    expected_contract_blocking: true
+    expected_violation_laws: [RL-LAW-08]
+    overrides:
+      algorithm:
+        adv_estimator: clip_cov_r005
+      rl_audit:
+        clip_cov_enabled: true
+        budget_gate: false
+  - name: a4_ar3po_graded
+    role: baseline_graded_replay
+    estimator_fn: exact_loo_advantage
+    expected_curl_level: REPLAY_REVERSAL_TEST
+    expected_contract_blocking: true
+    expected_violation_laws: [RL-LAW-03B]
+    overrides:
+      algorithm:
+        adv_estimator: ar3po_graded
+      rl_audit:
+        ar3po_option2: true
+        stale_replay: false
+  - name: a4_thm_e13_budget_gate
+    role: certified_gate_fix
+    estimator_fn: budget_gate_advantage
+    expected_curl_level: ENERGY_GATED_SAFE
+    expected_contract_blocking: false
+    expected_violation_laws: []
+    overrides:
+      algorithm:
+        adv_estimator: thm_e13_budget_gate
+      rl_audit:
+        clip_cov_enabled: true
+        budget_gate: true
+        ar3po_option2: false

@@ -1,4 +1,4 @@
-name: Python CI (rl-audit, Reproducers & Registry)
+name: Python CI (Zero-Dep Core + Full Torch Suite)
 
 on:
   push:
@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  python-verification:
-    name: Python ${{ matrix.python-version }} Verification
+  python-zero-dep:
+    name: Python ${{ matrix.python-version }} Zero-Dep Stdlib Core
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -28,19 +28,51 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
 
-      - name: Install rl-audit with dev, accel, and yaml extras
+      - name: Install zero-dependency base rl-audit + pytest only
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev,accel,yaml]"
+          pip install -e ".[pytest]"
 
-      - name: Validate FormalRL-Audit-35 Registry (strict schema, Lean refs & reproducer paths)
+      - name: Validate FormalRL-Audit-36 Registry (36/36 PROVEN_LEAN, 410 certs, 10 reproducers)
         run: python registry/validate_registry.py --require-reproducers
 
-      - name: Run full pytest suite
-        run: pytest -v
+      - name: Execute all 10 exact rational & numeric reproducers
+        run: python reproducers/run_all.py
 
-      - name: Smoke-test rl-audit CLI presets
+      - name: Smoke-test zero-dep rl-audit CLI presets
         run: rl-audit presets
 
-      - name: Execute all exact rational & numeric reproducers
+      - name: Run zero-dependency pytest suite (rl_audit, registry, reproducers)
+        run: pytest tests/test_rl_audit.py tests/test_registry.py tests/test_reproducers.py -v
+
+  python-torch:
+    name: Python ${{ matrix.python-version }} Full Suite (Torch + Pytest Plugin)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install rl-audit with all extras (torch, numpy, PyYAML, pytest)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[all]"
+
+      - name: Validate FormalRL-Audit-36 Registry
+        run: python registry/validate_registry.py --require-reproducers
+
+      - name: Execute all 10 exact rational & numeric reproducers
         run: python reproducers/run_all.py
+
+      - name: Run full pytest suite (all tests including torch probes & pytest plugin)
+        run: pytest tests/ -v

@@ -1,0 +1,44 @@
+diff --git a/trl/trainer/grpo_config.py b/trl/trainer/grpo_config.py
+index 42c29db..ec975f7 100644
+--- a/trl/trainer/grpo_config.py
++++ b/trl/trainer/grpo_config.py
+@@ -240,7 +240,9 @@ class GRPOConfig(_BaseConfig):
+               [PPO Lite paper](https://huggingface.co/papers/2508.08221).
+             - `False` or `"none"`: no scaling is applied. The [Dr. GRPO
+               paper](https://huggingface.co/papers/2503.20783) recommends not scaling rewards, as scaling by the
+-              standard deviation introduces a question-level difficulty bias.
++              standard deviation introduces a question-level difficulty bias. Note: `"group"` yields an exact policy
++              gradient on binary `{0, 1}` rewards, whereas `"none"` is recommended for multi-level/graded reward
++              rubrics to avoid non-integrable gradient curl (Liu et al., 2025; Bektursun, 2026).
+         loss_type (`str`, *optional*, defaults to `"dapo"`):
+             Specifies the loss formulation to use. Supported values are:
+ 
+diff --git a/trl/trainer/rloo_trainer.py b/trl/trainer/rloo_trainer.py
+index 933459c..ab7c4d3 100644
+--- a/trl/trainer/rloo_trainer.py
++++ b/trl/trainer/rloo_trainer.py
+@@ -1826,12 +1826,19 @@ class RLOOTrainer(_BaseTrainer):
+         # RLOO advantages computation. The leave-one-out baseline averages over scorable siblings only: nansum drops
+         # unscorable rewards and the divisor is (scorable count − 1). A group with a single scorable completion yields
+         # 0/0 = NaN, and unscorable rows stay NaN; both are zeroed by nan_to_num below.
+-        scorable_counts = (~torch.isnan(grouped_rewards)).sum(dim=1, keepdim=True)  # (num_prompts, 1)
+-        grouped_sum = torch.nansum(grouped_rewards, dim=1, keepdim=True)  # (num_prompts, 1)
++        valid_mask = ~torch.isnan(grouped_rewards)
++        scorable_counts = valid_mask.sum(dim=1, keepdim=True)  # (num_prompts, 1)
+         if num_generations > 1:
+-            baselines = (grouped_sum - grouped_rewards) / (scorable_counts - 1)  # (num_prompts, num_generations)
+-            baselines = baselines.view(-1)  # Flatten back to match rewards shape
+-            advantages = rewards - baselines
++            # Exclusive prefix/suffix LOO sums in FP32 avoid subtracting self from the group total,
++            # preventing IEEE-754 self-leakage and BF16 cancellation (Ahmadian et al., 2024; Bektursun, 2026).
++            acc_dtype = torch.promote_types(grouped_rewards.dtype, torch.float32)
++            safe_rewards = torch.where(valid_mask, grouped_rewards.to(acc_dtype), torch.zeros(1, dtype=acc_dtype, device=grouped_rewards.device))
++            zero_col = torch.zeros_like(safe_rewards[:, :1])
++            prefix = torch.cat([zero_col, safe_rewards[:, :-1].cumsum(dim=1)], dim=1)
++            suffix = torch.cat([safe_rewards[:, 1:].flip(1).cumsum(dim=1).flip(1), zero_col], dim=1)
++            denom = (scorable_counts - 1).to(acc_dtype).clamp(min=1.0)
++            baselines = torch.where(valid_mask & (scorable_counts > 1), (prefix + suffix) / denom, float("nan"))
++            advantages = (grouped_rewards.to(acc_dtype) - baselines).view(-1)
+         else:  # this case doesn't occur during training, but could in eval when num_generations_eval=1
+             advantages = torch.zeros_like(rewards)
+ 

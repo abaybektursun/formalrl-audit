@@ -1,4 +1,4 @@
-name: Lean 4.36 Kernel & Axiom Verification
+name: Lean 4.36 Kernel & Axiom Verification (410/410 Theorems)
 
 on:
   push:
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   lean-verify:
-    name: Lean 4.36 Build, Hygiene, Axiom Audit & leanchecker
+    name: Lean 4.36 Build, Hygiene, 410/410 Axiom Audit & leanchecker
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -49,39 +49,10 @@ jobs:
           lake update --keep-toolchain || true
           lake exe cache get
 
-      - name: Build HaloUnified Lean 4.36 library
-        working-directory: lean
-        run: lake build HaloUnified
+      - name: Run Unified Verification Script (Build, Hygiene, 49/49 SPEC PASS, 410/410 AUDIT PASS, Waves 6-9 leanchecker)
+        run: bash lean/scripts/verify_all.sh
 
-      - name: Static Hygiene Gate (zero sorry, admit, axiom, unsafe, native_decide)
-        working-directory: lean
-        run: |
-          FORBIDDEN_REGEX='(\bsorry\b|\badmit\b|\baxiom[[:space:]]|\bunsafe\b|\bpartial\b|implemented_by|native_decide|ofReduceBool|trustCompiler|sorryAx)'
-          TARGETS=(HaloUnified.lean)
-          for dir in HaloUnified/Wave*; do
-            [ -d "$dir" ] && TARGETS+=("$dir")
-          done
-          if grep -rnE "$FORBIDDEN_REGEX" "${TARGETS[@]}"; then
-            echo "HYGIENE FAIL: forbidden token detected!"
-            exit 1
-          fi
-          echo "HYGIENE PASS: zero forbidden tokens across ${TARGETS[*]}"
-
-      - name: Run Spec Match & Standard-Axiom Audit ({propext, Classical.choice, Quot.sound})
-        working-directory: lean
-        run: |
-          AUDIT_OUT="$(lake env lean HaloUnified/Audit/CheckSpecs.lean 2>&1)"
-          echo "$AUDIT_OUT"
-          SPEC_PASS="$(printf '%s\n' "$AUDIT_OUT" | grep -cE '(^|info: )SPEC PASS:' || true)"
-          AUDIT_PASS="$(printf '%s\n' "$AUDIT_OUT" | grep -cE '(^|info: )AUDIT PASS:' || true)"
-          FAIL_COUNT="$(printf '%s\n' "$AUDIT_OUT" | grep -cE '(SPEC FAIL|AUDIT FAIL|(^|: )error:)' || true)"
-          echo "Summary: SPEC PASS=${SPEC_PASS} | AUDIT PASS=${AUDIT_PASS} | FAIL=${FAIL_COUNT}"
-          if [ "$SPEC_PASS" -lt 49 ] || [ "$AUDIT_PASS" -lt 310 ] || [ "$FAIL_COUNT" -ne 0 ]; then
-            echo "AUDIT FAIL: unexpected pass/fail counts"
-            exit 1
-          fi
-
-      - name: Run External C++ Kernel Verification (lake env leanchecker)
+      - name: Run Full External C++ Kernel Verification across ALL 96 Substantive Modules
         working-directory: lean
         run: |
           MODS="$(python3 -c '
@@ -102,3 +73,7 @@ jobs:
             COUNT=$((COUNT + 1))
           done
           echo "EXTERNAL LEANCHECKER PASS: ${COUNT}/${COUNT} modules verified"
+          if [ "$COUNT" -lt 96 ]; then
+            echo "LEANCHECKER FAIL: expected at least 96 verified modules, got ${COUNT}"
+            exit 1
+          fi

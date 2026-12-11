@@ -1,0 +1,98 @@
+{
+  "slug": "nash_md_2312_00886",
+  "title": "Nash Learning from Human Feedback (Nash-MD / Online Iterative Preference Optimization)",
+  "authors": [
+    "Remi Munos",
+    "Michal Valko",
+    "Daniele Calandriello",
+    "Mohammad Gheshlaghi Azar",
+    "Mark Rowland",
+    "Zhaohan Daniel Guo",
+    "Yunhao Tang",
+    "Matthieu Geist",
+    "Bilal Piot"
+  ],
+  "year": 2024,
+  "venue": "ICML 2024",
+  "arxiv_id": "2312.00886",
+  "tier": "tier2_preference_opt",
+  "audit_status": "PROVEN_LEAN",
+  "badge": "CERTIFIED_LEAN",
+  "finding_tags": [
+    "SCOPE_BOUNDARY_IDENTIFIED"
+  ],
+  "cohomological_level": {
+    "binary": "NON_EXACT_CURL",
+    "graded": "NOT_APPLICABLE",
+    "bf16": "NOT_APPLICABLE",
+    "details": "Certifies Nash-MD's core regularization theorem (W8_5.M5_2): adding tau > 0 KL regularization yields a unique symmetric saddle equilibrium u = (1/3,1/3,1/3) even on cyclic Condorcet preference games. Dropping tau -> 0 recovers unregularized cyclic replicator self-play, which has exact nonzero curl -2(x+y) < 0 (no C^2 potential, M5_3/M5_4), conserves volume V = x*y*(1-x-y) identically (M5_5), and NEVER converges from any off-center start (M5_6)."
+  },
+  "claimed_result": {
+    "summary": "Formulating RLHF as a two-player symmetric zero-sum preference game with KL regularization tau > 0 guarantees existence and uniqueness of a regularized Nash equilibrium even under non-transitive Condorcet preferences, reached by geometric-mixture mirror descent (Nash-MD).",
+    "primary_source_ref": "Section 3-4, Propositions 1-2 & Theorem 1 (arXiv:2312.00886, ICML 2024)",
+    "formal_claim_exists": true
+  },
+  "valid_scope": "EXPLICITLY CERTIFIED IN LEAN 4.36: PureMathWave8.M5.M5_1_SkewSymmetricZeroDiagonal and M5_2_RegularizedSaddleUniqueness prove that on the cyclic 3-action preference game, for EVERY tau > 0, the uniform policy u = (1/3, 1/3, 1/3) is the UNIQUE symmetric tau-KL-regularized Nash equilibrium (strictly dominating every p != u via Gibbs' inequality M1_4).",
+  "obstruction_summary": "Sharp regularization scope boundary machine-checked in Wave 8 (W8_5_ZeroSumSaddleVsCyclicReplicator): removing Nash-MD's KL regularization (tau = 0, corresponding to unregularized online self-play / replicator updates) breaks both gradient structure and last-iterate convergence on Condorcet cycles. M5_3 proves the cyclic replicator field R(x,y) = (x(x+2y-1), y(1-2x-y)) has exact strictly negative curl -2(x+y) < 0 everywhere on the interior simplex (-4/3 at center); M5_4 proves NO C^2 potential exists via Schwarz symmetry; M5_5 proves every C^1 trajectory conserves the Hamiltonian volume V(t) = x(t)*y(t)*(1 - x(t) - y(t)) identically (dV/dt = 0); and M5_6 proves via AM-GM (xyz < 1/27 off center) that NO off-center orbit ever reaches (1/3, 1/3).",
+  "zero_overhead_fix": {
+    "name": "Strict Positive KL Regularization (tau > 0) + Geometric Mixture Mirror Descent",
+    "description": "Retain strictly positive tau > 0 KL anchoring to pi_ref (certifying unique saddle contraction M5_2) and use geometric-mixture opponent policies pi_t^(1-eta) * pi_ref^eta rather than unregularized last-iterate self-play whenever preferences may be cyclic.",
+    "overhead": "0 extra preference queries; 1 KL anchor term",
+    "lean_certified": true
+  },
+  "lean_theorems": [
+    {
+      "declaration": "PureMathWave8.M5.M5_1_SkewSymmetricZeroDiagonal",
+      "module": "HaloUnified.Wave8.W8_5_ZeroSumSaddleVsCyclicReplicator",
+      "status": "PROVEN_LEAN",
+      "summary": "Skew-symmetric 3-action cyclic game vanishes on diagonal and at uniform u=(1/3,1/3,1/3)."
+    },
+    {
+      "declaration": "PureMathWave8.M5.M5_2_RegularizedSaddleUniqueness",
+      "module": "HaloUnified.Wave8.W8_5_ZeroSumSaddleVsCyclicReplicator",
+      "status": "PROVEN_LEAN",
+      "summary": "For every tau > 0, uniform u is the unique symmetric tau-KL-regularized Nash equilibrium."
+    },
+    {
+      "declaration": "PureMathWave8.M5.M5_3_ReplicatorExactCurl",
+      "module": "HaloUnified.Wave8.W8_5_ZeroSumSaddleVsCyclicReplicator",
+      "status": "PROVEN_LEAN",
+      "summary": "Unregularized cyclic replicator field has exact nonzero curl -2(x+y) everywhere on interior simplex."
+    },
+    {
+      "declaration": "PureMathWave8.M5.M5_4_ReplicatorNoC2Potential",
+      "module": "HaloUnified.Wave8.W8_5_ZeroSumSaddleVsCyclicReplicator",
+      "status": "PROVEN_LEAN",
+      "summary": "Schwarz obstruction: unregularized cyclic self-play admits NO C^2 potential anywhere on interior simplex."
+    },
+    {
+      "declaration": "PureMathWave8.M5.M5_5_ReplicatorConservedVolume",
+      "module": "HaloUnified.Wave8.W8_5_ZeroSumSaddleVsCyclicReplicator",
+      "status": "PROVEN_LEAN",
+      "summary": "Exact conservation law d/dt [x(t)*y(t)*(1-x(t)-y(t))] = 0 along every C^1 cyclic replicator orbit."
+    },
+    {
+      "declaration": "PureMathWave8.M5.M5_6_UnregularizedNonConvergence",
+      "module": "HaloUnified.Wave8.W8_5_ZeroSumSaddleVsCyclicReplicator",
+      "status": "PROVEN_LEAN",
+      "summary": "Via AM-GM volume conservation, NO off-center unregularized orbit ever converges to (1/3, 1/3)."
+    }
+  ],
+  "reproducer": {
+    "script": "reproducers/09_wave8_tier2_rlhf.py",
+    "command": "python3 reproducers/09_wave8_tier2_rlhf.py",
+    "runtime_seconds": 0.1,
+    "expected_witness": "Unique tau-saddle at (1/3,1/3,1/3); replicator curl=-4/3; conserved V0=1/32 < 1/27 (RK4 err < 1e-10, non-convergent)"
+  },
+  "code_bridge": [
+    {
+      "framework": "TRL",
+      "location": "trl/trainer/nash_md_trainer.py::NashMDTrainer",
+      "status": "EXACT",
+      "notes": "Implements geometric-mixture KL-regularized Nash-MD; requires beta/tau > 0 to avoid rotational non-convergence on cyclic preference games."
+    }
+  ],
+  "priority_verdict": "FORMALIZES_LANDMARK_PRIOR_ART",
+  "author_disclosure_status": "CLASSIC_NO_EMBARGO",
+  "prior_art_notes": "First machine-checked Lean 4 proof unifying Nash-MD's unique tau-KL-regularized saddle (Munos et al., ICML 2024) with the classical rock-paper-scissors replicator curl & conserved-volume non-convergence theorem."
+}

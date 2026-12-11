@@ -609,7 +609,7 @@ def bad_grpo(rewards):
         if live_idx.is_file():
             assert cli_main(["registry", "--path", str(live_idx), "--json"]) == 0
             data = json.loads(capsys.readouterr().out)
-            assert data["count"] == 35
+            assert data["count"] == 36
         else:
             synth = tmp_path / "index.json"
             synth.write_text(

@@ -1,0 +1,88 @@
+# Stage 0a: 15-Minute ($0.90) Smoke & Auto-Teardown Verification
+# Confirms verl FSDP2 + vLLM v1 throughput, zero OOM, reward variance, and trap auto-shutdown.
+experiment_id: stage0a_smoke_15step
+stage: stage0a
+priority: 0
+estimated_gpu_hours: 0.25
+estimated_cost_usd_h200: 0.90
+description: "15-step throughput, OOM, reward-variance, and auto-teardown smoke gate on Qwen3-4B-Base."
+
+model:
+  path: Qwen/Qwen3-4B-Base
+  trust_remote_code: false
+
+data:
+  dataset_mix:
+    - name: Jiayi-Pan/Countdown-Tasks-3to4
+      weight: 1.0
+  reward_fn: countdown_binary
+  train_batch_size: 32
+  val_batch_size: 64
+  max_prompt_length: 512
+  max_response_length: 1024
+
+algorithm:
+  adv_estimator: exact_loo
+  norm_adv_by_std_in_grpo: false
+  group_size: 4
+  use_kl_loss: false
+  kl_loss_coef: 0.0
+  length_penalty_mode: none
+  length_penalty_beta: 0.0
+
+actor_rollout_ref:
+  actor:
+    strategy: fsdp2
+    ppo_epochs: 1
+    ppo_mini_batch_size: 32
+    loss_agg_mode: seq-mean-token-sum-norm
+    grad_clip: 1.0
+    optim:
+      optimizer: adamw
+      lr: 1.0e-6
+      betas: [0.9, 0.999]
+      eps: 1.0e-8
+      weight_decay: 0.0
+      lr_warmup_steps: 5
+  rollout:
+    name: vllm
+    version: v1
+    tensor_model_parallel_size: 1
+    temperature: 1.0
+    top_p: 1.0
+    do_sample: true
+    n: 4
+
+trainer:
+  total_training_steps: 15
+  save_freq: 15
+  test_freq: 15
+  seeds: [42]
+  auto_teardown_verify: true
+
+rl_audit:
+  reward_regime: binary
+  dtype: fp32
+  advantage_dtype: fp32
+  sr_mode: none
+  clip_cov_enabled: false
+  budget_gate: false
+  ar3po_option2: false
+  stale_replay: false
+  tp_size: 1
+
+smoke_checks:
+  max_seconds_per_step: 45.0
+  require_zero_oom: true
+  require_finite_loss: true
+  min_reward_std: 1.0e-3
+  require_teardown_receipt: true
+
+arms:
+  - name: smoke_exact_loo
+    role: smoke_control
+    estimator_fn: exact_loo_advantage
+    expected_curl_level: LEVEL_0_EXACT
+    expected_contract_blocking: false
+    expected_violation_laws: []
+    overrides: {}

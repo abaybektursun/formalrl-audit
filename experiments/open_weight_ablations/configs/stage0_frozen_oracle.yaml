@@ -1,0 +1,121 @@
+# Stage 0b: 10-Minute ($0.75) Frozen-Checkpoint Neural Gradient-MSE & Sign-Reversal Oracle
+# ZERO RL training steps! Evaluates M=16 MC G=4 replicates against G=64 exact LOO oracle
+# on 60 regular graded + 4 long-dead outlier prompts to decide whether Priority #4 (Exp A4) runs.
+experiment_id: stage0b_frozen_oracle
+stage: stage0b
+priority: 0
+estimated_gpu_hours: 0.17
+estimated_cost_usd_h200: 0.75
+description: "Zero-training frozen Qwen3-4B-Base gradient-MSE and sign-reversal oracle gating Exp A4."
+
+model:
+  path: Qwen/Qwen3-4B-Base
+  weight_dtype_forward: bfloat16
+  grad_probe_modules:
+    - model.layers.34
+    - model.layers.35
+    - lm_head
+
+data:
+  batch_composition:
+    regular_graded_prompts: 60
+    long_dead_outlier_prompts: 4
+    total_prompts: 64
+  regular_dataset: PrimeIntellect/verifiable-coding-problems
+  outlier_dataset: BytedTsinghua-SIA/DAPO-Math-17k
+  reward_fn: safe_vs_fast_speedup
+  max_prompt_length: 512
+  max_response_length: 2560
+
+oracle:
+  oracle_group_size: 64
+  eval_group_size: 4
+  mc_replicates: 16
+  seed: 42
+  temperature: 1.0
+  top_p: 1.0
+  estimators:
+    - exact_loo
+    - grpo_std
+    - zeng_js_2511
+    - ebpo_2602
+    - thm_e5_ews_v22
+    - clip_cov_r005
+    - ar3po_graded
+    - thm_e13_budget_gate
+  ews_params:
+    n_min: 31
+    z_guard: 1.645
+    r_out: 4.0
+    split: 0.5
+    c_near: 2.0
+  clip_cov_ratio: 0.05
+  budget_gate_rho: 0.10
+
+algorithm:
+  adv_estimator: exact_loo
+  norm_adv_by_std_in_grpo: false
+  group_size: 4
+  use_kl_loss: false
+  length_penalty_mode: none
+  length_penalty_beta: 0.0
+
+trainer:
+  total_training_steps: 0
+  seeds: [42]
+
+rl_audit:
+  reward_regime: graded
+  dtype: fp32
+  advantage_dtype: fp32
+  sr_mode: none
+  clip_cov_enabled: false
+  budget_gate: false
+  ar3po_option2: false
+  stale_replay: false
+  tp_size: 1
+
+stop_gate:
+  triggers_experiment: exp_a4_outlier_shrinkage
+  mse_ratio_trigger: 1.5
+  reversal_rate_trigger: 0.02
+  logic: "OR"
+  if_not_triggered: "SKIP_EXP_A4_SAVE_BUDGET"
+
+arms:
+  - name: oracle_exact_loo
+    role: reference
+    estimator_fn: exact_loo_advantage
+    expected_curl_level: LEVEL_0_EXACT
+    expected_contract_blocking: false
+    expected_violation_laws: []
+    overrides: {}
+  - name: oracle_grpo_std
+    role: baseline_obstruction
+    estimator_fn: grpo_std_advantage
+    expected_curl_level: LEVEL_2_FROBENIUS_NON_INTEGRABLE
+    expected_contract_blocking: true
+    expected_violation_laws: [RL-LAW-01]
+    overrides:
+      algorithm:
+        norm_adv_by_std_in_grpo: true
+  - name: oracle_clip_cov_r005
+    role: baseline_obstruction
+    estimator_fn: clip_cov_mask_advantage
+    expected_curl_level: TOKEN_GATE_TEST
+    expected_contract_blocking: true
+    expected_violation_laws: [RL-LAW-08]
+    overrides:
+      rl_audit:
+        clip_cov_enabled: true
+        budget_gate: false
+  - name: oracle_thm_e13_budget_gate
+    role: certified_fix
+    estimator_fn: budget_gate_advantage
+    expected_curl_level: ENERGY_GATED_SAFE
+    expected_contract_blocking: false
+    expected_violation_laws: []
+    overrides:
+      rl_audit:
+        clip_cov_enabled: true
+        budget_gate: true

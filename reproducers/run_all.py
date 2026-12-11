@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Master runner for the FormalRL-Audit executable counterexample & verification suite.
 
-Executes all 7 standalone reproducers in order, measures exact wall-clock ms per
+Executes all 10 standalone reproducers in order, measures exact wall-clock ms per
 reproducer, prints a crisp scorecard table (or JSON with `--json`), and exits `0`
-if and only if all 7 reproducers pass.
+if and only if all 10 reproducers pass.
 """
 from __future__ import annotations
 
@@ -54,6 +54,24 @@ def _headline_metric(mod_name: str, res: dict[str, Any]) -> str:
         ipo_r = res["dpo_vs_ipo"]["ipo_ascent_at_over_3_2_reversed"]
         nt_c = res["nota_thomas_2state_chain"]["origin_checks_by_gamma"]["9/10"]["curl_at_origin"]
         return f"DAPO dω={dapo_c} | GSPO E[s]={gspo_e} | IPO rev={ipo_r} | NT dω={nt_c}"
+    if mod_name == "08_wave7_rlvr_partials":
+        dr = res["dr_grpo_bessel"]["M1_3b_bessel_reversed_ascent"]
+        rpp = res["reinforce_pp_vapo"]["M2_2_hetero_r1_2_r2_1_curls"]["0"]
+        bpo = res["bpo_retrospective_fork"]["M5_3_three_action_bpo_reversed"]
+        mis = res["tis_mis_cispo"]["M6_2_mis_masked_reversed"]
+        return f"DrGRPO={dr} | R++ dω={rpp} | BPO={bpo} | MIS={mis} | Edge=-u/4 vs SR=0"
+    if mod_name == "09_wave8_tier2_rlhf":
+        bt = res["instructgpt_bt"]["M1_3_condorcet_2_3_odds_product"]
+        kto = res["kto_obstructions"]["M2_3_detached_z_curl_at_1_0_exact"]
+        nash = res["nash_md_vs_replicator"]["M5_3_replicator_curl_at_center"]
+        raz = res["dpo_razin_displacement"]["M6_3_2d_unit_norm_p0_deriv"]
+        return f"BT odds={bt} | KTO dω={kto:.4f} | Nash dω={nash} | Razin={raz}"
+    if mod_name == "10_wave9_tier1_classics":
+        trpo = res["trpo_mean_kl"]["M3_5_eta_diff_true"]
+        ppo = res["ppo_wang_2020"]["M5_5_two_state_eta_diff"]
+        vt = res["vtrace_impala_scarf"]["M7_4_shifted_bias"]
+        rf = res["reinforce_williams_1992"]["M1_5_var_mean_baseline"]
+        return f"REINF var={rf}->0 | TRPO={trpo} | PPO={ppo} | V-trace={vt}"
     return "OK"
 
 

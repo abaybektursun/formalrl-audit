@@ -69,11 +69,19 @@ SANITIZE_RULES: list[tuple[str, str]] = [
     (r"\bvault\b", "reference"),
     # Labs, frameworks & paper/author names
     (r"\b(?:DeepMind|Google|OpenAI|Anthropic|DeepSeek|Qwen|Meta|NVIDIA|ByteDance)\b", "ResearchGroup"),
-    (r"\b(?:Kool|Shao|Liu|Wang|Schulman|Sutton|Barto|Rafailov|Zeng|Williams|Scarf)\b", "AuthorRef"),
+    (r"\b(?:Kool|Shao|Liu|Wang|Schulman|Sutton|Barto|Rafailov|Zeng|Williams|Scarf|"
+     r"Kakade|Langford|Haarnoja|Espeholt|Munos|Azar|Ethayarajh|Meng|Hong|Razin|"
+     r"Pardo|Thomas|Nota|Achiam|Engstrom|Ilyas|Vojnovic|Mroueh|Ouyang|Christiano|"
+     r"Baird|Tsitsiklis|Watkins|Hasselt|Fujimoto|Kocsis|Szepesvari|Degris|Imani|"
+     r"Levine|Abbeel|Jordan|Gao|Nazemi)\b", "AuthorRef"),
     (r"\b(?:OpenRLHF|CleanRL|PyTorch|TorchLean|DeepGEMM|Tinker|verl|TRL|vLLM|SGLang)\b", "RuntimeLib"),
-    (r"\b(?:Dr\.\s*GRPO|DrGRPO|ExGRPO|AR3PO|GRPO|DAPO|GSPO|CISPO|PPO|DPO|RLVR|RLHF|RLOO)\b", "ScoreMethod"),
+    (r"\b(?:Dr\.\s*GRPO|DrGRPO|ExGRPO|AR3PO|GRPO|DAPO|GSPO|CISPO|PPO|TRPO|GAE|NPG|NAC|SAC|"
+     r"V-?trace|IMPALA|Retrace|DPO|DPOP|IPO|KTO|SimPO|ORPO|VAPO|Nash-?MD|InstructGPT|ChatGPT|"
+     r"REINFORCE\+\+|REINFORCE|TOPR|IcePop|TIS|MIS|RLVR|RLHF|RLOO)\b", "ScoreMethod"),
     (r"\b(?:Clip-Cov|KL-Cov|ClipCov|KLCov|LASER-D|Fair\s*Cast|Polar\s*Express|Dion3|Muon|AdamW)\b", "UpdateRule"),
     (r"\b(?:TEMPO|TreePO|HAPO|DDCA|ALP|EBPO|RTMC|BPO|OpLoRA|Kimi)\b", "SchemeRef"),
+    (r"\b(?:Bradley-?Terry|Condorcet|Kahneman|Tversky|Bellman|Buhlmann)\b", "ClassicalModel"),
+    (r"\b(?:MDPs?|critic|actor|bandit|episodic|episode|trajectory|logits?|preference|alignment|unalignment|SFT|NLL)\b", "DomainObj"),
     # Hardware & numeric precision domain tokens
     (r"\b(?:NVFP4|E2M1|E4M3|BF16|FP32|FP16|FP64|FP8|FP4|TF32)\b", "DyadicGrid"),
     (r"\b(?:H100|H200|B200|A100|SM89|SM90|SM100|SM103|SM120|CUDA|Triton|GPU|GPUs|SRAM|HBM|wgmma|tcgen05)\b", "GridUnit"),
@@ -141,7 +149,9 @@ SANITIZE_RULES: list[tuple[str, str]] = [
 # Fail-closed forbidden domain-token regex (modeled directly on build_fable_pure_math_ws.py + arXiv/author tokens)
 FORBIDDEN_LEAK_RE = re.compile(
     r"(?:"
-    r"\b(?:ai|ml|llm|llms|rl|rlvr|rlhf|rloo|grpo|drgrpo|dapo|gspo|cispo|ppo|dpo|lora|peft|"
+    r"\b(?:ai|ml|llm|llms|rl|rlvr|rlhf|rloo|grpo|drgrpo|dapo|gspo|cispo|ppo|trpo|gae|npg|nac|sac|"
+    r"vtrace|impala|retrace|dpo|dpop|ipo|kto|simpo|orpo|vapo|nashmd|instructgpt|chatgpt|"
+    r"reinforce|topr|icepop|tis|mis|lora|peft|"
     r"cuda|triton|pytorch|torchlean|verl|openrlhf|cleanrl|trl|tinker|vllm|sglang|"
     r"gpu|gpus|h100|h200|b200|a100|sm89|sm90|sm100|sm103|sm120|wgmma|tcgen05|"
     r"transformer|neural|attention|token|prompt|halo|inkling|muon|dion3|adamw|"
@@ -150,9 +160,14 @@ FORBIDDEN_LEAK_RE = re.compile(
     r"oplora|remat|rematerialization|checkpoint|checkpointing|rollout|policy|reward|"
     r"advantage|optimizer|training|inference|activation|layer|vault|fable|softmax|"
     r"softmax3|surprisal|backward|forward|looped|gradient|rms|arxiv|"
+    r"mdp|mdps|bellman|critic|actor|bandit|episode|episodic|trajectory|logit|logits|"
+    r"preference|alignment|unalignment|sft|nll|condorcet|kahneman|tversky|buhlmann|"
     r"deepmind|openai|anthropic|deepseek|qwen|nvidia|bytedance|"
-    r"kool|shao|schulman|sutton|barto|rafailov)\b"
-    r"|THM-|KILL-|LAW-A\d|clip-cov|kl-cov|laser-d|fair\s+cast|polar\s+express"
+    r"kool|shao|schulman|sutton|barto|rafailov|williams|kakade|langford|haarnoja|"
+    r"espeholt|munos|azar|ethayarajh|meng|hong|razin|pardo|thomas|nota|achiam|"
+    r"engstrom|ilyas|vojnovic|mroueh|ouyang|christiano|baird|tsitsiklis|watkins|"
+    r"hasselt|fujimoto|kocsis|szepesvari|degris|imani|levine|abbeel|jordan|gao|nazemi|zeng|liu|wang)\b"
+    r"|THM-|KILL-|LAW-A\d|clip-cov|kl-cov|laser-d|fair\s+cast|polar\s+express|v-trace|nash-md|bradley-terry|rl-audit"
     r"|\b(?:19|20|2[1-9])\d{2}\.\d{4,5}(?:v\d+)?\b"
     r")",
     re.IGNORECASE,

@@ -1,0 +1,67 @@
+diff --git a/verl/trainer/ppo/core_algos.py b/verl/trainer/ppo/core_algos.py
+index 7373009..d59e9c8 100644
+--- a/verl/trainer/ppo/core_algos.py
++++ b/verl/trainer/ppo/core_algos.py
+@@ -292,8 +292,10 @@ def compute_grpo_outcome_advantage(
+             algorithm configuration object
+ 
+     Note:
+-        If norm_adv_by_std_in_grpo is True, the advantage is scaled by the std, as in the original GRPO.
+-        If False, the advantage is not scaled, as in Dr.GRPO (https://arxiv.org/abs/2503.20783).
++        If norm_adv_by_std_in_grpo is True, the advantage is scaled by the std, as in the original GRPO
++        (exact on binary {0, 1} rewards). If False, the advantage is not scaled, as in Dr.GRPO
++        (https://arxiv.org/abs/2503.20783), which is recommended for multi-level/graded reward rubrics to
++        avoid non-integrable gradient curl (Liu et al., 2025; Bektursun, 2026).
+ 
+     Returns:
+         advantages: `(torch.Tensor)`
+@@ -610,30 +612,30 @@ def compute_rloo_outcome_advantage(
+             shape: (bs, response_length)
+     """
+     scores = token_level_rewards.sum(dim=-1)
+-
+-    id2score = defaultdict(list)
+-    id2mean = {}
++    acc_dtype = torch.promote_types(scores.dtype, torch.float32)
++    id2indices = defaultdict(list)
+ 
+     with torch.no_grad():
+-        bsz = scores.shape[0]
+-        for i in range(bsz):
+-            id2score[index[i]].append(scores[i])
+-        for idx in id2score:
+-            if len(id2score[idx]) == 1:
+-                id2mean[idx] = torch.tensor(0.0)
+-            elif len(id2score[idx]) > 1:
+-                id2mean[idx] = torch.mean(torch.stack(id2score[idx]))
++        scores_acc = scores.to(acc_dtype)
++        advantages = torch.zeros_like(scores_acc)
++        for i in range(scores_acc.shape[0]):
++            id2indices[index[i]].append(i)
++        for idx, pos in id2indices.items():
++            if len(pos) == 1:
++                advantages[pos[0]] = scores_acc[pos[0]]
++            elif len(pos) > 1:
++                # Exclusive prefix/suffix LOO baseline in FP32 avoids subtracting self from total,
++                # preventing IEEE-754 cancellation and BF16 curl (Ahmadian et al., 2024; Bektursun, 2026).
++                g_scores = scores_acc[pos]
++                zero = torch.zeros(1, dtype=acc_dtype, device=g_scores.device)
++                prefix = torch.cat([zero, g_scores[:-1].cumsum(dim=0)], dim=0)
++                suffix = torch.cat([g_scores[1:].flip(0).cumsum(dim=0).flip(0), zero], dim=0)
++                advantages[pos] = g_scores - (prefix + suffix) / (len(pos) - 1)
+             else:
+                 raise ValueError(f"no score in prompt index: {idx}")
+-        for i in range(bsz):
+-            response_num = len(id2score[index[i]])
+-            if response_num > 1:
+-                scores[i] = scores[i] * response_num / (response_num - 1) - id2mean[index[i]] * response_num / (
+-                    response_num - 1
+-                )
+-        scores = scores.unsqueeze(-1) * response_mask
++        advantages = advantages.unsqueeze(-1) * response_mask
+ 
+-    return scores, scores
++    return advantages, advantages
+ 
+ 
+ @register_adv_est(AdvantageEstimator.OPO)  # or simply: @register_adv_est("opo")

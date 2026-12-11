@@ -45,6 +45,12 @@
       "module": "HaloUnified.Wave3.Proofs.Q2",
       "status": "PROVEN_LEAN",
       "summary": "Simultaneously certifies AR3PO Option II (a=0) as Level-0 direction-exact on binary rewards (concave potential Phi(J)) AND proves strict downhill reversal < -5 ||grad J||^2 (exact -708/125 = -5.664) on graded rewards."
+    },
+    {
+      "declaration": "PureMathWave7.M1.M1_5_AdaptiveStoppingWeightStrictAnti",
+      "module": "HaloUnified.Wave7.W7_1_WeightedMeanAndBesselScaling",
+      "status": "PROVEN_LEAN",
+      "summary": "Adaptive stopping-time group size G in {2,4} makes expected Bessel weight strictly decreasing in solve probability p."
     }
   ],
   "reproducer": {

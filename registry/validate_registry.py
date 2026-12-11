@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Zero-external-dependency validator for the FormalRL-Audit-35 registry.
+"""Zero-external-dependency validator for the FormalRL-Audit-36 (35+1) registry.
 
 Checks:
 1. registry/schema.json validity and required enum definitions.
@@ -9,9 +9,9 @@ Checks:
    PROVEN_LEAN must exist verbatim in lean/certificates.json.
 4. Reproducer path syntax check (and on-disk existence when reproducers/
    is present or --require-reproducers is specified).
-5. registry/index.json integrity: exact 35-paper corpus, unique slugs and
-   arXiv IDs, exact card-to-index synchronization (zero orphans or drift),
-   and exact summary counters.
+5. registry/index.json integrity: exact 36-paper closed corpus (35 core + #36
+   InstructGPT/BT-RLHF anchor), unique slugs and arXiv IDs, exact card-to-index
+   synchronization (zero orphans or drift), and exact summary counters.
 """
 
 from __future__ import annotations
@@ -230,8 +230,8 @@ def validate_index(
     if not isinstance(entries, list):
         return [f"{rel}.entries: must be a list"]
 
-    if len(entries) != 35:
-        errors.append(f"{rel}: FormalRL-Audit-35 must list exactly 35 papers, found {len(entries)}")
+    if len(entries) != 36:
+        errors.append(f"{rel}: FormalRL-Audit-36 must list exactly 36 papers, found {len(entries)}")
     if index["total_papers"] != len(entries):
         errors.append(f"{rel}.total_papers ({index['total_papers']}) != len(entries) ({len(entries)})")
 
@@ -439,11 +439,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     print(
-        f"[PASS] FormalRL-Audit-35 registry valid: "
+        f"[PASS] FormalRL-Audit-36 registry valid: "
         f"{stats['cards_checked']} audit cards, "
         f"{stats['proven_lean_refs_verified']} PROVEN_LEAN theorem refs verified against "
         f"{stats['lean_certs_loaded']} certificates, "
-        f"{stats['wave6_refs_tracked']} Wave 6 refs tracked."
+        f"{stats['wave6_refs_tracked']} pending refs tracked."
     )
     return 0
 

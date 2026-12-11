@@ -1,0 +1,84 @@
+{
+  "slug": "reinforce_williams_1992",
+  "title": "Simple Statistical Gradient-Following Algorithms for Connectionist Reinforcement Learning (REINFORCE)",
+  "authors": [
+    "Ronald J. Williams"
+  ],
+  "year": 1992,
+  "venue": "Machine Learning 8(3-4):229-256",
+  "arxiv_id": null,
+  "tier": "tier1_classic",
+  "audit_status": "PROVEN_LEAN",
+  "badge": "CERTIFIED_LEAN",
+  "finding_tags": [
+    "SCOPE_BOUNDARY_IDENTIFIED"
+  ],
+  "cohomological_level": {
+    "binary": "L0_EXACT",
+    "graded": "L0_EXACT",
+    "bf16": "L2_FROBENIUS_NON_INTEGRABLE",
+    "details": "Williams' (1992) REINFORCE score-function estimator is universally Level-0 exact (E[s * (R - b)] = grad J) for EVERY trajectory-independent constant baseline b on arbitrary finite path spaces (W9_1.M1_1, M1_2). Two sharp scope boundaries are machine-checked: endogenous length-dependent baselines inject exact bias -beta * dE[L]/dtheta (M1_3), and variance minimization requires score-norm weighting b* = E[s^2 R]/E[s^2] rather than the naive mean baseline E[R] (M1_4, M1_5)."
+  },
+  "claimed_result": {
+    "summary": "The episodic score-function estimator E[grad log pi_theta(tau) * (R(tau) - b)] equals the exact policy gradient grad J(theta) for any constant baseline b independent of the sampled action/trajectory.",
+    "primary_source_ref": "Section 3-4, Theorem 1 (Williams, Machine Learning 1992)",
+    "formal_claim_exists": true
+  },
+  "valid_scope": "EXPLICITLY CERTIFIED IN LEAN 4.36: PureMathWave9.M1.M1_1_FinitePathScoreUnbiased proves the exact Williams (1992) score-function derivative identity on arbitrary finite path spaces Omega with smooth positive path probabilities, and M1_2_IndependentCenterInvariance proves subtracting ANY path-independent baseline b preserves exact unbiasedness identically.",
+  "obstruction_summary": "Two foundational scope boundaries machine-checked in Wave 9 (W9_1_VariableHorizonScoreAndBaseline): (1) Endogenous trajectory-length baseline leakage (M1_3): subtracting a trajectory-dependent length baseline beta*L(tau) breaks zero-mean score orthogonality and shifts the expected gradient by exact -beta * deriv(E[L])(theta) (reversing ascent from +1 to -1/2 on our 2-path witness when beta=1/2, L=(4,1)) — directly anchoring our modern ALP/DDCA length-penalty audits (Wave 4 W4_3). (2) Suboptimality of the mean baseline (M1_4, M1_5): exact score-norm variance decomposition E[s^2(R-b)^2] = E[s^2(R-b*)^2] + (b-b*)^2 E[s^2] proves the variance-optimal constant baseline is b* = E[s^2 R]/E[s^2] (Weaver & Tao 2001), NOT E[R]. On Bernoulli(1/4), the mean baseline b = 1/4 incurs exact variance 4/3 while optimal b* = 3/4 achieves exact variance 0!",
+  "zero_overhead_fix": {
+    "name": "Path-Independent Score-Norm-Weighted Optimal Baseline (b* = E[s^2 R]/E[s^2])",
+    "description": "Keep baselines strictly measurable with respect to history/peers (never endogenous future length L(tau), or use THM-E9 peer length baseline), and weight scalar baselines by squared score norm ||grad log pi||^2 when sequence lengths or action probabilities are imbalanced.",
+    "overhead": "0 extra rollouts; O(G) scalar weighted mean",
+    "lean_certified": true
+  },
+  "lean_theorems": [
+    {
+      "declaration": "PureMathWave9.M1.M1_1_FinitePathScoreUnbiased",
+      "module": "HaloUnified.Wave9.W9_1_VariableHorizonScoreAndBaseline",
+      "status": "PROVEN_LEAN",
+      "summary": "Exact Williams (1992) score-function derivative identity on arbitrary finite path spaces."
+    },
+    {
+      "declaration": "PureMathWave9.M1.M1_2_IndependentCenterInvariance",
+      "module": "HaloUnified.Wave9.W9_1_VariableHorizonScoreAndBaseline",
+      "status": "PROVEN_LEAN",
+      "summary": "Path-independent constant baseline leaves REINFORCE expectation strictly unbiased."
+    },
+    {
+      "declaration": "PureMathWave9.M1.M1_3_EndogenousLengthCenterBias",
+      "module": "HaloUnified.Wave9.W9_1_VariableHorizonScoreAndBaseline",
+      "status": "PROVEN_LEAN",
+      "summary": "Endogenous length-dependent baseline shifts REINFORCE expectation by exact -beta * dE[L]/dtheta."
+    },
+    {
+      "declaration": "PureMathWave9.M1.M1_4_ScoreNormOptimalCenterDecomposition",
+      "module": "HaloUnified.Wave9.W9_1_VariableHorizonScoreAndBaseline",
+      "status": "PROVEN_LEAN",
+      "summary": "Exact variance-optimal score-norm-weighted baseline decomposition b* = E[s^2 R]/E[s^2]."
+    },
+    {
+      "declaration": "PureMathWave9.M1.M1_5_BernoulliOptimalVsMeanCenterWitness",
+      "module": "HaloUnified.Wave9.W9_1_VariableHorizonScoreAndBaseline",
+      "status": "PROVEN_LEAN",
+      "summary": "Bernoulli(1/4) exact witness: mean baseline variance = 4/3 vs optimal b*=3/4 achieving variance 0."
+    }
+  ],
+  "reproducer": {
+    "script": "reproducers/10_wave9_tier1_classics.py",
+    "command": "python3 reproducers/10_wave9_tier1_classics.py",
+    "runtime_seconds": 0.1,
+    "expected_witness": "Unbiased=1, const-baseline=1, length-baseline=-1/2; Bernoulli(1/4) mean-baseline var=4/3 vs optimal b*=3/4 var=0"
+  },
+  "code_bridge": [
+    {
+      "framework": "TRL / verl / OpenRLHF",
+      "location": "RLOO / REINFORCE policy-gradient loss engines",
+      "status": "EXACT",
+      "notes": "Exact for trajectory-independent baselines; inherits endogenous bias if per-trajectory length terms are subtracted without peer detachment."
+    }
+  ],
+  "priority_verdict": "FORMALIZES_LANDMARK_PRIOR_ART",
+  "author_disclosure_status": "CLASSIC_NO_EMBARGO",
+  "prior_art_notes": "Machine-checks Williams (1992) alongside Weaver & Tao (UAI 2001) score-norm optimal baselines and endogenous length-baseline bias in Lean 4.36."
+}

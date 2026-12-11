@@ -1,0 +1,95 @@
+{
+  "slug": "trpo_1502_05477",
+  "title": "Trust Region Policy Optimization (TRPO)",
+  "authors": [
+    "John Schulman",
+    "Sergey Levine",
+    "Philipp Moritz",
+    "Michael I. Jordan",
+    "Pieter Abbeel"
+  ],
+  "year": 2015,
+  "venue": "ICML 2015",
+  "arxiv_id": "1502.05477",
+  "tier": "tier1_classic",
+  "audit_status": "PROVEN_LEAN",
+  "badge": "CONDITIONALLY_VALID",
+  "finding_tags": [
+    "SCOPE_BOUNDARY_IDENTIFIED",
+    "IMPLEMENTATION_DRIFT"
+  ],
+  "cohomological_level": {
+    "binary": "L0_EXACT",
+    "graded": "L0_EXACT",
+    "bf16": "NOT_APPLICABLE",
+    "details": "TRPO Theorem 1 (monotonic improvement lower bound with worst-case max_s TV^2 / max_s KL penalty) is 100% CERTIFIED in Lean 4.36 via the general finite Kakade-Langford PDL (W9_3.M3_1..M3_4). However, practical TRPO's heuristic relaxation replacing max_s KL with average/mean KL breaks monotonic improvement on an exact rational 2-state MDP (W9_3.M3_5: L_diff = +1/250, mean_KL < 1/16, yet eta drops -1/50)."
+  },
+  "claimed_result": {
+    "summary": "Theorem 1 guarantees monotonic policy improvement eta(pi_new) >= L_pi(pi_new) - (4*eps*gamma/(1-gamma)^2)*D_KL^max(pi, pi_new), while Section 5 relaxes worst-case max_s D_KL to empirical mean D_KL for tractable optimization.",
+    "primary_source_ref": "Theorem 1 & Section 5 Eq. (12)-(14) (arXiv:1502.05477, ICML 2015; building on Kakade & Langford ICML 2002)",
+    "formal_claim_exists": true
+  },
+  "valid_scope": "EXPLICITLY CERTIFIED IN LEAN 4.36: PureMathWave9.M3.M3_1_ResolventPerformanceDifference proves the general finite (Fintype S, Fintype A) Kakade-Langford performance-difference lemma; M3_2 and M3_3 certify TRPO Theorem 1's exact monotonic lower bound eta(q) >= L_p(q) - (4*eps*gamma/(1-gamma)^2)*alpha^2 under worst-case alpha = max_s TV(p_s, q_s); and M3_4 certifies exact Bernoulli Pinsker 2*(p-q)^2 <= KL_bern(p||q) linking TV^2 to max_s KL.",
+  "obstruction_summary": "Sharp theory-to-practice implementation drift machine-checked in Wave 9 (W9_3_PerformanceDiffAndMeanKLObstruction): replacing worst-case max_s KL in Theorem 1 with visitation-averaged mean_KL destroys monotonic improvement! M3_5 proves an exact rational 2-state MDP witness (gamma=1/2, p=(1/100, 9/10) -> q=(1/25, 1/10)) where the linearized surrogate improves strictly (L_diff = +1/250 > 0) and mean KL is tiny (mean_KL ~ 0.0365 < 1/16), YET true discounted return strictly drops by exact eta(q) - eta(p) = -1/50 < 0 because a rare state suffers large local KL (~1.76) while its visitation probability is simultaneously quadrupled! M3_6 proves max_s KL / mean_KL diverges unboundedly as low-visitation weight w -> 0+.",
+  "zero_overhead_fix": {
+    "name": "Max-State / Quantile KL Guard + Line-Search Surrogate Verification",
+    "description": "Pair TRPO's mean-KL conjugate-gradient step with an explicit max-state (or high-quantile) per-state KL cap and backtracking line search on actual return/clipped-max-KL, preventing rare-state policy explosions.",
+    "overhead": "0 extra rollouts; O(B) max reduction over per-state KL",
+    "lean_certified": true
+  },
+  "lean_theorems": [
+    {
+      "declaration": "PureMathWave9.M3.M3_1_ResolventPerformanceDifference",
+      "module": "HaloUnified.Wave9.W9_3_PerformanceDiffAndMeanKLObstruction",
+      "status": "PROVEN_LEAN",
+      "summary": "General finite (S, A) Kakade-Langford resolvent performance-difference lemma."
+    },
+    {
+      "declaration": "PureMathWave9.M3.M3_2_SurrogateGapFromOccupancyL1",
+      "module": "HaloUnified.Wave9.W9_3_PerformanceDiffAndMeanKLObstruction",
+      "status": "PROVEN_LEAN",
+      "summary": "Surrogate-to-true return gap bounded by B * ||d_q - d_p||_1."
+    },
+    {
+      "declaration": "PureMathWave9.M3.M3_3_TrustRegionMonotonicLowerBound",
+      "module": "HaloUnified.Wave9.W9_3_PerformanceDiffAndMeanKLObstruction",
+      "status": "PROVEN_LEAN",
+      "summary": "Exact TRPO Theorem 1 monotonic improvement lower bound eta(q) >= L_p(q) - 4*eps*gamma/(1-gamma)^2 * alpha^2."
+    },
+    {
+      "declaration": "PureMathWave9.M3.M3_4_BernoulliPinskerLowerBound",
+      "module": "HaloUnified.Wave9.W9_3_PerformanceDiffAndMeanKLObstruction",
+      "status": "PROVEN_LEAN",
+      "summary": "Exact Bernoulli Pinsker inequality 2*(p-q)^2 <= KL_bern(p||q) linking TV^2 to KL."
+    },
+    {
+      "declaration": "PureMathWave9.M3.M3_5_MeanKLBreaksMonotonicity",
+      "module": "HaloUnified.Wave9.W9_3_PerformanceDiffAndMeanKLObstruction",
+      "status": "PROVEN_LEAN",
+      "summary": "Exact 2-state witness refuting mean-KL TRPO monotonicity: L_diff = +1/250, mean_KL < 1/16, yet eta drops -1/50."
+    },
+    {
+      "declaration": "PureMathWave9.M3.M3_6_MaxToMeanKLRatioUnbounded",
+      "module": "HaloUnified.Wave9.W9_3_PerformanceDiffAndMeanKLObstruction",
+      "status": "PROVEN_LEAN",
+      "summary": "Worst-case max_s KL / mean KL ratio diverges unboundedly on low-visitation states."
+    }
+  ],
+  "reproducer": {
+    "script": "reproducers/10_wave9_tier1_classics.py",
+    "command": "python3 reproducers/10_wave9_tier1_classics.py",
+    "runtime_seconds": 0.1,
+    "expected_witness": "PDL & Thm 1 max-TV bound hold; mean-KL witness L_diff=+1/250, mean_KL=0.0365 < 1/16, eta_diff=-1/50 < 0"
+  },
+  "code_bridge": [
+    {
+      "framework": "Stable-Baselines3 Contrib / SpinningUp",
+      "location": "sb3_contrib/trpo/trpo.py (mean KL line search)",
+      "status": "AFFECTED",
+      "notes": "Uses empirical mean KL rather than Theorem 1's max_s KL; effective empirically on smooth control but lacks Theorem 1's monotonic guarantee."
+    }
+  ],
+  "priority_verdict": "FORMALIZES_LANDMARK_PRIOR_ART",
+  "author_disclosure_status": "CLASSIC_NO_EMBARGO",
+  "prior_art_notes": "Machine-checks both the exact finite Kakade-Langford PDL / TRPO Theorem 1 (Schulman et al., ICML 2015) and an explicit exact-rational 2-state witness proving why the practical mean-KL relaxation forfeits monotonic improvement."
+}

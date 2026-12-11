@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import importlib
+from typing import Any
+
 from rl_audit.ast_loo_gate import AstFinding, AstGateReport, audit_file, audit_source
 from rl_audit.curl_probe import (
     LEVEL_0_EXACT,
@@ -32,7 +35,7 @@ from rl_audit.recipe_contracts import (
     validate_recipe,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "__version__",
@@ -66,3 +69,38 @@ __all__ = [
     "RecipeContractReport",
     "validate_recipe",
 ]
+
+# PEP 562 lazy exports for PyTorch autograd probe symbols — zero top-level `torch` import!
+_LAZY_TORCH_EXPORTS: frozenset[str] = frozenset(
+    {
+        "TorchProbeReport",
+        "TorchLossProbeReport",
+        "TorchPreferenceProbeReport",
+        "RLAuditAssertionError",
+        "probe_torch_advantage",
+        "probe_torch_loss",
+        "probe_torch_preference_loss",
+        "assert_exact_gradient",
+        "exclusive_loo_torch",
+        "thm_e9_length_advantages_torch",
+        "keyed_sr_fp32_to_bf16_torch",
+        "keyed_sr_loo_torch",
+        "adapt_verl_advantage",
+        "adapt_trl_grpo_rewards",
+        "adapt_openrlhf_advantage",
+        "adapt_tinker_advantages",
+    }
+)
+
+
+def __getattr__(name: str) -> Any:
+    if name in _LAZY_TORCH_EXPORTS:
+        mod = importlib.import_module("rl_audit.torch_probe")
+        val = getattr(mod, name)
+        globals()[name] = val
+        return val
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__() -> list[str]:
+    return sorted(set(__all__) | set(_LAZY_TORCH_EXPORTS))

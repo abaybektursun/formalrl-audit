@@ -1,0 +1,115 @@
+{
+  "slug": "instructgpt_bt_2203_02155",
+  "title": "Training Language Models to Follow Instructions with Human Feedback (InstructGPT / Bradley-Terry RLHF)",
+  "authors": [
+    "Long Ouyang",
+    "Jeff Wu",
+    "Xu Jiang",
+    "Diogo Almeida",
+    "Carroll L. Wainwright",
+    "Pamela Mishkin",
+    "Chong Zhang",
+    "Sandhini Agarwal",
+    "Katarina Slama",
+    "Alex Ray",
+    "John Schulman",
+    "Jacob Hilton",
+    "Fraser Kelton",
+    "Luke Miller",
+    "Maddie Simens",
+    "Amanda Askell",
+    "Peter Welinder",
+    "Paul Christiano",
+    "Jan Leike",
+    "Ryan Lowe"
+  ],
+  "year": 2022,
+  "venue": "NeurIPS 2022",
+  "arxiv_id": "2203.02155",
+  "tier": "tier2_preference_opt",
+  "audit_status": "PROVEN_LEAN",
+  "badge": "CONDITIONALLY_VALID",
+  "finding_tags": [
+    "SCOPE_BOUNDARY_IDENTIFIED"
+  ],
+  "cohomological_level": {
+    "binary": "L0_EXACT",
+    "graded": "L0_EXACT",
+    "bf16": "NOT_APPLICABLE",
+    "details": "The foundational RLHF KL-regularized Gibbs objective E_p[r] - beta*KL(p||q) is strictly concave on the probability simplex with unique closed-form maximizer p* = q*exp(r/beta)/Z (W8_1.M1_5). Its two structural scope boundaries are Bradley-Terry's inability to model cyclic Condorcet human preferences (M1_2, M1_3) and Goodhart proxy over-optimization when maximizing a misspecified proxy reward r_proxy != r_true (M1_6)."
+  },
+  "claimed_result": {
+    "summary": "Pairwise human preferences can be modeled via a scalar Bradley-Terry reward model r_phi(x, y) and optimized via KL-regularized RL (E_pi[r_phi] - beta*KL(pi || pi_ref)) to align language models with human intent.",
+    "primary_source_ref": "Section 3.5, Eq. (1)-(2) (arXiv:2203.02155, NeurIPS 2022; building on Christiano et al. 2017 & Bradley-Terry 1952)",
+    "formal_claim_exists": true
+  },
+  "valid_scope": "EXPLICITLY CERTIFIED IN LEAN 4.36: PureMathWave8.M1.M1_4_FiniteKLNonnegAndZeroIff proves Gibbs' inequality (KL(p||q) >= 0 with equality iff p = q) on finite positive probability vectors, and M1_5_KLRegularizedTiltingUniqueMax proves the exact identity E_p[r] - beta*KL(p||q) = beta*log Z - beta*KL(p||p*) <= beta*log Z with unique global maximizer p*_i = q_i*exp(r_i/beta)/Z for every beta > 0.",
+  "obstruction_summary": "Two foundational Tier-2 RLHF scope boundaries machine-checked in Wave 8 (W8_1_CyclicTournamentAndGibbsMax): (1) Condorcet 3-cycle impossibility: M1_1 proves Bradley-Terry logistic probabilities sig(r_i - r_j) > 1/2 iff r_i > r_j are strictly transitive, M1_2 proves NO scalar reward r : Fin 3 -> R can represent a cyclic tournament (0 > 1 > 2 > 0), and M1_3 proves the exact odds-product unity odds(0,1)*odds(1,2)*odds(2,0) = 1 (refuting any 2/3-cycle whose odds product is 8 != 1). (2) Goodhart proxy over-optimization (Gao et al., ICML 2023): M1_6 proves an explicit 3-outcome witness (q = uniform, r_true = (1,1,0), r_proxy = (0,0,2), beta = 1) where the exact KL-regularized Gibbs optimum of r_proxy drives true expected return strictly DOWN from 2/3 (~0.6667) to 2/(2 + e^2) (~0.2130).",
+  "zero_overhead_fix": {
+    "name": "Pairwise Preference Games (Nash-MD) + KL-Budget Early Stopping / Ensemble RM",
+    "description": "When annotator aggregation produces cyclic preferences, replace scalar Bradley-Terry reward modeling with pairwise game equilibria (Nash-MD, W8_5). To curb Goodhart proxy degradation, calibrate KL penalty beta against held-out validation reward and use reward-model uncertainty ensembles.",
+    "overhead": "0 extra RL steps for KL calibration; pairwise RM for Nash-MD",
+    "lean_certified": true
+  },
+  "lean_theorems": [
+    {
+      "declaration": "PureMathWave8.M1.M1_1_LogisticScoreStrictTransitivity",
+      "module": "HaloUnified.Wave8.W8_1_CyclicTournamentAndGibbsMax",
+      "status": "PROVEN_LEAN",
+      "summary": "Bradley-Terry logistic preference sig(r_i - r_j) > 1/2 iff r_i > r_j (strict transitivity)."
+    },
+    {
+      "declaration": "PureMathWave8.M1.M1_2_CyclicTournamentNoScalarModel",
+      "module": "HaloUnified.Wave8.W8_1_CyclicTournamentAndGibbsMax",
+      "status": "PROVEN_LEAN",
+      "summary": "Condorcet 3-cycle impossibility: no scalar reward r represents cyclic preferences."
+    },
+    {
+      "declaration": "PureMathWave8.M1.M1_3_LogisticOddsProductUnity",
+      "module": "HaloUnified.Wave8.W8_1_CyclicTournamentAndGibbsMax",
+      "status": "PROVEN_LEAN",
+      "summary": "Exact cyclic odds-product unity = 1 for any Bradley-Terry model."
+    },
+    {
+      "declaration": "PureMathWave8.M1.M1_4_FiniteKLNonnegAndZeroIff",
+      "module": "HaloUnified.Wave8.W8_1_CyclicTournamentAndGibbsMax",
+      "status": "PROVEN_LEAN",
+      "summary": "Gibbs inequality: finite relative entropy KL(p||q) >= 0 with equality iff p = q."
+    },
+    {
+      "declaration": "PureMathWave8.M1.M1_5_KLRegularizedTiltingUniqueMax",
+      "module": "HaloUnified.Wave8.W8_1_CyclicTournamentAndGibbsMax",
+      "status": "PROVEN_LEAN",
+      "summary": "Exact unique KL-regularized RLHF maximizer p* = q exp(r/beta)/Z with optimal value beta log Z."
+    },
+    {
+      "declaration": "PureMathWave8.M1.M1_6_ProxyOveroptimizationWitness",
+      "module": "HaloUnified.Wave8.W8_1_CyclicTournamentAndGibbsMax",
+      "status": "PROVEN_LEAN",
+      "summary": "Goodhart proxy over-optimization witness: tilting on proxy reward strictly lowers true return."
+    }
+  ],
+  "reproducer": {
+    "script": "reproducers/09_wave8_tier2_rlhf.py",
+    "command": "python3 reproducers/09_wave8_tier2_rlhf.py",
+    "runtime_seconds": 0.1,
+    "expected_witness": "Condorcet 2/3-cycle odds product = 8 != 1; Gibbs unique max = beta*log Z; Goodhart drop 0.6667 -> 0.2130"
+  },
+  "code_bridge": [
+    {
+      "framework": "TRL",
+      "location": "trl/trainer/reward_trainer.py & trl/trainer/ppo_trainer.py",
+      "status": "EXACT",
+      "notes": "Standard Bradley-Terry pairwise reward modeling + KL-regularized PPO; inherits Condorcet inexpressivity and Goodhart over-optimization if proxy RM diverges from ground truth."
+    },
+    {
+      "framework": "OpenRLHF",
+      "location": "openrlhf/models/loss.py::PairWiseLoss",
+      "status": "EXACT",
+      "notes": "Implements exact Bradley-Terry logistic ranking loss."
+    }
+  ],
+  "priority_verdict": "FORMALIZES_LANDMARK_PRIOR_ART",
+  "author_disclosure_status": "CLASSIC_NO_EMBARGO",
+  "prior_art_notes": "Foundational Tier-2 RLHF anchor (#36) machine-checking Bradley-Terry (1952) / InstructGPT (Ouyang et al., NeurIPS 2022) Gibbs optimality alongside Condorcet intransitivity (Munos et al., Nash-MD 2024) and Goodhart over-optimization (Gao et al., ICML 2023)."
+}

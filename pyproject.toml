@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rl-audit"
-version = "0.1.0"
+version = "0.2.0"
 description = "Machine-checked pre-flight verification engines, cohomological 1-form probes, AST/quantization/recipe gates, and certified zero-overhead fixes for RLVR & post-training stacks."
 readme = "README.md"
 license = {text = "Apache-2.0"}
@@ -36,10 +36,16 @@ dependencies = []
 [project.optional-dependencies]
 accel = ["numpy>=1.24"]
 yaml = ["PyYAML>=6.0"]
-dev = ["pytest>=7.0"]
+torch = ["torch>=2.2"]
+pytest = ["pytest>=7.4"]
+all = ["torch>=2.2", "pytest>=7.4", "numpy>=1.24", "PyYAML>=6.0"]
+dev = ["pytest>=7.4", "torch>=2.2"]
 
 [project.scripts]
 rl-audit = "rl_audit.cli:main"
+
+[project.entry-points.pytest11]
+rl_audit = "rl_audit.pytest_plugin"
 
 [tool.setuptools.packages.find]
 include = ["rl_audit*"]

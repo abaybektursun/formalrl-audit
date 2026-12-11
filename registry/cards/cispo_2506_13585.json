@@ -16,7 +16,7 @@
   "venue": "arXiv preprint",
   "arxiv_id": "2506.13585",
   "tier": "tier3_rlvr",
-  "audit_status": "PARTIAL_MECHANISM_LEAN",
+  "audit_status": "PROVEN_LEAN",
   "badge": "HEURISTIC_NO_PROOF",
   "finding_tags": [
     "SCOPE_BOUNDARY_IDENTIFIED"
@@ -25,7 +25,7 @@
     "binary": "NON_EXACT_BIASED",
     "graded": "NON_EXACT_BIASED",
     "bf16": "L2_FROBENIUS_NON_INTEGRABLE",
-    "details": "On-policy (r_t = 1), CISPO reduces to exact REINFORCE/LOO gradients. Off-policy, stop-gradient clipped weights sg(clip(r_t, 1-eps_low, 1+eps_high)) act as Truncated Importance Sampling (TIS), whose tail mass-loss bias is governed by the sharp two-branch Scarf/Lo frontier B(c, V) (Q2_TruncationFrontierAndGuardImpossibility)."
+    "details": "On-policy (r_t = 1), CISPO is machine-checked Level-0 exact (W7_6.M6_5). Off-policy, stop-gradient per-token clipped weights sg(clip(r_t, 1-eps_low, 1+eps_high)) suffer BOTH the sharp two-branch Scarf/Lo mass-loss frontier B(c, V) (Q2.3) AND exponential sequence-level product compounding (1 + eps)^T > 1 + eps for all T >= 2 (W7_6.M6_4)."
   },
   "claimed_result": {
     "summary": "Clipped Importance Sampling Policy Optimization (CISPO) replaces PPO's hard objective clipping with stop-gradient clipped IS weights sg(clip(r_t, 1-eps_low, 1+eps_high)) * A_t * log pi(y_t), retaining nonzero gradients on rare reflective tokens while bounding IS variance.",
@@ -33,7 +33,7 @@
     "formal_claim_exists": false
   },
   "valid_scope": "Strictly on-policy (r_t = 1 within [1-eps_low, 1+eps_high]), CISPO preserves exact gradients on every token without PPO's hard zeroing of rare high-advantage reasoning tokens. Under bounded importance-ratio variance V, its worst-case single-step truncation mass loss is explicitly bounded above by the exact Scarf/Lo envelope B(c, V).",
-  "obstruction_summary": "Because CISPO applies stop-gradient upper truncation min(r, c) with c = 1 + eps_high, off-policy / stale updates incur irreversible truncation mass-loss bias E[(X - c)^+] up to the exact sharp two-branch Scarf (1958) / Lo (1987) frontier B(c, V) = (sqrt(V + (c-1)^2) - (c-1))/2 for V <= 2c - 1 and 1 - c/(1+V) for V > 2c - 1 (attained by explicit two-point laws). Moreover, Q2_TruncationFrontierAndGuardImpossibility proves NO population log-variance threshold sigma^2_max and NO finite N-draw empirical screening test can uniformly certify bounded CISPO mass loss without collapsing step size.",
+  "obstruction_summary": "Three machine-checked off-policy obstructions across Wave 3 Q2.3 and Wave 7 W7_6: (1) Because CISPO applies stop-gradient upper truncation min(r, c) with c = 1 + eps_high, off-policy / stale updates incur irreversible truncation mass-loss bias E[(X - c)^+] up to the exact sharp two-branch Scarf (1958) / Lo (1987) frontier B(c, V) = (sqrt(V + (c-1)^2) - (c-1))/2 for V <= 2c - 1 and 1 - c/(1+V) for V > 2c - 1 (attained by explicit two-point laws). (2) Q2_TruncationFrontierAndGuardImpossibility proves NO population log-variance threshold sigma^2_max and NO finite N-draw empirical screening test can uniformly certify bounded CISPO mass loss. (3) Per-token vs sequence-level divergence (W7_6.M6_4): clipping each token ratio individually at 1 + eps permits the joint T-token sequence likelihood ratio to compound exponentially to (1 + eps)^T > 1 + eps for every T >= 2 (e.g., (6/5)^16 > 18.48 at eps = 0.2, T = 16), while on-policy rho = 1 remains exact (W7_6.M6_5).",
   "zero_overhead_fix": {
     "name": "Bounded-Staleness Online Sync + THM-E13 Budget Gate",
     "description": "Keep rollout-to-learner staleness tightly synced (exact BF16/FP32 weight-sync parity) so r_t stays near 1, monitor effective sample size alongside the explicit Scarf/Lo envelope B(c, V), and gate high-variance off-policy steps with THM-E13 budget_gate rather than relying on log-variance heuristics alone.",
@@ -46,6 +46,18 @@
       "module": "HaloUnified.Wave3.Proofs.Q2",
       "status": "PROVEN_LEAN",
       "summary": "Proves the exact two-branch Scarf/Lo variance frontier scarfBound(c, V) with exact two-point attainment and proves universal impossibility of log-variance or finite-sample N-draw staleness guards."
+    },
+    {
+      "declaration": "PureMathWave7.M6.M6_4_StepClippedProductExceedsSingle",
+      "module": "HaloUnified.Wave7.W7_6_MaskedRatioBiasAndPositiveDrift",
+      "status": "PROVEN_LEAN",
+      "summary": "Per-token clipped ratios (1+eps) compound to (1+eps)^T > 1+eps for T >= 2."
+    },
+    {
+      "declaration": "PureMathWave7.M6.M6_5_OnPolicyMaskExact",
+      "module": "HaloUnified.Wave7.W7_6_MaskedRatioBiasAndPositiveDrift",
+      "status": "PROVEN_LEAN",
+      "summary": "On-policy (rho = 1), stop-grad clipped/masked IS is exact."
     }
   ],
   "reproducer": {

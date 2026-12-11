@@ -9,7 +9,7 @@
   "venue": "arXiv preprint",
   "arxiv_id": "2610.41073",
   "tier": "tier4_tree_shrinkage_quant",
-  "audit_status": "PARTIAL_MECHANISM_LEAN",
+  "audit_status": "PROVEN_LEAN",
   "badge": "CONDITIONALLY_VALID",
   "finding_tags": [
     "SCOPE_BOUNDARY_IDENTIFIED"
@@ -26,7 +26,7 @@
     "formal_claim_exists": false
   },
   "valid_scope": "EXPLICITLY CERTIFIED ON-GRID (256/256): Q1_VoronoiMidpointTieFlip clause 1 proves in Lean 4.36 that for EVERY normal on-grid BF16 weight w in F_8, perturbations satisfying |delta| < 2^{-9}|w| ARE ALWAYS ABSORBED to exact zero by BF16 RTN — 100% validating Fair Cast's core on-grid weight-sticking mechanism! Live Halo 26.4B B300 measurements also confirmed 91.21% stuck-zero down_proj updates under RTN, with Fair Cast SR cutting forward logit KL 2.81x (0.0855 -> 0.0305).",
-  "obstruction_summary": "Three sharp, strictly separated precision scope boundaries (ZERO conflation with Fair Cast on-grid): (1) Binade lower-edge precision erratum in Fair Cast §3: right below exact powers of two (k = 128, w = +-2^e), the downward BF16 ULP halves, so the downward dead-zone half-width is h_- = u/4 = 2^{-9}|w| rather than symmetric u/2 ~ |w|/256 (classical IEEE-754 ULP halving applied as a first erratum to §3). (2) Off-grid FP4+LoRA scope boundary (refutes THM-C2 C2-K4, NOT Fair Cast on-grid!): extrapolating |delta| < 2^{-9}|w| absorption to OFF-GRID dequantized block-FP4 (E2M1 x BF16 scale) + LoRA merging fails at 42/128 BF16 scale significands (Q1_BlockScaleRoundingClassification, Q1_VoronoiMidpointTieFlip), where an arbitrarily tiny far-side nudge (delta = -2^{-24} in exact reals; 1 ulp32 = -2^{-23} in binary32) flips the weight by a full BF16 ULP (> 2^{-8}|w|, 65,536x amplification) — whereas <= 6-bit / NVFP4 E4M3 scales are 100% immune. (3) Advantage-level BF16-RTN curl: even without weight sticking, BF16-RTN on graded LOO advantages induces Level-2 Frobenius curl (+503637/16777216, W4_1c), and nonlinear rectification with nonzero bias breaks naive MSE composition (ErrorMonoid).",
+  "obstruction_summary": "Three sharp, strictly separated precision scope boundaries (ZERO conflation with Fair Cast on-grid): (1) Binade lower-edge precision erratum in Fair Cast §3 (now fully machine-checked in Wave 7 W7_4_DyadicBinadeEdgeAsymmetry): right below exact powers of two (k = 128, w = +-2^e), the downward BF16 ULP halves, so the downward dead-zone half-width is h_- = u/4 = h_+/2 (M4_1), the sticking measure is exact 3/4 of interior (M4_2), and any zero-mean +-delta perturbation with u/4 < delta < u/2 incurs exact strictly negative RTN drift -u/4 < 0 (M4_3, M4_4), eliminated identically (= 0) by piecewise stochastic rounding (M4_5). (2) Off-grid FP4+LoRA scope boundary (refutes THM-C2 C2-K4, NOT Fair Cast on-grid!): extrapolating |delta| < 2^{-9}|w| absorption to OFF-GRID dequantized block-FP4 (E2M1 x BF16 scale) + LoRA merging fails at 42/128 BF16 scale significands (Q1_BlockScaleRoundingClassification, Q1_VoronoiMidpointTieFlip), where an arbitrarily tiny far-side nudge (delta = -2^{-24} in exact reals; 1 ulp32 = -2^{-23} in binary32) flips the weight by a full BF16 ULP (> 2^{-8}|w|, 65,536x amplification) — whereas <= 6-bit / NVFP4 E4M3 scales are 100% immune. (3) Advantage-level BF16-RTN curl: even without weight sticking, BF16-RTN on graded LOO advantages induces Level-2 Frobenius curl (+503637/16777216, W4_1c), and nonlinear rectification with nonzero bias breaks naive MSE composition (ErrorMonoid).",
   "zero_overhead_fix": {
     "name": "M8-Fast FP32 Precision Partition + THM-H10 Counter-Keyed 16-Bit SR",
     "description": "Keep tiny high-sensitivity projections (e.g., 48 down_proj + 96 loop gates, +27 MiB = 0.05% of 26.4B) in exact FP32, and replace stateful torch.randint SR with counter-based splitmix1 keyed on persistent global (layer, module, row_id, col_id, seed) (THM-H10: 0/7.08M TP-sharding mismatches, 7.36x faster CPU, exact 16-bit unbiasedness restoring d(omega_SR) = 0).",
@@ -63,6 +63,36 @@
       "module": "HaloUnified.Wave4.Wave4BridgeAndMonoid",
       "status": "PROVEN_LEAN",
       "summary": "Proves nonlinear rectification with nonzero bias violates naive MSE error composition bounds."
+    },
+    {
+      "declaration": "PureMathWave7.M4.M4_1_BinadeEdgeAsymmetricHalfWidths",
+      "module": "HaloUnified.Wave7.W7_4_DyadicBinadeEdgeAsymmetry",
+      "status": "PROVEN_LEAN",
+      "summary": "Exact dyadic binade-edge ULP halving: lower midpoint h_- = u/4 = h_+/2 at w = 2^e."
+    },
+    {
+      "declaration": "PureMathWave7.M4.M4_2_BinadeEdgeDeadzoneThreeQuarters",
+      "module": "HaloUnified.Wave7.W7_4_DyadicBinadeEdgeAsymmetry",
+      "status": "PROVEN_LEAN",
+      "summary": "Binade-edge sticking measure is exact 3/4 of interior sticking measure."
+    },
+    {
+      "declaration": "PureMathWave7.M4.M4_3_BinadeEdgeZeroMeanNegativeDrift",
+      "module": "HaloUnified.Wave7.W7_4_DyadicBinadeEdgeAsymmetry",
+      "status": "PROVEN_LEAN",
+      "summary": "Symmetric zero-mean +/-delta (u/4 < delta < u/2) at w = 2^e incurs exact negative RTN drift -u/4."
+    },
+    {
+      "declaration": "PureMathWave7.M4.M4_4_BinadeEdgeDriftStrictNeg",
+      "module": "HaloUnified.Wave7.W7_4_DyadicBinadeEdgeAsymmetry",
+      "status": "PROVEN_LEAN",
+      "summary": "Binade-edge zero-mean RTN drift is strictly negative."
+    },
+    {
+      "declaration": "PureMathWave7.M4.M4_5_RandomizedRoundingZeroEdgeDrift",
+      "module": "HaloUnified.Wave7.W7_4_DyadicBinadeEdgeAsymmetry",
+      "status": "PROVEN_LEAN",
+      "summary": "Piecewise unbiased stochastic rounding eliminates binade-edge drift identically (= 0)."
     }
   ],
   "reproducer": {

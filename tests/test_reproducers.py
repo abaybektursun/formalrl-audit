@@ -1,7 +1,7 @@
-"""Comprehensive pytest suite for the FormalRL-Audit executable reproducers (`01_`..`07_`).
+"""Comprehensive pytest suite for the FormalRL-Audit executable reproducers (`01_`..`10_`).
 
-Validates every exact rational witness (matching Lean 4.36 Waves 1–6), every zero-overhead
-exact fix, per-reproducer `< 1.5s` latency, `< 5s` total suite wall-clock time, and
+Validates every exact rational witness (matching Lean 4.36 Waves 1–9), every zero-overhead
+exact fix, per-reproducer `< 1.5s` latency, `< 2.5s` total suite wall-clock time, and
 standalone CLI execution of both individual reproducers and `run_all.py`.
 """
 from __future__ import annotations
@@ -250,11 +250,147 @@ def test_07_wave_a_dapo_gspo_dpo_notathomas() -> None:
     assert Fraction(nt["origin_checks_by_gamma"]["9/10"]["square_loop_work_fix"]) == Fraction(0)
 
 
+def test_08_wave7_rlvr_partials() -> None:
+    t0 = time.perf_counter()
+    mod = importlib.import_module("reproducers.08_wave7_rlvr_partials")
+    res = mod.verify()
+    elapsed = time.perf_counter() - t0
+
+    assert elapsed < 1.0
+    assert res["passed"] is True
+
+    dr = res["dr_grpo_bessel"]
+    assert Fraction(dr["M1_1_inv_len_wrong_drift"]) == Fraction(3, 8)
+    assert Fraction(dr["M1_3_G1_2_G2_8_rel_weight"]) == Fraction(4, 7)
+    assert Fraction(dr["M1_3b_true_sum_ascent"]) == Fraction(1)
+    assert Fraction(dr["M1_3b_bessel_reversed_ascent"]) == Fraction(-1, 4)
+    assert Fraction(dr["M1_4_fix_const_divisor_drift"]) == Fraction(0)
+
+    rpp = res["reinforce_pp_vapo"]
+    assert Fraction(rpp["M2_1_uniform_binary_B2G1_curl"]) == Fraction(0)
+    assert abs(rpp["M2_1_uniform_binary_B2G2_curl_float"]) < 1e-12
+    assert Fraction(rpp["M2_2_hetero_r1_2_r2_1_curls"]["0"]) == Fraction(-2)
+    assert Fraction(rpp["M2_2_hetero_r1_2_r2_1_curls"]["1/2"]) == Fraction(-2, 3)
+    assert Fraction(rpp["M2_6_decoupled_lambda_mismatch"]) == Fraction(9, 100)
+
+    ipo = res["ipo_support_shift"]
+    assert ipo["M3_1_transitive_coboundary_invariant"] is True
+    assert ipo["M3_2_cyclic_uniform_min"] == ["0", "0"]
+    assert ipo["M3_3_cyclic_shifted_min"] == ["1/5", "-1/5"]
+    assert Fraction(ipo["M3_3_cyclic_shifted_min_loss"]) == Fraction(18, 5)
+
+    fc = res["fair_cast_binade_edge"]
+    assert Fraction(fc["M4_1_h_minus"]) == Fraction(1, 512)
+    assert Fraction(fc["M4_2_edge_to_interior_deadzone_ratio"]) == Fraction(3, 4)
+    assert Fraction(fc["M4_3_rtn_zero_mean_drift"]) == Fraction(-1, 512)
+    assert Fraction(fc["M4_5_sr_zero_mean_drift"]) == Fraction(0)
+
+    bpo = res["bpo_retrospective_fork"]
+    assert Fraction(bpo["M5_3_three_action_true_dJ"]) == Fraction(1)
+    assert Fraction(bpo["M5_3_three_action_bpo_reversed"]) == Fraction(-7, 4)
+    assert Fraction(bpo["M5_4_three_action_ips_repair"]) == Fraction(1)
+
+    tmc = res["tis_mis_cispo"]
+    assert Fraction(tmc["M6_2_true_dJ"]) == Fraction(-1)
+    assert Fraction(tmc["M6_2_mis_masked_reversed"]) == Fraction(22, 5)
+    assert Fraction(tmc["M6_5_on_policy_exact"]) == Fraction(-1)
+    assert tmc["M6_4_cispo_eps0p2_T16_float"] > 18.48
+
+
+def test_09_wave8_tier2_rlhf() -> None:
+    t0 = time.perf_counter()
+    mod = importlib.import_module("reproducers.09_wave8_tier2_rlhf")
+    res = mod.verify()
+    elapsed = time.perf_counter() - t0
+
+    assert elapsed < 1.0
+    assert res["passed"] is True
+
+    bt = res["instructgpt_bt"]
+    assert Fraction(bt["M1_3_condorcet_2_3_odds_product"]) == Fraction(8)
+    assert bt["M1_6_E_pstar_r_true"] < bt["M1_6_E_q_r_true"]
+
+    kto = res["kto_obstructions"]
+    assert kto["M2_2_imbalanced_strictly_monotone"] is True
+    assert kto["M2_3_detached_z_curl_at_1_0_exact"] < -0.01
+    assert abs(kto["M2_5_full_backprop_cross_term_at_1_0"]) > 1e-3
+
+    simpo = res["simpo_partition"]
+    assert simpo["M3_1_equal_length_Z_err"] < 1e-14
+    assert math.isclose(simpo["M3_2_unequal_L2_L4_beta2_Z_e_residual"], -0.5, rel_tol=1e-12)
+    assert math.isclose(simpo["M3_5_scale_shift_c_e"], 0.5, rel_tol=1e-12)
+
+    orpo = res["orpo_log_odds"]
+    assert Fraction(orpo["M4_2_P1_to_1_finite_limit_P2_half"]) == Fraction(-1)
+    assert Fraction(orpo["M4_4_P2_9999_10000_blowup"]) == Fraction(9999)
+    assert Fraction(orpo["M4_5_near_tie_P_99_100_grad"]) == Fraction(50)
+    assert Fraction(orpo["M4_6_monolithic_deriv_lam_0p1"]) == Fraction(-11, 10)
+
+    nash = res["nash_md_vs_replicator"]
+    assert Fraction(nash["M5_3_replicator_curl_at_center"]) == Fraction(-4, 3)
+    assert Fraction(nash["M5_5_conserved_V0"]) == Fraction(1, 32)
+    assert nash["M5_5_rk4_max_V_err"] < 1e-10
+    assert nash["M5_6_rk4_min_dist_to_center"] > 0.10
+
+    raz = res["dpo_razin_displacement"]
+    assert Fraction(raz["M6_2_1d_p0_deriv"]) == Fraction(-2, 9)
+    assert Fraction(raz["M6_3_2d_unit_norm_p0_deriv"]) == Fraction(-56, 5625)
+    assert Fraction(raz["M6_3_2d_unit_norm_p2_deriv"]) == Fraction(28, 225)
+    assert Fraction(raz["M6_5_orthonormal_p0_deriv"]) == Fraction(1, 3)
+
+
+def test_10_wave9_tier1_classics() -> None:
+    t0 = time.perf_counter()
+    mod = importlib.import_module("reproducers.10_wave9_tier1_classics")
+    res = mod.verify()
+    elapsed = time.perf_counter() - t0
+
+    assert elapsed < 1.0
+    assert res["passed"] is True
+
+    rf = res["reinforce_williams_1992"]
+    assert Fraction(rf["M1_5_bernoulli_b_star"]) == Fraction(3, 4)
+    assert Fraction(rf["M1_5_var_mean_baseline"]) == Fraction(4, 3)
+    assert Fraction(rf["M1_5_var_optimal_baseline"]) == Fraction(0)
+
+    npg = res["npg_kakade_thomas"]
+    assert npg["M2_2_reparam_invariant"] is True
+    assert Fraction(npg["M2_4_exact_discounted_deriv"]) == Fraction(-1, 2)
+    assert Fraction(npg["M2_4_thomas_undiscounted_field"]) == Fraction(1, 2)
+
+    trpo = res["trpo_mean_kl"]
+    assert Fraction(trpo["M3_5_L_diff_surrogate"]) == Fraction(1, 250)
+    assert Fraction(trpo["M3_5_eta_diff_true"]) == Fraction(-1, 50)
+    assert trpo["M3_5_mean_kl"] < 1.0 / 16.0
+
+    gae = res["gae_pardo_imperfect"]
+    assert Fraction(gae["M4_3_pardo_timeout_bias"]) == Fraction(-3, 8)
+    assert Fraction(gae["M4_5_imperfect_critic_gae_lam_1_2"]) == Fraction(-9, 10)
+    assert Fraction(gae["M4_5_true_grad_gamma_9_10"]) == Fraction(9, 5)
+
+    ppo = res["ppo_wang_2020"]
+    assert Fraction(ppo["M5_5_two_state_L_CLIP"]) == Fraction(1, 5)
+    assert Fraction(ppo["M5_5_two_state_eta_diff"]) == Fraction(-3, 10)
+    assert Fraction(ppo["M5_3_L_at_M"]) > Fraction(ppo["M5_3_L_at_edge"])
+
+    sac = res["sac_soft_bellman_tanh"]
+    assert sac["M6_2_max_soft_backup_diff"] <= sac["M6_2_gamma_D_bound"] + 1e-14
+    assert sac["M6_4_softplus_max_err"] < 1e-13
+    assert sac["M6_5_u25_naive_underflow_to_zero"] is True
+
+    vt = res["vtrace_impala_scarf"]
+    assert Fraction(vt["M7_1_Z"]) == Fraction(3, 4)
+    assert Fraction(vt["M7_1_scarf_mass_loss"]) == Fraction(1, 4)
+    assert Fraction(vt["M7_2_contraction_modulus_gamma_half"]) == Fraction(5, 8)
+    assert Fraction(vt["M7_4_shifted_bias"]) == Fraction(-1, 12)
+    assert Fraction(vt["M7_5_unclipped_recovery_bias"]) == Fraction(0)
+
+
 def test_run_all_and_runtime_budget() -> None:
     summary = run_all_mod.run_all()
     assert summary["all_passed"] is True
-    assert summary["n_passed"] == len(REPRODUCER_MODULES) == 7
-    assert summary["total_ms"] < 5000.0
+    assert summary["n_passed"] == len(REPRODUCER_MODULES) == 10
+    assert summary["total_ms"] < 2500.0
     for row in summary["reproducers"]:
         assert row["passed"] is True
         assert row["elapsed_ms"] < 1500.0
@@ -286,7 +422,7 @@ def test_run_all_cli_table_and_json() -> None:
         check=True,
         timeout=15,
     )
-    assert "7/7 ALL PASS" in proc_tbl.stdout
+    assert "10/10 ALL PASS" in proc_tbl.stdout
 
     proc_json = subprocess.run(
         [sys.executable, str(script), "--json"],
@@ -298,5 +434,5 @@ def test_run_all_cli_table_and_json() -> None:
     )
     data = json.loads(proc_json.stdout)
     assert data["all_passed"] is True
-    assert data["n_passed"] == 7
-    assert data["total_ms"] < 5000.0
+    assert data["n_passed"] == 10
+    assert data["total_ms"] < 2500.0

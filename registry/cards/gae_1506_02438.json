@@ -1,0 +1,89 @@
+{
+  "slug": "gae_1506_02438",
+  "title": "High-Dimensional Continuous Control Using Generalized Advantage Estimation (GAE)",
+  "authors": [
+    "John Schulman",
+    "Philipp Moritz",
+    "Sergey Levine",
+    "Michael I. Jordan",
+    "Pieter Abbeel"
+  ],
+  "year": 2016,
+  "venue": "ICLR 2016",
+  "arxiv_id": "1506.02438",
+  "tier": "tier1_classic",
+  "audit_status": "PROVEN_LEAN",
+  "badge": "CONDITIONALLY_VALID",
+  "finding_tags": [
+    "SCOPE_BOUNDARY_IDENTIFIED",
+    "IMPLEMENTATION_DRIFT"
+  ],
+  "cohomological_level": {
+    "binary": "NON_EXACT_REVERSAL",
+    "graded": "NON_EXACT_REVERSAL",
+    "bf16": "NOT_APPLICABLE",
+    "details": "At lambda = 1 (or exact critic V = V^pi), GAE telescopes exactly and is Level-0 unbiased (W9_4.M4_1, M4_2). For lambda < 1 with an imperfect critic V != V^pi, GAE introduces structured bias that strictly reverses gradient ascent for all lambda < 2/3 on a 2-step chain (M4_4, M4_5); and zeroing V(s_T) = 0 on time-limit truncations injects exact Pardo (ICML 2018) bias -gamma^T * V_true(s_T) even at lambda = 1 (M4_3)."
+  },
+  "claimed_result": {
+    "summary": "Exponentially-weighted TD-residual advantage estimation GAE(gamma, lambda) = sum_{l >= 0} (gamma*lambda)^l * delta_{t+l} is unbiased at lambda = 1 (or when V = V^pi) and trades critic bias for variance reduction when lambda < 1.",
+    "primary_source_ref": "Section 3, Eq. (14)-(18) (arXiv:1506.02438, ICLR 2016; alongside Pardo et al., ICML 2018, arXiv:1712.00378)",
+    "formal_claim_exists": true
+  },
+  "valid_scope": "EXPLICITLY CERTIFIED IN LEAN 4.36: PureMathWave9.M4.M4_1_TelescopingAtLambdaOne proves exact telescoping sum_{l<T} gamma^l (r_l + gamma V(s_{l+1}) - V(s_l)) = G_0 + gamma^T V(s_T) - V(s_0) for arbitrary horizon T and arbitrary critic V, and M4_2_GeneralLambdaBiasIdentity certifies that the GAE bias vanishes identically whenever V = V_true (for EVERY lambda in [0, 1]).",
+  "obstruction_summary": "Two classic scope boundaries machine-checked in Wave 9 (W9_4_ExponentialTDTelescopingAndTimeoutBias): (1) Pardo et al. (ICML 2018) timeout-truncation aliasing (M4_3): treating environment time-limit truncation as a terminal absorbing state by zeroing V(s_T) = 0 incurs exact nonzero bias -gamma^T * V_true(s_T) EVEN when lambda = 1 and the critic is otherwise exact V = V_true! (2) Imperfect-critic gradient sign reversal (M4_4, M4_5): when lambda < 1 and V != V^pi, M4_2 decomposes the bias explicitly in terms of critic errors, and on a 2-step chain with imperfect V = (0, -2, +2), expected GAE gradient equals gamma*(6*lambda - 4) vs true 2*gamma > 0 — strictly REVERSING policy ascent for EVERY lambda in [0, 2/3) (e.g., -9/10 vs +9/5 at gamma = 9/10, lambda = 1/2)!",
+  "zero_overhead_fix": {
+    "name": "Bootstrapped Timeout V(s_T) (Gymnasium terminated vs truncated) + Critic Warmup / lambda -> 1",
+    "description": "Always separate true termination from time-limit truncation (bootstrapping with V(s_T) rather than 0 on truncated rollouts, eliminating Pardo bias M4_3 identically), and use higher lambda (or critic warmup / critic-free LOO in RLVR) when critic accuracy is low.",
+    "overhead": "0 extra rollouts; 1 boolean flag (terminated vs truncated)",
+    "lean_certified": true
+  },
+  "lean_theorems": [
+    {
+      "declaration": "PureMathWave9.M4.M4_1_TelescopingAtLambdaOne",
+      "module": "HaloUnified.Wave9.W9_4_ExponentialTDTelescopingAndTimeoutBias",
+      "status": "PROVEN_LEAN",
+      "summary": "Exact GAE(gamma, 1) telescoping identity for arbitrary horizon T."
+    },
+    {
+      "declaration": "PureMathWave9.M4.M4_2_GeneralLambdaBiasIdentity",
+      "module": "HaloUnified.Wave9.W9_4_ExponentialTDTelescopingAndTimeoutBias",
+      "status": "PROVEN_LEAN",
+      "summary": "Exact GAE(gamma, lambda) bias decomposition in terms of critic error V - V_true."
+    },
+    {
+      "declaration": "PureMathWave9.M4.M4_3_HorizonZeroingExactBias",
+      "module": "HaloUnified.Wave9.W9_4_ExponentialTDTelescopingAndTimeoutBias",
+      "status": "PROVEN_LEAN",
+      "summary": "Pardo et al. (ICML 2018) exact timeout-truncation bias -gamma^T * V_true(s_T) when zeroing V(s_T)."
+    },
+    {
+      "declaration": "PureMathWave9.M4.M4_4_TwoStepImperfectValueField",
+      "module": "HaloUnified.Wave9.W9_4_ExponentialTDTelescopingAndTimeoutBias",
+      "status": "PROVEN_LEAN",
+      "summary": "Exact 2-step GAE imperfect-critic gradient gamma*(6*lambda - 4)."
+    },
+    {
+      "declaration": "PureMathWave9.M4.M4_5_ImperfectValueSignReversal",
+      "module": "HaloUnified.Wave9.W9_4_ExponentialTDTelescopingAndTimeoutBias",
+      "status": "PROVEN_LEAN",
+      "summary": "For every lambda < 2/3, imperfect critic flips GAE gradient strictly negative while true gradient 2*gamma > 0."
+    }
+  ],
+  "reproducer": {
+    "script": "reproducers/10_wave9_tier1_classics.py",
+    "command": "python3 reproducers/10_wave9_tier1_classics.py",
+    "runtime_seconds": 0.1,
+    "expected_witness": "Telescoping exact; Pardo timeout bias=-3/8; imperfect critic GAE(lam=1/2)=-9/10 vs true=+9/5 (fixed at lam=1)"
+  },
+  "code_bridge": [
+    {
+      "framework": "Gymnasium / Stable-Baselines3 / CleanRL",
+      "location": "RolloutBuffer.compute_returns_and_advantage (terminated vs truncated handling)",
+      "status": "FIXED_UPSTREAM",
+      "notes": "Modern Gymnasium v0.26+ split done into (terminated, truncated) specifically to fix Pardo timeout zeroing; legacy Gym wrappers and custom RLVR max-token cutoffs still trigger M4_3 if truncations are masked as terminal."
+    }
+  ],
+  "priority_verdict": "FORMALIZES_LANDMARK_PRIOR_ART",
+  "author_disclosure_status": "CLASSIC_NO_EMBARGO",
+  "prior_art_notes": "Machine-checks GAE (Schulman et al., ICLR 2016) telescoping and bias decomposition alongside Pardo et al. (ICML 2018, arXiv:1712.00378) timeout truncation bias and explicit imperfect-critic gradient sign reversal."
+}

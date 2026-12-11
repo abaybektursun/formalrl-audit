@@ -30,7 +30,7 @@
     "formal_claim_exists": true
   },
   "valid_scope": "For strictly interior stochastic preferences p(y+ > y-) in (0, 1) satisfying Bradley-Terry transitivity on full support pi_ref(y|x) > 0, DPO's partition-function cancellation is algebraically exact and recovers the unique KL-regularized Gibbs optimum pi*(y|x) proportional to pi_ref(y|x) * exp(r*(x,y)/beta).",
-  "obstruction_summary": "Three sharp scope boundaries established in literature and formalized in Wave 6 (W6_4_LogisticMarginCollapseVsQuadratic): (1) Deterministic-preference KL collapse (Azar et al., AISTATS 2024, IPO 2310.12036): whenever p(y+ > y-) = 1 (standard in deterministic math/code preference pairs or finite-sample datasets where each pair appears once), the unique infimum of the logistic loss L_DPO(m) = -log sigmoid(m) is attained ONLY as m = beta*(log(pi(y+)/pi_ref(y+)) - log(pi(y-)/pi_ref(y-))) -> +infinity, driving pi(y-)/pi(y+) -> 0 and D_KL -> +infinity REGARDLESS of how large beta > 0 is chosen! By contrast, IPO's quadratic loss (m - 1/(2*tau))^2 attains a unique strictly finite minimizer m* = 1/(2*tau) even at p = 1 (while introducing its own scope boundary of quadratic overshoot reversal when m > 1/(2*tau)). (2) Preferred-probability suppression (Pal et al. 2402.13228; Feng et al. 2404.04626) and likelihood displacement onto third/unsafe responses (Razin et al., ICLR 2025, 2410.08847) under shared-parameter gradient coupling.",
+  "obstruction_summary": "Three sharp scope boundaries established in literature and now fully formalized across Wave 6 (W6_4) and Wave 8 (W8_6): (1) Deterministic-preference KL collapse (Azar et al., AISTATS 2024, IPO 2310.12036): whenever p(y+ > y-) = 1, the unique infimum of the logistic loss L_DPO(m) = -log sigmoid(m) is attained ONLY as m -> +infinity, driving pi(y-)/pi(y+) -> 0 and D_KL -> +infinity REGARDLESS of beta > 0 (W6_4.M4_3..M4_5), whereas IPO's quadratic loss attains a unique finite minimizer m* = 1/(2*tau) (M4_6, with overshoot reversal M4_7). (2) Shared-embedding likelihood displacement (Razin et al., ICLR 2025, 2410.08847; Pal et al. 2402.13228): Wave 8 W8_6 machine-checks that even at uniform initialization, DPO pairwise ascent along phi_0 - phi_1 strictly DECREASES preferred probability p_0 while inflating an unrelated third action p_2 — proved both on a 1D witness phi=(1,0,4) (p_0'(0) = -2/9, p_2'(0) = +7/9, M6_2) AND an exact 2D unit-norm Pythagorean witness phi_0=(24/25,7/25), phi_1=(24/25,-7/25), phi_2=(0,1) (p_0'(0) = -56/5625 < 0, p_2'(0) = +28/225 > 0, M6_3), with strict finite-step displacement (M6_4), whereas orthonormal features are immune (p_0'(0) = +1/3 > 0, M6_5).",
   "zero_overhead_fix": {
     "name": "Bounded-Margin Preference Objectives (IPO / DPOP / Label-Smoothed DPO)",
     "description": "Use label smoothing epsilon in (0, 1/2) (mapping p=1 to 1-epsilon so optimal log-odds stays finite at logit(1-epsilon)), DPOP positive-margin penalty max(0, log(pi_ref(y+)/pi(y+))), or IPO squared margin (with overshoot monitoring) whenever preference labels are deterministic.",
@@ -67,6 +67,36 @@
       "module": "HaloUnified.Wave6.W6_4_LogisticMarginCollapseVsQuadratic",
       "status": "PROVEN_LEAN",
       "summary": "Proves IPO overshoot gradient reversal: whenever Delta > 1/(2*tau), deriv > 0 pulls margin back down toward 1/(2*tau)."
+    },
+    {
+      "declaration": "PureMathWave8.M6.M6_1_ExpProb3DerivZero",
+      "module": "HaloUnified.Wave8.W8_6_LinearEmbeddingLikelihoodDisplacement",
+      "status": "PROVEN_LEAN",
+      "summary": "Exact softmax directional derivative at uniform theta=0 under pairwise DPO ascent."
+    },
+    {
+      "declaration": "PureMathWave8.M6.M6_2_OneDimDisplacementWitness",
+      "module": "HaloUnified.Wave8.W8_6_LinearEmbeddingLikelihoodDisplacement",
+      "status": "PROVEN_LEAN",
+      "summary": "1D likelihood displacement witness phi=(1,0,4): preferred prob derivative = -2/9 < 0 while 3rd action = +7/9."
+    },
+    {
+      "declaration": "PureMathWave8.M6.M6_3_UnitNormPythagoreanWitness",
+      "module": "HaloUnified.Wave8.W8_6_LinearEmbeddingLikelihoodDisplacement",
+      "status": "PROVEN_LEAN",
+      "summary": "2D unit-norm Pythagorean witness (24/25, +/-7/25), (0,1): exact p0'(0) = -56/5625 < 0, p2'(0) = +28/225 > 0 (Razin ICLR 2025)."
+    },
+    {
+      "declaration": "PureMathWave8.M6.M6_4_FiniteStepStrictDisplacement",
+      "module": "HaloUnified.Wave8.W8_6_LinearEmbeddingLikelihoodDisplacement",
+      "status": "PROVEN_LEAN",
+      "summary": "Strict finite-step likelihood displacement: exists eta > 0 with p0(eta) < 1/3 and p2(eta) > 1/3."
+    },
+    {
+      "declaration": "PureMathWave8.M6.M6_5_OrthonormalFeaturesImmune",
+      "module": "HaloUnified.Wave8.W8_6_LinearEmbeddingLikelihoodDisplacement",
+      "status": "PROVEN_LEAN",
+      "summary": "Orthonormal feature embeddings are immune to likelihood displacement (p0'(0) = +1/3 > 0)."
     }
   ],
   "reproducer": {
