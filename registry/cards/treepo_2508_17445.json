@@ -1,6 +1,6 @@
 {
   "slug": "treepo_2508_17445",
-  "title": "TreePO: Bridging the Gap of Policy Optimization and Efficacy and Inference Efficiency with Heuristic Tree-based Modeling",
+  "title": "TreePO: Enhancing Policy Efficacy and Inference Efficiency with Tree Modeling",
   "authors": [
     "Yizhi Li",
     "Qingshui Gu",
@@ -14,7 +14,7 @@
     "Xingwei Qu"
   ],
   "year": 2026,
-  "venue": "ICML 2026 (PMLR 230)",
+  "venue": "ICML 2026 (PMLR 306)",
   "arxiv_id": "2508.17445",
   "tier": "tier4_tree_shrinkage_quant",
   "audit_status": "PROVEN_LEAN",
@@ -30,7 +30,7 @@
   },
   "claimed_result": {
     "summary": "Heuristic dynamic prefix-tree sampling and segment-wise inclusive subtree advantage estimation reduce rollout inference cost while delivering denser process-level credit assignment (companion tree-RLVR family: TreeRL 2506.11902, Cheng et al. 2506.14758); makes no formal unbiasedness theorem.",
-    "primary_source_ref": "Section 3.2-3.3 (arXiv:2508.17445, ICML 2026)",
+    "primary_source_ref": "Section 3.2-3.3 (arXiv:2508.17445, ICML 2026, PMLR 306)",
     "formal_claim_exists": false
   },
   "valid_scope": "Shared-prefix KV-cache reuse genuinely reduces inference FLOPs during rollout generation, and when subtree baselines are computed strictly exclusively (LOO over independent sibling continuations forked independently of future realizations), exact unbiasedness (weight = 1) holds at every segment depth (E2_1_LOOSubtreeMeanUnbiased). For K=2 binary actions, surprisal shaping at G=2 also stays strictly ascending (>= (1 + alpha*log 2)||grad J||^2, R2_2_NegLogProbG2K2AlwaysAscent).",

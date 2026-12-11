@@ -542,6 +542,31 @@ def fableWave7To9Theorems : List Lean.Name := [
   ``PureMathWave9.M7.M7_5_UnclippedExactRecovery
 ]
 
-#eval auditTheorems ((allTheoremPairs.map Prod.fst) ++ wave4And5Theorems ++ fableWave5BTheorems ++ fableWave6Theorems ++ fableWave7To9Theorems)
+def fableWave10Theorems : List Lean.Name := [
+  ``PureMathWave10.M1.M1_1_PullbackExteriorDerivEq,
+  ``PureMathWave10.M1.M1_2_PullbackFrobeniusEq,
+  ``PureMathWave10.M1.M1_3_SubmersionTransfersNoC2Potential,
+  ``PureMathWave10.M1.M1_4_SubmersionTransfersNoIntegratingFactor,
+  ``PureMathWave10.M1.M1_5_ExpSimplexMapSurjective,
+  ``PureMathWave10.M1.M1_6_ExpSimplexTransfersFrobeniusObstruction,
+  ``PureMathWave10.M2.M2_1_UniversalBinaryExactPotential,
+  ``PureMathWave10.M2.M2_1_StdNormalizedBinaryExact,
+  ``PureMathWave10.M2.M2_2_SampleStd3ExactFrobeniusValue,
+  ``PureMathWave10.M2.M2_3_SampleStd3FrobeniusStrictlyNegative,
+  ``PureMathWave10.M2.M2_4_SampleStd3NoPotentialOrIntegratingFactor,
+  ``PureMathWave10.M2.M2_5_SampleStd4FrobeniusStrictlyNegative,
+  ``PureMathWave10.M2.M2_6_SampleStd4NoPotentialOrIntegratingFactor,
+  ``PureMathWave10.M3.M3_1_TwoContextNaiveExactValuesAtZero,
+  ``PureMathWave10.M3.M3_2_TwoContextNaiveExactFrobenius,
+  ``PureMathWave10.M3.M3_3_TwoContextNaiveUniversalNoPotentialOrIntegratingFactor,
+  ``PureMathWave10.M3.M3_4_TwoContextExactPotentialGlobal,
+  ``PureMathWave10.M4.M4_1_MixedGroupExactBiasIdentity,
+  ``PureMathWave10.M4.M4_2_MixedGroupExactISSignReversalWitness,
+  ``PureMathWave10.M4.M4_3_FilteredMeanOnlyBinaryTilt,
+  ``PureMathWave10.M4.M4_4_FilteredMeanOnlyGradedNonCollinear,
+  ``PureMathWave10.M4.M4_5_DecoupledBaselineExactUnbiased
+]
+
+#eval auditTheorems ((allTheoremPairs.map Prod.fst) ++ wave4And5Theorems ++ fableWave5BTheorems ++ fableWave6Theorems ++ fableWave7To9Theorems ++ fableWave10Theorems)
 
 end HaloUnified.Audit.CheckSpecs

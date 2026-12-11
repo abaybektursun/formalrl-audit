@@ -17,24 +17,23 @@
   "arxiv_id": "2602.05165",
   "tier": "tier4_tree_shrinkage_quant",
   "audit_status": "PROVEN_LEAN",
-  "badge": "COUNTEREXAMPLE_REFUTED",
+  "badge": "CONDITIONALLY_VALID",
   "finding_tags": [
-    "LITERAL_THEOREM_REFUTED",
     "SCOPE_BOUNDARY_IDENTIFIED"
   ],
   "cohomological_level": {
     "binary": "L0_EXACT",
     "graded": "L0_EXACT",
     "bf16": "L2_FROBENIUS_NON_INTEGRABLE",
-    "details": "When the empirical-Bayes prior is strictly cross-fitted (excluding prompt q), EBPO stays unbiased (Level-0 exact) yet fails uniform gradient-MSE dominance under score-energy W coupling and single outlier contexts; self-inclusive batch priors additionally inject cross-prompt bias."
+    "details": "When the empirical-Bayes prior is strictly cross-fitted (excluding prompt q), EBPO stays unbiased (Level-0 exact): Theorem 3.2's all-fail shift cancels in expectation while moving variance across events, and Theorem 3.3 minimizes unweighted baseline MSE rather than score-energy-weighted policy-gradient MSE. Self-inclusive Welford/batch priors additionally inject cross-prompt bias."
   },
   "claimed_result": {
-    "summary": "Theorem 3.2 claims Empirical Bayes shrinkage pulling per-prompt group means toward a global policy prior uniformly improves baseline estimation MSE and stabilizes GRPO under small group sizes.",
-    "primary_source_ref": "Section 3, Theorem 3.2 (arXiv:2602.05165)",
+    "summary": "Theorem 3.2 proves non-vanishing per-sample gradients in degenerate (e.g., all-fail) groups via the Empirical Bayes baseline V = (1 - S_q) mu_group + S_q mu_glob; Theorem 3.3 proves lower unweighted baseline-estimation MSE for the prompt reward mean theta_q under a Gaussian prior.",
+    "primary_source_ref": "Section 3, Theorem 3.2 & Theorem 3.3 (arXiv:2602.05165)",
     "formal_claim_exists": true
   },
-  "valid_scope": "On homogeneous prompt batches with comparable trajectory score-norm energies W_q = E[||grad log pi||^2 | q] and no extreme constant-reward outliers, strictly cross-fitted Empirical Bayes shrinkage reduces baseline variance relative to small-G LOO without breaking unbiasedness.",
-  "obstruction_summary": "Theorem 3.2's uniform dominance claim fails for RLVR policy-gradient MSE on two levels: (1) Score-energy / outlier breakdown (vault THM-E5 Prop. E5.11 & Wave 6 W6_1_CrossContextShrinkageOutlier): because policy-gradient MSE weights each prompt's baseline error by its score energy W_q (which grows linearly with response length L_q), no context-level affine Empirical Bayes shrinkage rule can uniformly dominate plain LOO across priors — a single long-failure / dead outlier context drives linear-in-outlier gradient-MSE regression (2.26x–5.7x worse than plain LOO). (2) Self-inclusive prior bias: estimating the global prior mean/variance inclusively from the current prompt batch leaks prompt q's own rollouts into its baseline, breaking exact unbiasedness unless strictly cross-fitted.",
+  "valid_scope": "EBPO Theorem 3.3 IS mathematically valid for unweighted baseline-estimation MSE of per-prompt means theta_q under a Gaussian prior, and Theorem 3.2 accurately shows non-zero per-sample advantages on degenerate all-fail groups. On homogeneous prompt batches with comparable trajectory score-norm energies W_q = E[||grad log pi||^2 | q] and no extreme constant-reward outliers, strictly cross-fitted Empirical Bayes shrinkage reduces baseline variance relative to small-G LOO without breaking unbiasedness.",
+  "obstruction_summary": "Sharp scope boundary between EBPO's unweighted baseline claims and RLVR policy-gradient MSE (NOT a literal contradiction of Thm 3.2 or Thm 3.3): (1) Score-energy / outlier breakdown (vault THM-E5 Prop. E5.11 & Wave 6 W6_1_CrossContextShrinkageOutlier): Theorem 3.3 minimizes unweighted baseline MSE for theta_q, whereas RLVR policy-gradient MSE weights each prompt's baseline error by its score energy W_q = E[||grad log pi||^2 | q] (which grows linearly with response length L_q). Because of W_q coupling, no context-level affine shrinkage rule can uniformly dominate plain LOO in policy-gradient MSE across priors — a single long-failure / dead outlier context drives linear-in-outlier gradient-MSE regression (2.26x–5.7x worse than plain LOO). (2) Theorem 3.2 expectation cancellation & self-inclusive prior boundary: when S_q * mu_glob is cross-fitted (independent of prompt q), the all-fail shift has zero net expectation (cancelling against non-degenerate groups), moving variance between events rather than altering E[grad]; conversely, estimating mu_group, Welford running statistics, and batch normalization inclusively from the current prompt batch leaks prompt q's own rollouts into its baseline, breaking exact unbiasedness unless strictly cross-fitted.",
   "zero_overhead_fix": {
     "name": "Cross-Fitted Energy-Weighted Shrinkage (EWS) with Per-Sample Outlier Fallback (THM-E5 / THM-E14)",
     "description": "Compute cross-fitted (leave-one-prompt-out) shrinkage weights explicitly weighted by score-norm energy W_q, paired with Efron-Morris limited-translation / per-sample outlier fallback (THM-E5) so extreme-energy prompts gracefully fall back to unbiased LOO (eliminating 2.26x–5.7x regressions).",
@@ -46,7 +45,7 @@
       "declaration": "PureMathWave6.M1.M1_3_UnboundedRiskRatio",
       "module": "HaloUnified.Wave6.W6_1_CrossContextShrinkageOutlier",
       "status": "PROVEN_LEAN",
-      "summary": "Universal linear-in-outlier impossibility: for any M > 0, context-level affine shrinkage loses to LOO by ratio > M under score-energy coupling (refuting EBPO Thm 3.2 uniform dominance)."
+      "summary": "Universal linear-in-outlier impossibility: for any M > 0, context-level affine shrinkage loses to LOO by ratio > M under score-energy coupling (showing unweighted baseline MSE dominance in EBPO Thm 3.3 does not transfer to policy-gradient MSE)."
     },
     {
       "declaration": "PureMathWave6.M1.M1_4_ConcreteFiveXRegression",
@@ -76,12 +75,12 @@
   "code_bridge": [
     {
       "framework": "Official EBPO",
-      "location": "Empirical Bayes group-mean shrinkage estimator (Section 3, Thm 3.2)",
-      "status": "BUG",
-      "notes": "Shrinks using unweighted baseline variance without score-energy W_q weighting or outlier translation cap."
+      "location": "Empirical Bayes group-mean shrinkage estimator (Section 3, Eq. 2-4, Thm 3.2-3.3)",
+      "status": "AFFECTED",
+      "notes": "Shrinks using unweighted baseline MSE (Thm 3.3) with self-inclusive Welford/batch statistics, without score-energy W_q weighting or outlier translation cap."
     }
   ],
   "priority_verdict": "SHARPENS_PARTIAL_PRIOR_ART",
   "author_disclosure_status": "CVD_SCHEDULED",
-  "prior_art_notes": "Explicitly credits Efron & Morris (JASA 1971, 1972) for classical James-Stein / Empirical Bayes unbounded component risk and limited-translation estimators. Our novel delta is exposing this breakdown inside RLVR score-energy-weighted policy gradients (refuting EBPO Thm 3.2 uniform dominance) and formalizing the impossibility and EWS fallback in Lean 4."
+  "prior_art_notes": "Explicitly credits Efron & Morris (JASA 1971, 1972) for classical James-Stein / Empirical Bayes unbounded component risk and limited-translation estimators. Our novel delta is exposing the scope boundary between unweighted baseline MSE (EBPO Thm 3.3 / Zeng et al.) and RLVR score-energy-weighted policy-gradient MSE, plus formalizing the impossibility and EWS fallback in Lean 4."
 }

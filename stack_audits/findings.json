@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-12-11T01:18:55Z",
+  "generated_at_utc": "2026-12-11T02:35:45Z",
   "rl_audit_version": "0.2.0",
   "torch_version": "2.15.0+cpu",
   "repos": {
@@ -11,7 +11,8 @@
       "checkout_timestamp_utc": "2026-12-11T01:01:14Z",
       "audited_files": [
         "verl/trainer/ppo/core_algos.py",
-        "verl/trainer/ppo/rollout_corr_helper.py"
+        "verl/trainer/ppo/rollout_corr_helper.py",
+        "verl/utils/tensor/torch_functional.py"
       ]
     },
     "trl": {
@@ -91,6 +92,7 @@
       "ast_findings": [],
       "live_probe": {
         "executed_upstream_code": true,
+        "probe_mode": "upstream_import",
         "dtype": "torch.float32",
         "classification": "LEVEL_2_FROBENIUS_NON_INTEGRABLE",
         "binary_exact": true,
@@ -99,7 +101,7 @@
         "multi_prompt_frobenius": -0.99999769,
         "batch_coupled_curl": 0.0,
         "jackpot_ratio": -119.42278969,
-        "runtime_ms": 57.462
+        "runtime_ms": 56.091
       },
       "live_witness": {
         "reproduced": true,
@@ -135,6 +137,7 @@
       "ast_findings": [],
       "live_probe": {
         "executed_upstream_code": true,
+        "probe_mode": "upstream_import",
         "dtype": "torch.float32",
         "classification": "LEVEL_0_EXACT",
         "binary_exact": true,
@@ -143,7 +146,7 @@
         "multi_prompt_frobenius": 0.0,
         "batch_coupled_curl": 0.0,
         "jackpot_ratio": 0.74999931,
-        "runtime_ms": 505.28
+        "runtime_ms": 500.496
       },
       "live_witness": {
         "reproduced": true,
@@ -180,6 +183,7 @@
       "ast_findings": [],
       "live_probe": {
         "executed_upstream_code": true,
+        "probe_mode": "upstream_import",
         "dtype": "torch.bfloat16",
         "classification": "LEVEL_2_FROBENIUS_NON_INTEGRABLE",
         "binary_exact": true,
@@ -191,7 +195,7 @@
         "bf16_omega_wedge_d_omega": 0.02497512,
         "bf16_precision_loss_detected": true,
         "loo_cancellation_err": 1.0,
-        "runtime_ms": 138.436
+        "runtime_ms": 137.235
       },
       "live_witness": {
         "reproduced": true,
@@ -227,6 +231,7 @@
       "ast_findings": [],
       "live_probe": {
         "executed_upstream_code": true,
+        "probe_mode": "upstream_import",
         "dtype": "torch.float32",
         "classification": "LEVEL_2_FROBENIUS_NON_INTEGRABLE",
         "binary_exact": true,
@@ -235,7 +240,7 @@
         "multi_prompt_frobenius": -0.99999997,
         "batch_coupled_curl": 0.24369006,
         "jackpot_ratio": -119.4232659,
-        "runtime_ms": 39.7
+        "runtime_ms": 39.821
       },
       "live_witness": {
         "reproduced": true,
@@ -271,6 +276,7 @@
       "ast_findings": [],
       "live_probe": {
         "executed_upstream_code": true,
+        "probe_mode": "upstream_import",
         "dtype": "torch.float32",
         "classification": "LEVEL_2_FROBENIUS_NON_INTEGRABLE",
         "binary_exact": false,
@@ -279,7 +285,7 @@
         "multi_prompt_frobenius": 0.12165674,
         "batch_coupled_curl": 0.0,
         "jackpot_ratio": 0.18749983,
-        "runtime_ms": 34.419
+        "runtime_ms": 34.071
       },
       "live_witness": {
         "reproduced": true,
@@ -317,6 +323,7 @@
       "ast_findings": [],
       "live_probe": {
         "executed_upstream_code": true,
+        "probe_mode": "upstream_import",
         "dtype": "torch.float32",
         "classification": "LEVEL_0_EXACT",
         "binary_exact": true,
@@ -326,7 +333,7 @@
         "off_policy_is_weight_mean": 0.98880978,
         "off_policy_jensen_deficit": 0.01119022,
         "off_policy_grad_bias_norm": 0.0158788,
-        "runtime_ms": 408.89
+        "runtime_ms": 402.912
       },
       "live_witness": {
         "reproduced": true,
@@ -362,6 +369,7 @@
       "ast_findings": [],
       "live_probe": {
         "executed_upstream_code": true,
+        "probe_mode": "upstream_import",
         "dtype": "torch.float32",
         "classification": "LEVEL_0_EXACT",
         "binary_exact": true,
@@ -370,7 +378,7 @@
         "off_policy_is_weight_mean": 0.99851804,
         "off_policy_jensen_deficit": 0.00148196,
         "off_policy_grad_bias_norm": 0.00048409,
-        "runtime_ms": 296.341
+        "runtime_ms": 300.544
       },
       "live_witness": {
         "reproduced": true,
@@ -407,7 +415,8 @@
       ],
       "ast_findings": [],
       "live_probe": {
-        "executed_upstream_code": true,
+        "executed_upstream_code": false,
+        "probe_mode": "formula_reimplementation",
         "dtype": "torch.float32",
         "classification": "LEVEL_2_FROBENIUS_NON_INTEGRABLE",
         "binary_exact": true,
@@ -418,7 +427,7 @@
         "jackpot_ratio": -119.37505015,
         "off_policy_is_weight_mean": 0.98880978,
         "off_policy_jensen_deficit": 0.01119022,
-        "runtime_ms": 115.164
+        "runtime_ms": 116.655
       },
       "live_witness": {
         "reproduced": true,
@@ -453,7 +462,8 @@
       ],
       "ast_findings": [],
       "live_probe": {
-        "executed_upstream_code": true,
+        "executed_upstream_code": false,
+        "probe_mode": "formula_reimplementation",
         "dtype": "torch.float32",
         "classification": "LEVEL_0_EXACT",
         "binary_exact": true,
@@ -462,7 +472,7 @@
         "multi_prompt_frobenius": 0.0,
         "batch_coupled_curl": 0.0,
         "jackpot_ratio": 0.74999931,
-        "runtime_ms": 72.846
+        "runtime_ms": 74.134
       },
       "live_witness": {
         "reproduced": true,
@@ -489,8 +499,8 @@
       "github_permalink": "https://github.com/huggingface/trl/blob/8864049914322fa101ce64acaabf111243e96f81/trl/trainer/rloo_trainer.py#L1829-L1843",
       "category": "IMPLEMENTATION_DRIFT",
       "severity": "PRECISION_DEFECT",
-      "valid_scope_praise": "Exact Level-0 RLOO mathematics in exact real arithmetic (W4_2c), defaults normalize_advantages=False, and cleanly excludes unscorable NaN completions via scorable_counts.",
-      "obstruction_summary": "Total-minus-self subtraction baselines = (grouped_sum - grouped_rewards) / (scorable_counts - 1) leaks own reward into its own baseline under FP32/BF16 catastrophic cancellation: on r = [1e7, 1e7+3, 1e7+6, 1e7+9] (exact [-6, -2, +2, +6], sum=0), TRL returns [-7, -2, +1, +5] (max_err=1.0, zero-sum drift=-3.0); on outlier r=[1e8,1,2,3], baseline[0] collapses from 2.0 to 0.0 (leak_err=2.0). In bfloat16 on graded rewards, it induces Level-2 Frobenius curl (d(omega)=0.01494, omega ^ d(omega)=0.01758). Exclusive prefix/suffix LOO in PR #1 restores exact 0.0 error on all three witnesses. (Optional normalize_advantages=True adds batch_coupled_curl=0.24368.)",
+      "valid_scope_praise": "Exact Level-0 RLOO mathematics in exact real arithmetic (W4_2c), defaults normalize_advantages=False, explicitly casts rewards to torch.float32 at L1343/L1368 (preventing default BF16 curl), and cleanly excludes unscorable NaN completions via scorable_counts.",
+      "obstruction_summary": "Total-minus-self subtraction baselines = (grouped_sum - grouped_rewards) / (scorable_counts - 1) leaks own reward into its own baseline under FP32 catastrophic cancellation: on r = [1e7, 1e7+3, 1e7+6, 1e7+9] (exact [-6, -2, +2, +6], sum=0), the TRL formula returns [-7, -2, +1, +5] (max_err=1.0, zero-sum drift=-3.0); on outlier r=[1e8,1,2,3], baseline[0] collapses from 2.0 to 0.0 (leak_err=2.0). Upstream trl/trainer/rloo_trainer.py casts rewards to torch.float32 at L1343/L1368 (and reward_weights at L571/L573), so BF16 curl (d(omega)=0.01494, omega ^ d(omega)=0.01758) only occurs if rewards or advantages are explicitly downcast to bfloat16. Exclusive prefix/suffix LOO in PR #1 restores exact 0.0 error on the FP32 cancellation/self-leakage witnesses. (Optional normalize_advantages=True adds batch_coupled_curl=0.24368.)",
       "lean_theorems": [
         "THM-E9 Cor 6 (Exclusive Prefix/Suffix LOO)",
         "THM-E1 FP Thm 1.1 (IEEE-754 Self-Leakage)",
@@ -498,9 +508,10 @@
       ],
       "ast_findings": [],
       "live_probe": {
-        "executed_upstream_code": true,
-        "dtype": "torch.bfloat16",
-        "classification": "LEVEL_2_FROBENIUS_NON_INTEGRABLE",
+        "executed_upstream_code": false,
+        "probe_mode": "formula_reimplementation",
+        "dtype": "torch.float32",
+        "classification": "LEVEL_0_EXACT",
         "binary_exact": true,
         "d_omega_max_curl": 2.3e-07,
         "omega_wedge_d_omega": 4.8e-07,
@@ -510,7 +521,7 @@
         "bf16_omega_wedge_d_omega": 0.01757866,
         "bf16_precision_loss_detected": true,
         "loo_cancellation_err": 2.0,
-        "runtime_ms": 83.159
+        "runtime_ms": 96.644
       },
       "live_witness": {
         "reproduced": true,
@@ -551,13 +562,14 @@
         "RL-AST-001:L1649 (ERROR)"
       ],
       "live_probe": {
-        "executed_upstream_code": true,
+        "executed_upstream_code": false,
+        "probe_mode": "formula_reimplementation",
         "dtype": "torch.float32",
         "classification": "PREFERENCE_SCOPE_BOUNDARY",
         "preference_grad_small_margin": -0.04875026,
         "preference_grad_large_margin": -0.02689414,
         "preference_z_shift_err": 0.56693149,
-        "runtime_ms": 1.143
+        "runtime_ms": 1.388
       },
       "live_witness": {
         "reproduced": true,
@@ -592,11 +604,12 @@
       ],
       "ast_findings": [],
       "live_probe": {
-        "executed_upstream_code": true,
+        "executed_upstream_code": false,
+        "probe_mode": "formula_reimplementation",
         "dtype": "torch.float32",
         "classification": "PREFERENCE_SCOPE_BOUNDARY",
         "orpo_boundary_log_odds_grad": 10000.5,
-        "runtime_ms": 0.325
+        "runtime_ms": 0.344
       },
       "live_witness": {
         "reproduced": true,
@@ -634,6 +647,7 @@
       ],
       "live_probe": {
         "executed_upstream_code": true,
+        "probe_mode": "upstream_import",
         "dtype": "torch.float32",
         "classification": "LEVEL_0_EXACT",
         "binary_exact": true,
@@ -642,7 +656,7 @@
         "batch_coupled_curl": 0.0,
         "jackpot_ratio": 1.00000021,
         "loo_cancellation_err": 2.0,
-        "runtime_ms": 30.15
+        "runtime_ms": 38.029
       },
       "live_witness": {
         "reproduced": true,
@@ -680,6 +694,7 @@
       ],
       "live_probe": {
         "executed_upstream_code": true,
+        "probe_mode": "upstream_import",
         "dtype": "torch.float32",
         "classification": "LEVEL_2_FROBENIUS_NON_INTEGRABLE",
         "binary_exact": true,
@@ -688,7 +703,7 @@
         "multi_prompt_frobenius": -0.99999992,
         "batch_coupled_curl": 3.39784917,
         "jackpot_ratio": -119.42327278,
-        "runtime_ms": 201.422
+        "runtime_ms": 222.565
       },
       "live_witness": {
         "reproduced": true,
@@ -724,6 +739,7 @@
       "ast_findings": [],
       "live_probe": {
         "executed_upstream_code": true,
+        "probe_mode": "upstream_import",
         "dtype": "torch.float32",
         "classification": "LEVEL_0_EXACT",
         "binary_exact": true,
@@ -733,7 +749,7 @@
         "batch_coupled_curl": 0.0,
         "jackpot_ratio": 0.73242187,
         "bf16_precision_loss_detected": false,
-        "runtime_ms": 29.767
+        "runtime_ms": 34.4
       },
       "live_witness": {
         "reproduced": true,
@@ -771,6 +787,7 @@
       "ast_findings": [],
       "live_probe": {
         "executed_upstream_code": true,
+        "probe_mode": "upstream_import",
         "dtype": "torch.float32",
         "classification": "LEVEL_0_EXACT",
         "binary_exact": true,
@@ -780,7 +797,7 @@
         "off_policy_jensen_deficit": 0.01119022,
         "off_policy_grad_bias_norm": 0.0158788,
         "preference_grad_large_margin": -0.02689414,
-        "runtime_ms": 69.406
+        "runtime_ms": 87.28
       },
       "live_witness": {
         "reproduced": true,
@@ -816,6 +833,7 @@
       "ast_findings": [],
       "live_probe": {
         "executed_upstream_code": true,
+        "probe_mode": "upstream_import",
         "dtype": "torch.float32",
         "classification": "LEVEL_0_EXACT",
         "binary_exact": true,
@@ -824,7 +842,7 @@
         "multi_prompt_frobenius": 0.0,
         "batch_coupled_curl": 0.0,
         "jackpot_ratio": 0.74999931,
-        "runtime_ms": 31.43
+        "runtime_ms": 35.94
       },
       "live_witness": {
         "reproduced": true,
@@ -860,10 +878,11 @@
       "ast_findings": [],
       "live_probe": {
         "executed_upstream_code": true,
+        "probe_mode": "upstream_import",
         "dtype": "float64",
         "classification": "MULTI_PROMPT_SELECTION_SCOPE_BOUNDARY",
         "ht_prompt_weight_ratio": 2.54508435,
-        "runtime_ms": 0.08
+        "runtime_ms": 0.082
       },
       "live_witness": {
         "reproduced": true,
@@ -899,11 +918,12 @@
       ],
       "ast_findings": [],
       "live_probe": {
-        "executed_upstream_code": true,
+        "executed_upstream_code": false,
+        "probe_mode": "formula_reimplementation",
         "dtype": "torch.float32",
         "classification": "TRUNCATION_BOOTSTRAP_DRIFT",
         "truncation_bootstrap_err": 9.9,
-        "runtime_ms": 0.043
+        "runtime_ms": 0.048
       },
       "live_witness": {
         "reproduced": true,
@@ -938,10 +958,11 @@
       "ast_findings": [],
       "live_probe": {
         "executed_upstream_code": true,
+        "probe_mode": "upstream_import",
         "dtype": "torch.float32",
         "classification": "TANH_JACOBIAN_PRECISION_DRIFT",
         "tanh_jacobian_err": 4.8189621,
-        "runtime_ms": 2.442
+        "runtime_ms": 2.622
       },
       "live_witness": {
         "reproduced": true,
@@ -976,11 +997,12 @@
       ],
       "ast_findings": [],
       "live_probe": {
-        "executed_upstream_code": true,
+        "executed_upstream_code": false,
+        "probe_mode": "formula_reimplementation",
         "dtype": "torch.float32",
         "classification": "LEVEL_0_EXACT",
         "truncation_bootstrap_err": 0.0,
-        "runtime_ms": 0.05
+        "runtime_ms": 0.11
       },
       "live_witness": {
         "reproduced": true,

@@ -12,12 +12,13 @@ import Mathlib.Tactic.NormNum
 
 Pure finite Markov kernel algebra and Bernoulli relative-entropy bounds:
 1. General finite-state resolvent performance-difference identity (`Fintype S, Fintype A`).
-2. Resolvent `ℓ_1` occupancy perturbation bound `‖d_q - d_p‖_1 ≤ 2 γ α / (1 - γ)^2`.
-3. Exact worst-case quadratic trust-region lower bound `η(q) ≥ L_p(q) - (4 ε γ / (1 - γ)^2) * α^2`.
-4. Exact Bernoulli Pinsker lower bound `2 (p - q)^2 ≤ KL_bern(p ‖ q)` for all `p, q ∈ (0, 1)`.
-5. Concrete 2-state rational witness where `L_p(q) - η(p) = +1/250 > 0` and mean KL `< 1/16`,
+2. Surrogate-gap `ℓ_1` occupancy bound (`M3_2`) and conditional worst-case quadratic trust-region
+   lower bound (`M3_3`: given the surrogate-gap and `‖d_q - d_p‖_1 ≤ 2 γ α / (1 - γ)^2` hypotheses,
+   `η(q) ≥ L_p(q) - (4 ε γ / (1 - γ)^2) * α^2`).
+3. Exact Bernoulli Pinsker lower bound `2 (p - q)^2 ≤ KL_bern(p ‖ q)` for all `p, q ∈ (0, 1)`.
+4. Closed-form 2-state rational witness (`M3_5`) where `L_p(q) - η(p) = +1/250 > 0` and mean KL `< 1/16`,
    yet true value strictly drops `η(q) - η(p) = -1/50 < 0`!
-6. Ratio `max_s KL / mean_KL` diverges unboundedly as second-state visitation `p_0 → 0+`.
+5. Ratio `max_s KL / mean_KL` diverges unboundedly as second-state visitation `p_0 → 0+`.
 -/
 
 namespace PureMathWave9.M3

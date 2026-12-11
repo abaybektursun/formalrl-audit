@@ -1,11 +1,11 @@
 {
   "bundle_schema_version": "1.0.0",
   "registry_name": "FormalRL-Audit-36 (Closed 35+1 Corpus)",
-  "generated_at_utc": "2026-12-11T01:15:00Z",
+  "generated_at_utc": "2026-12-11T02:55:00Z",
   "lean_toolchain": "leanprover/lean4:v4.36.0",
   "lean_summary": {
     "toolchain": "leanprover/lean4:v4.36.0",
-    "total_audited_theorems": 410,
+    "total_audited_theorems": 432,
     "disallowed_axioms_count": 0,
     "forbidden_tokens_count": 0,
     "allowed_axiom_whitelist": [
@@ -29,9 +29,9 @@
   },
   "counts_by_badge": {
     "CERTIFIED_LEAN": 7,
-    "CONDITIONALLY_VALID": 18,
-    "COUNTEREXAMPLE_REFUTED": 4,
-    "HEURISTIC_NO_PROOF": 7
+    "CONDITIONALLY_VALID": 20,
+    "COUNTEREXAMPLE_REFUTED": 1,
+    "HEURISTIC_NO_PROOF": 8
   },
   "entries": [
     {
@@ -1902,8 +1902,7 @@
       "audit_status": "PROVEN_LEAN",
       "badge": "CONDITIONALLY_VALID",
       "finding_tags": [
-        "SCOPE_BOUNDARY_IDENTIFIED",
-        "IMPLICIT_GUARANTEE_BROKEN"
+        "SCOPE_BOUNDARY_IDENTIFIED"
       ],
       "target_wave": "Wave 8 (W8_2)",
       "card_path": "registry/cards/kto_2402_01306.json",
@@ -1925,8 +1924,7 @@
         "audit_status": "PROVEN_LEAN",
         "badge": "CONDITIONALLY_VALID",
         "finding_tags": [
-          "SCOPE_BOUNDARY_IDENTIFIED",
-          "IMPLICIT_GUARANTEE_BROKEN"
+          "SCOPE_BOUNDARY_IDENTIFIED"
         ],
         "cohomological_level": {
           "binary": "NON_EXACT_CURL",
@@ -1935,7 +1933,7 @@
           "details": "CRITICAL CALIBRATION: In KTO's actual implementation, detaching (stop-gradient on) the batch KL reference z_ref(x, y) produces a NON-EXACT semi-gradient field with strictly nonzero curl and NO local C^2 scalar potential (W8_2.M2_3, M2_4)! Conversely, full backpropagation through z_ref restores Level-0 exactness (zero curl), at the cost of injecting explicit cross-sample KL coupling bias proportional to (lamD*sig'(x-z) - lamU*sig'(z-y))*dz (W8_2.M2_5)."
         },
         "claimed_result": {
-          "summary": "Kahneman-Tversky Optimization (KTO) aligns language models from unpaired binary desirable/undesirable feedback using reflected sigmoid prospect utility with reference point z_ref = KL(pi || pi_ref) (detached in practice) and class weights lambda_D, lambda_U.",
+          "summary": "Kahneman-Tversky Optimization (KTO) proves Theorems 1-3 for aligning language models from unpaired binary desirable/undesirable feedback using reflected sigmoid prospect utility with a fixed reference point z_ref = KL(pi || pi_ref) (estimated and detached per batch in practice) and class weights lambda_D, lambda_U.",
           "primary_source_ref": "Section 3-4, Theorems 1-3 & Eq. (4)-(5) (arXiv:2402.01306, ICML 2024)",
           "formal_claim_exists": true
         },
@@ -2558,7 +2556,7 @@
       "finding_tags": [
         "SCOPE_BOUNDARY_IDENTIFIED"
       ],
-      "target_wave": "Wave 4 (W4_2)",
+      "target_wave": "Wave 4 (W4_2) & Wave 10 (W10_1, W10_2)",
       "card_path": "registry/cards/grpo_2402_03300.json",
       "has_card": true,
       "card": {
@@ -2590,15 +2588,15 @@
           "binary": "L0_EXACT",
           "graded": "L2_FROBENIUS_NON_INTEGRABLE",
           "bf16": "L2_FROBENIUS_NON_INTEGRABLE",
-          "details": "Single-context binary GRPO (G=2,3, any eps >= 0) is Level-0 exact via the Binary Exactness Miracle (omega = c * dJ). On any 4-level strictly ordered graded reward R0 < R1 < R2 < R3 and every eps >= 0, G=2 GRPO is a maximally non-integrable contact 1-form (omega_eps ^ d(omega_eps) = -2 * Pf(M_eps) < 0 everywhere on Delta_3^o)."
+          "details": "Single-context binary GRPO is universally Level-0 exact for ALL group sizes G >= 2, both population std and Bessel-corrected sample std (torch.std), and every stabilizer eps >= 0 (Wave 10 M2_1_UniversalBinaryExactPotential & M2_1_StdNormalizedBinaryExact). On graded rewards, GRPO is strictly Level-2 Frobenius non-integrable at G=2 (forall R0 < R1 < R2 < R3, forall eps >= 0, omega_eps ^ d(omega_eps) = -2 * Pf(M_eps) < 0 everywhere on Delta_3^o) AND at practical G=3 (-9/14 - (2/7)*sqrt(7) - (1/14)*sqrt(21) < 0) and G=4 (< -1 < 0) with Bessel-corrected torch.std (Wave 10 M2_2..M2_6), transferring from the probability simplex to unconstrained logit/neural parameter space via the Submersion Pullback Theorem (W10_1 M1_6)."
         },
         "claimed_result": {
           "summary": "Group-relative std-normalized advantage A_i = (r_i - mean(r)) / (std(r) + eps) eliminates the critic network while estimating a policy-gradient ascent direction for KL-regularized expected return.",
           "primary_source_ref": "Section 4.1.1, Eq. (3)-(4) (arXiv:2402.03300)",
           "formal_claim_exists": false
         },
-        "valid_scope": "On single-prompt binary verifiable rewards R in {0, 1}, Lean 4.36 explicitly certifies GRPO's Binary Exactness Miracle for G in {2, 3} and EVERY stabilizer eps >= 0: omega_{GRPO, G=2, eps} = ((1/2)/(1/2 + eps)) dJ and omega_{GRPO, G=3, eps} = ((2/3)/(sqrt(2/9) + eps)) dJ (exact Level-0 gradient scaling, consistent with Mroueh 2503.06639, Vojnovic & Yun 2502.18548, and Bay & Yearick 2607.00152).",
-        "obstruction_summary": "Sharp binary-to-graded phase transition: for EVERY strictly ordered 4-level graded reward R0 < R1 < R2 < R3 and EVERY stabilizer eps >= 0, G=2 std-normalized GRPO defines a Level-2 Frobenius non-integrable contact 1-form with omega_eps ^ d(omega_eps) = -2 * Pf(M_eps) < 0 everywhere on the interior simplex Delta_3^o (exact witness -143/210 at eps = 1/2, R = (0,1,3,7); identically -2 at eps = 0). Neither a local C^2 scalar objective U nor ANY smooth nonzero integrating factor / Lyapunov function exists. At G=3, R=(1, 1/2, 0), curl = -2*sqrt(2)/27 = -0.1048; on a graded jackpot bandit (0.49 safe vs 10 @ 5%, G=4), GRPO reverses ascent to -137.8981 ||grad J||^2.",
+        "valid_scope": "On single-prompt binary verifiable rewards R in {0, 1}, Lean 4.36 certifies GRPO's Universal Binary Exactness Miracle for ALL group sizes G >= 2, ALL finite outcome spaces, BOTH population std and Bessel-corrected sample std (torch.std), and EVERY stabilizer eps >= 0 via an explicit degree-G polynomial potential (PureMathWave10.M2.M2_1_UniversalBinaryExactPotential, M2_1_StdNormalizedBinaryExact, extending Wave 4 W4_2b G in {2, 3}; consistent with Mroueh 2503.06639, Vojnovic & Yun 2502.18548, and Bay & Yearick 2607.00152).",
+        "obstruction_summary": "Sharp binary-to-graded phase transition across group sizes and neural parameterizations: whereas binary GRPO is universally Level-0 exact for all G >= 2 (population & Bessel std, all eps >= 0), graded std-normalized GRPO is strictly Level-2 Frobenius non-integrable with NO local C^2 scalar objective U and NO smooth nonzero integrating factor / Lyapunov function: (1) At G=2 (W4_2a), for EVERY strictly ordered 4-level graded reward R0 < R1 < R2 < R3 and EVERY stabilizer eps >= 0, omega_eps ^ d(omega_eps) = -2 * Pf(M_eps) < 0 everywhere on the interior simplex Delta_3^o (exact rational witness -143/210 at eps = 1/2, R = (0,1,3,7); identically -2 at eps = 0). (2) At practical G=3 and G=4 with Bessel-corrected torch.std on R = (0,1,2,3) (Wave 10 W10_2), exact Frobenius 3-forms are strictly negative at the barycenter: -9/14 - (2/7)*sqrt(7) - (1/14)*sqrt(21) < -9/14 < 0 at G=3 (M2_2..M2_4) and < -1 < 0 at G=4 (M2_5..M2_6), proving no potential or C^1 integrating factor exists. (3) Neural-space transfer (Wave 10 W10_1, M1_6_ExpSimplexTransfersFrobeniusObstruction): every simplex Frobenius obstruction pulls back through the surjective exponential softmax map expSimplex (and any C^2 surjective submersion) into unconstrained logit/neural parameter space. Python-numeric witnesses: at G=3, R=(1, 1/2, 0), curl = -2*sqrt(2)/27 = -0.1048; on a graded jackpot bandit (0.49 safe vs 10 @ 5%, G=4), GRPO reverses ascent to -137.8981 ||grad J||^2.",
         "zero_overhead_fix": {
           "name": "Unbiased LOO / Dr. GRPO (drop std-normalization)",
           "description": "Disable group standard-deviation division (normalize_std=False) and use exact leave-one-out centering A_g = R_g - mean(R_{-g}) via exclusive prefix/suffix sums (THM-E9 Cor. 6). Universally Level-0 exact (d(omega) = 0, omega = dJ) for all graded rewards and all G >= 2.",
@@ -2606,6 +2604,118 @@
           "lean_certified": true
         },
         "lean_theorems": [
+          {
+            "declaration": "PureMathWave10.M2.M2_1_UniversalBinaryExactPotential",
+            "module": "HaloUnified.Wave10.W10_2_GeneralGroupBesselStdFrobenius",
+            "status": "PROVEN_LEAN",
+            "summary": "Universal Level-0 exactness for ALL G >= 2, all finite outcome spaces, and all peer-symmetric binary weightings via an explicit degree-G polynomial potential.",
+            "proof_sha256": "b348aef26e41c643075054e52da48dd3f992d099e2b368b3330e11975c3dc7ae",
+            "proof_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "axiom_audit_passed": true
+          },
+          {
+            "declaration": "PureMathWave10.M2.M2_1_StdNormalizedBinaryExact",
+            "module": "HaloUnified.Wave10.W10_2_GeneralGroupBesselStdFrobenius",
+            "status": "PROVEN_LEAN",
+            "summary": "Instantiates universal binary exactness to both population-std and Bessel-corrected sample-std (torch.std) GRPO for ALL G >= 2 and ALL eps >= 0.",
+            "proof_sha256": "b348aef26e41c643075054e52da48dd3f992d099e2b368b3330e11975c3dc7ae",
+            "proof_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "axiom_audit_passed": true
+          },
+          {
+            "declaration": "PureMathWave10.M2.M2_2_SampleStd3ExactFrobeniusValue",
+            "module": "HaloUnified.Wave10.W10_2_GeneralGroupBesselStdFrobenius",
+            "status": "PROVEN_LEAN",
+            "summary": "Exact closed-form Frobenius 3-form for G=3 Bessel-corrected std GRPO on R=(0,1,2,3) at the barycenter: -9/14 - (2/7)*sqrt(7) - (1/14)*sqrt(21).",
+            "proof_sha256": "b348aef26e41c643075054e52da48dd3f992d099e2b368b3330e11975c3dc7ae",
+            "proof_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "axiom_audit_passed": true
+          },
+          {
+            "declaration": "PureMathWave10.M2.M2_3_SampleStd3FrobeniusStrictlyNegative",
+            "module": "HaloUnified.Wave10.W10_2_GeneralGroupBesselStdFrobenius",
+            "status": "PROVEN_LEAN",
+            "summary": "Proves strict negativity frob3 omega3 xUnif < -9/14 < 0 for G=3 Bessel-std graded GRPO.",
+            "proof_sha256": "b348aef26e41c643075054e52da48dd3f992d099e2b368b3330e11975c3dc7ae",
+            "proof_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "axiom_audit_passed": true
+          },
+          {
+            "declaration": "PureMathWave10.M2.M2_4_SampleStd3NoPotentialOrIntegratingFactor",
+            "module": "HaloUnified.Wave10.W10_2_GeneralGroupBesselStdFrobenius",
+            "status": "PROVEN_LEAN",
+            "summary": "Rules out any local C^2 potential or nonvanishing C^1 integrating factor for G=3 Bessel-std graded GRPO.",
+            "proof_sha256": "b348aef26e41c643075054e52da48dd3f992d099e2b368b3330e11975c3dc7ae",
+            "proof_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "axiom_audit_passed": true
+          },
+          {
+            "declaration": "PureMathWave10.M2.M2_5_SampleStd4FrobeniusStrictlyNegative",
+            "module": "HaloUnified.Wave10.W10_2_GeneralGroupBesselStdFrobenius",
+            "status": "PROVEN_LEAN",
+            "summary": "Proves strict negativity frob3 omega4 xUnif < -1 < 0 for G=4 Bessel-std graded GRPO on R=(0,1,2,3).",
+            "proof_sha256": "b348aef26e41c643075054e52da48dd3f992d099e2b368b3330e11975c3dc7ae",
+            "proof_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "axiom_audit_passed": true
+          },
+          {
+            "declaration": "PureMathWave10.M2.M2_6_SampleStd4NoPotentialOrIntegratingFactor",
+            "module": "HaloUnified.Wave10.W10_2_GeneralGroupBesselStdFrobenius",
+            "status": "PROVEN_LEAN",
+            "summary": "Rules out any local C^2 potential or nonvanishing C^1 integrating factor for G=4 Bessel-std graded GRPO.",
+            "proof_sha256": "b348aef26e41c643075054e52da48dd3f992d099e2b368b3330e11975c3dc7ae",
+            "proof_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "axiom_audit_passed": true
+          },
+          {
+            "declaration": "PureMathWave10.M1.M1_6_ExpSimplexTransfersFrobeniusObstruction",
+            "module": "HaloUnified.Wave10.W10_1_SubmersionPullbackObstruction",
+            "status": "PROVEN_LEAN",
+            "summary": "Submersion Pullback composition theorem transferring any simplex Frobenius obstruction through expSimplex into unconstrained logit/neural parameter space.",
+            "proof_sha256": "e1d4e1b310f8da265e658c9ce1d3831b20368551a0de199ca95b4bd645cf11fc",
+            "proof_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "axiom_audit_passed": true
+          },
           {
             "declaration": "Wave4GRPOContact.W4_2a_GradedGRPOContactFormTheorem",
             "module": "HaloUnified.Wave4.Wave4GRPOContact",
@@ -2624,7 +2734,7 @@
             "declaration": "Wave4GRPOContact.W4_2a_UniversalRegularizedGRPOContactTheorem",
             "module": "HaloUnified.Wave4.Wave4GRPOContact",
             "status": "PROVEN_LEAN",
-            "summary": "For EVERY stabilizer eps >= 0 and EVERY R0 < R1 < R2 < R3, Pf(M_eps) > 0 and omega_eps ^ d(omega_eps) < 0 everywhere on Delta_3^o, ruling out any potential or smooth integrating factor.",
+            "summary": "At G=2, for EVERY stabilizer eps >= 0 and EVERY R0 < R1 < R2 < R3, Pf(M_eps) > 0 and omega_eps ^ d(omega_eps) < 0 everywhere on Delta_3^o, ruling out any potential or smooth integrating factor.",
             "proof_sha256": "338d03dbb814eefe1ad0a50d5ee67d789ebfecc4d035d6b164aa57a0e61cf5e4",
             "proof_file": "HaloUnified/Wave4/GRPOContact/W4_2a_GradedGRPOContactForm.lean",
             "axioms": [
@@ -2638,7 +2748,7 @@
             "declaration": "Wave4GRPOContact.W4_2a_PositiveEpsWitness",
             "module": "HaloUnified.Wave4.Wave4GRPOContact",
             "status": "PROVEN_LEAN",
-            "summary": "Explicit exact rational witness: eps=1/2, R=(0,1,3,7) yields omega_eps ^ d(omega_eps) = -143/210 != 0.",
+            "summary": "Explicit exact rational witness at G=2: eps=1/2, R=(0,1,3,7) yields omega_eps ^ d(omega_eps) = -143/210 != 0.",
             "proof_sha256": "338d03dbb814eefe1ad0a50d5ee67d789ebfecc4d035d6b164aa57a0e61cf5e4",
             "proof_file": "HaloUnified/Wave4/GRPOContact/W4_2a_GradedGRPOContactForm.lean",
             "axioms": [
@@ -2915,7 +3025,7 @@
         "Min Lin"
       ],
       "year": 2025,
-      "venue": "arXiv preprint",
+      "venue": "COLM 2025",
       "arxiv_id": "2503.20783",
       "tier": "tier3_rlvr",
       "audit_status": "PROVEN_LEAN",
@@ -2940,7 +3050,7 @@
           "Min Lin"
         ],
         "year": 2025,
-        "venue": "arXiv preprint",
+        "venue": "COLM 2025",
         "arxiv_id": "2503.20783",
         "tier": "tier3_rlvr",
         "audit_status": "PROVEN_LEAN",
@@ -2956,7 +3066,7 @@
         },
         "claimed_result": {
           "summary": "Removing per-response 1/|o_i| length normalization (replacing it with a constant max-length divisor) and 1/std(r) difficulty normalization from GRPO removes response-length and question-difficulty biases, recovering an unbiased critic-free policy-gradient estimator.",
-          "primary_source_ref": "Section 3.1-3.2, Eq. (4)-(6) (arXiv:2503.20783)",
+          "primary_source_ref": "Section 3.1-3.2, Eq. (4)-(6) (arXiv:2503.20783, COLM 2025)",
           "formal_claim_exists": false
         },
         "valid_scope": "EXPLICITLY CERTIFIED FOR FIXED G >= 2: PureMathWave7.M1.M1_1_InverseLengthWrongDrift machine-checks Dr. GRPO's core diagnosis (1/L weighting produces strictly positive drift p1*(1 - 1/L_long) > 0 toward longer incorrect responses), M1_4_ConstantDivisorUnbiased certifies exact (1/C)*dJ unbiasedness with constant max-length divisor C, and Wave4GRPOContact.W4_2c_UniversalSymmetricRLVRExactness certifies universal Level-0 exactness for both binary and graded rewards whenever G is fixed across prompts.",
@@ -3093,8 +3203,10 @@
         "Yufeng Yuan",
         "Xiaochen Zuo",
         "Yu Yue",
+        "Weinan Dai",
         "Tiantian Fan",
         "Gaohong Liu",
+        "Juncai Liu",
         "Lingjun Liu",
         "Xin Liu",
         "Haibin Lin",
@@ -3104,7 +3216,7 @@
         "Yuxuan Tong"
       ],
       "year": 2025,
-      "venue": "arXiv preprint",
+      "venue": "NeurIPS 2025",
       "arxiv_id": "2503.14476",
       "tier": "tier3_rlvr",
       "audit_status": "PROVEN_LEAN",
@@ -3126,8 +3238,10 @@
           "Yufeng Yuan",
           "Xiaochen Zuo",
           "Yu Yue",
+          "Weinan Dai",
           "Tiantian Fan",
           "Gaohong Liu",
+          "Juncai Liu",
           "Lingjun Liu",
           "Xin Liu",
           "Haibin Lin",
@@ -3137,7 +3251,7 @@
           "Yuxuan Tong"
         ],
         "year": 2025,
-        "venue": "arXiv preprint",
+        "venue": "NeurIPS 2025",
         "arxiv_id": "2503.14476",
         "tier": "tier3_rlvr",
         "audit_status": "PROVEN_LEAN",
@@ -3154,7 +3268,7 @@
         },
         "claimed_result": {
           "summary": "Clip-Higher (asymmetric clipping), Dynamic Sampling (filtering zero-variance all-0/all-1 groups), Token-Level Policy Gradient Loss, and Overlong Reward Shaping stabilize large-scale RLVR without degrading objective alignment.",
-          "primary_source_ref": "Section 3.1-3.4, Eq. (8)-(12) (arXiv:2503.14476)",
+          "primary_source_ref": "Section 3.1-3.4, Eq. (8)-(12) (arXiv:2503.14476, NeurIPS 2025)",
           "formal_claim_exists": false
         },
         "valid_scope": "On a single prompt (B=1) with binary verifiable rewards and no std-normalization (DAPO + Dr. GRPO), conditioning on non-degenerate groups rescales grad J by the positive policy-dependent factor 1/(1 - p^G - (1-p)^G) > 0, which integrates to an exact scalar potential Phi_G(J) (Level-0 exact). Clip-Higher also empirically mitigates low-probability exploration token suppression.",
@@ -3893,7 +4007,7 @@
       "finding_tags": [
         "LITERAL_THEOREM_REFUTED"
       ],
-      "target_wave": "Wave 3 (Q2.1)",
+      "target_wave": "Wave 3 (Q2.1) & Wave 10 (W10_4)",
       "card_path": "registry/cards/exgrpo_2510_02245.json",
       "has_card": true,
       "card": {
@@ -3930,14 +4044,84 @@
           "formal_claim_exists": true
         },
         "valid_scope": "The single-term importance-sampling identity Eq. (10) holds strictly in isolation if (i) o* is sampled unconditionally from pi_past (no correctness or lowest-entropy filtering), AND (ii) the advantage baseline is strictly decoupled from o* (no mixed-group coupling into the K-1 fresh rollouts). Empirically, replaying cached successes provides practical bootstrap signal on hard 0%-pass prompts when properly guarded.",
-        "obstruction_summary": "Appendix D Theorem 1 is literally false as stated for the mixed-group estimator G_exp = (1/K)(W(o*) U(o*, G) + sum_{i=1}^{K-1} U(o_i, G)) for two independent mathematical reasons: (1) Missed cross-member coupling: importance weight W(o*) only reweights the replayed trajectory term while omitting the perturbation that o*'s reward injects into the K-1 fresh trajectories through the shared group mean mu_G (and std sigma_G). (2) Selection conditioning bias: selecting o* from correctness-filtered, lowest-entropy buffer buckets violates o* ~ pi_past. Q2_GatedReweightingPotential proves the exact gated-replay expectation E[U_gated] = grad J + a*P0^G*Gamma + b*P0^{G-1}*grad P(R > 0), with strict downhill reversal (< -5 ||grad J||^2, exact -708/125 = -5.664) on graded rewards and sharp value-suboptimality b/G on binary rewards. Furthermore, even at zero staleness (k=0), naive IS inflates KernelForge median MSE/LOO by 4.805x (G=4), 3.588x (G=8), and 1.617x (G=16).",
+        "obstruction_summary": "Appendix D Theorem 1 is literally false as stated for the mixed-group estimator G_exp = (1/K)(W(o*) U(o*, G) + sum_{i=1}^{K-1} U(o_i, G)) — even under ZERO buffer selection with exact likelihood ratio W(o*) = p/q. Wave 10 (W10_4_LiteralMixedGroupISBias) establishes our flagship literal refutation in Lean 4.36: (1) Exact closed-form mixed-group bias identity (M4_1): E_mixed - E_pure = (1/2) sum_{a,b} (q_b - p_b) p_a A(R_a, R_b) score(a) != 0 because W(o*) reweights only o* while omitting the perturbation o* injects into the K-1 fresh trajectories via the shared group baseline mu_G/sigma_G. (2) Exact rational sign-reversal witness under zero buffer selection (M4_2): on R=(0, 1, 10), pure on-policy GRPO ascends strictly (+8061/12500000 > 0), whereas literal mixed-group ExGRPO with exact W(o*) reverses strictly downhill (-15261/156250000 < 0). (3) Selection conditioning bias even without std-normalization: correctness-filtered mean-only mixed groups distort binary gradients by an exact 1/q1 difficulty tilt ((1 - p1)/(4*q1) + 1/4) grad J (M4_3) and become strictly non-collinear with grad J on graded rewards R=(0, 1, 2) (det = -3/500 != 0, M4_4). (4) Certified zero-overhead fix (M4_5): computing fresh peer baselines independently of replayed o* restores exact unbiasedness E_decoupled = grad J identically for all p, q, R. Companion Wave 3 proofs (Q2_GatedReweightingPotential) further certify the exact gated-replay expectation identity with strict downhill reversal (< -5 ||grad J||^2, exact -708/125 = -5.664) on graded rewards; empirically (Python-numeric witness), even at zero staleness (k=0), naive IS inflates KernelForge median MSE/LOO by 4.805x (G=4), 3.588x (G=8), and 1.617x (G=16).",
         "zero_overhead_fix": {
           "name": "Decoupled Baseline + THM-E13 Budget-Gated Off-Policy Mixing",
-          "description": "Compute fresh-rollout baselines strictly from fresh peers (exact LOO over the K-1 fresh samples so o* never contaminates fresh baselines), and treat filtered experience replay explicitly as a budget-gated auxiliary objective (THM-E13 budget_gate) rather than an unbiased IS gradient.",
+          "description": "Compute fresh-rollout baselines strictly from fresh peers (exact LOO over the K-1 fresh samples so o* never contaminates fresh baselines — certified identically unbiased E_decoupled = grad J for all p, q, R in PureMathWave10.M4.M4_5_DecoupledBaselineExactUnbiased), and treat filtered experience replay explicitly as a budget-gated auxiliary objective (THM-E13 budget_gate) rather than an unbiased IS gradient.",
           "overhead": "0 extra rollouts; O(K) advantage decoupling",
           "lean_certified": true
         },
         "lean_theorems": [
+          {
+            "declaration": "PureMathWave10.M4.M4_1_MixedGroupExactBiasIdentity",
+            "module": "HaloUnified.Wave10.W10_4_LiteralMixedGroupISBias",
+            "status": "PROVEN_LEAN",
+            "summary": "Proves the exact closed-form mixed-group bias identity E_mixed - E_pure = (1/2) sum_{a,b} (q_b - p_b) p_a A(R_a, R_b) score(a) despite exact likelihood ratio W(o*)=p/q and zero buffer selection.",
+            "proof_sha256": "d76b25a4770705254e6e175a3d6da6b434e16a8ea2a946f606458a05c7af2093",
+            "proof_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "axiom_audit_passed": true
+          },
+          {
+            "declaration": "PureMathWave10.M4.M4_2_MixedGroupExactISSignReversalWitness",
+            "module": "HaloUnified.Wave10.W10_4_LiteralMixedGroupISBias",
+            "status": "PROVEN_LEAN",
+            "summary": "Exact rational sign-reversal witness on R=(0,1,10) under zero buffer selection: pure on-policy GRPO ascends (+8061/12500000 > 0) while literal mixed-group exact-IS ExGRPO reverses strictly downhill (-15261/156250000 < 0).",
+            "proof_sha256": "d76b25a4770705254e6e175a3d6da6b434e16a8ea2a946f606458a05c7af2093",
+            "proof_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "axiom_audit_passed": true
+          },
+          {
+            "declaration": "PureMathWave10.M4.M4_3_FilteredMeanOnlyBinaryTilt",
+            "module": "HaloUnified.Wave10.W10_4_LiteralMixedGroupISBias",
+            "status": "PROVEN_LEAN",
+            "summary": "Proves exact 1/q1 difficulty tilt ((1-p1)/(4*q1) + 1/4)*grad J for correctness-filtered mean-only mixed groups even without std normalization.",
+            "proof_sha256": "d76b25a4770705254e6e175a3d6da6b434e16a8ea2a946f606458a05c7af2093",
+            "proof_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "axiom_audit_passed": true
+          },
+          {
+            "declaration": "PureMathWave10.M4.M4_4_FilteredMeanOnlyGradedNonCollinear",
+            "module": "HaloUnified.Wave10.W10_4_LiteralMixedGroupISBias",
+            "status": "PROVEN_LEAN",
+            "summary": "Proves exact non-collinearity (det = -3/500 != 0) of correctness-filtered mean-only mixed-group expectation against grad J on graded rewards R=(0,1,2).",
+            "proof_sha256": "d76b25a4770705254e6e175a3d6da6b434e16a8ea2a946f606458a05c7af2093",
+            "proof_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "axiom_audit_passed": true
+          },
+          {
+            "declaration": "PureMathWave10.M4.M4_5_DecoupledBaselineExactUnbiased",
+            "module": "HaloUnified.Wave10.W10_4_LiteralMixedGroupISBias",
+            "status": "PROVEN_LEAN",
+            "summary": "Certifies the decoupled-baseline fix: computing fresh peer baselines independently of replayed o* restores exact unbiasedness E_decoupled = grad J identically for all p, q, R.",
+            "proof_sha256": "d76b25a4770705254e6e175a3d6da6b434e16a8ea2a946f606458a05c7af2093",
+            "proof_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "axiom_audit_passed": true
+          },
           {
             "declaration": "HaloUnified.Wave3.Proofs.Q2.Q2_GatedReweightingPotential",
             "module": "HaloUnified.Wave3.Proofs.Q2",
@@ -3971,7 +4155,7 @@
           "script": "reproducers/04_exgrpo_clipcov_ar3po.py",
           "command": "python3 reproducers/04_exgrpo_clipcov_ar3po.py",
           "runtime_seconds": 0.4,
-          "expected_witness": "Mixed-group fresh-member coupling bias != 0; graded replay exact projection = -708/125 = -5.664 ||grad J||^2"
+          "expected_witness": "Literal mixed-group exact-IS sign reversal (+8061/12500000 vs -15261/156250000); filtered non-collinearity det = -3/500; graded gated replay = -708/125 = -5.664 ||grad J||^2"
         },
         "code_bridge": [
           {
@@ -3983,7 +4167,7 @@
         ],
         "priority_verdict": "GENUINELY_FIRST",
         "author_disclosure_status": "CVD_SCHEDULED",
-        "prior_art_notes": "Exhaustive audit of ExGRPO's ICLR 2026 OpenReview thread and citing 2026 literature confirmed zero reviewers or errata noticed the missing K-1 fresh-term coupling or buffer selection bias in App. D Theorem 1."
+        "prior_art_notes": "To the best of our survey of ExGRPO's public preprint versions and citing 2026 RLVR literature, neither the missing K-1 fresh-member baseline coupling nor the correctness/entropy selection bias in App. D Theorem 1 had previously been formally refuted; Wave 10 supplies the first machine-checked closed-form mixed-group bias identity and exact rational sign-reversal witness under literal exact W(o*)."
       }
     },
     {
@@ -4120,7 +4304,7 @@
         "Nick Haber"
       ],
       "year": 2025,
-      "venue": "NeurIPS 2025 / ICLR 2026",
+      "venue": "NeurIPS 2025 Workshop on Efficient Reasoning (Spotlight)",
       "arxiv_id": "2506.05256",
       "tier": "tier3_rlvr",
       "audit_status": "PROVEN_LEAN",
@@ -4128,7 +4312,7 @@
       "finding_tags": [
         "IMPLICIT_GUARANTEE_BROKEN"
       ],
-      "target_wave": "Wave 1 & Wave 4 (E9 / W4_3)",
+      "target_wave": "Wave 1, Wave 4 & Wave 10 (E9 / W4_3 / W10_1, W10_3)",
       "card_path": "registry/cards/alp_2506_05256.json",
       "has_card": true,
       "card": {
@@ -4144,7 +4328,7 @@
           "Nick Haber"
         ],
         "year": 2025,
-        "venue": "NeurIPS 2025 / ICLR 2026",
+        "venue": "NeurIPS 2025 Workshop on Efficient Reasoning (Spotlight)",
         "arxiv_id": "2506.05256",
         "tier": "tier3_rlvr",
         "audit_status": "PROVEN_LEAN",
@@ -4156,7 +4340,7 @@
           "binary": "L1_CONFORMALLY_EXACT",
           "graded": "L2_FROBENIUS_NON_INTEGRABLE",
           "bf16": "L2_FROBENIUS_NON_INTEGRABLE",
-          "details": "On a single prompt (B=1), even the cleanest unclipped LOO version has nonzero curl d(omega) = -beta*l1*(dJ ^ dE[L]) != 0 (Level-1: admits integrating factor 1/Lambda(J), so cannot cycle continuously, though it descends U and inverts optima). Across B >= 2 shared-parameter prompts, Frobenius integrability breaks strictly (omega ^ d(omega) != 0, Level-2), driving live Hopf limit cycles (5.99 full discrete G=4 SGD orbits)."
+          "details": "On a single prompt (B=1), even the cleanest unclipped LOO version has nonzero curl d(omega) = -beta*l1*(dJ ^ dE[L]) != 0 (Level-1: admits integrating factor 1/Lambda(J), so cannot cycle continuously, though it descends U and inverts optima). Across B >= 2 shared-parameter prompts, Wave 10 (W10_3) machine-checks universal Level-2 Frobenius non-integrability omega_naive ^ d(omega_naive) = beta*(2*beta+1)/972 > 0 for EVERY beta > 0 (transferring to neural parameter space via W10_1 M1_4), while Theorem LP is globally exact (M3_4); Python-numeric simulation confirms live Hopf limit cycles (5.99 full discrete G=4 SGD orbits)."
         },
         "claimed_result": {
           "summary": "Prose describes solve-rate-scaled length penalty r(y,q) = 1[ans=y*] - beta * N * max(p_solved(q), K^{-1}) as 'a reinforcement-learning objective' encouraging concise reasoning on easy prompts while preserving budget on hard prompts; contains no formal unbiasedness or exact-gradient theorem.",
@@ -4164,14 +4348,84 @@
           "formal_claim_exists": false
         },
         "valid_scope": "On a single isolated prompt (B=1) without std-normalization, the idealized LOO field omega = dJ - beta*(l0 + l1*J)*dE[L] admits the positive integrating factor 1/(beta*(l0 + l1*J)), yielding a strict continuous-time Lyapunov potential Psi = (1/(beta*l1))*ln(l0 + l1*J) - E[L] that prevents single-prompt continuous cycling (though it still optimizes Psi rather than U = J - beta*(l0 + l1*J)*E[L]).",
-        "obstruction_summary": "Self-inflicted algorithmic performativity: multiplying the length penalty by online empirical solve rate p_solved(q) without differentiating through p_solved(q) drops the product-rule cross-term (1 - beta*l1*Lb_g). Even after stripping ALP's self-inclusion, 1/K floor, and GRPO std-norm, Lean proves (via Clairaut/Schwarz symmetry ContDiffAt.isSymmSndFDerivAt) that d(omega_naive) = -beta*l1*(dJ ^ dE[L]) != 0 (exact witness -1/27 on softmax3, E9_ConcreteWitness), so NO local C^2 scalar objective exists. On B=1 it descends U (cos = -0.9906) and inverts optima (p0 = 7/12 vs true 1/8); on B >= 2 prompts sharing parameters, omega ^ d(omega) = beta(2*beta+1)/972 != 0 breaks Frobenius integrability, triggering unstable spiral eigenvalues (+0.0251 +- 0.0860i), closed-loop work +0.1253, and 5.99 full SGD limit-cycle revolutions (G=4). Note: Kimi k1.5 (2501.12599, group min/max) and LASER-D (2505.15612, step threshold) have nonzero curl via distinct mechanisms rather than solve-rate linear scaling.",
+        "obstruction_summary": "Self-inflicted algorithmic performativity: multiplying the length penalty by online empirical solve rate p_solved(q) without differentiating through p_solved(q) drops the product-rule cross-term (1 - beta*l1*Lb_g). Even after stripping ALP's self-inclusion, 1/K floor, and GRPO std-norm, Lean proves (via Clairaut/Schwarz symmetry ContDiffAt.isSymmSndFDerivAt) that d(omega_naive) = -beta*l1*(dJ ^ dE[L]) != 0 (exact witness -1/27 on softmax3, E9_ConcreteWitness), so NO local C^2 scalar objective exists. Across B = 2 prompts sharing parameters, Wave 10 (W10_3_MultiContextBilinearFrobenius) machine-checks universal Level-2 Frobenius non-integrability: frob3 (omega_naive beta) 0 = beta*(2*beta + 1)/972 > 0 for EVERY beta > 0 (M3_1..M3_3), ruling out both any local C^2 potential and any nonvanishing C^1 integrating factor, transferring to neural parameter space through any surjective submersion (W10_1 M1_4_SubmersionTransfersNoIntegratingFactor), while Theorem LP equals grad U_exact globally with zero curl and zero Frobenius everywhere (M3_4). Python-numeric witnesses: on B=1 it descends U (cos = -0.9906) and inverts optima (p0 = 7/12 vs true 1/8); on B=3 shared parameters it drives unstable spiral eigenvalues (+0.0251 +- 0.0860i), closed-loop work +0.1253, and 5.99 full SGD limit-cycle revolutions (G=4). Note: Kimi k1.5 (2501.12599, group min/max) and LASER-D (2505.15612, step threshold) have nonzero curl via distinct mechanisms rather than solve-rate linear scaling.",
         "zero_overhead_fix": {
           "name": "THM-E9 Theorem LP & Arbitrary-Degree Polynomial Closure (W4.3 GAP-L1)",
-          "description": "Restore the single missing leave-one-out product-rule factor: A_g^{LP} = (1 - beta*l1*Lb_{-g})(R_g - Rb_{-g}) - beta*(l0 + l1*Rb_{-g})(L_g - Lb_{-g}) (generalized to arbitrary degree-d polynomial solve-rate prices P(J) in W4_3_PolynomialLengthPrice_GAPL1 for G >= d+1). Proven Level-0 exact gradient of U = J - beta*P(J)*E[L] with zero extra rollouts; shipped live in Halo V8.0/V8.1 (err_vs_lean = 0.0, curl <= 5.55e-17).",
+          "description": "Restore the single missing leave-one-out product-rule factor: A_g^{LP} = (1 - beta*l1*Lb_{-g})(R_g - Rb_{-g}) - beta*(l0 + l1*Rb_{-g})(L_g - Lb_{-g}) (generalized to arbitrary degree-d polynomial solve-rate prices P(J) in W4_3_PolynomialLengthPrice_GAPL1 for G >= d+1). Proven Level-0 exact gradient of U = J - beta*P(J)*E[L] globally across multi-context shared parameters (PureMathWave10.M3.M3_4_TwoContextExactPotentialGlobal) with zero extra rollouts; shipped live in Halo V8.0/V8.1 (err_vs_lean = 0.0, curl <= 5.55e-17).",
           "overhead": "0 extra rollouts; O(G) exclusive prefix/suffix sums",
           "lean_certified": true
         },
         "lean_theorems": [
+          {
+            "declaration": "PureMathWave10.M3.M3_1_TwoContextNaiveExactValuesAtZero",
+            "module": "HaloUnified.Wave10.W10_3_MultiContextBilinearFrobenius",
+            "status": "PROVEN_LEAN",
+            "summary": "Exact 1-form and exterior-derivative curl values at theta=0 for 2-context shared-parameter naive ALP for all beta.",
+            "proof_sha256": "a0d4b41ca7609ca8e7f465ad30595c40ea47efb16a0ab10f10562ef32c9cf546",
+            "proof_file": "HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "axiom_audit_passed": true
+          },
+          {
+            "declaration": "PureMathWave10.M3.M3_2_TwoContextNaiveExactFrobenius",
+            "module": "HaloUnified.Wave10.W10_3_MultiContextBilinearFrobenius",
+            "status": "PROVEN_LEAN",
+            "summary": "Proves the exact closed-form Frobenius 3-form frob3 (omega_naive beta) 0 = beta*(2*beta + 1)/972 for all beta.",
+            "proof_sha256": "a0d4b41ca7609ca8e7f465ad30595c40ea47efb16a0ab10f10562ef32c9cf546",
+            "proof_file": "HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "axiom_audit_passed": true
+          },
+          {
+            "declaration": "PureMathWave10.M3.M3_3_TwoContextNaiveUniversalNoPotentialOrIntegratingFactor",
+            "module": "HaloUnified.Wave10.W10_3_MultiContextBilinearFrobenius",
+            "status": "PROVEN_LEAN",
+            "summary": "Universal Level-2 obstruction: for EVERY beta > 0, 2-context shared-parameter naive ALP has strictly positive Frobenius 3-form and admits no local C^2 potential or C^1 integrating factor.",
+            "proof_sha256": "a0d4b41ca7609ca8e7f465ad30595c40ea47efb16a0ab10f10562ef32c9cf546",
+            "proof_file": "HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "axiom_audit_passed": true
+          },
+          {
+            "declaration": "PureMathWave10.M3.M3_4_TwoContextExactPotentialGlobal",
+            "module": "HaloUnified.Wave10.W10_3_MultiContextBilinearFrobenius",
+            "status": "PROVEN_LEAN",
+            "summary": "Global exactness of Theorem LP across 2-context shared parameters: omega_LP = grad U_exact with zero curl and zero Frobenius everywhere for all beta and theta.",
+            "proof_sha256": "a0d4b41ca7609ca8e7f465ad30595c40ea47efb16a0ab10f10562ef32c9cf546",
+            "proof_file": "HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "axiom_audit_passed": true
+          },
+          {
+            "declaration": "PureMathWave10.M1.M1_4_SubmersionTransfersNoIntegratingFactor",
+            "module": "HaloUnified.Wave10.W10_1_SubmersionPullbackObstruction",
+            "status": "PROVEN_LEAN",
+            "summary": "Submersion Pullback Theorem: surjective differential D phi(theta_0) transfers nonzero Frobenius 3-form and rules out both any local C^2 potential and any nonvanishing C^1 integrating factor in neural parameter space.",
+            "proof_sha256": "e1d4e1b310f8da265e658c9ce1d3831b20368551a0de199ca95b4bd645cf11fc",
+            "proof_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "axiom_audit_passed": true
+          },
           {
             "declaration": "HaloUnified.Wave1.Proofs.E9.E9_TheoremLP",
             "module": "HaloUnified.Wave1.Proofs.E9",
@@ -4294,7 +4548,7 @@
       "finding_tags": [
         "IMPLICIT_GUARANTEE_BROKEN"
       ],
-      "target_wave": "Wave 1 & Wave 4 (E9 / W4_3)",
+      "target_wave": "Wave 1, Wave 4 & Wave 10 (E9 / W4_3 / W10_1, W10_3)",
       "card_path": "registry/cards/ddca_2602_02099.json",
       "has_card": true,
       "card": {
@@ -4322,7 +4576,7 @@
           "binary": "L1_CONFORMALLY_EXACT",
           "graded": "L2_FROBENIUS_NON_INTEGRABLE",
           "bf16": "L2_FROBENIUS_NON_INTEGRABLE",
-          "details": "DDCA decouples incorrect rollouts from length centering but still multiplies the conditional length advantage by the empirical group pass rate n/N without the product-rule cross-term, inheriting THM-E9's Level-1 single-prompt non-exactness and Level-2 multi-prompt Frobenius Hopf obstruction."
+          "details": "DDCA decouples incorrect rollouts from length centering but still multiplies the conditional length advantage by the empirical group pass rate n/N without the product-rule cross-term, inheriting THM-E9's Level-1 single-prompt non-exactness and Wave 10's machine-checked Level-2 multi-prompt Frobenius obstruction (omega_naive ^ d(omega_naive) = beta*(2*beta+1)/972 > 0 for all beta > 0, transferring to neural parameter space via W10_1 M1_4)."
         },
         "claimed_result": {
           "summary": "Proposes Dynamic Decoupled Conditional Advantage A_i = A_i^{acc} - beta * A_i^{len} with A_i^{len} = (n/N)(sigma(z_i) - (1/(n-1)) sum_{j in C, j != i} sigma(z_j)) for correct rollouts, aiming to remove incorrect-rollout baseline dilution while scaling conciseness pressure by empirical pass rate n/N; contains no formal scalar-objective theorem.",
@@ -4330,14 +4584,84 @@
           "formal_claim_exists": false
         },
         "valid_scope": "Decoupling length centering to the correct subset avoids penalizing incorrect trajectories for length noise, and on a single prompt (B=1) with unnormalized linear rewards the unclipped solve-rate-weighted length field admits an integrating factor 1/Lambda(J) preventing continuous single-prompt orbits (while still shifting the optimum away from U).",
-        "obstruction_summary": "DDCA falls directly inside the THM-E9 solve-rate-scaled length penalty obstruction class: (1) multiplying A_i^{len} by empirical pass rate n/N while treating n/N as frozen omits the chain-rule gradient of n/N with respect to policy parameters, yielding nonzero Schwarz curl d(omega) = -beta*l1*(dJ ^ dE[L]) != 0 (E9_NonExactOneForm, E9_ConcreteWitness = -1/27); (2) using self-inclusive pass rate n/N and conditional group std sigma_C introduces additional self-inclusion bias and contact-form non-integrability; (3) across B >= 2 shared-parameter prompts, no common integrating factor exists (Level-2 Hopf cycling).",
+        "obstruction_summary": "DDCA falls directly inside the THM-E9 solve-rate-scaled length penalty obstruction class: (1) multiplying A_i^{len} by empirical pass rate n/N while treating n/N as frozen omits the chain-rule gradient of n/N with respect to policy parameters, yielding nonzero Schwarz curl d(omega) = -beta*l1*(dJ ^ dE[L]) != 0 (E9_NonExactOneForm, E9_ConcreteWitness = -1/27); (2) using self-inclusive pass rate n/N and conditional group std sigma_C introduces additional self-inclusion bias and contact-form non-integrability; (3) across B >= 2 shared-parameter prompts, Wave 10 (W10_3_MultiContextBilinearFrobenius) machine-checks universal Level-2 Frobenius non-integrability frob3 (omega_naive beta) 0 = beta*(2*beta + 1)/972 > 0 for EVERY beta > 0 (M3_1..M3_3), ruling out any local C^2 potential or C^1 integrating factor and transferring to neural parameter space via any surjective submersion (W10_1 M1_4_SubmersionTransfersNoIntegratingFactor), whereas Theorem LP restores global exactness (M3_4).",
         "zero_overhead_fix": {
           "name": "THM-E9 Theorem LP (Dual-Channel Exact LOO Product-Rule Estimator)",
-          "description": "Replace frozen pass-rate scaling with THM-E9 Theorem LP (or W4_3 polynomial closure for nonlinear pass-rate schedules), using disjoint-peer LOO estimates for both solve rate and length so the chain-rule term -(beta*l1*Lb_{-g})(R_g - Rb_{-g}) restores exact Level-0 integrability (d(omega) = 0) at zero extra rollouts.",
+          "description": "Replace frozen pass-rate scaling with THM-E9 Theorem LP (or W4_3 polynomial closure for nonlinear pass-rate schedules), using disjoint-peer LOO estimates for both solve rate and length so the chain-rule term -(beta*l1*Lb_{-g})(R_g - Rb_{-g}) restores exact global Level-0 integrability (PureMathWave10.M3.M3_4_TwoContextExactPotentialGlobal: d(omega) = 0 and zero Frobenius everywhere) at zero extra rollouts.",
           "overhead": "0 extra rollouts; O(G) arithmetic",
           "lean_certified": true
         },
         "lean_theorems": [
+          {
+            "declaration": "PureMathWave10.M3.M3_1_TwoContextNaiveExactValuesAtZero",
+            "module": "HaloUnified.Wave10.W10_3_MultiContextBilinearFrobenius",
+            "status": "PROVEN_LEAN",
+            "summary": "Exact 1-form and exterior-derivative curl values at theta=0 for 2-context shared-parameter solve-rate-scaled length penalty for all beta.",
+            "proof_sha256": "a0d4b41ca7609ca8e7f465ad30595c40ea47efb16a0ab10f10562ef32c9cf546",
+            "proof_file": "HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "axiom_audit_passed": true
+          },
+          {
+            "declaration": "PureMathWave10.M3.M3_2_TwoContextNaiveExactFrobenius",
+            "module": "HaloUnified.Wave10.W10_3_MultiContextBilinearFrobenius",
+            "status": "PROVEN_LEAN",
+            "summary": "Proves the exact closed-form Frobenius 3-form frob3 (omega_naive beta) 0 = beta*(2*beta + 1)/972 for all beta.",
+            "proof_sha256": "a0d4b41ca7609ca8e7f465ad30595c40ea47efb16a0ab10f10562ef32c9cf546",
+            "proof_file": "HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "axiom_audit_passed": true
+          },
+          {
+            "declaration": "PureMathWave10.M3.M3_3_TwoContextNaiveUniversalNoPotentialOrIntegratingFactor",
+            "module": "HaloUnified.Wave10.W10_3_MultiContextBilinearFrobenius",
+            "status": "PROVEN_LEAN",
+            "summary": "Universal Level-2 obstruction: for EVERY beta > 0, 2-context shared-parameter naive solve-rate length penalty has strictly positive Frobenius 3-form and admits no local C^2 potential or C^1 integrating factor.",
+            "proof_sha256": "a0d4b41ca7609ca8e7f465ad30595c40ea47efb16a0ab10f10562ef32c9cf546",
+            "proof_file": "HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "axiom_audit_passed": true
+          },
+          {
+            "declaration": "PureMathWave10.M3.M3_4_TwoContextExactPotentialGlobal",
+            "module": "HaloUnified.Wave10.W10_3_MultiContextBilinearFrobenius",
+            "status": "PROVEN_LEAN",
+            "summary": "Global exactness of Theorem LP across 2-context shared parameters: omega_LP = grad U_exact with zero curl and zero Frobenius everywhere for all beta and theta.",
+            "proof_sha256": "a0d4b41ca7609ca8e7f465ad30595c40ea47efb16a0ab10f10562ef32c9cf546",
+            "proof_file": "HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "axiom_audit_passed": true
+          },
+          {
+            "declaration": "PureMathWave10.M1.M1_4_SubmersionTransfersNoIntegratingFactor",
+            "module": "HaloUnified.Wave10.W10_1_SubmersionPullbackObstruction",
+            "status": "PROVEN_LEAN",
+            "summary": "Submersion Pullback Theorem: surjective differential D phi(theta_0) transfers nonzero Frobenius 3-form and rules out both any local C^2 potential and any nonvanishing C^1 integrating factor in neural parameter space.",
+            "proof_sha256": "e1d4e1b310f8da265e658c9ce1d3831b20368551a0de199ca95b4bd645cf11fc",
+            "proof_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+            "axioms": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "axiom_audit_passed": true
+          },
           {
             "declaration": "HaloUnified.Wave1.Proofs.E9.E9_NaiveFieldExpectation",
             "module": "HaloUnified.Wave1.Proofs.E9",
@@ -4705,7 +5029,7 @@
     {
       "rank": 30,
       "slug": "treepo_2508_17445",
-      "title": "TreePO: Bridging the Gap of Policy Optimization and Efficacy and Inference Efficiency with Heuristic Tree-based Modeling",
+      "title": "TreePO: Enhancing Policy Efficacy and Inference Efficiency with Tree Modeling",
       "authors": [
         "Yizhi Li",
         "Qingshui Gu",
@@ -4719,7 +5043,7 @@
         "Xingwei Qu"
       ],
       "year": 2026,
-      "venue": "ICML 2026 (PMLR 230)",
+      "venue": "ICML 2026 (PMLR 306)",
       "arxiv_id": "2508.17445",
       "tier": "tier4_tree_shrinkage_quant",
       "audit_status": "PROVEN_LEAN",
@@ -4732,7 +5056,7 @@
       "has_card": true,
       "card": {
         "slug": "treepo_2508_17445",
-        "title": "TreePO: Bridging the Gap of Policy Optimization and Efficacy and Inference Efficiency with Heuristic Tree-based Modeling",
+        "title": "TreePO: Enhancing Policy Efficacy and Inference Efficiency with Tree Modeling",
         "authors": [
           "Yizhi Li",
           "Qingshui Gu",
@@ -4746,7 +5070,7 @@
           "Xingwei Qu"
         ],
         "year": 2026,
-        "venue": "ICML 2026 (PMLR 230)",
+        "venue": "ICML 2026 (PMLR 306)",
         "arxiv_id": "2508.17445",
         "tier": "tier4_tree_shrinkage_quant",
         "audit_status": "PROVEN_LEAN",
@@ -4762,7 +5086,7 @@
         },
         "claimed_result": {
           "summary": "Heuristic dynamic prefix-tree sampling and segment-wise inclusive subtree advantage estimation reduce rollout inference cost while delivering denser process-level credit assignment (companion tree-RLVR family: TreeRL 2506.11902, Cheng et al. 2506.14758); makes no formal unbiasedness theorem.",
-          "primary_source_ref": "Section 3.2-3.3 (arXiv:2508.17445, ICML 2026)",
+          "primary_source_ref": "Section 3.2-3.3 (arXiv:2508.17445, ICML 2026, PMLR 306)",
           "formal_claim_exists": false
         },
         "valid_scope": "Shared-prefix KV-cache reuse genuinely reduces inference FLOPs during rollout generation, and when subtree baselines are computed strictly exclusively (LOO over independent sibling continuations forked independently of future realizations), exact unbiasedness (weight = 1) holds at every segment depth (E2_1_LOOSubtreeMeanUnbiased). For K=2 binary actions, surprisal shaping at G=2 also stays strictly ascending (>= (1 + alpha*log 2)||grad J||^2, R2_2_NegLogProbG2K2AlwaysAscent).",
@@ -4879,9 +5203,9 @@
       "arxiv_id": "2607.14171",
       "tier": "tier4_tree_shrinkage_quant",
       "audit_status": "PROVEN_LEAN",
-      "badge": "COUNTEREXAMPLE_REFUTED",
+      "badge": "CONDITIONALLY_VALID",
       "finding_tags": [
-        "LITERAL_THEOREM_REFUTED",
+        "IMPLEMENTATION_DRIFT",
         "SCOPE_BOUNDARY_IDENTIFIED"
       ],
       "target_wave": "Wave 3 (Q3) & Wave 7 (W7_5)",
@@ -4901,24 +5225,24 @@
         "arxiv_id": "2607.14171",
         "tier": "tier4_tree_shrinkage_quant",
         "audit_status": "PROVEN_LEAN",
-        "badge": "COUNTEREXAMPLE_REFUTED",
+        "badge": "CONDITIONALLY_VALID",
         "finding_tags": [
-          "LITERAL_THEOREM_REFUTED",
+          "IMPLEMENTATION_DRIFT",
           "SCOPE_BOUNDARY_IDENTIFIED"
         ],
         "cohomological_level": {
           "binary": "NON_EXACT_REVERSAL",
           "graded": "NON_EXACT_REVERSAL",
           "bf16": "L2_FROBENIUS_NON_INTEGRABLE",
-          "details": "BPO Theorem 4.1 (unbiasedness for grad J) is now directly refuted in Lean 4.36 (Wave 7 W7_5_RetrospectiveSelectionBias): while 2-action retrospective gating accidentally cancels bias up to 1/2 (M5_2), on 3 actions p=(1/2,1/4,1/4), r=(0,1,4) retrospective fork gating strictly reverses ascent (+1 true vs -7/4 BPO, M5_3), compounding Q3_RadixFutureLeakageBias (-1/54). BPO Theorem 4.3 is VALID for scalar advantage variance, NOT policy-gradient MSE (Q3_UniformShrinkageImpossibility)."
+          "details": "BPO Theorem 4.1 holds for K i.i.d. siblings at a fixed/prefix-predictable prefix (certified by Q3_RadixFutureLeakageBias clause 1 and W7_5.M5_1), but fails as implemented (IMPLEMENTATION_DRIFT) when top-M fork points are selected retrospectively by entropy along the completed backbone which also serves as sibling #1: Wave 7 W7_5_RetrospectiveSelectionBias proves that while 2-action retrospective gating accidentally stays proportional (factor 1/2, M5_2), on 3 actions p=(1/2,1/4,1/4), r=(0,1,4) retrospective fork gating strictly reverses ascent (+1 true vs -7/4 BPO, M5_3), compounding Q3_RadixFutureLeakageBias (-1/54). BPO Theorem 4.3 is VALID for scalar advantage variance, NOT policy-gradient MSE (Q3_UniformShrinkageImpossibility)."
         },
         "claimed_result": {
-          "summary": "Theorem 4.1 claims BPO's branched sibling estimator is unbiased for grad J; Theorem 4.3 claims Var(A_BPO) = Var(A_RLOO) - (K/(K-1)) Var(V(s_t)), strictly reducing advantage variance at high-entropy sandbox fork states.",
+          "summary": "Theorem 4.1 proves conditional unbiasedness of BPO's branched LOO sibling estimator for K i.i.d. siblings at a fixed prefix state s_t (concluding unbiasedness for grad J); Theorem 4.3 proves Var(A_BPO) = Var(A_RLOO) - (K/(K-1)) Var(V(s_t)), strictly reducing scalar advantage variance at high-entropy sandbox fork states.",
           "primary_source_ref": "Section 4, Theorem 4.1 & Theorem 4.3 (arXiv:2607.14171)",
           "formal_claim_exists": true
         },
-        "valid_scope": "Two explicit certifications: (1) BPO Theorem 4.3 IS mathematically valid for SCALAR ADVANTAGE VARIANCE Var(A) when forks are placed at prefix-predictable anchor states (explicitly praise BPO's sandbox-forking insight!). (2) Q3_RadixFutureLeakageBias clause 1 certifies exact unbiasedness for EVERY baseline measurable strictly with respect to the prefix and other independent samples (i.e., if fork states are chosen strictly predictably from history without peeking at future backbone tokens).",
-        "obstruction_summary": "Two distinct, sharply calibrated findings (now 100% PROVEN_LEAN via Wave 3 Q3 + Wave 7 W7_5): (1) LITERAL_THEOREM_REFUTED (BPO Thm 4.1): Selecting top-M fork points by inspecting realized backbone outcomes conditions fork placement on future continuation realizations, breaking exchangeability and prefix-predictability. Wave 7 (W7_5_RetrospectiveSelectionBias) proves an exact 2-vs-3 action subtlety: on 2 actions retrospective gating accidentally preserves exact proportionality (factor 1/2, M5_2), whereas on 3 actions p=(1/2, 1/4, 1/4), r=(0, 1, 4), retrospective fork gating on {1, 2} strictly REVERSES ascent along v=(-4, 5, -1) from true dJ(v) = +1 > 0 to exact -7/4 < 0 (M5_3), while causal full-set pairing (M5_1) and inverse-propensity weighting (M5_4) restore exact +1! This complements our own THM-E11 Bühlmann-GLS credibility family BLUP(k) finding in Q3_RadixFutureLeakageBias (-1/54 = 16.67% bias). (2) SCOPE_BOUNDARY_IDENTIFIED (BPO Thm 4.3): Scalar-advantage variance reduction does NOT imply policy-gradient MSE reduction because score-norm energy W = ||grad log pi||^2 couples unequally across states. Q3_UniformShrinkageImpossibility proves that for EVERY G >= 3 and EVERY finite credibility constant k >= 0, unbiased BLUP(k) strictly increases gradient MSE over plain LOO on the symmetric 2-level binary tree (+50.0% at pure Tree-TD k=0, +5.2% at k=2 for G=3).",
+        "valid_scope": "Two explicit certifications: (1) BPO Theorem 4.1 IS mathematically valid for K i.i.d. siblings generated at a fixed or prefix-predictable fork state s_t — Q3_RadixFutureLeakageBias clause 1 and W7_5.M5_1 certify exact unbiasedness for every baseline measurable strictly with respect to the prefix and independent peers (without peeking at future backbone tokens). (2) BPO Theorem 4.3 IS mathematically valid for SCALAR ADVANTAGE VARIANCE Var(A) at a branch action when forks are placed at prefix-predictable anchor states (explicitly praising BPO's sandbox-forking insight!).",
+        "obstruction_summary": "Two distinct, sharply calibrated findings (100% PROVEN_LEAN via Wave 3 Q3 + Wave 7 W7_5): (1) IMPLEMENTATION_DRIFT (BPO Thm 4.1 i.i.d. hypothesis vs backbone-entropy fork selection): Theorem 4.1 holds for i.i.d. siblings at a fixed prefix, but breaks as implemented when BPO selects top-M fork points retrospectively by token entropy along a completed backbone rollout that is also included as sibling #1, conditioning fork placement on future continuation realizations and breaking exchangeability (pre-branch tokens also receive lambda-propagated local advantages with zero conditional mean, and tokens after the last branch receive none). Wave 7 (W7_5_RetrospectiveSelectionBias) proves an exact 2-vs-3 action subtlety: on 2 actions retrospective gating accidentally preserves exact proportionality (factor 1/2, M5_2), whereas on 3 actions p=(1/2, 1/4, 1/4), r=(0, 1, 4), retrospective fork gating on {1, 2} strictly REVERSES ascent along v=(-4, 5, -1) from true dJ(v) = +1 > 0 to exact -7/4 < 0 (M5_3), while causal full-set pairing (M5_1) and inverse-propensity weighting (M5_4) restore exact +1! This complements our own THM-E11 Bühlmann-GLS credibility family BLUP(k) finding in Q3_RadixFutureLeakageBias (-1/54 = 16.67% bias). (2) SCOPE_BOUNDARY_IDENTIFIED (BPO Thm 4.3 scalar variance vs gradient MSE): Scalar-advantage variance reduction does NOT imply policy-gradient MSE reduction because score-norm energy W = ||grad log pi||^2 couples unequally across states. Q3_UniformShrinkageImpossibility proves that for EVERY G >= 3 and EVERY finite credibility constant k >= 0, unbiased BLUP(k) strictly increases gradient MSE over plain LOO on the symmetric 2-level binary tree (+50.0% at pure Tree-TD k=0, +5.2% at k=2 for G=3).",
         "zero_overhead_fix": {
           "name": "Prefix-Predictable Online Forking + THM-E14 Energy Guard",
           "description": "Trigger sandbox forks strictly online using causal prefix-measurable entropy thresholds (never retrospectively picking top-M along a completed rollout), restoring exact Theorem 4.1 unbiasedness via Q3_RadixFutureLeakageBias clause 1. Pair with THM-E14 score-energy guarding (slashes adversarial tree MSE excess 90-92% while retaining 92.8-98.8% of flat early gains).",
@@ -4958,7 +5282,7 @@
             "declaration": "HaloUnified.Wave3.Proofs.Q3.Q3_RadixFutureLeakageBias",
             "module": "HaloUnified.Wave3.Proofs.Q3",
             "status": "PROVEN_LEAN",
-            "summary": "Certifies exact unbiasedness for prefix-predictable baselines AND proves exact -1/54 bias when branch parameters leak realized future-split information (illuminating the exact mechanism breaking BPO Thm 4.1 / TreeRL).",
+            "summary": "Certifies exact unbiasedness for prefix-predictable baselines (confirming BPO Thm 4.1 under i.i.d. prefix-predictable siblings) AND proves exact -1/54 bias when branch parameters leak realized future-split information (illuminating the backbone-entropy fork leakage mechanism in BPO / TreeRL).",
             "proof_sha256": "29f3f3fcc0715a480cb24e8bffb95d8e97fbe4cd0b29267e1e00ef20d0acb607",
             "proof_file": "HaloUnified/Wave3/Proofs/Q3_ShrinkageImpossibility.lean",
             "axioms": [
@@ -5041,7 +5365,7 @@
         ],
         "priority_verdict": "GENUINELY_FIRST",
         "author_disclosure_status": "CVD_SCHEDULED",
-        "prior_art_notes": "Clearly distinguishes attribution: BLUP(k) is our own THM-E11 Bühlmann-GLS credibility family (based on Bühlmann 1967), and Q3.3 (-1/54) originally caught our own structural-k paraphrase before illuminating the exact future-branch leakage mechanism in BPO Thm 4.1 and TreeRL. BPO Thm 4.3 is explicitly praised as valid for scalar advantage variance."
+        "prior_art_notes": "Clearly distinguishes attribution: BLUP(k) is our own THM-E11 Bühlmann-GLS credibility family (based on Bühlmann 1967), and Q3.3 (-1/54) originally caught our own structural-k paraphrase before illuminating the exact future-branch leakage drift when BPO's backbone serves as sibling #1 under retrospective top-M entropy fork selection. BPO Thm 4.1 (for i.i.d. siblings at a fixed prefix) and BPO Thm 4.3 (for scalar advantage variance) are explicitly certified within their stated scopes."
       }
     },
     {
@@ -5058,9 +5382,9 @@
       "arxiv_id": "2604.11037",
       "tier": "tier4_tree_shrinkage_quant",
       "audit_status": "PROVEN_LEAN",
-      "badge": "COUNTEREXAMPLE_REFUTED",
+      "badge": "HEURISTIC_NO_PROOF",
       "finding_tags": [
-        "LITERAL_THEOREM_REFUTED"
+        "IMPLICIT_GUARANTEE_BROKEN"
       ],
       "target_wave": "Wave 3 & 5A (Q3 / E2)",
       "card_path": "registry/cards/rtmc_2604_11037.json",
@@ -5078,23 +5402,23 @@
         "arxiv_id": "2604.11037",
         "tier": "tier4_tree_shrinkage_quant",
         "audit_status": "PROVEN_LEAN",
-        "badge": "COUNTEREXAMPLE_REFUTED",
+        "badge": "HEURISTIC_NO_PROOF",
         "finding_tags": [
-          "LITERAL_THEOREM_REFUTED"
+          "IMPLICIT_GUARANTEE_BROKEN"
         ],
         "cohomological_level": {
           "binary": "NON_EXACT_BIASED",
           "graded": "NON_EXACT_BIASED",
           "bf16": "L2_FROBENIUS_NON_INTEGRABLE",
-          "details": "RTMC Eq. (11) computes self-inclusive flat credibility shrinkage (n_prior=2), violating the paper's Section 3 claim of an 'unbiased per-step advantage' via both self-inclusive attenuation w_G(pi) < 1 and future-branch leakage."
+          "details": "RTMC Section 3 Eq. (11) defines self-inclusive flat credibility shrinkage (n_prior=2) without a formal numbered theorem, breaking the prose claim of an 'unbiased per-step advantage' via both self-inclusive attenuation w_G(pi) < 1 and future-branch leakage."
         },
         "claimed_result": {
-          "summary": "Section 3 claims that rollout-tree Monte Carlo value estimation with credibility smoothing Eq. (11) (n_prior = 2) yields an 'unbiased per-step advantage' over shared intermediate agent states.",
+          "summary": "Section 3 prose introduces rollout-tree Monte Carlo value estimation with credibility smoothing Eq. (11) (n_prior = 2) and informally describes it as yielding an 'unbiased per-step advantage' over shared intermediate agent states, without stating or proving a formal numbered theorem.",
           "primary_source_ref": "Section 3, Eq. (11) (arXiv:2604.11037)",
-          "formal_claim_exists": true
+          "formal_claim_exists": false
         },
-        "valid_scope": "Once sample g is strictly excluded from its own subtree and parent baselines via leave-one-out Bühlmann-GLS credibility weights (our THM-E11 BLUP(k) family, Q3_BLUPExactUnbiasednessAndRiskDecomposition) using a fixed deterministic k independent of realized branch splits, exact unbiasedness holds identically at every tree node.",
-        "obstruction_summary": "RTMC Section 3's unbiasedness claim is literally false for Eq. (11): (1) Self-inclusion bias: including trajectory g inside its own node estimate with n_prior = 2 attenuates rare prefix strata by exact factor w_G(pi) < 1 (Wave5THME2.E2_1_InclusiveSubtreeMeanWeightBias) and can flip shared-parameter gradient signs (E2_1_SharedParamSignFlip). (2) Future-branch leakage: conditioning shrinkage parameters on realized branch splits leaks sample g's future step-1 action, inducing exact -1/54 bias (Q3_RadixFutureLeakageBias). (3) Even after repairing unbiasedness via LOO Bühlmann-GLS BLUP(k=2), Q3_UniformShrinkageImpossibility proves BLUP(k) cannot uniformly dominate plain LOO in policy-gradient MSE for any G >= 3 and any finite k >= 0 (+5.2% MSE regression at G=3, k=2).",
+        "valid_scope": "Per-visit Monte Carlo return averages Q_hat(s,a) in Eq. (7) are individually unbiased for Q(s,a), and once sample g is strictly excluded from its own subtree and parent baselines via leave-one-out Bühlmann-GLS credibility weights (our THM-E11 BLUP(k) family, Q3_BLUPExactUnbiasednessAndRiskDecomposition) using a fixed deterministic k independent of realized branch splits, exact unbiasedness holds identically at every tree node.",
+        "obstruction_summary": "RTMC Section 3's prose unbiasedness description fails for the Eq. (11) estimator (IMPLICIT_GUARANTEE_BROKEN; no formal numbered theorem exists): (1) Self-inclusion bias: including trajectory g inside its own node estimate with n_prior = 2 attenuates rare prefix strata by exact factor w_G(pi) < 1 (Wave5THME2.E2_1_InclusiveSubtreeMeanWeightBias) and can flip shared-parameter gradient signs (E2_1_SharedParamSignFlip). (2) Future-branch leakage: conditioning shrinkage parameters on realized branch splits leaks sample g's future step-1 action, inducing exact -1/54 bias (Q3_RadixFutureLeakageBias). (3) Even after repairing unbiasedness via LOO Bühlmann-GLS BLUP(k=2), Q3_UniformShrinkageImpossibility proves BLUP(k) cannot uniformly dominate plain LOO in policy-gradient MSE for any G >= 3 and any finite k >= 0 (+5.2% MSE regression at G=3, k=2).",
         "zero_overhead_fix": {
           "name": "LOO Bühlmann-GLS BLUP(k) with THM-E14 Energy Guard",
           "description": "Replace self-inclusive Eq. (11) with exact exclusive LOO Bühlmann-GLS weights w_in(G, n, k) = 1/(n+k) + zbar^2/D, w_out = zbar/D using a fixed prefix-predictable k (certifying exact unbiasedness via Q3_BLUPExactUnbiasednessAndRiskDecomposition), and guard against adversarial gradient-MSE blowup via THM-E14 (cutting excess 90-92%).",
@@ -5170,12 +5494,12 @@
             "framework": "Official RTMC",
             "location": "Rollout-tree step-level value smoothing Eq. (11) (n_prior = 2)",
             "status": "BUG",
-            "notes": "Self-inclusive node averaging breaks Section 3 unbiasedness claim; swap to exclusive LOO Bühlmann-GLS weights."
+            "notes": "Self-inclusive node averaging breaks Section 3's prose unbiasedness description; swap to exclusive LOO Bühlmann-GLS weights."
           }
         ],
         "priority_verdict": "GENUINELY_FIRST",
         "author_disclosure_status": "CVD_SCHEDULED",
-        "prior_art_notes": "Identifies RTMC Eq. (11) as the self-inclusive biased form of flat k=2 Bühlmann (1967) credibility shrinkage, proving both the self-inclusion/leakage refutation and the universal gradient-MSE impossibility for all finite k >= 0."
+        "prior_art_notes": "Identifies RTMC Eq. (11) as the self-inclusive biased form of flat k=2 Bühlmann (1967) credibility shrinkage (an unnumbered estimator definition rather than a formal theorem), proving both the self-inclusion/leakage bias and the universal gradient-MSE impossibility for all finite k >= 0."
       }
     },
     {
@@ -5198,9 +5522,8 @@
       "arxiv_id": "2602.05165",
       "tier": "tier4_tree_shrinkage_quant",
       "audit_status": "PROVEN_LEAN",
-      "badge": "COUNTEREXAMPLE_REFUTED",
+      "badge": "CONDITIONALLY_VALID",
       "finding_tags": [
-        "LITERAL_THEOREM_REFUTED",
         "SCOPE_BOUNDARY_IDENTIFIED"
       ],
       "target_wave": "Wave 6 (W6_1)",
@@ -5225,24 +5548,23 @@
         "arxiv_id": "2602.05165",
         "tier": "tier4_tree_shrinkage_quant",
         "audit_status": "PROVEN_LEAN",
-        "badge": "COUNTEREXAMPLE_REFUTED",
+        "badge": "CONDITIONALLY_VALID",
         "finding_tags": [
-          "LITERAL_THEOREM_REFUTED",
           "SCOPE_BOUNDARY_IDENTIFIED"
         ],
         "cohomological_level": {
           "binary": "L0_EXACT",
           "graded": "L0_EXACT",
           "bf16": "L2_FROBENIUS_NON_INTEGRABLE",
-          "details": "When the empirical-Bayes prior is strictly cross-fitted (excluding prompt q), EBPO stays unbiased (Level-0 exact) yet fails uniform gradient-MSE dominance under score-energy W coupling and single outlier contexts; self-inclusive batch priors additionally inject cross-prompt bias."
+          "details": "When the empirical-Bayes prior is strictly cross-fitted (excluding prompt q), EBPO stays unbiased (Level-0 exact): Theorem 3.2's all-fail shift cancels in expectation while moving variance across events, and Theorem 3.3 minimizes unweighted baseline MSE rather than score-energy-weighted policy-gradient MSE. Self-inclusive Welford/batch priors additionally inject cross-prompt bias."
         },
         "claimed_result": {
-          "summary": "Theorem 3.2 claims Empirical Bayes shrinkage pulling per-prompt group means toward a global policy prior uniformly improves baseline estimation MSE and stabilizes GRPO under small group sizes.",
-          "primary_source_ref": "Section 3, Theorem 3.2 (arXiv:2602.05165)",
+          "summary": "Theorem 3.2 proves non-vanishing per-sample gradients in degenerate (e.g., all-fail) groups via the Empirical Bayes baseline V = (1 - S_q) mu_group + S_q mu_glob; Theorem 3.3 proves lower unweighted baseline-estimation MSE for the prompt reward mean theta_q under a Gaussian prior.",
+          "primary_source_ref": "Section 3, Theorem 3.2 & Theorem 3.3 (arXiv:2602.05165)",
           "formal_claim_exists": true
         },
-        "valid_scope": "On homogeneous prompt batches with comparable trajectory score-norm energies W_q = E[||grad log pi||^2 | q] and no extreme constant-reward outliers, strictly cross-fitted Empirical Bayes shrinkage reduces baseline variance relative to small-G LOO without breaking unbiasedness.",
-        "obstruction_summary": "Theorem 3.2's uniform dominance claim fails for RLVR policy-gradient MSE on two levels: (1) Score-energy / outlier breakdown (vault THM-E5 Prop. E5.11 & Wave 6 W6_1_CrossContextShrinkageOutlier): because policy-gradient MSE weights each prompt's baseline error by its score energy W_q (which grows linearly with response length L_q), no context-level affine Empirical Bayes shrinkage rule can uniformly dominate plain LOO across priors — a single long-failure / dead outlier context drives linear-in-outlier gradient-MSE regression (2.26x–5.7x worse than plain LOO). (2) Self-inclusive prior bias: estimating the global prior mean/variance inclusively from the current prompt batch leaks prompt q's own rollouts into its baseline, breaking exact unbiasedness unless strictly cross-fitted.",
+        "valid_scope": "EBPO Theorem 3.3 IS mathematically valid for unweighted baseline-estimation MSE of per-prompt means theta_q under a Gaussian prior, and Theorem 3.2 accurately shows non-zero per-sample advantages on degenerate all-fail groups. On homogeneous prompt batches with comparable trajectory score-norm energies W_q = E[||grad log pi||^2 | q] and no extreme constant-reward outliers, strictly cross-fitted Empirical Bayes shrinkage reduces baseline variance relative to small-G LOO without breaking unbiasedness.",
+        "obstruction_summary": "Sharp scope boundary between EBPO's unweighted baseline claims and RLVR policy-gradient MSE (NOT a literal contradiction of Thm 3.2 or Thm 3.3): (1) Score-energy / outlier breakdown (vault THM-E5 Prop. E5.11 & Wave 6 W6_1_CrossContextShrinkageOutlier): Theorem 3.3 minimizes unweighted baseline MSE for theta_q, whereas RLVR policy-gradient MSE weights each prompt's baseline error by its score energy W_q = E[||grad log pi||^2 | q] (which grows linearly with response length L_q). Because of W_q coupling, no context-level affine shrinkage rule can uniformly dominate plain LOO in policy-gradient MSE across priors — a single long-failure / dead outlier context drives linear-in-outlier gradient-MSE regression (2.26x–5.7x worse than plain LOO). (2) Theorem 3.2 expectation cancellation & self-inclusive prior boundary: when S_q * mu_glob is cross-fitted (independent of prompt q), the all-fail shift has zero net expectation (cancelling against non-degenerate groups), moving variance between events rather than altering E[grad]; conversely, estimating mu_group, Welford running statistics, and batch normalization inclusively from the current prompt batch leaks prompt q's own rollouts into its baseline, breaking exact unbiasedness unless strictly cross-fitted.",
         "zero_overhead_fix": {
           "name": "Cross-Fitted Energy-Weighted Shrinkage (EWS) with Per-Sample Outlier Fallback (THM-E5 / THM-E14)",
           "description": "Compute cross-fitted (leave-one-prompt-out) shrinkage weights explicitly weighted by score-norm energy W_q, paired with Efron-Morris limited-translation / per-sample outlier fallback (THM-E5) so extreme-energy prompts gracefully fall back to unbiased LOO (eliminating 2.26x–5.7x regressions).",
@@ -5254,7 +5576,7 @@
             "declaration": "PureMathWave6.M1.M1_3_UnboundedRiskRatio",
             "module": "HaloUnified.Wave6.W6_1_CrossContextShrinkageOutlier",
             "status": "PROVEN_LEAN",
-            "summary": "Universal linear-in-outlier impossibility: for any M > 0, context-level affine shrinkage loses to LOO by ratio > M under score-energy coupling (refuting EBPO Thm 3.2 uniform dominance).",
+            "summary": "Universal linear-in-outlier impossibility: for any M > 0, context-level affine shrinkage loses to LOO by ratio > M under score-energy coupling (showing unweighted baseline MSE dominance in EBPO Thm 3.3 does not transfer to policy-gradient MSE).",
             "proof_sha256": "b61152af18d233aa8b14ceea2eb609e37f913f1e4dfafe4e9ae131710f91a04c",
             "proof_file": "HaloUnified/Wave6/W6_1_CrossContextShrinkageOutlier.lean",
             "axioms": [
@@ -5316,14 +5638,14 @@
         "code_bridge": [
           {
             "framework": "Official EBPO",
-            "location": "Empirical Bayes group-mean shrinkage estimator (Section 3, Thm 3.2)",
-            "status": "BUG",
-            "notes": "Shrinks using unweighted baseline variance without score-energy W_q weighting or outlier translation cap."
+            "location": "Empirical Bayes group-mean shrinkage estimator (Section 3, Eq. 2-4, Thm 3.2-3.3)",
+            "status": "AFFECTED",
+            "notes": "Shrinks using unweighted baseline MSE (Thm 3.3) with self-inclusive Welford/batch statistics, without score-energy W_q weighting or outlier translation cap."
           }
         ],
         "priority_verdict": "SHARPENS_PARTIAL_PRIOR_ART",
         "author_disclosure_status": "CVD_SCHEDULED",
-        "prior_art_notes": "Explicitly credits Efron & Morris (JASA 1971, 1972) for classical James-Stein / Empirical Bayes unbounded component risk and limited-translation estimators. Our novel delta is exposing this breakdown inside RLVR score-energy-weighted policy gradients (refuting EBPO Thm 3.2 uniform dominance) and formalizing the impossibility and EWS fallback in Lean 4."
+        "prior_art_notes": "Explicitly credits Efron & Morris (JASA 1971, 1972) for classical James-Stein / Empirical Bayes unbounded component risk and limited-translation estimators. Our novel delta is exposing the scope boundary between unweighted baseline MSE (EBPO Thm 3.3 / Zeng et al.) and RLVR score-energy-weighted policy-gradient MSE, plus formalizing the impossibility and EWS fallback in Lean 4."
       }
     },
     {

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "registry_name": "FormalRL-Audit-36 (Closed 35+1 Corpus)",
-  "generated_at_utc": "2026-12-11T01:15:00Z",
+  "generated_at_utc": "2026-12-11T02:55:00Z",
   "lean_toolchain": "leanprover/lean4:v4.36.0",
   "total_papers": 36,
   "detailed_cards_count": 36,
@@ -17,9 +17,9 @@
   },
   "counts_by_badge": {
     "CERTIFIED_LEAN": 7,
-    "CONDITIONALLY_VALID": 18,
-    "COUNTEREXAMPLE_REFUTED": 4,
-    "HEURISTIC_NO_PROOF": 7
+    "CONDITIONALLY_VALID": 20,
+    "COUNTEREXAMPLE_REFUTED": 1,
+    "HEURISTIC_NO_PROOF": 8
   },
   "entries": [
     {
@@ -198,7 +198,7 @@
       "tier": "tier2_preference_opt",
       "audit_status": "PROVEN_LEAN",
       "badge": "CONDITIONALLY_VALID",
-      "finding_tags": ["SCOPE_BOUNDARY_IDENTIFIED", "IMPLICIT_GUARANTEE_BROKEN"],
+      "finding_tags": ["SCOPE_BOUNDARY_IDENTIFIED"],
       "target_wave": "Wave 8 (W8_2)",
       "card_path": "registry/cards/kto_2402_01306.json"
     },
@@ -259,7 +259,7 @@
       "audit_status": "PROVEN_LEAN",
       "badge": "CONDITIONALLY_VALID",
       "finding_tags": ["SCOPE_BOUNDARY_IDENTIFIED"],
-      "target_wave": "Wave 4 (W4_2)",
+      "target_wave": "Wave 4 (W4_2) & Wave 10 (W10_1, W10_2)",
       "card_path": "registry/cards/grpo_2402_03300.json"
     },
     {
@@ -283,7 +283,7 @@
       "title": "Understanding R1-Zero-Like Training: A Critical Perspective (Dr. GRPO)",
       "authors": ["Zichen Liu", "Changyu Chen", "Wenjun Li", "Penghui Qi", "Tianyu Pang", "Chao Du", "Wee Sun Lee", "Min Lin"],
       "year": 2025,
-      "venue": "arXiv preprint",
+      "venue": "COLM 2025",
       "arxiv_id": "2503.20783",
       "tier": "tier3_rlvr",
       "audit_status": "PROVEN_LEAN",
@@ -296,9 +296,9 @@
       "rank": 19,
       "slug": "dapo_2503_14476",
       "title": "DAPO: An Open-Source LLM Reinforcement Learning System at Scale",
-      "authors": ["Qiying Yu", "Zheng Zhang", "Ruofei Zhu", "Yufeng Yuan", "Xiaochen Zuo", "Yu Yue", "Tiantian Fan", "Gaohong Liu", "Lingjun Liu", "Xin Liu", "Haibin Lin", "Zhiqi Lin", "Bole Ma", "Guangming Sheng", "Yuxuan Tong"],
+      "authors": ["Qiying Yu", "Zheng Zhang", "Ruofei Zhu", "Yufeng Yuan", "Xiaochen Zuo", "Yu Yue", "Weinan Dai", "Tiantian Fan", "Gaohong Liu", "Juncai Liu", "Lingjun Liu", "Xin Liu", "Haibin Lin", "Zhiqi Lin", "Bole Ma", "Guangming Sheng", "Yuxuan Tong"],
       "year": 2025,
-      "venue": "arXiv preprint",
+      "venue": "NeurIPS 2025",
       "arxiv_id": "2503.14476",
       "tier": "tier3_rlvr",
       "audit_status": "PROVEN_LEAN",
@@ -379,7 +379,7 @@
       "audit_status": "PROVEN_LEAN",
       "badge": "COUNTEREXAMPLE_REFUTED",
       "finding_tags": ["LITERAL_THEOREM_REFUTED"],
-      "target_wave": "Wave 3 (Q2.1)",
+      "target_wave": "Wave 3 (Q2.1) & Wave 10 (W10_4)",
       "card_path": "registry/cards/exgrpo_2510_02245.json"
     },
     {
@@ -403,13 +403,13 @@
       "title": "Just Enough Thinking: Efficient Reasoning with Adaptive Length Penalties Reinforcement Learning (ALP)",
       "authors": ["Violet Xiang", "Chase Blagden", "Rafael Rafailov", "Nathan Lile", "Sang Truong", "Chelsea Finn", "Nick Haber"],
       "year": 2025,
-      "venue": "NeurIPS 2025 / ICLR 2026",
+      "venue": "NeurIPS 2025 Workshop on Efficient Reasoning (Spotlight)",
       "arxiv_id": "2506.05256",
       "tier": "tier3_rlvr",
       "audit_status": "PROVEN_LEAN",
       "badge": "HEURISTIC_NO_PROOF",
       "finding_tags": ["IMPLICIT_GUARANTEE_BROKEN"],
-      "target_wave": "Wave 1 & Wave 4 (E9 / W4_3)",
+      "target_wave": "Wave 1, Wave 4 & Wave 10 (E9 / W4_3 / W10_1, W10_3)",
       "card_path": "registry/cards/alp_2506_05256.json"
     },
     {
@@ -424,7 +424,7 @@
       "audit_status": "PROVEN_LEAN",
       "badge": "HEURISTIC_NO_PROOF",
       "finding_tags": ["IMPLICIT_GUARANTEE_BROKEN"],
-      "target_wave": "Wave 1 & Wave 4 (E9 / W4_3)",
+      "target_wave": "Wave 1, Wave 4 & Wave 10 (E9 / W4_3 / W10_1, W10_3)",
       "card_path": "registry/cards/ddca_2602_02099.json"
     },
     {
@@ -460,10 +460,10 @@
     {
       "rank": 30,
       "slug": "treepo_2508_17445",
-      "title": "TreePO: Bridging the Gap of Policy Optimization and Efficacy and Inference Efficiency with Heuristic Tree-based Modeling",
+      "title": "TreePO: Enhancing Policy Efficacy and Inference Efficiency with Tree Modeling",
       "authors": ["Yizhi Li", "Qingshui Gu", "Zhoufutu Wen", "Ziniu Li", "Ruibin Yuan", "Tianshun Xing", "Shuyue Guo", "Tianyu Zheng", "Xin Zhou", "Xingwei Qu"],
       "year": 2026,
-      "venue": "ICML 2026 (PMLR 230)",
+      "venue": "ICML 2026 (PMLR 306)",
       "arxiv_id": "2508.17445",
       "tier": "tier4_tree_shrinkage_quant",
       "audit_status": "PROVEN_LEAN",
@@ -482,8 +482,8 @@
       "arxiv_id": "2607.14171",
       "tier": "tier4_tree_shrinkage_quant",
       "audit_status": "PROVEN_LEAN",
-      "badge": "COUNTEREXAMPLE_REFUTED",
-      "finding_tags": ["LITERAL_THEOREM_REFUTED", "SCOPE_BOUNDARY_IDENTIFIED"],
+      "badge": "CONDITIONALLY_VALID",
+      "finding_tags": ["IMPLEMENTATION_DRIFT", "SCOPE_BOUNDARY_IDENTIFIED"],
       "target_wave": "Wave 3 (Q3) & Wave 7 (W7_5)",
       "card_path": "registry/cards/bpo_2607_14171.json"
     },
@@ -497,8 +497,8 @@
       "arxiv_id": "2604.11037",
       "tier": "tier4_tree_shrinkage_quant",
       "audit_status": "PROVEN_LEAN",
-      "badge": "COUNTEREXAMPLE_REFUTED",
-      "finding_tags": ["LITERAL_THEOREM_REFUTED"],
+      "badge": "HEURISTIC_NO_PROOF",
+      "finding_tags": ["IMPLICIT_GUARANTEE_BROKEN"],
       "target_wave": "Wave 3 & 5A (Q3 / E2)",
       "card_path": "registry/cards/rtmc_2604_11037.json"
     },
@@ -512,8 +512,8 @@
       "arxiv_id": "2602.05165",
       "tier": "tier4_tree_shrinkage_quant",
       "audit_status": "PROVEN_LEAN",
-      "badge": "COUNTEREXAMPLE_REFUTED",
-      "finding_tags": ["LITERAL_THEOREM_REFUTED", "SCOPE_BOUNDARY_IDENTIFIED"],
+      "badge": "CONDITIONALLY_VALID",
+      "finding_tags": ["SCOPE_BOUNDARY_IDENTIFIED"],
       "target_wave": "Wave 6 (W6_1)",
       "card_path": "registry/cards/ebpo_2602_05165.json"
     },

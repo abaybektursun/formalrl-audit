@@ -176,6 +176,33 @@ class TestBF16AndKeyedSR:
         assert rep.differentiation_mode == "exact_rational_crosscheck"
         assert rep.blocking is True
 
+        # Verify genuine exact-rational cross-check populated real Fraction witnesses
+        xc = rep.exact_rational_crosscheck
+        assert xc is not None
+        assert xc["binary_curl_exact"] == "0"
+        assert xc["simplex3_curl_exact"] == "1/256"
+        assert xc["softmax3_pullback_curl_exact"] == "1/6912"
+        assert xc["frobenius_exact"] == "503637/16777216"
+        assert xc["matches_bf16_rtn_loo_reference"] is True
+        assert xc["max_autograd_vs_rational_err"] < 1e-12
+        assert xc["reference_bf16_rtn_loo"]["fin3_simplex_curl_exact"] == "1/256"
+        assert xc["reference_bf16_rtn_loo"]["fin4_frobenius_exact"] == "503637/16777216"
+
+        # Non-LOO BF16 estimator also gets genuine exact rational evaluation (distinct from BF16-RTN LOO)
+        rep_grpo_bf16 = probe_torch_advantage(
+            _make_grpo_std_torch(eps=0.0), dtype="bfloat16", exact_bf16_crosscheck=True
+        )
+        assert rep_grpo_bf16.differentiation_mode == "exact_rational_crosscheck"
+        assert rep_grpo_bf16.exact_rational_crosscheck is not None
+        assert rep_grpo_bf16.exact_rational_crosscheck["matches_bf16_rtn_loo_reference"] is False
+        assert rep_grpo_bf16.exact_rational_crosscheck["simplex3_curl_exact"] != "0"
+        assert rep_grpo_bf16.exact_rational_crosscheck["max_autograd_vs_rational_err"] < 1e-11
+
+        # Non-BF16 dtype MUST NOT emit exact_rational_crosscheck
+        rep_fp32 = probe_torch_advantage(exclusive_loo_torch, dtype="float32", exact_bf16_crosscheck=True)
+        assert rep_fp32.differentiation_mode == "autograd_jacrev"
+        assert rep_fp32.exact_rational_crosscheck is None
+
     def test_bf16_upcast_safe_loo_certified_exact(self) -> None:
         def fp32_guarded_loo(rewards: torch.Tensor) -> torch.Tensor:
             return exclusive_loo_torch(rewards.float())
@@ -188,26 +215,49 @@ class TestBF16AndKeyedSR:
         assert rep.blocking is False
 
     def test_keyed_sr_loo_torch_restores_zero_curl_and_tp_invariance(self) -> None:
+        assert not hasattr(keyed_sr_loo_torch, "_expected_advantage_fn")
         rep = probe_torch_advantage(keyed_sr_loo_torch, dtype="bfloat16")
         assert rep.classification == LEVEL_0_EXACT
         assert rep.multi_prompt_classification == LEVEL_0_EXACT
         assert rep.binary_exact is True
+        assert rep.output_dtype_observed == "torch.bfloat16"
         assert rep.blocking is False
 
         # Bit-exact agreement with pure-stdlib rl_audit.fixes.keyed_sr_u16_bits
-        x = torch.linspace(-3.7, 3.7, 24, dtype=torch.float32).reshape(3, 8)
+        x = torch.linspace(-3.7, 3.7, 128, dtype=torch.float32).reshape(8, 16)
         out_bf16 = keyed_sr_fp32_to_bf16_torch(x, seed=99, depth=2, stream=1)
         assert out_bf16.dtype == torch.bfloat16
         u16_got = out_bf16.view(torch.uint16).to(torch.int32)
-        for r in range(3):
-            for c in range(8):
+        for r in range(8):
+            for c in range(16):
                 expected = keyed_sr_u16_bits(float(x[r, c].item()), (99, r, 2, c, 1))
                 assert int(u16_got[r, c].item()) == expected
 
-        # TP-resharding bit invariance (split columns [0:4] and [4:8] with col_offset)
-        left = keyed_sr_fp32_to_bf16_torch(x[:, :4], seed=99, depth=2, col_offset=0, stream=1)
-        right = keyed_sr_fp32_to_bf16_torch(x[:, 4:], seed=99, depth=2, col_offset=4, stream=1)
-        assert torch.equal(torch.cat([left, right], dim=1), out_bf16)
+        # Genuine multi-TP (TP=2, 4, 8) column & row sharding invariance vs naive shard-local divergence
+        for tp in (2, 4, 8):
+            shard_c = 16 // tp
+            col_keyed = [
+                keyed_sr_fp32_to_bf16_torch(x[:, rk * shard_c : (rk + 1) * shard_c], seed=99, depth=2, col_offset=rk * shard_c, stream=1)
+                for rk in range(tp)
+            ]
+            col_naive = [
+                keyed_sr_fp32_to_bf16_torch(x[:, rk * shard_c : (rk + 1) * shard_c], seed=99, depth=2, col_offset=0, stream=1)
+                for rk in range(tp)
+            ]
+            assert torch.equal(torch.cat(col_keyed, dim=1), out_bf16)
+            assert not torch.equal(torch.cat(col_naive, dim=1), out_bf16)
+
+            shard_r = 8 // tp
+            row_keyed = [
+                keyed_sr_fp32_to_bf16_torch(x[rk * shard_r : (rk + 1) * shard_r, :], seed=99, depth=2, row_offset=rk * shard_r, stream=1)
+                for rk in range(tp)
+            ]
+            row_naive = [
+                keyed_sr_fp32_to_bf16_torch(x[rk * shard_r : (rk + 1) * shard_r, :], seed=99, depth=2, row_offset=0, stream=1)
+                for rk in range(tp)
+            ]
+            assert torch.equal(torch.cat(row_keyed, dim=0), out_bf16)
+            assert not torch.equal(torch.cat(row_naive, dim=0), out_bf16)
 
         # Empirical Monte Carlo unbiasedness over 4,096 distinct keys on 1/3
         val = torch.full((4096, 1), 1.0 / 3.0, dtype=torch.float32)

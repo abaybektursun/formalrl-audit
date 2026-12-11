@@ -13,7 +13,11 @@ python3 stack_audits/run_stack_audit.py --validate-only stack_audits/findings.js
 
 ## 1. Methodology & Non-Accusatory Governance Charter
 
-Every measurement in this report was executed live against **real, pinned upstream checkouts** of five flagship open-source RL codebases (`volcengine/verl`, `huggingface/trl`, `OpenRLHF/OpenRLHF`, `thinking-machines-lab/tinker-cookbook`, and `vwxyzjn/cleanrl`) using both static AST auditing (`rl_audit.ast_loo_gate`) and exact PyTorch differential-geometry / autograd probing (`rl_audit.torch_probe`: exact simplex curl $d\omega$, Frobenius 3-form $\omega \wedge d\omega$, coupled-batch cross-prompt curl, Safe-vs-Jackpot ascent projection, off-policy importance-weight Jensen deficit, and IEEE-754 cancellation witnesses).
+Every measurement in this report was produced against **pinned upstream checkouts** of five flagship open-source RL codebases (`volcengine/verl`, `huggingface/trl`, `OpenRLHF/OpenRLHF`, `thinking-machines-lab/tinker-cookbook`, and `vwxyzjn/cleanrl`) using both static AST auditing (`rl_audit.ast_loo_gate`) and exact PyTorch differential-geometry / autograd probing (`rl_audit.torch_probe`: exact simplex curl $d\omega$, Frobenius 3-form $\omega \wedge d\omega$, coupled-batch cross-prompt curl, Safe-vs-Jackpot ascent projection, off-policy importance-weight Jensen deficit, and IEEE-754 cancellation witnesses).
+
+Each target records its exact execution provenance in `live_probe.executed_upstream_code` and `live_probe.probe_mode`:
+- **`upstream_import` (`14/21` targets, `executed_upstream_code=true`):** Cloned upstream module functions are imported and executed directly (all `7` `verl` targets including real `verl/utils/tensor/torch_functional.py`, all `4` `OpenRLHF` targets, both `tinker-cookbook` targets, and `cleanrl` `Actor.get_action`).
+- **`formula_reimplementation` (`7/21` targets, `executed_upstream_code=false`):** Heavy Trainer/Accelerator coupling (`TRL` Trainer methods) or inline `__main__` script loops (`CleanRL` PPO/SAC training loops) prevented direct module invocation, so line-verified formula replicas of the pinned upstream expressions are probed instead (with `trl/trainer/utils.py::nanstd` and `trl/experimental/orpo/orpo_trainer.py::log1mexp` AST-extracted from the pinned TRL checkout).
 
 To prevent false accusations and attribution conflation (FormalRL-Audit Governance Charter Rules 1–3), every finding carries **exactly one** epistemic classification enforced fail-closed by [`stack_audits/schema.json`](schema.json):
 
@@ -23,13 +27,13 @@ To prevent false accusations and attribution conflation (FormalRL-Audit Governan
 
 ### Pinned Upstream Commit Provenance
 
-| Stack | Repository | Pinned `HEAD` Commit SHA | Upstream Commit Date | Targets Audited |
-| :--- | :--- | :--- | :--- | :---: |
-| **veRL** | `volcengine/verl` | [`9326c6ee8c98`](https://github.com/volcengine/verl/commit/9326c6ee8c988e35461a8ca9550ffa678492938f) | `2026-12-10T22:05:26+08:00` | 7 |
-| **TRL** | `huggingface/trl` | [`886404991432`](https://github.com/huggingface/trl/commit/8864049914322fa101ce64acaabf111243e96f81) | `2026-12-10T06:57:35+01:00` | 5 |
-| **OpenRLHF** | `OpenRLHF/OpenRLHF` | [`83b31eca3a5c`](https://github.com/OpenRLHF/OpenRLHF/commit/83b31eca3a5cf17afb46263cb33d518f519cffb9) | `2026-11-27T09:38:45+08:00` | 4 |
-| **Tinker Cookbook** | `thinking-machines-lab/tinker-cookbook` | [`17b46ad98795`](https://github.com/thinking-machines-lab/tinker-cookbook/commit/17b46ad987955559cee37195b0ee09f90897e4a0) | `2026-12-10T23:53:07+00:00` | 2 |
-| **CleanRL** | `vwxyzjn/cleanrl` | [`fe8d8a03c41a`](https://github.com/vwxyzjn/cleanrl/commit/fe8d8a03c41a7ef5b523e2e354bd01c363e786bb) | `2026-04-20T11:57:15+01:00` | 3 |
+| Stack | Repository | Pinned `HEAD` Commit SHA | Upstream Commit Date | Targets Audited | Probe Execution Mode |
+| :--- | :--- | :--- | :--- | :---: | :--- |
+| **veRL** | `volcengine/verl` | [`9326c6ee8c98`](https://github.com/volcengine/verl/commit/9326c6ee8c988e35461a8ca9550ffa678492938f) | `2026-12-10T22:05:26+08:00` | 7 | `7/7 upstream_import` |
+| **TRL** | `huggingface/trl` | [`886404991432`](https://github.com/huggingface/trl/commit/8864049914322fa101ce64acaabf111243e96f81) | `2026-12-10T06:57:35+01:00` | 5 | `5/5 formula_reimplementation` |
+| **OpenRLHF** | `OpenRLHF/OpenRLHF` | [`83b31eca3a5c`](https://github.com/OpenRLHF/OpenRLHF/commit/83b31eca3a5cf17afb46263cb33d518f519cffb9) | `2026-11-27T09:38:45+08:00` | 4 | `4/4 upstream_import` |
+| **Tinker Cookbook** | `thinking-machines-lab/tinker-cookbook` | [`17b46ad98795`](https://github.com/thinking-machines-lab/tinker-cookbook/commit/17b46ad987955559cee37195b0ee09f90897e4a0) | `2026-12-10T23:53:07+00:00` | 2 | `2/2 upstream_import` |
+| **CleanRL** | `vwxyzjn/cleanrl` | [`fe8d8a03c41a`](https://github.com/vwxyzjn/cleanrl/commit/fe8d8a03c41a7ef5b523e2e354bd01c363e786bb) | `2026-04-20T11:57:15+01:00` | 3 | `1/3 upstream_import`, `2/3 formula_reimplementation` |
 
 ---
 
@@ -71,17 +75,19 @@ Before detailing any scope boundaries or precision fixes, every single audited s
 | **`STACK-VERL-006`** | [`core_algos.py:L1573-L1646`](https://github.com/volcengine/verl/blob/9326c6ee8c988e35461a8ca9550ffa678492938f/verl/trainer/ppo/core_algos.py#L1573-L1646) `compute_policy_loss_gspo` | 🟡 `SCOPE_BOUNDARY_IDENTIFIED` | On-policy `LEVEL_0_EXACT` (`0.0`); off-policy `E[w]=0.98881`, `jensen_deficit=0.01119`, `grad_bias=0.01588` | Keep GSPO near-on-policy or cap cumulative sequence log-ratio on long CoT. |
 | **`STACK-VERL-007`** | [`core_algos.py:L2075-L2132`](https://github.com/volcengine/verl/blob/9326c6ee8c988e35461a8ca9550ffa678492938f/verl/trainer/ppo/core_algos.py#L2075-L2132) CISPO & [`rollout_corr_helper.py:L531-L670`](https://github.com/volcengine/verl/blob/9326c6ee8c988e35461a8ca9550ffa678492938f/verl/trainer/ppo/rollout_corr_helper.py#L531-L670) | 🟡 `SCOPE_BOUNDARY_IDENTIFIED` | On-policy `LEVEL_0_EXACT`; CISPO `jensen_deficit=0.00148`; TIS `c=2.0` mass deficit `0.62042` (`Q2` frontier) | Monitor ESS & $\chi^2$ mismatch metrics; tighten rollout/train sync cadence. |
 
-*(Note: `verl`'s `recipe/` directory, including `dapo_ray_trainer.py`, is now hosted as an external git submodule `verl-project/verl-recipe @ e7f88957`.)*
+*(Note: All 7 `verl` probes import and execute upstream `verl/trainer/ppo/core_algos.py`, `verl/trainer/ppo/rollout_corr_helper.py`, `verl/trainer/utils/groupwise.py`, and `verl/utils/tensor/torch_functional.py` directly (`probe_mode="upstream_import"`). `verl`'s `recipe/` directory, including `dapo_ray_trainer.py`, is hosted as an external git submodule `verl-project/verl-recipe @ e7f88957`.)*
 
 ---
 
 ### 4.2 `huggingface/trl` (`8864049914322fa101ce64acaabf111243e96f81`)
 
-| ID | Target & Pinned Location | Classification | Live Probe Measurements | Recommended Action |
+*(Note: All 5 `TRL` probes run in `probe_mode="formula_reimplementation"` (`executed_upstream_code=false`) because HF `Trainer`/Accelerator coupling prevented direct method invocation; formulas were verified line-by-line against the pinned checkout, with `trl/trainer/utils.py::nanstd` and `trl/experimental/orpo/orpo_trainer.py::log1mexp` AST-extracted from upstream.)*
+
+| ID | Target & Pinned Location | Classification | Probe Measurements | Recommended Action |
 | :--- | :--- | :--- | :--- | :--- |
 | **`STACK-TRL-001`** | [`grpo_trainer.py:L2977-L3004`](https://github.com/huggingface/trl/blob/8864049914322fa101ce64acaabf111243e96f81/trl/trainer/grpo_trainer.py#L2977-L3004) `GRPOTrainer` (`group`/`batch`/`sequence`) | 🟡 `SCOPE_BOUNDARY_IDENTIFIED` | `group`: `binary_exact=True`, graded `dω=3.06412`, `ω∧dω=1.74510`, `jackpot=-119.38`; `batch`: `batch_coupled_curl=1.31785`; `IS="sequence"`: `jensen_deficit=0.01119` | Use `GRPOConfig(scale_rewards="none", loss_type="dr_grpo")` on graded rewards. |
 | **`STACK-TRL-002`** | [`grpo_trainer.py:L3398-L3402`](https://github.com/huggingface/trl/blob/8864049914322fa101ce64acaabf111243e96f81/trl/trainer/grpo_trainer.py#L3398-L3402) `scale_rewards="none"` + `loss_type="dr_grpo"` | ✅ `CERTIFIED_EXACT` | `dω=0.0`, `ω∧dω=0.0`, `batch_curl=0.0`, `jackpot=+0.7500` (`LEVEL_0_EXACT`) | Recommended exact configuration for graded RLVR. |
-| **`STACK-TRL-003`** | [`rloo_trainer.py:L1829-L1843`](https://github.com/huggingface/trl/blob/8864049914322fa101ce64acaabf111243e96f81/trl/trainer/rloo_trainer.py#L1829-L1843) `RLOOTrainer._generate_and_score_completions` | 🔧 `IMPLEMENTATION_DRIFT` | FP32 `r=[1e7,1e7+3,1e7+6,1e7+9]` → `[-7,-2,+1,+5]` (`sum=-3.0`); outlier `r=[1e8,1,2,3]` collapses `baseline[0]` `2.0 → 0.0` (`loo_cancellation_err=2.0`); **BF16** (if downcast) `dω=0.01494`, `ω∧dω=0.01758` (`LEVEL_2`) | Keep FP32/FP64 accumulation and avoid total-minus-self subtraction under outlier reward scales. |
+| **`STACK-TRL-003`** | [`rloo_trainer.py:L1829-L1843`](https://github.com/huggingface/trl/blob/8864049914322fa101ce64acaabf111243e96f81/trl/trainer/rloo_trainer.py#L1829-L1843) `RLOOTrainer._generate_and_score_completions` | 🔧 `IMPLEMENTATION_DRIFT` | FP32 `r=[1e7,1e7+3,1e7+6,1e7+9]` → `[-7,-2,+1,+5]` (`sum=-3.0`); outlier `r=[1e8,1,2,3]` collapses `baseline[0]` `2.0 → 0.0` (`loo_cancellation_err=2.0`). Upstream casts rewards to `torch.float32` at L1343/L1368 (`reward_weights` at L571/L573), so **BF16** curl (`dω=0.01494`, `ω∧dω=0.01758`) only occurs if rewards/advantages are explicitly downcast to BF16. | Keep FP32/FP64 accumulation and replace total-minus-self subtraction with NaN-aware exclusive prefix/suffix LOO under outlier reward scales. |
 | **`STACK-TRL-004`** | [`dpo_trainer.py:L1518-L1535`](https://github.com/huggingface/trl/blob/8864049914322fa101ce64acaabf111243e96f81/trl/trainer/dpo_trainer.py#L1518-L1535) DPO/IPO & [`cpo_trainer.py:L676-L747`](https://github.com/huggingface/trl/blob/8864049914322fa101ce64acaabf111243e96f81/trl/experimental/cpo/cpo_trainer.py#L676-L747) SimPO | 🟡 `SCOPE_BOUNDARY_IDENTIFIED` | DPO deterministic `grad_large=-0.02689` (`M4_3..M4_5`); IPO overshoot `-9.0 → +10.0` (`M4_7`); SimPO `Z(x)` shift error `0.56693` | Enable `label_smoothing > 0` or `loss_type="ipo"` on deterministic pairs; keep reference anchor when lengths differ. |
 | **`STACK-TRL-005`** | [`kto_trainer.py:L1563-L1594`](https://github.com/huggingface/trl/blob/8864049914322fa101ce64acaabf111243e96f81/trl/trainer/kto_trainer.py#L1563-L1594) KTO & [`orpo_trainer.py:L668-L700`](https://github.com/huggingface/trl/blob/8864049914322fa101ce64acaabf111243e96f81/trl/experimental/orpo/orpo_trainer.py#L668-L700) ORPO | 🟡 `SCOPE_BOUNDARY_IDENTIFIED` | **Clean precision hygiene:** KTO `.detach()` verified at L1563; ORPO uses FP32 `log1mexp`. Inherent ORPO boundary `∂(log_odds)/∂(logP) = 10000.5` at `logP=-1e-4`. | Match KTO desirable/undesirable class weights; regularize ORPO near `P → 1`. |
 
@@ -109,7 +115,9 @@ Before detailing any scope boundaries or precision fixes, every single audited s
 
 ### 4.5 `vwxyzjn/cleanrl` (`fe8d8a03c41a7ef5b523e2e354bd01c363e786bb`)
 
-| ID | Target & Pinned Location | Classification | Live Probe Measurements | Recommended Action |
+*(Note: `STACK-CLEANRL-002` imports and executes upstream `Actor.get_action` directly (`probe_mode="upstream_import"`), while `STACK-CLEANRL-001` and `STACK-CLEANRL-003` verify the inline `__main__` training-loop source lines and probe their exact GAE / Bellman equations (`probe_mode="formula_reimplementation"`, `executed_upstream_code=false`).)*
+
+| ID | Target & Pinned Location | Classification | Probe Measurements | Recommended Action |
 | :--- | :--- | :--- | :--- | :--- |
 | **`STACK-CLEANRL-001`** | [`ppo.py:L205-L231`](https://github.com/vwxyzjn/cleanrl/blob/fe8d8a03c41a7ef5b523e2e354bd01c363e786bb/cleanrl/ppo.py#L205-L231) & `ppo_continuous_action.py:L220-L246` | 🔧 `IMPLEMENTATION_DRIFT` | `next_done = np.logical_or(terminations, truncations)` zeroes `nextnonterminal` without bootstrapping `V(final_observation)`: `truncation_bootstrap_err = 9.90` at `γ=0.99, V(s_T)=10.0` (Pardo et al., 2018) | Add `gamma * V(infos["final_observation"][idx])` to `rewards[step][idx]` on `truncations & ~terminations`. |
 | **`STACK-CLEANRL-002`** | [`sac_continuous_action.py:L139-L151`](https://github.com/vwxyzjn/cleanrl/blob/fe8d8a03c41a7ef5b523e2e354bd01c363e786bb/cleanrl/sac_continuous_action.py#L139-L151) `Actor.get_action` (`L148`) | 🔧 `IMPLEMENTATION_DRIFT` | Live `Actor.get_action` at `x_t = 10.0104`: `tanh_jacobian_err = 4.818962` nats (`14.798194` nats at `x = 15.0`) due to `1 - tanh(x)^2` FP32 cancellation | Replace `log(scale*(1-y^2)+1e-6)` with `log(scale) + 2*(log(2) - x - softplus(-2x))`. |

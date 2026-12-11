@@ -113,5 +113,11 @@ import HaloUnified.Wave9.W9_5_ClippedSurrogateUnboundedAndDrop
 import HaloUnified.Wave9.W9_6_SoftBackupContractionAndTanhSingularity
 import HaloUnified.Wave9.W9_7_TruncatedImportanceContractionAndShift
 
+-- Wave 10: 22 Flagship Theorems (Air-Gapped Fable 5.2: Submersion Pullback, Universal Binary + G=3,4 Bessel GRPO Frobenius, B=2 ALP Frobenius, Literal ExGRPO Mixed-Group IS Bias)
+import HaloUnified.Wave10.W10_1_SubmersionPullbackObstruction
+import HaloUnified.Wave10.W10_2_GeneralGroupBesselStdFrobenius
+import HaloUnified.Wave10.W10_3_MultiContextBilinearFrobenius
+import HaloUnified.Wave10.W10_4_LiteralMixedGroupISBias
+
 -- Unified Audit Infrastructure
 import HaloUnified.Audit.AxiomCheck

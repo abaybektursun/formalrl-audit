@@ -14,7 +14,7 @@ Zero-dependency pure-stdlib implementation verifying:
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from fractions import Fraction
 import itertools
 import math
@@ -33,10 +33,12 @@ __all__ = [
     "three_type_residual",
     "E2M1MidpointAudit",
     "FairCastBinadeAudit",
+    "TPShardingInvarianceAudit",
     "BF16GradedLOOAudit",
     "QuantVoronoiReport",
     "audit_e2m1_bf16_midpoints",
     "audit_fair_cast_binade_edge",
+    "verify_tp_sharding_invariance",
     "audit_bf16_rtn_graded_loo",
     "run_quant_voronoi_audit",
 ]
@@ -211,6 +213,24 @@ class FairCastBinadeAudit:
 
 
 @dataclass(frozen=True)
+class TPShardingInvarianceAudit:
+    matrix_shape: tuple[int, int]
+    tp_degrees: list[int]
+    keyed_col_shard_mismatches: int
+    keyed_row_shard_mismatches: int
+    keyed_row_compaction_mismatches: int
+    keyed_total_mismatches: int
+    naive_col_shard_mismatches: int
+    naive_row_shard_mismatches: int
+    naive_row_compaction_mismatches: int
+    naive_total_mismatches: int
+    nonfinite_count: int
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
 class BF16GradedLOOAudit:
     binary_curl_exact: str
     binary_exact_holds: bool
@@ -227,6 +247,8 @@ class BF16GradedLOOAudit:
     sr_keyed_tp_compaction_mismatches: int
     sr_restores_zero_curl: bool
     theorem_refs: list[str]
+    sr_naive_local_tp_mismatches: int = 0
+    sr_tp_degrees_tested: list[int] = field(default_factory=lambda: [1, 2, 4, 8])
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -381,6 +403,159 @@ def audit_fair_cast_binade_edge() -> FairCastBinadeAudit:
     )
 
 
+def verify_tp_sharding_invariance(
+    *,
+    n_rows: int = 16,
+    n_cols: int = 32,
+    tp_degrees: tuple[int, ...] = (1, 2, 4, 8),
+    seed: int = 42,
+    depth: int = 5,
+    stream: int = 2,
+) -> TPShardingInvarianceAudit:
+    """Genuine 2D matrix TP sharding & row-compaction invariance audit for THM-H10 keyed SR.
+
+    Constructs a 2D FP32 weight/gradient matrix of shape `(n_rows, n_cols)` with non-BF16 entries
+    across multiple binades, rounds it unsharded (`TP=1`), and then partitions it into sliced
+    submatrices across `TP in tp_degrees` (both column-parallel and row-parallel sharding) plus
+    a permuted/compacted row subset:
+      - Persistent-coordinate THM-H10 keyed SR reconstructs `(global_row, global_col)` inside each
+        shard from `(shard_rank, shard_size, local_idx)` and achieves `0` bit diffs across all TP.
+      - A naive shard-local PRNG counter using `(local_row, local_col)` without persistent global
+        coordinates is run on the exact same submatrices and exhibits `> 0` bit mismatches.
+    """
+    for tp in tp_degrees:
+        if tp < 1 or n_rows % tp != 0 or n_cols % tp != 0:
+            raise ValueError(f"Matrix shape ({n_rows}, {n_cols}) must be divisible by tp={tp}")
+
+    # Deterministic 2D FP32 weight/gradient matrix with non-dyadic values (nonzero 16-bit dropped bits)
+    matrix: list[list[float]] = [
+        [
+            fp32_round((((r * 19 + c * 7 + 1) / 3.0) / 11.0) * (1.0 if (r + c) % 2 == 0 else -1.0))
+            for c in range(n_cols)
+        ]
+        for r in range(n_rows)
+    ]
+
+    # Unsharded TP=1 reference rounding
+    ref_u16: list[list[int]] = []
+    nonfinite = 0
+    for r in range(n_rows):
+        row_bits: list[int] = []
+        for c in range(n_cols):
+            val = matrix[r][c]
+            row_bits.append(keyed_sr_u16_bits(val, (seed, r, depth, c, stream)))
+            if not math.isfinite(keyed_sr_fp32_to_bf16(val, (seed, r, depth, c, stream))):
+                nonfinite += 1
+        ref_u16.append(row_bits)
+
+    def _round_col_shard(
+        submatrix: list[list[float]],
+        shard_rank: int,
+        shard_cols: int,
+        *,
+        use_global_coords: bool,
+    ) -> list[list[int]]:
+        out_shard: list[list[int]] = []
+        for r_idx, row_vals in enumerate(submatrix):
+            out_row: list[int] = []
+            for local_c, val in enumerate(row_vals):
+                col_coord = shard_rank * shard_cols + local_c if use_global_coords else local_c
+                out_row.append(keyed_sr_u16_bits(val, (seed, r_idx, depth, col_coord, stream)))
+            out_shard.append(out_row)
+        return out_shard
+
+    def _round_row_shard(
+        submatrix: list[list[float]],
+        shard_rank: int,
+        shard_rows: int,
+        *,
+        use_global_coords: bool,
+    ) -> list[list[int]]:
+        out_shard: list[list[int]] = []
+        for local_r, row_vals in enumerate(submatrix):
+            row_coord = shard_rank * shard_rows + local_r if use_global_coords else local_r
+            out_row = [
+                keyed_sr_u16_bits(val, (seed, row_coord, depth, c_idx, stream))
+                for c_idx, val in enumerate(row_vals)
+            ]
+            out_shard.append(out_row)
+        return out_shard
+
+    keyed_col_mm = 0
+    naive_col_mm = 0
+    keyed_row_mm = 0
+    naive_row_mm = 0
+
+    for tp in tp_degrees:
+        # Column-parallel sharding: slice columns across `tp` shards, round independently, reassemble
+        shard_cols = n_cols // tp
+        keyed_col_shards = []
+        naive_col_shards = []
+        for rank in range(tp):
+            c0 = rank * shard_cols
+            c1 = c0 + shard_cols
+            sub_col = [row[c0:c1] for row in matrix]
+            keyed_col_shards.append(_round_col_shard(sub_col, rank, shard_cols, use_global_coords=True))
+            naive_col_shards.append(_round_col_shard(sub_col, rank, shard_cols, use_global_coords=False))
+
+        for r in range(n_rows):
+            gathered_keyed_row = [bit for sh in keyed_col_shards for bit in sh[r]]
+            gathered_naive_row = [bit for sh in naive_col_shards for bit in sh[r]]
+            for c in range(n_cols):
+                if gathered_keyed_row[c] != ref_u16[r][c]:
+                    keyed_col_mm += 1
+                if gathered_naive_row[c] != ref_u16[r][c]:
+                    naive_col_mm += 1
+
+        # Row-parallel sharding: slice rows across `tp` shards, round independently, reassemble
+        shard_rows = n_rows // tp
+        keyed_row_shards = []
+        naive_row_shards = []
+        for rank in range(tp):
+            r0 = rank * shard_rows
+            r1 = r0 + shard_rows
+            sub_row = matrix[r0:r1]
+            keyed_row_shards.append(_round_row_shard(sub_row, rank, shard_rows, use_global_coords=True))
+            naive_row_shards.append(_round_row_shard(sub_row, rank, shard_rows, use_global_coords=False))
+
+        gathered_keyed_rows = [row for sh in keyed_row_shards for row in sh]
+        gathered_naive_rows = [row for sh in naive_row_shards for row in sh]
+        for r in range(n_rows):
+            for c in range(n_cols):
+                if gathered_keyed_rows[r][c] != ref_u16[r][c]:
+                    keyed_row_mm += 1
+                if gathered_naive_rows[r][c] != ref_u16[r][c]:
+                    naive_row_mm += 1
+
+    # Row permutation & compaction (e.g. MoE dropped/routed rows)
+    active_rows = [rid for rid in (13, 2, 15, 0, 7, 11) if rid < n_rows]
+    compacted = [matrix[rid] for rid in active_rows]
+    keyed_comp_mm = 0
+    naive_comp_mm = 0
+    for compact_idx, (orig_row_id, row_vals) in enumerate(zip(active_rows, compacted)):
+        for c, val in enumerate(row_vals):
+            b_keyed = keyed_sr_u16_bits(val, (seed, orig_row_id, depth, c, stream))
+            b_naive = keyed_sr_u16_bits(val, (seed, compact_idx, depth, c, stream))
+            if b_keyed != ref_u16[orig_row_id][c]:
+                keyed_comp_mm += 1
+            if b_naive != ref_u16[orig_row_id][c]:
+                naive_comp_mm += 1
+
+    return TPShardingInvarianceAudit(
+        matrix_shape=(n_rows, n_cols),
+        tp_degrees=list(tp_degrees),
+        keyed_col_shard_mismatches=keyed_col_mm,
+        keyed_row_shard_mismatches=keyed_row_mm,
+        keyed_row_compaction_mismatches=keyed_comp_mm,
+        keyed_total_mismatches=keyed_col_mm + keyed_row_mm + keyed_comp_mm + nonfinite,
+        naive_col_shard_mismatches=naive_col_mm,
+        naive_row_shard_mismatches=naive_row_mm,
+        naive_row_compaction_mismatches=naive_comp_mm,
+        naive_total_mismatches=naive_col_mm + naive_row_mm + naive_comp_mm,
+        nonfinite_count=nonfinite,
+    )
+
+
 def audit_bf16_rtn_graded_loo() -> BF16GradedLOOAudit:
     """Exact rational verification of W4.1a/b/c BF16-RTN curl & Frobenius vs THM-H10 keyed SR."""
     # 1. W4.1a: Binary R = (0, 1), G = 4 -> exact curl == 0 (1D simplex, check pair-symmetry / constant Q)
@@ -448,20 +623,10 @@ def audit_bf16_rtn_graded_loo() -> BF16GradedLOOAudit:
 
     frob4 = omega4[0] * c12 + omega4[1] * c20 + omega4[2] * c01
 
-    # 4. THM-H10 keyed SR TP-resharding & row-compaction bitwise invariance check
-    mismatches = 0
-    sample_vals = [1.0 / 3.0, -7.0 / 3.0, 387.0 / 256.0, 0.49, 10.0 / 3.0, -0.1234567]
-    for row_id in (0, 17, 1024, 999999):
-        for col in (0, 1, 2, 3, 7, 128, 511):
-            val = sample_vals[(row_id + col) % len(sample_vals)]
-            # Compare global coordinate vs TP shard (col_offset + local_col) and permuted row order
-            b_global = keyed_sr_u16_bits(val, (42, row_id, 5, col, 2))
-            shard_offset = (col // 4) * 4
-            local_col = col - shard_offset
-            b_sharded = keyed_sr_u16_bits(val, (42, row_id, 5, shard_offset + local_col, 2))
-            v_f = keyed_sr_fp32_to_bf16(val, (42, row_id, 5, col, 2))
-            if b_global != b_sharded or not math.isfinite(v_f):
-                mismatches += 1
+    # 4. Genuine 2D matrix THM-H10 keyed SR TP-resharding (TP=1,2,4,8 col & row) & row-compaction audit
+    tp_audit = verify_tp_sharding_invariance(n_rows=16, n_cols=32, tp_degrees=(1, 2, 4, 8))
+    mismatches = tp_audit.keyed_total_mismatches
+    naive_mismatches = tp_audit.naive_total_mismatches
 
     reduction = abs(float(curl3)) / abs(curl3_fp32) if curl3_fp32 != 0.0 else math.inf
 
@@ -483,7 +648,7 @@ def audit_bf16_rtn_graded_loo() -> BF16GradedLOOAudit:
         sr_fp32_floor_curl_float=curl3_fp32,
         sr_curl_reduction_factor=reduction,
         sr_keyed_tp_compaction_mismatches=mismatches,
-        sr_restores_zero_curl=(max_sr_bias == 0 and mismatches == 0),
+        sr_restores_zero_curl=(max_sr_bias == 0 and mismatches == 0 and naive_mismatches > 0),
         theorem_refs=[
             "W4_1a_GeneralBinaryLOOQuantExact",
             "W4_1b_BF16RTNGradedCurlObstruction",
@@ -491,6 +656,8 @@ def audit_bf16_rtn_graded_loo() -> BF16GradedLOOAudit:
             "W4_1d_THM_H10_SRUnbiased",
             "W4_1d_KeyedSRZeroCurl",
         ],
+        sr_naive_local_tp_mismatches=naive_mismatches,
+        sr_tp_degrees_tested=tp_audit.tp_degrees,
     )
 
 

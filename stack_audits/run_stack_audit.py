@@ -229,6 +229,14 @@ def validate_findings_dict(
                     errors.append(f"{tag}: live_probe missing {lk!r}")
             if not isinstance(lp.get("runtime_ms"), (int, float)) or lp["runtime_ms"] < 0:
                 errors.append(f"{tag}: live_probe.runtime_ms must be >= 0")
+            pm = lp.get("probe_mode")
+            if pm is not None:
+                if pm not in ("upstream_import", "formula_reimplementation"):
+                    errors.append(f"{tag}: live_probe.probe_mode invalid: {pm!r}")
+                elif pm == "upstream_import" and lp.get("executed_upstream_code") is not True:
+                    errors.append(f"{tag}: probe_mode='upstream_import' requires executed_upstream_code=True")
+                elif pm == "formula_reimplementation" and lp.get("executed_upstream_code") is not False:
+                    errors.append(f"{tag}: probe_mode='formula_reimplementation' requires executed_upstream_code=False")
 
     # Summary counts consistency
     sc = data.get("summary_counts", {})
@@ -390,31 +398,10 @@ def _load_verl_modules(verl_dir: Path) -> tuple[Any, Any, type, type]:
     class _FakeDictConfig(dict):
         pass
 
-    def masked_sum(values: torch.Tensor, mask: torch.Tensor, axis: int | None = None) -> torch.Tensor:
-        valid = torch.where(mask.bool(), values, 0.0)
-        return (valid * mask).sum(dim=axis)
-
-    def masked_mean(values: torch.Tensor, mask: torch.Tensor, axis: int | None = None) -> torch.Tensor:
-        return masked_sum(values, mask, axis) / (mask.sum(dim=axis) + 1e-8)
-
-    def masked_var(values: torch.Tensor, mask: torch.Tensor, unbiased: bool = True) -> torch.Tensor:
-        mean = masked_mean(values, mask)
-        var = masked_mean((values - mean).square(), mask)
-        if unbiased:
-            ms = mask.sum()
-            if ms == 0:
-                raise ValueError("Empty mask")
-            bessel = ms / (ms - 1) if ms > 1 else 1.0
-            var = var * bessel
-        return var
-
-    def masked_whiten(values: torch.Tensor, mask: torch.Tensor, shift_mean: bool = True) -> torch.Tensor:
-        mean, var = masked_mean(values, mask), masked_var(values, mask)
-        out = (values - mean) * torch.rsqrt(var + 1e-8)
-        return out if shift_mean else (out + mean)
-
     stubs = {
         "omegaconf": _mkmod("omegaconf", DictConfig=_FakeDictConfig),
+        "tensordict": _mkmod("tensordict", TensorDict=object),
+        "transformers": _mkmod("transformers", PreTrainedTokenizer=object),
         "verl": _mkmod("verl"),
         "verl.protocol": _mkmod("verl.protocol", DataProto=object),
         "verl.trainer": _mkmod("verl.trainer"),
@@ -427,25 +414,34 @@ def _load_verl_modules(verl_dir: Path) -> tuple[Any, Any, type, type]:
         "verl.utils.misc": _mkmod("verl.utils.misc"),
         "verl.utils.misc.import_utils": _mkmod("verl.utils.misc.import_utils", deprecated=lambda *_a, **_kw: (lambda f: f)),
         "verl.utils.distributed": _mkmod("verl.utils.distributed"),
-        "verl.utils.distributed.device": _mkmod("verl.utils.distributed.device", get_device_name=lambda: "cpu"),
-        "verl.utils.tensor": _mkmod("verl.utils.tensor"),
-        "verl.utils.tensor.torch_functional": _mkmod(
-            "verl.utils.tensor.torch_functional",
-            masked_sum=masked_sum,
-            masked_mean=masked_mean,
-            masked_var=masked_var,
-            masked_whiten=masked_whiten,
+        "verl.utils.distributed.device": _mkmod(
+            "verl.utils.distributed.device",
+            get_device_name=lambda: "cpu",
+            get_torch_device=lambda: torch.cpu,
         ),
+        "verl.utils.tensor": _mkmod("verl.utils.tensor"),
     }
 
     with _isolated_stubs(
         stubs,
         extra_keys=(
+            "verl.utils.tensor.torch_functional",
             "verl.trainer.utils.groupwise",
             "verl.trainer.ppo.core_algos",
             "verl.trainer.ppo.rollout_corr_helper",
         ),
     ):
+        tf_path = verl_dir / "verl/utils/tensor/torch_functional.py"
+        tf_spec = importlib.util.spec_from_file_location("verl.utils.tensor.torch_functional", tf_path)
+        tf_mod = importlib.util.module_from_spec(tf_spec)  # type: ignore[arg-type]
+        sys.modules["verl.utils.tensor.torch_functional"] = tf_mod
+        tf_spec.loader.exec_module(tf_mod)  # type: ignore[union-attr]
+        for fn_name in ("masked_sum", "masked_mean", "masked_var", "masked_whiten"):
+            fn_obj = getattr(tf_mod, fn_name)
+            assert Path(fn_obj.__code__.co_filename).resolve() == tf_path.resolve(), (
+                f"Expected real upstream verl {fn_name} from {tf_path}"
+            )
+
         gw_spec = importlib.util.spec_from_file_location(
             "verl.trainer.utils.groupwise", verl_dir / "verl/trainer/utils/groupwise.py"
         )
@@ -655,6 +651,7 @@ def run_live_audit(
     verl_core_path = verl_dir / verl_core_rel
     verl_rc_rel = "verl/trainer/ppo/rollout_corr_helper.py"
     verl_rc_path = verl_dir / verl_rc_rel
+    audited_files_by_repo["verl"].add("verl/utils/tensor/torch_functional.py")
 
     # STACK-VERL-001: compute_grpo_outcome_advantage (default norm_adv_by_std_in_grpo=True)
     lines_v_grpo = resolve_def_lines(verl_core_path, "compute_grpo_outcome_advantage")
@@ -689,6 +686,7 @@ def run_live_audit(
             "ast_findings": ast_v_grpo,
             "live_probe": {
                 "executed_upstream_code": True,
+                "probe_mode": "upstream_import",
                 "dtype": rep_v_grpo.dtype,
                 "classification": rep_v_grpo.classification,
                 "binary_exact": rep_v_grpo.binary_exact,
@@ -754,6 +752,7 @@ def run_live_audit(
             "ast_findings": ast_v_grpo,
             "live_probe": {
                 "executed_upstream_code": True,
+                "probe_mode": "upstream_import",
                 "dtype": rep_v_dr.dtype,
                 "classification": rep_v_dr.classification,
                 "binary_exact": rep_v_dr.binary_exact,
@@ -822,6 +821,7 @@ def run_live_audit(
             "ast_findings": ast_v_rloo,
             "live_probe": {
                 "executed_upstream_code": True,
+                "probe_mode": "upstream_import",
                 "dtype": rep_v_rloo_bf16.dtype,
                 "classification": rep_v_rloo_bf16.classification,
                 "binary_exact": rep_v_rloo_fp32.binary_exact,
@@ -882,6 +882,7 @@ def run_live_audit(
             "ast_findings": ast_v_rfpp,
             "live_probe": {
                 "executed_upstream_code": True,
+                "probe_mode": "upstream_import",
                 "dtype": rep_v_rfpp.dtype,
                 "classification": rep_v_rfpp.classification,
                 "binary_exact": rep_v_rfpp.binary_exact,
@@ -964,6 +965,7 @@ def run_live_audit(
             "ast_findings": ast_v_agg,
             "live_probe": {
                 "executed_upstream_code": True,
+                "probe_mode": "upstream_import",
                 "dtype": rep_v_tmean.dtype,
                 "classification": rep_v_tmean.classification,
                 "binary_exact": rep_v_tmean.binary_exact,
@@ -1033,6 +1035,7 @@ def run_live_audit(
             "ast_findings": ast_v_gspo,
             "live_probe": {
                 "executed_upstream_code": True,
+                "probe_mode": "upstream_import",
                 "dtype": rep_v_gspo.dtype,
                 "classification": rep_v_gspo.classification,
                 "binary_exact": rep_v_gspo.binary_exact,
@@ -1112,6 +1115,7 @@ def run_live_audit(
             "ast_findings": ast_v_cispo,
             "live_probe": {
                 "executed_upstream_code": True,
+                "probe_mode": "upstream_import",
                 "dtype": rep_v_cispo.dtype,
                 "classification": rep_v_cispo.classification,
                 "binary_exact": rep_v_cispo.binary_exact,
@@ -1233,7 +1237,8 @@ def run_live_audit(
             ],
             "ast_findings": ast_trl_grpo,
             "live_probe": {
-                "executed_upstream_code": True,
+                "executed_upstream_code": False,
+                "probe_mode": "formula_reimplementation",
                 "dtype": rep_t_grp.dtype,
                 "classification": rep_t_grp.classification,
                 "binary_exact": rep_t_grp.binary_exact,
@@ -1299,7 +1304,8 @@ def run_live_audit(
             ],
             "ast_findings": ast_trl_grpo,
             "live_probe": {
-                "executed_upstream_code": True,
+                "executed_upstream_code": False,
+                "probe_mode": "formula_reimplementation",
                 "dtype": rep_t_none.dtype,
                 "classification": rep_t_none.classification,
                 "binary_exact": rep_t_none.binary_exact,
@@ -1373,16 +1379,19 @@ def run_live_audit(
             "severity": "PRECISION_DEFECT",
             "valid_scope_praise": (
                 "Exact Level-0 RLOO mathematics in exact real arithmetic (W4_2c), defaults normalize_advantages=False, "
+                "explicitly casts rewards to torch.float32 at L1343/L1368 (preventing default BF16 curl), "
                 "and cleanly excludes unscorable NaN completions via scorable_counts."
             ),
             "obstruction_summary": (
                 "Total-minus-self subtraction baselines = (grouped_sum - grouped_rewards) / (scorable_counts - 1) "
-                "leaks own reward into its own baseline under FP32/BF16 catastrophic cancellation: on "
-                "r = [1e7, 1e7+3, 1e7+6, 1e7+9] (exact [-6, -2, +2, +6], sum=0), TRL returns [-7, -2, +1, +5] "
+                "leaks own reward into its own baseline under FP32 catastrophic cancellation: on "
+                "r = [1e7, 1e7+3, 1e7+6, 1e7+9] (exact [-6, -2, +2, +6], sum=0), the TRL formula returns [-7, -2, +1, +5] "
                 f"(max_err={trl_cancel_err:.1f}, zero-sum drift={trl_cancel_sum:.1f}); on outlier r=[1e8,1,2,3], "
-                f"baseline[0] collapses from 2.0 to {t_b0_out:.1f} (leak_err={trl_baseline_leak_err:.1f}). In bfloat16 "
-                "on graded rewards, it induces Level-2 Frobenius curl (d(omega)=0.01494, omega ^ d(omega)=0.01758). "
-                "Exclusive prefix/suffix LOO in PR #1 restores exact 0.0 error on all three witnesses. "
+                f"baseline[0] collapses from 2.0 to {t_b0_out:.1f} (leak_err={trl_baseline_leak_err:.1f}). "
+                "Upstream trl/trainer/rloo_trainer.py casts rewards to torch.float32 at L1343/L1368 (and reward_weights "
+                "at L571/L573), so BF16 curl (d(omega)=0.01494, omega ^ d(omega)=0.01758) only occurs if rewards or "
+                "advantages are explicitly downcast to bfloat16. Exclusive prefix/suffix LOO in PR #1 restores exact "
+                "0.0 error on the FP32 cancellation/self-leakage witnesses. "
                 "(Optional normalize_advantages=True adds batch_coupled_curl=0.24368.)"
             ),
             "lean_theorems": [
@@ -1392,9 +1401,10 @@ def run_live_audit(
             ],
             "ast_findings": ast_trl_rloo,
             "live_probe": {
-                "executed_upstream_code": True,
-                "dtype": rep_t_rloo_bf16.dtype,
-                "classification": rep_t_rloo_bf16.classification,
+                "executed_upstream_code": False,
+                "probe_mode": "formula_reimplementation",
+                "dtype": rep_t_rloo_fp32.dtype,
+                "classification": rep_t_rloo_fp32.classification,
                 "binary_exact": rep_t_rloo_fp32.binary_exact,
                 "d_omega_max_curl": _round6(rep_t_rloo_fp32.max_curl),
                 "omega_wedge_d_omega": _round6(rep_t_rloo_fp32.max_frobenius),
@@ -1474,7 +1484,8 @@ def run_live_audit(
             ],
             "ast_findings": ast_trl_dpo,
             "live_probe": {
-                "executed_upstream_code": True,
+                "executed_upstream_code": False,
+                "probe_mode": "formula_reimplementation",
                 "dtype": rep_t_dpo.dtype,
                 "classification": "PREFERENCE_SCOPE_BOUNDARY",
                 "preference_grad_small_margin": _round6(rep_t_dpo.grad_at_small_margin),
@@ -1545,7 +1556,8 @@ def run_live_audit(
             ],
             "ast_findings": ast_trl_kto,
             "live_probe": {
-                "executed_upstream_code": True,
+                "executed_upstream_code": False,
+                "probe_mode": "formula_reimplementation",
                 "dtype": "torch.float32",
                 "classification": "PREFERENCE_SCOPE_BOUNDARY",
                 "orpo_boundary_log_odds_grad": _round6(orpo_grad_val),
@@ -1627,7 +1639,8 @@ def run_live_audit(
     adv_o_cancel = orl_rloo_fn(r_cancel)
     orl_cancel_err = float((adv_o_cancel - exact_cancel).abs().max().item())
     orl_cancel_sum = float(adv_o_cancel.sum().item())
-    o_b0_out = float(((r_out_b.sum(-1, keepdim=True) - r_out_b) / 3.0)[0, 0].item())
+    adv_o_out = orl_rloo_fn(r_out_b)
+    o_b0_out = float((r_out_b[0, 0] - adv_o_out[0, 0]).item())
     orl_baseline_leak_err = abs(2.0 - o_b0_out)
     add_finding(
         {
@@ -1659,6 +1672,7 @@ def run_live_audit(
             "ast_findings": [x for x in ast_orl_em if "RL-AST-002" in x],
             "live_probe": {
                 "executed_upstream_code": True,
+                "probe_mode": "upstream_import",
                 "dtype": rep_o_rloo.dtype,
                 "classification": rep_o_rloo.classification,
                 "binary_exact": rep_o_rloo.binary_exact,
@@ -1717,6 +1731,7 @@ def run_live_audit(
             "ast_findings": [x for x in ast_orl_em if "RL-AST-001" in x],
             "live_probe": {
                 "executed_upstream_code": True,
+                "probe_mode": "upstream_import",
                 "dtype": rep_o_gn.dtype,
                 "classification": rep_o_gn.classification,
                 "binary_exact": rep_o_gn.binary_exact,
@@ -1770,6 +1785,7 @@ def run_live_audit(
             "ast_findings": [],
             "live_probe": {
                 "executed_upstream_code": True,
+                "probe_mode": "upstream_import",
                 "dtype": rep_o_dr_bf16.output_dtype_observed,
                 "classification": rep_o_dr_bf16.classification,
                 "binary_exact": rep_o_dr_bf16.binary_exact,
@@ -1844,6 +1860,7 @@ def run_live_audit(
             "ast_findings": ast_orl_pl,
             "live_probe": {
                 "executed_upstream_code": True,
+                "probe_mode": "upstream_import",
                 "dtype": rep_o_gspo.dtype,
                 "classification": rep_o_gspo.classification,
                 "binary_exact": rep_o_gspo.binary_exact,
@@ -1912,6 +1929,7 @@ def run_live_audit(
             "ast_findings": ast_tk_adv,
             "live_probe": {
                 "executed_upstream_code": True,
+                "probe_mode": "upstream_import",
                 "dtype": rep_tk_fp32.dtype,
                 "classification": rep_tk_fp32.classification,
                 "binary_exact": rep_tk_fp32.binary_exact,
@@ -1995,6 +2013,7 @@ def run_live_audit(
             "ast_findings": ast_tk_rem,
             "live_probe": {
                 "executed_upstream_code": True,
+                "probe_mode": "upstream_import",
                 "dtype": "float64",
                 "classification": "MULTI_PROMPT_SELECTION_SCOPE_BOUNDARY",
                 "ht_prompt_weight_ratio": _round6(ht_ratio),
@@ -2077,7 +2096,8 @@ def run_live_audit(
             ],
             "ast_findings": ast_cr_ppo,
             "live_probe": {
-                "executed_upstream_code": True,
+                "executed_upstream_code": False,
+                "probe_mode": "formula_reimplementation",
                 "dtype": "torch.float32",
                 "classification": "TRUNCATION_BOOTSTRAP_DRIFT",
                 "truncation_bootstrap_err": _round6(trunc_err),
@@ -2157,6 +2177,7 @@ def run_live_audit(
             "ast_findings": ast_cr_sac,
             "live_probe": {
                 "executed_upstream_code": True,
+                "probe_mode": "upstream_import",
                 "dtype": "torch.float32",
                 "classification": "TANH_JACOBIAN_PRECISION_DRIFT",
                 "tanh_jacobian_err": _round6(tanh_jac_err_10),
@@ -2177,6 +2198,7 @@ def run_live_audit(
     )
 
     # STACK-CLEANRL-003: CERTIFIED_EXACT CleanRL SAC real_next_obs termination/truncation separation
+    t_sac_buf0 = time.perf_counter()
     lines_cr_sac_buf = resolve_snippet_lines(
         cr_sac_path,
         "real_next_obs = next_obs.copy()",
@@ -2187,6 +2209,12 @@ def run_live_audit(
     )
     assert 'real_next_obs[idx] = infos["final_observation"][idx]' in sac_buf_chunk
     assert "rb.add(obs, real_next_obs, actions, rewards, terminations, infos)" in sac_buf_chunk
+    # Evaluate CleanRL SAC Bellman target formula on a TimeLimit truncation transition (terminations=False, truncations=True)
+    sac_term_flag = 0.0
+    sac_target_val = r_step + (1.0 - sac_term_flag) * gamma_v * v_final_obs
+    sac_exact_val = r_step + gamma_v * v_final_obs
+    sac_trunc_err = abs(sac_exact_val - sac_target_val)
+    sac_buf_ms = (time.perf_counter() - t_sac_buf0) * 1000.0
     add_finding(
         {
             "id": "STACK-CLEANRL-003",
@@ -2211,11 +2239,12 @@ def run_live_audit(
             ],
             "ast_findings": [],
             "live_probe": {
-                "executed_upstream_code": True,
+                "executed_upstream_code": False,
+                "probe_mode": "formula_reimplementation",
                 "dtype": "torch.float32",
                 "classification": "LEVEL_0_EXACT",
-                "truncation_bootstrap_err": 0.0,
-                "runtime_ms": 0.05,
+                "truncation_bootstrap_err": _round6(sac_trunc_err),
+                "runtime_ms": round(sac_buf_ms, 3),
             },
             "live_witness": {
                 "reproduced": True,

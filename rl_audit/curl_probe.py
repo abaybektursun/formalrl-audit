@@ -1,9 +1,11 @@
-"""Exact cohomological 1-form probe (`curl-probe`) for RLVR advantage estimators.
+"""Cohomological 1-form probe (`curl-probe`) for RLVR advantage estimators.
 
 Given ANY Python callable `fn(rewards, lengths=None) -> Sequence[float]` or a named built-in preset
 (`grpo_std`, `dr_grpo`, `loo`, `alp_naive`, `thm_e9_lp`, `bf16_rtn_loo`, `keyed_sr_loo`), this engine
-constructs the exact polynomial representation of the expected policy-gradient 1-form `ω(p)` on
-canonical finite simplices and analytically evaluates:
+constructs the polynomial representation of the expected policy-gradient 1-form `ω(p)` via exact
+enumeration over `Ω^G` with IEEE-754 `float64` polynomial coefficients and analytically evaluates
+its derivatives (zero finite-difference error; arbitrary-precision `fractions.Fraction` rational
+arithmetic lives in `rl_audit.quant_voronoi` and `reproducers/`):
   - Binary reward exactness (`R ∈ {0, 1}` on `Δ_2°`, verifying `W4_2b` / `W4_1a`)
   - Graded 3-level simplex `Δ_2°` (`R = (0, 1, 3)`) curl `dω`, `softmax3(0, 0)` pullback curl,
     and closed-loop work `∮ ω · dθ`
@@ -21,15 +23,18 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import asdict, dataclass
-from fractions import Fraction
 import inspect
 import itertools
 import math
 from typing import Any, Callable, Sequence
 
 from rl_audit.fixes import (
+    _fp32_to_u32,
+    _round_fp32_bits_with_r16,
+    _u32_to_fp32,
     exclusive_loo_advantages,
     keyed_sr_fp32_to_bf16,
+    keyed_sr_u16_bits,
     thm_e9_length_advantages,
 )
 from rl_audit.quant_voronoi import rn_bf16
@@ -193,8 +198,105 @@ def preset_keyed_sr_loo(
     return [keyed_sr_fp32_to_bf16(float(a), (seed, row_id, depth, col, stream)) for col, a in enumerate(advs)]
 
 
-# Analytical noise-averaged expectation E_xi[keyed_sr_loo(tau, xi)] = exact LOO (Lean W4_1d_KeyedSRZeroCurl)
-setattr(preset_keyed_sr_loo, "_expected_advantage_fn", preset_loo)
+def _sr16_expected_bf16(val: float, cache: dict[int, float]) -> float:
+    """Compute the exact finite 65,536-dither expectation through the real 16-bit SR bit kernel.
+
+    Enumerates all `r16 in 0..65535` through `_round_fp32_bits_with_r16` (the exact bit-rounding
+    kernel invoked by `keyed_sr_fp32_to_bf16` and `keyed_sr_u16_bits`), cached per unique IEEE
+    binary32 bit pattern within a probe invocation.
+    """
+    bits = _fp32_to_u32(val)
+    cached = cache.get(bits)
+    if cached is not None:
+        return cached
+    lo_u32 = _round_fp32_bits_with_r16(bits, 0)
+    hi_u32 = _round_fp32_bits_with_r16(bits, 0xFFFF)
+    if lo_u32 == hi_u32:
+        out = _u32_to_fp32(lo_u32)
+    else:
+        lo_f = _u32_to_fp32(lo_u32)
+        hi_f = _u32_to_fp32(hi_u32)
+        lo_cnt = 0
+        hi_cnt = 0
+        for r16 in range(65536):
+            rounded = _round_fp32_bits_with_r16(bits, r16)
+            if rounded == lo_u32:
+                lo_cnt += 1
+            elif rounded == hi_u32:
+                hi_cnt += 1
+            else:  # pragma: no cover - defensive invariant check
+                raise AssertionError(f"Unexpected SR bit output {rounded:#010x} outside {{{lo_u32:#010x}, {hi_u32:#010x}}}")
+        assert lo_cnt + hi_cnt == 65536
+        out = (lo_cnt * lo_f + hi_cnt * hi_f) / 65536.0
+    cache[bits] = out
+    return out
+
+
+def _make_keyed_sr_loo_expectation_fn() -> Callable[[Sequence[float], Sequence[float] | None], list[float]]:
+    """Verify `preset_keyed_sr_loo` against `keyed_sr_u16_bits` and return its exact 65,536-dither expectation."""
+    # Direct live verification that `preset_keyed_sr_loo` executes the real splitmix1 BF16 bit path
+    sample_r = (0.0, 1.0, 3.0, 7.0)
+    sample_advs = exclusive_loo_advantages(sample_r)
+    for seed in range(4):
+        realized = preset_keyed_sr_loo(sample_r, seed=seed)
+        for col, (a_raw, a_bf16) in enumerate(zip(sample_advs, realized)):
+            got_u16 = (_fp32_to_u32(a_bf16) >> 16) & 0xFFFF
+            exp_u16 = keyed_sr_u16_bits(float(a_raw), (seed, 0, 0, col, 0))
+            if got_u16 != exp_u16:
+                raise AssertionError(f"preset_keyed_sr_loo bit mismatch at seed={seed}, col={col}")
+
+    dither_cache: dict[int, float] = {}
+
+    def _expected_sr_loo(rewards: Sequence[float], lengths: Sequence[float] | None = None) -> list[float]:
+        del lengths
+        advs = exclusive_loo_advantages(rewards)
+        return [_sr16_expected_bf16(float(a), dither_cache) for a in advs]
+
+    _expected_sr_loo.__name__ = "keyed_sr_loo_65536_dither_expectation"
+    return _expected_sr_loo
+
+
+def _accepts_seed_kwarg(fn: Callable[..., Any]) -> bool:
+    try:
+        sig = inspect.signature(fn)
+    except (TypeError, ValueError):
+        return False
+    p = sig.parameters.get("seed")
+    return p is not None and p.kind in (
+        inspect.Parameter.POSITIONAL_OR_KEYWORD,
+        inspect.Parameter.KEYWORD_ONLY,
+    )
+
+
+def _wrap_custom_seeded_estimator(
+    raw_fn: Callable[..., Any],
+    pass_lengths: bool,
+    n_seeds: int = 64,
+) -> Callable[[Sequence[float], Sequence[float] | None], list[float]] | None:
+    """If a custom callable varies across `seed`, average it over `n_seeds` distinct seeds."""
+    if not _accepts_seed_kwarg(raw_fn):
+        return None
+    r_test = [0.0, 1.0, 3.0, 7.0]
+    l_test = [1.0, 4.0, 2.0, 5.0]
+    try:
+        out0 = [float(x) for x in (raw_fn(r_test, l_test, seed=0) if pass_lengths else raw_fn(r_test, seed=0))]
+        out1 = [float(x) for x in (raw_fn(r_test, l_test, seed=1) if pass_lengths else raw_fn(r_test, seed=1))]
+    except Exception:
+        return None
+    if all(abs(a - b) <= 1e-15 for a, b in zip(out0, out1)):
+        return None
+
+    def _seed_averaged(rewards: Sequence[float], lengths: Sequence[float] | None = None) -> list[float]:
+        acc = [0.0] * len(rewards)
+        for s in range(n_seeds):
+            vals = raw_fn(list(rewards), list(lengths), seed=s) if (pass_lengths and lengths is not None) else raw_fn(list(rewards), seed=s)
+            for idx, v in enumerate(vals):
+                acc[idx] += float(v)
+        inv_n = 1.0 / float(n_seeds)
+        return [v * inv_n for v in acc]
+
+    _seed_averaged.__name__ = f"{getattr(raw_fn, '__name__', 'seeded_estimator')}[E_{n_seeds}]"
+    return _seed_averaged
 
 
 PRESETS: dict[str, Callable[..., list[float]]] = {
@@ -253,12 +355,14 @@ def _is_length_sensitive(fn: Callable[..., Any], pass_lengths: bool) -> bool:
 
 
 class SimplexOneForm:
-    """Exact polynomial expected policy-gradient 1-form `ω(p) = sum_a R_eff(a; p) dp_a` on `Δ_{m-1}°`.
+    """Polynomial expected policy-gradient 1-form `ω(p) = sum_a R_eff(a; p) dp_a` on `Δ_{m-1}°`.
 
-    Each effective reward `R_eff(a; p)` is an exact homogeneous polynomial of degree `G - 1` in
-    `p = (p_0, ..., p_{m-1})`, constructed by evaluating the estimator once on every tuple in `Ω^G`.
-    All values `ω_b(p)` and partial derivatives `∂_c ω_b(p)` are computed analytically with zero
-    finite-difference error.
+    Each effective reward `R_eff(a; p)` is a homogeneous polynomial of degree `G - 1` in
+    `p = (p_0, ..., p_{m-1})`, constructed via exact enumeration over every tuple in `Ω^G` with
+    IEEE-754 `float64` coefficients. All values `ω_b(p)` and partial derivatives `∂_c ω_b(p)` are
+    evaluated analytically from those polynomial coefficients with zero finite-difference error
+    (exact arbitrary-precision `fractions.Fraction` arithmetic lives in `rl_audit.quant_voronoi`
+    and `reproducers/`).
     """
 
     def __init__(self, m: int, group_size: int, coeffs: list[dict[tuple[int, ...], float]]) -> None:
@@ -543,9 +647,20 @@ def probe_estimator(
         raw_fn = fn_or_preset
         label = name or getattr(raw_fn, "__name__", "custom_estimator")
 
-    # For randomized estimators that supply their exact noise-averaged expectation (e.g. keyed_sr_loo)
-    fn = getattr(raw_fn, "_expected_advantage_fn", raw_fn)
-    pass_len = _accepts_lengths(fn)
+    # Evaluate stochastic rounding estimators through their actual 16-bit bit-rounding expectation
+    # (never bypassing to `preset_loo`!). Because `keyed_sr_fp32_to_bf16` takes IEEE-754 binary32
+    # inputs (ULP = 2^-23 ~ 1.19e-7), its exact 65,536-dither expectation has zero SR bias and
+    # reaches the honest FP32 rounding floor (~5.96e-8 curl on non-dyadic G=4 1/3, vs 1/256 BF16-RTN),
+    # so classification uses FP32-floor tolerance `max(tol, 1e-6)` matching `torch_probe`.
+    eff_tol = tol
+    if raw_fn is preset_keyed_sr_loo:
+        fn: Callable[..., Any] = _make_keyed_sr_loo_expectation_fn()
+        pass_len = False
+        eff_tol = max(tol, 1e-6)
+    else:
+        pass_len = _accepts_lengths(raw_fn)
+        seeded_fn = _wrap_custom_seeded_estimator(raw_fn, pass_len)
+        fn = seeded_fn if seeded_fn is not None else raw_fn
     len_sens = _is_length_sensitive(fn, pass_len)
 
     # Canonical simplex evaluation points (uniform + asymmetric interior point)
@@ -566,7 +681,7 @@ def probe_estimator(
         f_bin_g4.domega_matrix(p3_asym)[0][1],
     ]
     bin_curl = max(bin_curls, key=abs)
-    binary_exact = abs(bin_curl) <= tol
+    binary_exact = abs(bin_curl) <= eff_tol
 
     # 2. Graded 3-level simplex Δ_2°: R = (0, 1, 3), L = (1, 4, 2)
     r3 = (0.0, 1.0, 3.0)
@@ -575,11 +690,11 @@ def probe_estimator(
     f3_g4 = SimplexOneForm.from_estimator(fn, r3, l3, group_size=4, pass_lengths=pass_len)
     c3_g2_unif = f3_g2.domega_matrix(p3_unif)[0][1]
     c3_g2_asym = f3_g2.domega_matrix(p3_asym)[0][1]
-    c3_g2 = c3_g2_unif if abs(c3_g2_unif) > tol else c3_g2_asym
+    c3_g2 = c3_g2_unif if abs(c3_g2_unif) > eff_tol else c3_g2_asym
 
     c3_g4_unif = f3_g4.domega_matrix(p3_unif)[0][1]
     c3_g4_asym = f3_g4.domega_matrix(p3_asym)[0][1]
-    c3_g4 = c3_g4_unif if abs(c3_g4_unif) > tol else c3_g4_asym
+    c3_g4 = c3_g4_unif if abs(c3_g4_unif) > eff_tol else c3_g4_asym
     pullback_g4 = c3_g4_unif / 27.0  # det J_softmax3(0, 0) == 1/27
 
     loop_g2 = f3_g2.closed_loop_work_2d()
@@ -593,11 +708,11 @@ def probe_estimator(
 
     frob_g2_unif = f4_g2.frobenius_3form(p4_unif)
     frob_g2_asym = f4_g2.frobenius_3form(p4_asym)
-    frob_g2 = frob_g2_unif if abs(frob_g2_unif) > tol else frob_g2_asym
+    frob_g2 = frob_g2_unif if abs(frob_g2_unif) > eff_tol else frob_g2_asym
 
     frob_g4_unif = f4_g4.frobenius_3form(p4_unif)
     frob_g4_asym = f4_g4.frobenius_3form(p4_asym)
-    frob_g4 = frob_g4_unif if abs(frob_g4_unif) > tol else frob_g4_asym
+    frob_g4 = frob_g4_unif if abs(frob_g4_unif) > eff_tol else frob_g4_asym
 
     def _max_mat_abs(mat: list[list[float]]) -> float:
         return max(abs(x) for row in mat for x in row)
@@ -621,7 +736,7 @@ def probe_estimator(
         _multi_prompt_frobenius(f4_g4, f4_g4_p2, p4_unif),
         _multi_prompt_frobenius(f4_g4, f4_g4_p2, p4_asym),
     ]
-    mp_frob = next((v for v in mp_candidates if abs(v) > tol), 0.0)
+    mp_frob = next((v for v in mp_candidates if abs(v) > eff_tol), 0.0)
 
     # 5. Graded jackpot bandit ascent ratio
     jackpot_ratio = _jackpot_ascent_ratio(fn, pass_len)
@@ -630,14 +745,14 @@ def probe_estimator(
     max_single_curl = max(abs(c3_g2), abs(c3_g4), max_curl4, abs(bin_curl))
     max_single_frob = max(abs(frob_g2), abs(frob_g4))
 
-    if max_single_curl <= tol:
+    if max_single_curl <= eff_tol:
         classification = LEVEL_0_EXACT
-    elif max_single_frob <= tol:
+    elif max_single_frob <= eff_tol:
         classification = LEVEL_1_CONFORMALLY_EXACT
     else:
         classification = LEVEL_2_FROBENIUS_NON_INTEGRABLE
 
-    if classification == LEVEL_2_FROBENIUS_NON_INTEGRABLE or abs(mp_frob) > tol:
+    if classification == LEVEL_2_FROBENIUS_NON_INTEGRABLE or abs(mp_frob) > eff_tol:
         multi_cls = LEVEL_2_FROBENIUS_NON_INTEGRABLE
     elif classification == LEVEL_1_CONFORMALLY_EXACT:
         multi_cls = LEVEL_1_CONFORMALLY_EXACT

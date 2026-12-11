@@ -23,7 +23,9 @@ and preference optimization losses (DPO / IPO / SimPO / KTO):
 
 from __future__ import annotations
 
+from collections import defaultdict
 from dataclasses import asdict, dataclass
+from fractions import Fraction
 import importlib.util
 import inspect
 import itertools
@@ -45,6 +47,7 @@ from rl_audit.curl_probe import (
     LEVEL_1_CONFORMALLY_EXACT,
     LEVEL_2_FROBENIUS_NON_INTEGRABLE,
 )
+from rl_audit.quant_voronoi import audit_bf16_rtn_graded_loo
 
 __all__ = [
     "LEVEL_0_EXACT",
@@ -192,6 +195,21 @@ def _fmix64_torch(z: torch.Tensor) -> torch.Tensor:
     return z ^ _lshr64(z, 31)
 
 
+def _sr16_bit_round_torch(bits: torch.Tensor, r16: torch.Tensor) -> torch.Tensor:
+    """Exact IEEE-754 FP32 -> BF16 16-bit stochastic rounding bit kernel (`(bits + r16) & 0xFFFF0000`)."""
+    dev = bits.device
+    mask_hi = torch.tensor(-65536, dtype=torch.int32, device=dev)  # 0xFFFF0000
+    qnan_bit = torch.tensor(0x00400000, dtype=torch.int32, device=dev)
+    zero_i32 = torch.tensor(0, dtype=torch.int32, device=dev)
+
+    is_special = (bits & 0x7F800000) == 0x7F800000
+    is_nan = is_special & ((bits & 0x007FFFFF) != 0)
+    special_out = (bits & mask_hi) | torch.where(is_nan, qnan_bit, zero_i32)
+    normal_out = (bits + r16) & mask_hi
+    out_u32 = torch.where(is_special, special_out, normal_out)
+    return out_u32.view(torch.float32).to(torch.bfloat16)
+
+
 def keyed_sr_fp32_to_bf16_torch(
     x: torch.Tensor,
     *,
@@ -240,17 +258,45 @@ def keyed_sr_fp32_to_bf16_torch(
     r16 = ((word >> (16 * lane)) & 0xFFFF).to(torch.int32)
 
     bits = x2d.view(torch.int32)
-    mask_hi = torch.tensor(-65536, dtype=torch.int32, device=dev)  # 0xFFFF0000
-    qnan_bit = torch.tensor(0x00400000, dtype=torch.int32, device=dev)
-    zero_i32 = torch.tensor(0, dtype=torch.int32, device=dev)
-
-    is_special = (bits & 0x7F800000) == 0x7F800000
-    is_nan = is_special & ((bits & 0x007FFFFF) != 0)
-    special_out = (bits & mask_hi) | torch.where(is_nan, qnan_bit, zero_i32)
-    normal_out = (bits + r16) & mask_hi
-    out_u32 = torch.where(is_special, special_out, normal_out)
-    out_bf16 = out_u32.view(torch.float32).to(torch.bfloat16)
+    out_bf16 = _sr16_bit_round_torch(bits, r16)
     return out_bf16.reshape(orig_shape)
+
+
+def _sr16_exact_expectation_torch(
+    x: torch.Tensor,
+    bit_cache: dict[int, float] | None = None,
+) -> torch.Tensor:
+    """Exact finite 65,536-dither expectation through the real `_sr16_bit_round_torch` kernel.
+
+    Evaluates every unique FP32 bit pattern in `x` across ALL 65,536 16-bit dither codes
+    `r16 in 0..65535`, converts each rounded BF16 output to `float64`, and takes the exact mean.
+    """
+    orig_shape = x.shape
+    dev = x.device
+    x32 = x.to(torch.float32).contiguous()
+    bits_flat = x32.view(torch.int32).reshape(-1)
+    uniq_bits, inv = torch.unique(bits_flat, return_inverse=True)
+    uniq_cpu = uniq_bits.cpu().tolist()
+
+    if bit_cache is not None:
+        missing_idx = [i for i, b in enumerate(uniq_cpu) if b not in bit_cache]
+    else:
+        missing_idx = list(range(len(uniq_cpu)))
+
+    if missing_idx:
+        miss_bits = uniq_bits[torch.tensor(missing_idx, dtype=torch.long, device=dev)]
+        r16_all = torch.arange(65536, dtype=torch.int32, device=dev).unsqueeze(0)  # (1, 65536)
+        rounded_bf16 = _sr16_bit_round_torch(miss_bits.unsqueeze(1), r16_all)  # (U_miss, 65536)
+        miss_expect = rounded_bf16.to(torch.float64).mean(dim=1)  # (U_miss,)
+        if bit_cache is not None:
+            for idx_pos, val in zip(missing_idx, miss_expect.cpu().tolist()):
+                bit_cache[uniq_cpu[idx_pos]] = float(val)
+        else:
+            return miss_expect[inv].reshape(orig_shape)
+
+    assert bit_cache is not None
+    uniq_vals = torch.tensor([bit_cache[b] for b in uniq_cpu], dtype=torch.float64, device=dev)
+    return uniq_vals[inv].reshape(orig_shape)
 
 
 def keyed_sr_loo_torch(
@@ -274,8 +320,75 @@ def keyed_sr_loo_torch(
     )
 
 
-# Analytical noise-averaged expectation E_xi[keyed_sr_loo_torch(tau, xi)] = exact FP32 LOO (Lean W4_1d)
-setattr(keyed_sr_loo_torch, "_expected_advantage_fn", _exclusive_loo_torch_fp32)
+def _make_keyed_sr_loo_torch_expectation_fn(
+    *,
+    dtype: torch.dtype,
+    device: torch.device,
+) -> Callable[[torch.Tensor], torch.Tensor]:
+    """Verify `keyed_sr_loo_torch` live BF16 bit path and return its exact 65,536-dither expectation."""
+    r_sample = torch.tensor([[0.0, 1.0, 3.0, 7.0]], dtype=dtype, device=device)
+    adv_fp32 = _exclusive_loo_torch_fp32(r_sample)
+    bits_ref = adv_fp32.contiguous().view(torch.int32)
+    lo_ref = _sr16_bit_round_torch(bits_ref, torch.zeros_like(bits_ref))
+    hi_ref = _sr16_bit_round_torch(bits_ref, torch.full_like(bits_ref, 0xFFFF))
+    for s in range(4):
+        realized = keyed_sr_loo_torch(r_sample, seed=s)
+        if realized.dtype != torch.bfloat16:
+            raise AssertionError(f"keyed_sr_loo_torch returned {realized.dtype}, expected torch.bfloat16")
+        if not bool(((realized == lo_ref) | (realized == hi_ref)).all().item()):
+            raise AssertionError(f"keyed_sr_loo_torch output outside 2-point BF16 SR support at seed={s}")
+
+    bit_cache: dict[int, float] = {}
+
+    def _expected_sr_loo_torch(rewards: torch.Tensor) -> torch.Tensor:
+        return _sr16_exact_expectation_torch(_exclusive_loo_torch_fp32(rewards), bit_cache)
+
+    _expected_sr_loo_torch.__name__ = "keyed_sr_loo_torch[E_65536]"
+    return _expected_sr_loo_torch
+
+
+def _maybe_wrap_custom_seeded_torch_fn(
+    fn: Callable[..., Any],
+    *,
+    dtype: torch.dtype,
+    device: torch.device,
+    n_seeds: int = 64,
+) -> Callable[..., torch.Tensor] | None:
+    """If a custom torch callable accepts `seed` and varies across seeds, average across `n_seeds` keys."""
+    try:
+        sig = inspect.signature(fn)
+    except (TypeError, ValueError):
+        return None
+    p = sig.parameters.get("seed")
+    if p is None or p.kind not in (inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.KEYWORD_ONLY):
+        return None
+
+    r_test = torch.tensor([[0.0, 1.0, 3.0, 7.0]], dtype=dtype, device=device)
+    try:
+        out0 = fn(r_test, seed=0)
+        out1 = fn(r_test, seed=1)
+        if isinstance(out0, tuple):
+            out0 = out0[0]
+        if isinstance(out1, tuple):
+            out1 = out1[0]
+        if torch.equal(out0, out1):
+            return None
+    except Exception:
+        return None
+
+    def _seed_avg(rewards: torch.Tensor, *args: Any, **kwargs: Any) -> torch.Tensor:
+        acc: torch.Tensor | None = None
+        for s in range(n_seeds):
+            out = fn(rewards, *args, seed=s, **kwargs)
+            if isinstance(out, tuple):
+                out = out[0]
+            out64 = out.to(torch.float64)
+            acc = out64 if acc is None else (acc + out64)
+        assert acc is not None
+        return acc / float(n_seeds)
+
+    _seed_avg.__name__ = f"{getattr(fn, '__name__', 'seeded_torch_fn')}[E_{n_seeds}]"
+    return _seed_avg
 
 
 # ---------------------------------------------------------------------------
@@ -317,6 +430,7 @@ class TorchProbeReport:
     runtime_seconds: float
     lean_provenance: list[str]
     fix_hint: str
+    exact_rational_crosscheck: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -639,6 +753,10 @@ class _TorchSimplexOneForm:
         reff_fn: Callable[[torch.Tensor], torch.Tensor],
         zero_sum_max_violation: float,
         gdev: torch.device,
+        *,
+        tuple_rows: list[list[int]] | None = None,
+        adv_rows: list[list[float]] | None = None,
+        orbit_mults: list[int] | None = None,
     ) -> None:
         self.m = m
         self.group_size = group_size
@@ -646,6 +764,9 @@ class _TorchSimplexOneForm:
         self._reff_fn = reff_fn
         self.zero_sum_max_violation = zero_sum_max_violation
         self.gdev = gdev
+        self._tuple_rows = tuple_rows
+        self._adv_rows = adv_rows
+        self._orbit_mults = orbit_mults
 
     @classmethod
     def build(
@@ -672,6 +793,7 @@ class _TorchSimplexOneForm:
             count_vecs = _multinomial_count_vectors(m, group_size)
             n_orbits = len(count_vecs)
             canon_rows: list[list[int]] = []
+            mult_ints: list[int] = []
             mult_weights: list[float] = []
             fact_g = math.factorial(group_size)
             for c in count_vecs:
@@ -681,7 +803,9 @@ class _TorchSimplexOneForm:
                     row.extend([a] * cnt)
                     denom *= math.factorial(cnt)
                 canon_rows.append(row)
-                mult_weights.append(float(fact_g // denom) / float(group_size))
+                m_int = fact_g // denom
+                mult_ints.append(m_int)
+                mult_weights.append(float(m_int) / float(group_size))
 
             T_orb = torch.tensor(canon_rows, dtype=torch.long, device=dev)
             with torch.no_grad():
@@ -729,6 +853,9 @@ class _TorchSimplexOneForm:
                 reff_fn=reff_fn_orbit,
                 zero_sum_max_violation=zero_sum,
                 gdev=gdev,
+                tuple_rows=T_cpu,
+                adv_rows=A_cpu,
+                orbit_mults=mult_ints,
             )
 
         # Standard exact (m^G, G) batched simplex enumeration + prefix/suffix cumprod
@@ -767,7 +894,77 @@ class _TorchSimplexOneForm:
             reff_fn=reff_fn_direct,
             zero_sum_max_violation=zero_sum,
             gdev=gdev,
+            tuple_rows=T_g.cpu().tolist(),
+            adv_rows=A64.cpu().tolist(),
+            orbit_mults=None,
         )
+
+    def exact_rational_omega_domega(
+        self,
+        p_frac: Sequence[Fraction],
+    ) -> tuple[list[Fraction], list[list[Fraction]], Fraction | None]:
+        """Exact `fractions.Fraction` evaluation of `(ω(p), dω(p), ω ∧ dω)` from the observed `Ω^G` table.
+
+        Every IEEE-754 BF16/FP32/FP64 advantage in `self._adv_rows` is converted losslessly to its
+        exact dyadic `Fraction(val)` and differentiated analytically in exact rational arithmetic.
+        """
+        if self._tuple_rows is None or self._adv_rows is None:
+            raise ValueError("Raw advantage table unavailable for exact rational evaluation")
+        m = self.m
+        g_size = self.group_size
+        last = m - 1
+        coeffs: list[dict[tuple[int, ...], Fraction]] = [defaultdict(Fraction) for _ in range(m)]
+        for row_idx, (tup, advs) in enumerate(zip(self._tuple_rows, self._adv_rows)):
+            mult = self._orbit_mults[row_idx] if self._orbit_mults is not None else 1
+            weight = Fraction(mult, g_size)
+            tot = [0] * m
+            for idx in tup:
+                tot[idx] += 1
+            for slot in range(g_size):
+                a = tup[slot]
+                tot[a] -= 1
+                key = tuple(tot)
+                tot[a] += 1
+                coeffs[a][key] += Fraction(advs[slot]) * weight
+
+        reff = [Fraction(0)] * m
+        d_reff = [[Fraction(0)] * last for _ in range(m)]
+        for a in range(m):
+            for counts, c_val in coeffs[a].items():
+                if c_val == 0:
+                    continue
+                mon = Fraction(1)
+                for idx, exp in enumerate(counts):
+                    if exp:
+                        mon *= p_frac[idx] ** exp
+                reff[a] += c_val * mon
+                for b in range(last):
+                    deriv = Fraction(0)
+                    nb = counts[b]
+                    if nb > 0:
+                        t = Fraction(nb)
+                        for idx, exp in enumerate(counts):
+                            e = exp - 1 if idx == b else exp
+                            if e:
+                                t *= p_frac[idx] ** e
+                        deriv += t
+                    nl = counts[last]
+                    if nl > 0:
+                        t = Fraction(nl)
+                        for idx, exp in enumerate(counts):
+                            e = exp - 1 if idx == last else exp
+                            if e:
+                                t *= p_frac[idx] ** e
+                        deriv -= t
+                    d_reff[a][b] += c_val * deriv
+
+        omega = [reff[b] - reff[last] for b in range(last)]
+        dw = [[d_reff[c][b] - d_reff[last][b] for c in range(last)] for b in range(last)]
+        curl = [[dw[b][c] - dw[c][b] for c in range(last)] for b in range(last)]
+        frob: Fraction | None = None
+        if m == 4:
+            frob = omega[0] * curl[1][2] + omega[1] * curl[2][0] + omega[2] * curl[0][1]
+        return omega, curl, frob
 
     def effective_rewards(self, p: Sequence[float]) -> torch.Tensor:
         p_t = torch.tensor(p, dtype=torch.float64, device=self.gdev)
@@ -1012,8 +1209,17 @@ def probe_torch_advantage(
     target_device = _resolve_device(device)
     label = name or getattr(fn, "__name__", "custom_torch_advantage")
 
-    # Respect analytical noise-averaged expectation protocol (e.g. keyed_sr_loo_torch)
-    eval_fn = getattr(fn, "_expected_advantage_fn", fn)
+    # Evaluate stochastic rounding estimators through their actual 16-bit bit-rounding expectation
+    # (no `_expected_advantage_fn` redirect!).
+    observed_dtype_override: str | None = None
+    if fn is keyed_sr_loo_torch:
+        eval_fn: Callable[..., Any] = _make_keyed_sr_loo_torch_expectation_fn(
+            dtype=target_dtype, device=target_device
+        )
+        observed_dtype_override = "torch.bfloat16"
+    else:
+        seeded_wrap = _maybe_wrap_custom_seeded_torch_fn(fn, dtype=target_dtype, device=target_device)
+        eval_fn = seeded_wrap if seeded_wrap is not None else fn
     caller = _AdvantageCaller(
         eval_fn,
         dtype=target_dtype,
@@ -1161,7 +1367,8 @@ def probe_torch_advantage(
     else:
         multi_cls = LEVEL_0_EXACT
 
-    bf16_upcast_safe = target_dtype == torch.bfloat16 and caller.observed_dtype in (
+    observed_dtype_final = observed_dtype_override or caller.observed_dtype
+    bf16_upcast_safe = target_dtype == torch.bfloat16 and observed_dtype_final in (
         "torch.float32",
         "torch.float64",
     )
@@ -1183,7 +1390,53 @@ def probe_torch_advantage(
         except Exception:
             bf16_precision_loss = False
 
-    diff_mode = "exact_rational_crosscheck" if (exact_bf16_crosscheck and target_dtype == torch.bfloat16) else "autograd_jacrev"
+    exact_crosscheck_payload: dict[str, Any] | None = None
+    if exact_bf16_crosscheck and target_dtype == torch.bfloat16:
+        p3_unif_q = (Fraction(1, 3), Fraction(1, 3), Fraction(1, 3))
+        p3_asym_q = (Fraction(1, 5), Fraction(3, 10), Fraction(1, 2))
+        p4_unif_q = (Fraction(1, 4), Fraction(1, 4), Fraction(1, 4), Fraction(1, 4))
+
+        _, bin_curl_u_mat, _ = f_bin_gt.exact_rational_omega_domega(p3_unif_q)
+        _, bin_curl_a_mat, _ = f_bin_gt.exact_rational_omega_domega(p3_asym_q)
+        bin_curl_q = max((bin_curl_u_mat[0][1], bin_curl_a_mat[0][1]), key=abs)
+
+        _, c3_u_mat, _ = f3_gt.exact_rational_omega_domega(p3_unif_q)
+        c3_q = c3_u_mat[0][1]
+        pb_q = c3_q * Fraction(1, 27)  # exact det J_softmax3(0, 0) == 1/27
+
+        _, _, frob4_q = f4_gt.exact_rational_omega_domega(p4_unif_q)
+        assert frob4_q is not None
+
+        def _fmt_frac(val: Fraction) -> str:
+            return str(val.numerator) if val.denominator == 1 else f"{val.numerator}/{val.denominator}"
+
+        ref_bf16 = audit_bf16_rtn_graded_loo()
+        max_ag_vs_q_err = max(
+            abs(float(c3_q) - c3_gt_u),
+            abs(float(pb_q) - pullback_gt),
+            abs(float(frob4_q) - frob_gt_u),
+        )
+        exact_crosscheck_payload = {
+            "binary_curl_exact": _fmt_frac(bin_curl_q),
+            "simplex3_curl_exact": _fmt_frac(c3_q),
+            "softmax3_pullback_curl_exact": _fmt_frac(pb_q),
+            "frobenius_exact": _fmt_frac(frob4_q),
+            "max_autograd_vs_rational_err": max_ag_vs_q_err,
+            "reference_bf16_rtn_loo": {
+                "binary_curl_exact": ref_bf16.binary_curl_exact,
+                "fin3_simplex_curl_exact": ref_bf16.fin3_simplex_curl_exact,
+                "fin3_softmax3_pullback_curl_exact": ref_bf16.fin3_softmax3_pullback_curl_exact,
+                "fin4_frobenius_exact": ref_bf16.fin4_frobenius_exact,
+            },
+            "matches_bf16_rtn_loo_reference": (
+                _fmt_frac(bin_curl_q) == ref_bf16.binary_curl_exact
+                and _fmt_frac(c3_q) == ref_bf16.fin3_simplex_curl_exact
+                and _fmt_frac(pb_q) == ref_bf16.fin3_softmax3_pullback_curl_exact
+                and _fmt_frac(frob4_q) == ref_bf16.fin4_frobenius_exact
+            ),
+        }
+
+    diff_mode = "exact_rational_crosscheck" if (exact_crosscheck_payload is not None) else "autograd_jacrev"
 
     if regime.lower() == "binary":
         blocking = (not binary_exact) or (check_batch_coupling and binary_batch_coupled > atol_curl)
@@ -1240,12 +1493,13 @@ def probe_torch_advantage(
         blocking=blocking,
         differentiation_mode=diff_mode,
         zero_sum_max_violation=zero_sum_viol,
-        output_dtype_observed=caller.observed_dtype,
+        output_dtype_observed=observed_dtype_final,
         bf16_precision_loss_detected=bf16_precision_loss,
         bf16_upcast_safe=bf16_upcast_safe,
         runtime_seconds=elapsed,
         lean_provenance=provenance,
         fix_hint=fix_hint,
+        exact_rational_crosscheck=exact_crosscheck_payload,
     )
 
 

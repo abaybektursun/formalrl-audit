@@ -11,7 +11,7 @@
     "Nick Haber"
   ],
   "year": 2025,
-  "venue": "NeurIPS 2025 / ICLR 2026",
+  "venue": "NeurIPS 2025 Workshop on Efficient Reasoning (Spotlight)",
   "arxiv_id": "2506.05256",
   "tier": "tier3_rlvr",
   "audit_status": "PROVEN_LEAN",
@@ -23,7 +23,7 @@
     "binary": "L1_CONFORMALLY_EXACT",
     "graded": "L2_FROBENIUS_NON_INTEGRABLE",
     "bf16": "L2_FROBENIUS_NON_INTEGRABLE",
-    "details": "On a single prompt (B=1), even the cleanest unclipped LOO version has nonzero curl d(omega) = -beta*l1*(dJ ^ dE[L]) != 0 (Level-1: admits integrating factor 1/Lambda(J), so cannot cycle continuously, though it descends U and inverts optima). Across B >= 2 shared-parameter prompts, Frobenius integrability breaks strictly (omega ^ d(omega) != 0, Level-2), driving live Hopf limit cycles (5.99 full discrete G=4 SGD orbits)."
+    "details": "On a single prompt (B=1), even the cleanest unclipped LOO version has nonzero curl d(omega) = -beta*l1*(dJ ^ dE[L]) != 0 (Level-1: admits integrating factor 1/Lambda(J), so cannot cycle continuously, though it descends U and inverts optima). Across B >= 2 shared-parameter prompts, Wave 10 (W10_3) machine-checks universal Level-2 Frobenius non-integrability omega_naive ^ d(omega_naive) = beta*(2*beta+1)/972 > 0 for EVERY beta > 0 (transferring to neural parameter space via W10_1 M1_4), while Theorem LP is globally exact (M3_4); Python-numeric simulation confirms live Hopf limit cycles (5.99 full discrete G=4 SGD orbits)."
   },
   "claimed_result": {
     "summary": "Prose describes solve-rate-scaled length penalty r(y,q) = 1[ans=y*] - beta * N * max(p_solved(q), K^{-1}) as 'a reinforcement-learning objective' encouraging concise reasoning on easy prompts while preserving budget on hard prompts; contains no formal unbiasedness or exact-gradient theorem.",
@@ -31,14 +31,44 @@
     "formal_claim_exists": false
   },
   "valid_scope": "On a single isolated prompt (B=1) without std-normalization, the idealized LOO field omega = dJ - beta*(l0 + l1*J)*dE[L] admits the positive integrating factor 1/(beta*(l0 + l1*J)), yielding a strict continuous-time Lyapunov potential Psi = (1/(beta*l1))*ln(l0 + l1*J) - E[L] that prevents single-prompt continuous cycling (though it still optimizes Psi rather than U = J - beta*(l0 + l1*J)*E[L]).",
-  "obstruction_summary": "Self-inflicted algorithmic performativity: multiplying the length penalty by online empirical solve rate p_solved(q) without differentiating through p_solved(q) drops the product-rule cross-term (1 - beta*l1*Lb_g). Even after stripping ALP's self-inclusion, 1/K floor, and GRPO std-norm, Lean proves (via Clairaut/Schwarz symmetry ContDiffAt.isSymmSndFDerivAt) that d(omega_naive) = -beta*l1*(dJ ^ dE[L]) != 0 (exact witness -1/27 on softmax3, E9_ConcreteWitness), so NO local C^2 scalar objective exists. On B=1 it descends U (cos = -0.9906) and inverts optima (p0 = 7/12 vs true 1/8); on B >= 2 prompts sharing parameters, omega ^ d(omega) = beta(2*beta+1)/972 != 0 breaks Frobenius integrability, triggering unstable spiral eigenvalues (+0.0251 +- 0.0860i), closed-loop work +0.1253, and 5.99 full SGD limit-cycle revolutions (G=4). Note: Kimi k1.5 (2501.12599, group min/max) and LASER-D (2505.15612, step threshold) have nonzero curl via distinct mechanisms rather than solve-rate linear scaling.",
+  "obstruction_summary": "Self-inflicted algorithmic performativity: multiplying the length penalty by online empirical solve rate p_solved(q) without differentiating through p_solved(q) drops the product-rule cross-term (1 - beta*l1*Lb_g). Even after stripping ALP's self-inclusion, 1/K floor, and GRPO std-norm, Lean proves (via Clairaut/Schwarz symmetry ContDiffAt.isSymmSndFDerivAt) that d(omega_naive) = -beta*l1*(dJ ^ dE[L]) != 0 (exact witness -1/27 on softmax3, E9_ConcreteWitness), so NO local C^2 scalar objective exists. Across B = 2 prompts sharing parameters, Wave 10 (W10_3_MultiContextBilinearFrobenius) machine-checks universal Level-2 Frobenius non-integrability: frob3 (omega_naive beta) 0 = beta*(2*beta + 1)/972 > 0 for EVERY beta > 0 (M3_1..M3_3), ruling out both any local C^2 potential and any nonvanishing C^1 integrating factor, transferring to neural parameter space through any surjective submersion (W10_1 M1_4_SubmersionTransfersNoIntegratingFactor), while Theorem LP equals grad U_exact globally with zero curl and zero Frobenius everywhere (M3_4). Python-numeric witnesses: on B=1 it descends U (cos = -0.9906) and inverts optima (p0 = 7/12 vs true 1/8); on B=3 shared parameters it drives unstable spiral eigenvalues (+0.0251 +- 0.0860i), closed-loop work +0.1253, and 5.99 full SGD limit-cycle revolutions (G=4). Note: Kimi k1.5 (2501.12599, group min/max) and LASER-D (2505.15612, step threshold) have nonzero curl via distinct mechanisms rather than solve-rate linear scaling.",
   "zero_overhead_fix": {
     "name": "THM-E9 Theorem LP & Arbitrary-Degree Polynomial Closure (W4.3 GAP-L1)",
-    "description": "Restore the single missing leave-one-out product-rule factor: A_g^{LP} = (1 - beta*l1*Lb_{-g})(R_g - Rb_{-g}) - beta*(l0 + l1*Rb_{-g})(L_g - Lb_{-g}) (generalized to arbitrary degree-d polynomial solve-rate prices P(J) in W4_3_PolynomialLengthPrice_GAPL1 for G >= d+1). Proven Level-0 exact gradient of U = J - beta*P(J)*E[L] with zero extra rollouts; shipped live in Halo V8.0/V8.1 (err_vs_lean = 0.0, curl <= 5.55e-17).",
+    "description": "Restore the single missing leave-one-out product-rule factor: A_g^{LP} = (1 - beta*l1*Lb_{-g})(R_g - Rb_{-g}) - beta*(l0 + l1*Rb_{-g})(L_g - Lb_{-g}) (generalized to arbitrary degree-d polynomial solve-rate prices P(J) in W4_3_PolynomialLengthPrice_GAPL1 for G >= d+1). Proven Level-0 exact gradient of U = J - beta*P(J)*E[L] globally across multi-context shared parameters (PureMathWave10.M3.M3_4_TwoContextExactPotentialGlobal) with zero extra rollouts; shipped live in Halo V8.0/V8.1 (err_vs_lean = 0.0, curl <= 5.55e-17).",
     "overhead": "0 extra rollouts; O(G) exclusive prefix/suffix sums",
     "lean_certified": true
   },
   "lean_theorems": [
+    {
+      "declaration": "PureMathWave10.M3.M3_1_TwoContextNaiveExactValuesAtZero",
+      "module": "HaloUnified.Wave10.W10_3_MultiContextBilinearFrobenius",
+      "status": "PROVEN_LEAN",
+      "summary": "Exact 1-form and exterior-derivative curl values at theta=0 for 2-context shared-parameter naive ALP for all beta."
+    },
+    {
+      "declaration": "PureMathWave10.M3.M3_2_TwoContextNaiveExactFrobenius",
+      "module": "HaloUnified.Wave10.W10_3_MultiContextBilinearFrobenius",
+      "status": "PROVEN_LEAN",
+      "summary": "Proves the exact closed-form Frobenius 3-form frob3 (omega_naive beta) 0 = beta*(2*beta + 1)/972 for all beta."
+    },
+    {
+      "declaration": "PureMathWave10.M3.M3_3_TwoContextNaiveUniversalNoPotentialOrIntegratingFactor",
+      "module": "HaloUnified.Wave10.W10_3_MultiContextBilinearFrobenius",
+      "status": "PROVEN_LEAN",
+      "summary": "Universal Level-2 obstruction: for EVERY beta > 0, 2-context shared-parameter naive ALP has strictly positive Frobenius 3-form and admits no local C^2 potential or C^1 integrating factor."
+    },
+    {
+      "declaration": "PureMathWave10.M3.M3_4_TwoContextExactPotentialGlobal",
+      "module": "HaloUnified.Wave10.W10_3_MultiContextBilinearFrobenius",
+      "status": "PROVEN_LEAN",
+      "summary": "Global exactness of Theorem LP across 2-context shared parameters: omega_LP = grad U_exact with zero curl and zero Frobenius everywhere for all beta and theta."
+    },
+    {
+      "declaration": "PureMathWave10.M1.M1_4_SubmersionTransfersNoIntegratingFactor",
+      "module": "HaloUnified.Wave10.W10_1_SubmersionPullbackObstruction",
+      "status": "PROVEN_LEAN",
+      "summary": "Submersion Pullback Theorem: surjective differential D phi(theta_0) transfers nonzero Frobenius 3-form and rules out both any local C^2 potential and any nonvanishing C^1 integrating factor in neural parameter space."
+    },
     {
       "declaration": "HaloUnified.Wave1.Proofs.E9.E9_TheoremLP",
       "module": "HaloUnified.Wave1.Proofs.E9",

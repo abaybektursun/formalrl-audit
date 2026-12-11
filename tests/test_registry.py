@@ -67,10 +67,10 @@ def test_full_registry_passes_validator() -> None:
     assert ok, f"Registry validation failed: {errors}"
     assert stats["cards_checked"] == 36
     if (vr.REPO_ROOT / "math_vault").is_dir():
-        assert stats["lean_certs_loaded"] == 410
+        assert stats["lean_certs_loaded"] == 432
     else:
         assert stats["lean_certs_loaded"] >= 200
-    assert stats["proven_lean_refs_verified"] >= 180
+    assert stats["proven_lean_refs_verified"] >= 200
     assert stats["wave6_refs_tracked"] == 0
 
 
@@ -104,7 +104,7 @@ def test_non_negotiable_venues_and_arxiv_ids() -> None:
 
     alp = _load_card("alp_2506_05256")
     assert alp["arxiv_id"] == "2506.05256"
-    assert "NeurIPS 2025" in alp["venue"] and "ICLR 2026" in alp["venue"]
+    assert alp["venue"] == "NeurIPS 2025 Workshop on Efficient Reasoning (Spotlight)"
 
     tempo = _load_card("tempo_2509_18314")
     assert tempo["arxiv_id"] == "2509.18314"
@@ -120,14 +120,14 @@ def test_non_negotiable_venues_and_arxiv_ids() -> None:
 
 
 def test_non_negotiable_attribution_calibrations() -> None:
-    # Literal published theorems refuted
-    for slug in ("exgrpo_2510_02245", "bpo_2607_14171", "rtmc_2604_11037", "ebpo_2602_05165"):
-        card = _load_card(slug)
-        assert "LITERAL_THEOREM_REFUTED" in card["finding_tags"], slug
-        assert card["claimed_result"]["formal_claim_exists"] is True, slug
+    # Literal published theorem refuted (ExGRPO App. D Thm 1)
+    exgrpo = _load_card("exgrpo_2510_02245")
+    assert exgrpo["badge"] == "COUNTEREXAMPLE_REFUTED"
+    assert "LITERAL_THEOREM_REFUTED" in exgrpo["finding_tags"]
+    assert exgrpo["claimed_result"]["formal_claim_exists"] is True
 
-    # Heuristics without formal proof claims (never over-tagged as LITERAL_THEOREM_REFUTED)
-    for slug in ("alp_2506_05256", "ddca_2602_02099", "clip_cov_2505_22617", "reinforce_pp_vapo_2501_03262"):
+    # Heuristics / prose definitions without formal proof claims (never over-tagged as LITERAL_THEOREM_REFUTED)
+    for slug in ("alp_2506_05256", "ddca_2602_02099", "clip_cov_2505_22617", "reinforce_pp_vapo_2501_03262", "rtmc_2604_11037"):
         card = _load_card(slug)
         assert card["badge"] == "HEURISTIC_NO_PROOF", slug
         assert "IMPLICIT_GUARANTEE_BROKEN" in card["finding_tags"], slug
@@ -135,10 +135,36 @@ def test_non_negotiable_attribution_calibrations() -> None:
         assert card["claimed_result"]["formal_claim_exists"] is False, slug
 
     # Conditionally valid papers with explicit praise of valid scope
-    for slug in ("grpo_2402_03300", "ar3po_2509_25808", "fair_cast_2610_41073", "dpo_2305_18290", "ipo_2310_12036", "ppo_1707_06347", "vtrace_impala_1802_01561"):
+    for slug in (
+        "grpo_2402_03300",
+        "ar3po_2509_25808",
+        "fair_cast_2610_41073",
+        "dpo_2305_18290",
+        "ipo_2310_12036",
+        "kto_2402_01306",
+        "ppo_1707_06347",
+        "vtrace_impala_1802_01561",
+        "ebpo_2602_05165",
+        "bpo_2607_14171",
+    ):
         card = _load_card(slug)
         assert card["badge"] == "CONDITIONALLY_VALID", slug
         assert "SCOPE_BOUNDARY_IDENTIFIED" in card["finding_tags"], slug
+        assert "LITERAL_THEOREM_REFUTED" not in card["finding_tags"], slug
+
+    # Sharp attribution calibrations for EBPO, BPO, and KTO
+    ebpo = _load_card("ebpo_2602_05165")
+    assert ebpo["finding_tags"] == ["SCOPE_BOUNDARY_IDENTIFIED"]
+    assert ebpo["claimed_result"]["formal_claim_exists"] is True
+    assert "Theorem 3.3" in ebpo["claimed_result"]["summary"]
+
+    bpo_tags = _load_card("bpo_2607_14171")
+    assert set(bpo_tags["finding_tags"]) == {"IMPLEMENTATION_DRIFT", "SCOPE_BOUNDARY_IDENTIFIED"}
+    assert bpo_tags["claimed_result"]["formal_claim_exists"] is True
+
+    kto_tags = _load_card("kto_2402_01306")
+    assert kto_tags["finding_tags"] == ["SCOPE_BOUNDARY_IDENTIFIED"]
+    assert kto_tags["claimed_result"]["formal_claim_exists"] is True
 
     # Fair Cast vs THM-C2 Q1 attribution boundary
     fc = _load_card("fair_cast_2610_41073")

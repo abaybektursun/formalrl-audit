@@ -11,23 +11,23 @@
   "arxiv_id": "2604.11037",
   "tier": "tier4_tree_shrinkage_quant",
   "audit_status": "PROVEN_LEAN",
-  "badge": "COUNTEREXAMPLE_REFUTED",
+  "badge": "HEURISTIC_NO_PROOF",
   "finding_tags": [
-    "LITERAL_THEOREM_REFUTED"
+    "IMPLICIT_GUARANTEE_BROKEN"
   ],
   "cohomological_level": {
     "binary": "NON_EXACT_BIASED",
     "graded": "NON_EXACT_BIASED",
     "bf16": "L2_FROBENIUS_NON_INTEGRABLE",
-    "details": "RTMC Eq. (11) computes self-inclusive flat credibility shrinkage (n_prior=2), violating the paper's Section 3 claim of an 'unbiased per-step advantage' via both self-inclusive attenuation w_G(pi) < 1 and future-branch leakage."
+    "details": "RTMC Section 3 Eq. (11) defines self-inclusive flat credibility shrinkage (n_prior=2) without a formal numbered theorem, breaking the prose claim of an 'unbiased per-step advantage' via both self-inclusive attenuation w_G(pi) < 1 and future-branch leakage."
   },
   "claimed_result": {
-    "summary": "Section 3 claims that rollout-tree Monte Carlo value estimation with credibility smoothing Eq. (11) (n_prior = 2) yields an 'unbiased per-step advantage' over shared intermediate agent states.",
+    "summary": "Section 3 prose introduces rollout-tree Monte Carlo value estimation with credibility smoothing Eq. (11) (n_prior = 2) and informally describes it as yielding an 'unbiased per-step advantage' over shared intermediate agent states, without stating or proving a formal numbered theorem.",
     "primary_source_ref": "Section 3, Eq. (11) (arXiv:2604.11037)",
-    "formal_claim_exists": true
+    "formal_claim_exists": false
   },
-  "valid_scope": "Once sample g is strictly excluded from its own subtree and parent baselines via leave-one-out Bühlmann-GLS credibility weights (our THM-E11 BLUP(k) family, Q3_BLUPExactUnbiasednessAndRiskDecomposition) using a fixed deterministic k independent of realized branch splits, exact unbiasedness holds identically at every tree node.",
-  "obstruction_summary": "RTMC Section 3's unbiasedness claim is literally false for Eq. (11): (1) Self-inclusion bias: including trajectory g inside its own node estimate with n_prior = 2 attenuates rare prefix strata by exact factor w_G(pi) < 1 (Wave5THME2.E2_1_InclusiveSubtreeMeanWeightBias) and can flip shared-parameter gradient signs (E2_1_SharedParamSignFlip). (2) Future-branch leakage: conditioning shrinkage parameters on realized branch splits leaks sample g's future step-1 action, inducing exact -1/54 bias (Q3_RadixFutureLeakageBias). (3) Even after repairing unbiasedness via LOO Bühlmann-GLS BLUP(k=2), Q3_UniformShrinkageImpossibility proves BLUP(k) cannot uniformly dominate plain LOO in policy-gradient MSE for any G >= 3 and any finite k >= 0 (+5.2% MSE regression at G=3, k=2).",
+  "valid_scope": "Per-visit Monte Carlo return averages Q_hat(s,a) in Eq. (7) are individually unbiased for Q(s,a), and once sample g is strictly excluded from its own subtree and parent baselines via leave-one-out Bühlmann-GLS credibility weights (our THM-E11 BLUP(k) family, Q3_BLUPExactUnbiasednessAndRiskDecomposition) using a fixed deterministic k independent of realized branch splits, exact unbiasedness holds identically at every tree node.",
+  "obstruction_summary": "RTMC Section 3's prose unbiasedness description fails for the Eq. (11) estimator (IMPLICIT_GUARANTEE_BROKEN; no formal numbered theorem exists): (1) Self-inclusion bias: including trajectory g inside its own node estimate with n_prior = 2 attenuates rare prefix strata by exact factor w_G(pi) < 1 (Wave5THME2.E2_1_InclusiveSubtreeMeanWeightBias) and can flip shared-parameter gradient signs (E2_1_SharedParamSignFlip). (2) Future-branch leakage: conditioning shrinkage parameters on realized branch splits leaks sample g's future step-1 action, inducing exact -1/54 bias (Q3_RadixFutureLeakageBias). (3) Even after repairing unbiasedness via LOO Bühlmann-GLS BLUP(k=2), Q3_UniformShrinkageImpossibility proves BLUP(k) cannot uniformly dominate plain LOO in policy-gradient MSE for any G >= 3 and any finite k >= 0 (+5.2% MSE regression at G=3, k=2).",
   "zero_overhead_fix": {
     "name": "LOO Bühlmann-GLS BLUP(k) with THM-E14 Energy Guard",
     "description": "Replace self-inclusive Eq. (11) with exact exclusive LOO Bühlmann-GLS weights w_in(G, n, k) = 1/(n+k) + zbar^2/D, w_out = zbar/D using a fixed prefix-predictable k (certifying exact unbiasedness via Q3_BLUPExactUnbiasednessAndRiskDecomposition), and guard against adversarial gradient-MSE blowup via THM-E14 (cutting excess 90-92%).",
@@ -71,10 +71,10 @@
       "framework": "Official RTMC",
       "location": "Rollout-tree step-level value smoothing Eq. (11) (n_prior = 2)",
       "status": "BUG",
-      "notes": "Self-inclusive node averaging breaks Section 3 unbiasedness claim; swap to exclusive LOO Bühlmann-GLS weights."
+      "notes": "Self-inclusive node averaging breaks Section 3's prose unbiasedness description; swap to exclusive LOO Bühlmann-GLS weights."
     }
   ],
   "priority_verdict": "GENUINELY_FIRST",
   "author_disclosure_status": "CVD_SCHEDULED",
-  "prior_art_notes": "Identifies RTMC Eq. (11) as the self-inclusive biased form of flat k=2 Bühlmann (1967) credibility shrinkage, proving both the self-inclusion/leakage refutation and the universal gradient-MSE impossibility for all finite k >= 0."
+  "prior_art_notes": "Identifies RTMC Eq. (11) as the self-inclusive biased form of flat k=2 Bühlmann (1967) credibility shrinkage (an unnumbered estimator definition rather than a formal theorem), proving both the self-inclusion/leakage bias and the universal gradient-MSE impossibility for all finite k >= 0."
 }

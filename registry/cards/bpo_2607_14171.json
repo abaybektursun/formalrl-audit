@@ -12,24 +12,24 @@
   "arxiv_id": "2607.14171",
   "tier": "tier4_tree_shrinkage_quant",
   "audit_status": "PROVEN_LEAN",
-  "badge": "COUNTEREXAMPLE_REFUTED",
+  "badge": "CONDITIONALLY_VALID",
   "finding_tags": [
-    "LITERAL_THEOREM_REFUTED",
+    "IMPLEMENTATION_DRIFT",
     "SCOPE_BOUNDARY_IDENTIFIED"
   ],
   "cohomological_level": {
     "binary": "NON_EXACT_REVERSAL",
     "graded": "NON_EXACT_REVERSAL",
     "bf16": "L2_FROBENIUS_NON_INTEGRABLE",
-    "details": "BPO Theorem 4.1 (unbiasedness for grad J) is now directly refuted in Lean 4.36 (Wave 7 W7_5_RetrospectiveSelectionBias): while 2-action retrospective gating accidentally cancels bias up to 1/2 (M5_2), on 3 actions p=(1/2,1/4,1/4), r=(0,1,4) retrospective fork gating strictly reverses ascent (+1 true vs -7/4 BPO, M5_3), compounding Q3_RadixFutureLeakageBias (-1/54). BPO Theorem 4.3 is VALID for scalar advantage variance, NOT policy-gradient MSE (Q3_UniformShrinkageImpossibility)."
+    "details": "BPO Theorem 4.1 holds for K i.i.d. siblings at a fixed/prefix-predictable prefix (certified by Q3_RadixFutureLeakageBias clause 1 and W7_5.M5_1), but fails as implemented (IMPLEMENTATION_DRIFT) when top-M fork points are selected retrospectively by entropy along the completed backbone which also serves as sibling #1: Wave 7 W7_5_RetrospectiveSelectionBias proves that while 2-action retrospective gating accidentally stays proportional (factor 1/2, M5_2), on 3 actions p=(1/2,1/4,1/4), r=(0,1,4) retrospective fork gating strictly reverses ascent (+1 true vs -7/4 BPO, M5_3), compounding Q3_RadixFutureLeakageBias (-1/54). BPO Theorem 4.3 is VALID for scalar advantage variance, NOT policy-gradient MSE (Q3_UniformShrinkageImpossibility)."
   },
   "claimed_result": {
-    "summary": "Theorem 4.1 claims BPO's branched sibling estimator is unbiased for grad J; Theorem 4.3 claims Var(A_BPO) = Var(A_RLOO) - (K/(K-1)) Var(V(s_t)), strictly reducing advantage variance at high-entropy sandbox fork states.",
+    "summary": "Theorem 4.1 proves conditional unbiasedness of BPO's branched LOO sibling estimator for K i.i.d. siblings at a fixed prefix state s_t (concluding unbiasedness for grad J); Theorem 4.3 proves Var(A_BPO) = Var(A_RLOO) - (K/(K-1)) Var(V(s_t)), strictly reducing scalar advantage variance at high-entropy sandbox fork states.",
     "primary_source_ref": "Section 4, Theorem 4.1 & Theorem 4.3 (arXiv:2607.14171)",
     "formal_claim_exists": true
   },
-  "valid_scope": "Two explicit certifications: (1) BPO Theorem 4.3 IS mathematically valid for SCALAR ADVANTAGE VARIANCE Var(A) when forks are placed at prefix-predictable anchor states (explicitly praise BPO's sandbox-forking insight!). (2) Q3_RadixFutureLeakageBias clause 1 certifies exact unbiasedness for EVERY baseline measurable strictly with respect to the prefix and other independent samples (i.e., if fork states are chosen strictly predictably from history without peeking at future backbone tokens).",
-  "obstruction_summary": "Two distinct, sharply calibrated findings (now 100% PROVEN_LEAN via Wave 3 Q3 + Wave 7 W7_5): (1) LITERAL_THEOREM_REFUTED (BPO Thm 4.1): Selecting top-M fork points by inspecting realized backbone outcomes conditions fork placement on future continuation realizations, breaking exchangeability and prefix-predictability. Wave 7 (W7_5_RetrospectiveSelectionBias) proves an exact 2-vs-3 action subtlety: on 2 actions retrospective gating accidentally preserves exact proportionality (factor 1/2, M5_2), whereas on 3 actions p=(1/2, 1/4, 1/4), r=(0, 1, 4), retrospective fork gating on {1, 2} strictly REVERSES ascent along v=(-4, 5, -1) from true dJ(v) = +1 > 0 to exact -7/4 < 0 (M5_3), while causal full-set pairing (M5_1) and inverse-propensity weighting (M5_4) restore exact +1! This complements our own THM-E11 Bühlmann-GLS credibility family BLUP(k) finding in Q3_RadixFutureLeakageBias (-1/54 = 16.67% bias). (2) SCOPE_BOUNDARY_IDENTIFIED (BPO Thm 4.3): Scalar-advantage variance reduction does NOT imply policy-gradient MSE reduction because score-norm energy W = ||grad log pi||^2 couples unequally across states. Q3_UniformShrinkageImpossibility proves that for EVERY G >= 3 and EVERY finite credibility constant k >= 0, unbiased BLUP(k) strictly increases gradient MSE over plain LOO on the symmetric 2-level binary tree (+50.0% at pure Tree-TD k=0, +5.2% at k=2 for G=3).",
+  "valid_scope": "Two explicit certifications: (1) BPO Theorem 4.1 IS mathematically valid for K i.i.d. siblings generated at a fixed or prefix-predictable fork state s_t — Q3_RadixFutureLeakageBias clause 1 and W7_5.M5_1 certify exact unbiasedness for every baseline measurable strictly with respect to the prefix and independent peers (without peeking at future backbone tokens). (2) BPO Theorem 4.3 IS mathematically valid for SCALAR ADVANTAGE VARIANCE Var(A) at a branch action when forks are placed at prefix-predictable anchor states (explicitly praising BPO's sandbox-forking insight!).",
+  "obstruction_summary": "Two distinct, sharply calibrated findings (100% PROVEN_LEAN via Wave 3 Q3 + Wave 7 W7_5): (1) IMPLEMENTATION_DRIFT (BPO Thm 4.1 i.i.d. hypothesis vs backbone-entropy fork selection): Theorem 4.1 holds for i.i.d. siblings at a fixed prefix, but breaks as implemented when BPO selects top-M fork points retrospectively by token entropy along a completed backbone rollout that is also included as sibling #1, conditioning fork placement on future continuation realizations and breaking exchangeability (pre-branch tokens also receive lambda-propagated local advantages with zero conditional mean, and tokens after the last branch receive none). Wave 7 (W7_5_RetrospectiveSelectionBias) proves an exact 2-vs-3 action subtlety: on 2 actions retrospective gating accidentally preserves exact proportionality (factor 1/2, M5_2), whereas on 3 actions p=(1/2, 1/4, 1/4), r=(0, 1, 4), retrospective fork gating on {1, 2} strictly REVERSES ascent along v=(-4, 5, -1) from true dJ(v) = +1 > 0 to exact -7/4 < 0 (M5_3), while causal full-set pairing (M5_1) and inverse-propensity weighting (M5_4) restore exact +1! This complements our own THM-E11 Bühlmann-GLS credibility family BLUP(k) finding in Q3_RadixFutureLeakageBias (-1/54 = 16.67% bias). (2) SCOPE_BOUNDARY_IDENTIFIED (BPO Thm 4.3 scalar variance vs gradient MSE): Scalar-advantage variance reduction does NOT imply policy-gradient MSE reduction because score-norm energy W = ||grad log pi||^2 couples unequally across states. Q3_UniformShrinkageImpossibility proves that for EVERY G >= 3 and EVERY finite credibility constant k >= 0, unbiased BLUP(k) strictly increases gradient MSE over plain LOO on the symmetric 2-level binary tree (+50.0% at pure Tree-TD k=0, +5.2% at k=2 for G=3).",
   "zero_overhead_fix": {
     "name": "Prefix-Predictable Online Forking + THM-E14 Energy Guard",
     "description": "Trigger sandbox forks strictly online using causal prefix-measurable entropy thresholds (never retrospectively picking top-M along a completed rollout), restoring exact Theorem 4.1 unbiasedness via Q3_RadixFutureLeakageBias clause 1. Pair with THM-E14 score-energy guarding (slashes adversarial tree MSE excess 90-92% while retaining 92.8-98.8% of flat early gains).",
@@ -53,7 +53,7 @@
       "declaration": "HaloUnified.Wave3.Proofs.Q3.Q3_RadixFutureLeakageBias",
       "module": "HaloUnified.Wave3.Proofs.Q3",
       "status": "PROVEN_LEAN",
-      "summary": "Certifies exact unbiasedness for prefix-predictable baselines AND proves exact -1/54 bias when branch parameters leak realized future-split information (illuminating the exact mechanism breaking BPO Thm 4.1 / TreeRL)."
+      "summary": "Certifies exact unbiasedness for prefix-predictable baselines (confirming BPO Thm 4.1 under i.i.d. prefix-predictable siblings) AND proves exact -1/54 bias when branch parameters leak realized future-split information (illuminating the backbone-entropy fork leakage mechanism in BPO / TreeRL)."
     },
     {
       "declaration": "PureMathWave7.M5.M5_1_FullSetPairingExact",
@@ -96,5 +96,5 @@
   ],
   "priority_verdict": "GENUINELY_FIRST",
   "author_disclosure_status": "CVD_SCHEDULED",
-  "prior_art_notes": "Clearly distinguishes attribution: BLUP(k) is our own THM-E11 Bühlmann-GLS credibility family (based on Bühlmann 1967), and Q3.3 (-1/54) originally caught our own structural-k paraphrase before illuminating the exact future-branch leakage mechanism in BPO Thm 4.1 and TreeRL. BPO Thm 4.3 is explicitly praised as valid for scalar advantage variance."
+  "prior_art_notes": "Clearly distinguishes attribution: BLUP(k) is our own THM-E11 Bühlmann-GLS credibility family (based on Bühlmann 1967), and Q3.3 (-1/54) originally caught our own structural-k paraphrase before illuminating the exact future-branch leakage drift when BPO's backbone serves as sibling #1 under retrospective top-M entropy fork selection. BPO Thm 4.1 (for i.i.d. siblings at a fixed prefix) and BPO Thm 4.3 (for scalar advantage variance) are explicitly certified within their stated scopes."
 }

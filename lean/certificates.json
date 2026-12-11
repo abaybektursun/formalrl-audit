@@ -1,6 +1,6 @@
 {
-  "schema_version": "3.3.0",
-  "generated_at_utc": "2026-12-11T00:59:54Z",
+  "schema_version": "3.4.0",
+  "generated_at_utc": "2026-12-11T02:48:53Z",
   "repo_root": "lean/",
   "toolchain": "leanprover/lean4:v4.36.0",
   "mathlib_rev": "v4.36.0",
@@ -16,12 +16,12 @@
     "optimal_integer_k_shift": "22 -> 21"
   },
   "verification_summary": {
-    "total_theorems": 286,
+    "total_theorems": 432,
     "wave1_theorems": 15,
     "wave2_theorems": 19,
     "wave3_theorems": 15,
     "spec_pass_count": 49,
-    "audit_pass_count": 286,
+    "audit_pass_count": 432,
     "disallowed_axioms_count": 0,
     "forbidden_tokens_count": 0,
     "allowed_axiom_whitelist": [
@@ -59,20 +59,25 @@
       "P3": 49,
       "P4": 33,
       "P5": 4,
-      "P6": 83,
+      "P6": 229,
       "P7": 41
     },
     "halo_contracts_epistemic_tag": "PROVEN_LEAN",
     "wave4_theorems": 74,
     "wave5_theorems": 97,
     "wave5b_fable_theorems": 66,
-    "total_audited_theorems": 410,
+    "total_audited_theorems": 432,
     "wave6_fable_theorems": 24,
     "leanchecker_substantive_modules": 96,
     "all_gates_passed": true,
     "wave7_fable_theorems": 30,
     "wave8_fable_theorems": 33,
-    "wave9_fable_theorems": 37
+    "wave9_fable_theorems": 37,
+    "frozen_spec_theorems": 49,
+    "wave10_fable_theorems": 22,
+    "rl_theory_theorems": 229,
+    "systems_and_precision_theorems": 203,
+    "leanchecker_verified_modules": 28
   },
   "paper_targets": {
     "P1": "Combinatorial Sequence Packing, Rematerialization DP & Weight-Sync Scheduling",
@@ -1173,7 +1178,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/QuantCurl/Core.lean",
@@ -1195,7 +1200,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/QuantCurl/Core.lean",
@@ -1217,7 +1222,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/QuantCurl/Core.lean",
@@ -1239,7 +1244,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/QuantCurl/Core.lean",
@@ -1261,7 +1266,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/QuantCurl/Core.lean",
@@ -1283,7 +1288,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/QuantCurl/Core.lean",
@@ -1305,7 +1310,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/QuantCurl/Core.lean",
@@ -1327,7 +1332,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/QuantCurl/Core.lean",
@@ -1349,7 +1354,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/QuantCurl/Core.lean",
@@ -1371,7 +1376,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/QuantCurl/W4_1a_BinaryExact.lean",
@@ -1393,7 +1398,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/QuantCurl/W4_1a_BinaryExact.lean",
@@ -1415,7 +1420,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/QuantCurl/W4_1a_BinaryExact.lean",
@@ -1437,7 +1442,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/QuantCurl/W4_1b_BF16GradedCurl.lean",
@@ -1459,7 +1464,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/QuantCurl/W4_1b_BF16GradedCurl.lean",
@@ -1481,7 +1486,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/QuantCurl/W4_1b_BF16GradedCurl.lean",
@@ -1503,7 +1508,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/QuantCurl/W4_1c_BF16Frobenius.lean",
@@ -1525,7 +1530,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/QuantCurl/W4_1c_BF16Frobenius.lean",
@@ -1547,7 +1552,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/QuantCurl/W4_1c_BF16Frobenius.lean",
@@ -1569,7 +1574,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/QuantCurl/W4_1d_KeyedSR.lean",
@@ -1591,7 +1596,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/QuantCurl/W4_1d_KeyedSR.lean",
@@ -1613,7 +1618,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/QuantCurl/W4_1d_KeyedSR.lean",
@@ -1635,7 +1640,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/QuantCurl/W4_1d_KeyedSR.lean",
@@ -1657,7 +1662,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/GRPOContact/Core.lean",
@@ -1679,7 +1684,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/GRPOContact/Core.lean",
@@ -1701,7 +1706,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/GRPOContact/Core.lean",
@@ -1723,7 +1728,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/GRPOContact/W4_2a_GradedGRPOContactForm.lean",
@@ -1745,7 +1750,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/GRPOContact/W4_2a_GradedGRPOContactForm.lean",
@@ -1767,7 +1772,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/GRPOContact/W4_2a_GradedGRPOContactForm.lean",
@@ -1789,7 +1794,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/GRPOContact/W4_2a_GradedGRPOContactForm.lean",
@@ -1811,7 +1816,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/GRPOContact/W4_2b_BinaryGRPOExactMiracle.lean",
@@ -1833,7 +1838,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/GRPOContact/W4_2b_BinaryGRPOExactMiracle.lean",
@@ -1855,7 +1860,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/GRPOContact/W4_2b_BinaryGRPOExactMiracle.lean",
@@ -1877,7 +1882,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/GRPOContact/W4_2b_BinaryGRPOExactMiracle.lean",
@@ -1899,7 +1904,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/GRPOContact/W4_2c_UniversalSymmetricRLVRExactness.lean",
@@ -1921,7 +1926,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/GRPOContact/W4_2c_UniversalSymmetricRLVRExactness.lean",
@@ -1943,7 +1948,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/GRPOContact/W4_2c_UniversalSymmetricRLVRExactness.lean",
@@ -1965,7 +1970,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/GRPOContact/W4_2c_UniversalSymmetricRLVRExactness.lean",
@@ -1987,7 +1992,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/GRPOContact/W4_3_PolynomialLengthPrice.lean",
@@ -2009,7 +2014,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/GRPOContact/W4_3_PolynomialLengthPrice.lean",
@@ -2031,7 +2036,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/GRPOContact/W4_3_PolynomialLengthPrice.lean",
@@ -2053,7 +2058,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/GRPOContact/W4_3_PolynomialLengthPrice.lean",
@@ -2075,7 +2080,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/P1_EndToEndBridge.lean",
@@ -2097,7 +2102,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/P1_EndToEndBridge.lean",
@@ -2119,7 +2124,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/P1_EndToEndBridge.lean",
@@ -2141,7 +2146,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/P1_EndToEndBridge.lean",
@@ -2163,7 +2168,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/P1_EndToEndBridge.lean",
@@ -2185,7 +2190,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2207,7 +2212,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2229,7 +2234,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2251,7 +2256,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2273,7 +2278,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2295,7 +2300,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2317,7 +2322,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2339,7 +2344,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2361,7 +2366,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2383,7 +2388,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2405,7 +2410,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2427,7 +2432,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2449,7 +2454,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2471,7 +2476,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2493,7 +2498,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2515,7 +2520,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2537,7 +2542,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2559,7 +2564,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2581,7 +2586,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2603,7 +2608,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2625,7 +2630,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2647,7 +2652,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2669,7 +2674,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2691,7 +2696,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2713,7 +2718,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2735,7 +2740,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2757,7 +2762,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2779,7 +2784,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave4/BridgeAndMonoid/MatrixErrorPropagationMonoid.lean",
@@ -2801,7 +2806,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_1_ReducedPolarEquivalenceAndNullInvariance.lean",
@@ -2823,7 +2828,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_1_ReducedPolarEquivalenceAndNullInvariance.lean",
@@ -2845,7 +2850,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_1_ReducedPolarEquivalenceAndNullInvariance.lean",
@@ -2867,7 +2872,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_1_ReducedPolarEquivalenceAndNullInvariance.lean",
@@ -2889,7 +2894,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_1_ReducedPolarEquivalenceAndNullInvariance.lean",
@@ -2911,7 +2916,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_1_ReducedPolarEquivalenceAndNullInvariance.lean",
@@ -2933,7 +2938,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_1_ReducedPolarEquivalenceAndNullInvariance.lean",
@@ -2955,7 +2960,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_1_ReducedPolarEquivalenceAndNullInvariance.lean",
@@ -2977,7 +2982,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_1_ReducedPolarEquivalenceAndNullInvariance.lean",
@@ -2999,7 +3004,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_1_ReducedPolarEquivalenceAndNullInvariance.lean",
@@ -3021,7 +3026,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_2_NaivePostProjectionSpectralDegradation.lean",
@@ -3043,7 +3048,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_2_NaivePostProjectionSpectralDegradation.lean",
@@ -3065,7 +3070,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_2_NaivePostProjectionSpectralDegradation.lean",
@@ -3087,7 +3092,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_2_NaivePostProjectionSpectralDegradation.lean",
@@ -3109,7 +3114,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_3_AmbientZeroRepulsionObstruction.lean",
@@ -3131,7 +3136,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_3_AmbientZeroRepulsionObstruction.lean",
@@ -3153,7 +3158,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_3_AmbientZeroRepulsionObstruction.lean",
@@ -3175,7 +3180,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_3_AmbientZeroRepulsionObstruction.lean",
@@ -3197,7 +3202,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_4_SSTPreservingSVDSoupingAndErasureCliff.lean",
@@ -3219,7 +3224,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_4_SSTPreservingSVDSoupingAndErasureCliff.lean",
@@ -3241,7 +3246,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_4_SSTPreservingSVDSoupingAndErasureCliff.lean",
@@ -3263,7 +3268,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_4_SSTPreservingSVDSoupingAndErasureCliff.lean",
@@ -3285,7 +3290,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_4_SSTPreservingSVDSoupingAndErasureCliff.lean",
@@ -3307,7 +3312,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_4_SSTPreservingSVDSoupingAndErasureCliff.lean",
@@ -3329,7 +3334,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_4_SSTPreservingSVDSoupingAndErasureCliff.lean",
@@ -3351,7 +3356,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_4_SSTPreservingSVDSoupingAndErasureCliff.lean",
@@ -3373,7 +3378,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMB3/B3_4_SSTPreservingSVDSoupingAndErasureCliff.lean",
@@ -3395,7 +3400,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMD2D7/D2_1_UniversalBucketLowerBound.lean",
@@ -3417,7 +3422,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMD2D7/D2_1_UniversalBucketLowerBound.lean",
@@ -3439,7 +3444,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMD2D7/D2_1_UniversalBucketLowerBound.lean",
@@ -3461,7 +3466,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMD2D7/D2_1_UniversalBucketLowerBound.lean",
@@ -3483,7 +3488,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMD2D7/D2_1_UniversalBucketLowerBound.lean",
@@ -3505,7 +3510,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMD2D7/D2_2_SimultaneousWaterFillingKKTOptimality.lean",
@@ -3527,7 +3532,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMD2D7/D2_2_SimultaneousWaterFillingKKTOptimality.lean",
@@ -3549,7 +3554,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMD2D7/D2_2_SimultaneousWaterFillingKKTOptimality.lean",
@@ -3571,7 +3576,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMD2D7/D2_2_SimultaneousWaterFillingKKTOptimality.lean",
@@ -3593,7 +3598,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMD2D7/D2_2_SimultaneousWaterFillingKKTOptimality.lean",
@@ -3615,7 +3620,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMD2D7/D2_2_SimultaneousWaterFillingKKTOptimality.lean",
@@ -3637,7 +3642,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMD2D7/D7_1_CenteredExcessMassEntropyMonoid.lean",
@@ -3659,7 +3664,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMD2D7/D7_1_CenteredExcessMassEntropyMonoid.lean",
@@ -3681,7 +3686,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMD2D7/D7_1_CenteredExcessMassEntropyMonoid.lean",
@@ -3703,7 +3708,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMD2D7/D7_2_GronwallEntropyStability.lean",
@@ -3725,7 +3730,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMD2D7/D7_2_GronwallEntropyStability.lean",
@@ -3747,7 +3752,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMD2D7/D7_2_GronwallEntropyStability.lean",
@@ -3769,7 +3774,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMD2D7/D7_2_GronwallEntropyStability.lean",
@@ -3791,7 +3796,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMD2D7/D7_2_GronwallEntropyStability.lean",
@@ -3813,7 +3818,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMD2D7/D7_2_GronwallEntropyStability.lean",
@@ -3835,7 +3840,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMD2D7/D7_2_GronwallEntropyStability.lean",
@@ -3857,7 +3862,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_1_PostNormDiskVsPreNormRefutation.lean",
@@ -3879,7 +3884,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_1_PostNormDiskVsPreNormRefutation.lean",
@@ -3901,7 +3906,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_1_PostNormDiskVsPreNormRefutation.lean",
@@ -3923,7 +3928,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_1_PostNormDiskVsPreNormRefutation.lean",
@@ -3945,7 +3950,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_1_PostNormDiskVsPreNormRefutation.lean",
@@ -3967,7 +3972,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_1_PostNormDiskVsPreNormRefutation.lean",
@@ -3989,7 +3994,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_1_PostNormDiskVsPreNormRefutation.lean",
@@ -4011,7 +4016,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_1_PostNormDiskVsPreNormRefutation.lean",
@@ -4033,7 +4038,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_1_PostNormDiskVsPreNormRefutation.lean",
@@ -4055,7 +4060,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_1_PostNormDiskVsPreNormRefutation.lean",
@@ -4077,7 +4082,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_1_PostNormDiskVsPreNormRefutation.lean",
@@ -4099,7 +4104,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_1_PostNormDiskVsPreNormRefutation.lean",
@@ -4121,7 +4126,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_1_PostNormDiskVsPreNormRefutation.lean",
@@ -4143,7 +4148,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_1_PostNormDiskVsPreNormRefutation.lean",
@@ -4165,7 +4170,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_1_PostNormDiskVsPreNormRefutation.lean",
@@ -4187,7 +4192,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_1_PostNormDiskVsPreNormRefutation.lean",
@@ -4209,7 +4214,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_4_DiscreteDuhamelPassUntyingLaw.lean",
@@ -4231,7 +4236,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_4_DiscreteDuhamelPassUntyingLaw.lean",
@@ -4253,7 +4258,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_4_DiscreteDuhamelPassUntyingLaw.lean",
@@ -4275,7 +4280,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_4_DiscreteDuhamelPassUntyingLaw.lean",
@@ -4297,7 +4302,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_4_DiscreteDuhamelPassUntyingLaw.lean",
@@ -4319,7 +4324,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_4_DiscreteDuhamelPassUntyingLaw.lean",
@@ -4341,7 +4346,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_4_DiscreteDuhamelPassUntyingLaw.lean",
@@ -4363,7 +4368,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_4_DiscreteDuhamelPassUntyingLaw.lean",
@@ -4385,7 +4390,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMF1/F1_4_DiscreteDuhamelPassUntyingLaw.lean",
@@ -4407,7 +4412,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THME2/E2_1_InclusiveSubtreeMeanWeightBias.lean",
@@ -4429,7 +4434,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THME2/E2_1_InclusiveSubtreeMeanWeightBias.lean",
@@ -4451,7 +4456,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THME2/E2_1_InclusiveSubtreeMeanWeightBias.lean",
@@ -4473,7 +4478,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THME2/E2_1_InclusiveSubtreeMeanWeightBias.lean",
@@ -4495,7 +4500,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THME2/E2_1_InclusiveSubtreeMeanWeightBias.lean",
@@ -4517,7 +4522,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THME2/E2_1_InclusiveSubtreeMeanWeightBias.lean",
@@ -4539,7 +4544,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THME2/E2_1_InclusiveSubtreeMeanWeightBias.lean",
@@ -4561,7 +4566,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THME2/E2_1_InclusiveSubtreeMeanWeightBias.lean",
@@ -4583,7 +4588,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THME2/E2_1_InclusiveSubtreeMeanWeightBias.lean",
@@ -4605,7 +4610,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THME2/E2_1_InclusiveSubtreeMeanWeightBias.lean",
@@ -4627,7 +4632,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THME2/E2_1_InclusiveSubtreeMeanWeightBias.lean",
@@ -4649,7 +4654,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THME2/E2_1_InclusiveSubtreeMeanWeightBias.lean",
@@ -4671,7 +4676,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THME2/E2_1_InclusiveSubtreeMeanWeightBias.lean",
@@ -4693,7 +4698,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THME2/E2_1_InclusiveSubtreeMeanWeightBias.lean",
@@ -4715,7 +4720,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THME2/E2_1_InclusiveSubtreeMeanWeightBias.lean",
@@ -4737,7 +4742,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THME2/E2_1_InclusiveSubtreeMeanWeightBias.lean",
@@ -4759,7 +4764,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMG1/G1_1_TimelinePeakMemoryLemma.lean",
@@ -4781,7 +4786,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMG1/G1_1_TimelinePeakMemoryLemma.lean",
@@ -4803,7 +4808,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMG1/G1_1_TimelinePeakMemoryLemma.lean",
@@ -4825,7 +4830,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMG1/G1_1_TimelinePeakMemoryLemma.lean",
@@ -4847,7 +4852,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMG1/G1_1_TimelinePeakMemoryLemma.lean",
@@ -4869,7 +4874,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMG1/G1_1_TimelinePeakMemoryLemma.lean",
@@ -4891,7 +4896,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMG1/G1_1_TimelinePeakMemoryLemma.lean",
@@ -4913,7 +4918,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/THMG1/G1_1_TimelinePeakMemoryLemma.lean",
@@ -4935,7 +4940,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_Core.lean",
@@ -4957,7 +4962,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_Core.lean",
@@ -4979,7 +4984,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_Core.lean",
@@ -5001,7 +5006,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_Core.lean",
@@ -5023,7 +5028,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_Core.lean",
@@ -5045,7 +5050,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_MonotoneScheduleOptimality.lean",
@@ -5067,7 +5072,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_MonotoneScheduleOptimality.lean",
@@ -5089,7 +5094,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_MonotoneScheduleOptimality.lean",
@@ -5111,7 +5116,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_MonotoneScheduleOptimality.lean",
@@ -5133,7 +5138,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_MonotoneScheduleOptimality.lean",
@@ -5155,7 +5160,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_MonotoneScheduleOptimality.lean",
@@ -5177,7 +5182,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_MonotoneScheduleOptimality.lean",
@@ -5199,7 +5204,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_MonotoneScheduleOptimality.lean",
@@ -5221,7 +5226,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_MonotoneScheduleOptimality.lean",
@@ -5243,7 +5248,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_MonotoneScheduleOptimality.lean",
@@ -5265,7 +5270,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_MonotoneScheduleOptimality.lean",
@@ -5287,7 +5292,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_MonotoneScheduleOptimality.lean",
@@ -5309,7 +5314,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_MonotoneScheduleOptimality.lean",
@@ -5331,7 +5336,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_MonotoneScheduleOptimality.lean",
@@ -5353,7 +5358,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_MonotoneScheduleOptimality.lean",
@@ -5375,7 +5380,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_MonotoneScheduleOptimality.lean",
@@ -5397,7 +5402,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_MonotoneScheduleOptimality.lean",
@@ -5419,7 +5424,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_MonotoneScheduleOptimality.lean",
@@ -5441,7 +5446,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_StateCountAndDrift.lean",
@@ -5463,7 +5468,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_StateCountAndDrift.lean",
@@ -5485,7 +5490,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R1_StateCountAndDrift.lean",
@@ -5507,7 +5512,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R2_Core.lean",
@@ -5529,7 +5534,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R2_Core.lean",
@@ -5551,7 +5556,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R2_Core.lean",
@@ -5573,7 +5578,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R2_Core.lean",
@@ -5595,7 +5600,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R2_LogWeightedScoreCurl.lean",
@@ -5617,7 +5622,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R2_LogWeightedScoreCurl.lean",
@@ -5639,7 +5644,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R2_LogWeightedScoreCurl.lean",
@@ -5661,7 +5666,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R2_LogWeightedScoreCurl.lean",
@@ -5683,7 +5688,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R2_LogWeightedScoreCurl.lean",
@@ -5705,7 +5710,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R2_LogWeightedScoreCurl.lean",
@@ -5727,7 +5732,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R2_LogWeightedScoreCurl.lean",
@@ -5749,7 +5754,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R2_LogWeightedScoreCurl.lean",
@@ -5771,7 +5776,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R2_LogWeightedScoreCurl.lean",
@@ -5793,7 +5798,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R2_LogWeightedScoreCurl.lean",
@@ -5815,7 +5820,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R2_QuadraticSignReversal.lean",
@@ -5837,7 +5842,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R2_QuadraticSignReversal.lean",
@@ -5859,7 +5864,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R2_QuadraticSignReversal.lean",
@@ -5881,7 +5886,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R2_QuadraticSignReversal.lean",
@@ -5903,7 +5908,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R2_QuadraticSignReversal.lean",
@@ -5925,7 +5930,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R2_QuadraticSignReversal.lean",
@@ -5947,7 +5952,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R2_QuadraticSignReversal.lean",
@@ -5969,7 +5974,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R2_QuadraticSignReversal.lean",
@@ -5991,7 +5996,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R2_EntropyGradientIdentity.lean",
@@ -6013,7 +6018,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R2_EntropyGradientIdentity.lean",
@@ -6035,7 +6040,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R3_TerminalImpossibility.lean",
@@ -6057,7 +6062,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R3_TerminalImpossibility.lean",
@@ -6079,7 +6084,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R3_TerminalImpossibility.lean",
@@ -6101,7 +6106,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R3_TerminalImpossibility.lean",
@@ -6123,7 +6128,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R3_TerminalImpossibility.lean",
@@ -6145,7 +6150,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R3_TerminalImpossibility.lean",
@@ -6167,7 +6172,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R3_ThreeDepthMinimax.lean",
@@ -6189,7 +6194,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R3_ThreeDepthMinimax.lean",
@@ -6211,7 +6216,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R3_ThreeDepthMinimax.lean",
@@ -6233,7 +6238,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R3_ThreeDepthMinimax.lean",
@@ -6255,7 +6260,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R3_ThreeDepthMinimax.lean",
@@ -6277,7 +6282,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R3_ThreeDepthMinimax.lean",
@@ -6299,7 +6304,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R3_ThreeDepthMinimax.lean",
@@ -6321,7 +6326,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R3_ThreeDepthMinimax.lean",
@@ -6343,7 +6348,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R3_ThreeDepthMinimax.lean",
@@ -6365,7 +6370,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave5/FablePureMath/R3_ThreeDepthMinimax.lean",
@@ -6387,7 +6392,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave6/W6_1_CrossContextShrinkageOutlier.lean",
@@ -6409,7 +6414,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave6/W6_1_CrossContextShrinkageOutlier.lean",
@@ -6431,7 +6436,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave6/W6_1_CrossContextShrinkageOutlier.lean",
@@ -6453,7 +6458,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave6/W6_1_CrossContextShrinkageOutlier.lean",
@@ -6475,7 +6480,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave6/W6_1_CrossContextShrinkageOutlier.lean",
@@ -6497,7 +6502,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave6/W6_2_DynamicFilteringSelectionCurl.lean",
@@ -6519,7 +6524,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave6/W6_2_DynamicFilteringSelectionCurl.lean",
@@ -6541,7 +6546,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave6/W6_2_DynamicFilteringSelectionCurl.lean",
@@ -6563,7 +6568,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave6/W6_3_GeometricMeanRatioJensenBias.lean",
@@ -6585,7 +6590,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave6/W6_3_GeometricMeanRatioJensenBias.lean",
@@ -6607,7 +6612,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave6/W6_3_GeometricMeanRatioJensenBias.lean",
@@ -6629,7 +6634,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave6/W6_3_GeometricMeanRatioJensenBias.lean",
@@ -6651,7 +6656,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave6/W6_4_LogisticMarginCollapseVsQuadratic.lean",
@@ -6673,7 +6678,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave6/W6_4_LogisticMarginCollapseVsQuadratic.lean",
@@ -6695,7 +6700,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave6/W6_4_LogisticMarginCollapseVsQuadratic.lean",
@@ -6717,7 +6722,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave6/W6_4_LogisticMarginCollapseVsQuadratic.lean",
@@ -6739,7 +6744,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave6/W6_4_LogisticMarginCollapseVsQuadratic.lean",
@@ -6761,7 +6766,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave6/W6_4_LogisticMarginCollapseVsQuadratic.lean",
@@ -6783,7 +6788,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave6/W6_4_LogisticMarginCollapseVsQuadratic.lean",
@@ -6805,7 +6810,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave6/W6_5_DiscountedChainNonExactCurl.lean",
@@ -6827,7 +6832,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave6/W6_5_DiscountedChainNonExactCurl.lean",
@@ -6849,7 +6854,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave6/W6_5_DiscountedChainNonExactCurl.lean",
@@ -6871,7 +6876,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave6/W6_5_DiscountedChainNonExactCurl.lean",
@@ -6893,7 +6898,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave6/W6_5_DiscountedChainNonExactCurl.lean",
@@ -6915,7 +6920,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_1_WeightedMeanAndBesselScaling.lean",
@@ -6937,7 +6942,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_1_WeightedMeanAndBesselScaling.lean",
@@ -6959,7 +6964,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_1_WeightedMeanAndBesselScaling.lean",
@@ -6981,7 +6986,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_1_WeightedMeanAndBesselScaling.lean",
@@ -7003,7 +7008,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_1_WeightedMeanAndBesselScaling.lean",
@@ -7025,7 +7030,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_1_WeightedMeanAndBesselScaling.lean",
@@ -7047,7 +7052,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_2_GlobalBatchWhiteningAndMixtureShift.lean",
@@ -7069,7 +7074,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_2_GlobalBatchWhiteningAndMixtureShift.lean",
@@ -7091,7 +7096,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_2_GlobalBatchWhiteningAndMixtureShift.lean",
@@ -7113,7 +7118,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_2_GlobalBatchWhiteningAndMixtureShift.lean",
@@ -7135,7 +7140,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_2_GlobalBatchWhiteningAndMixtureShift.lean",
@@ -7157,7 +7162,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_2_GlobalBatchWhiteningAndMixtureShift.lean",
@@ -7179,7 +7184,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_3_QuadraticPairwiseSupportShift.lean",
@@ -7201,7 +7206,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_3_QuadraticPairwiseSupportShift.lean",
@@ -7223,7 +7228,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_3_QuadraticPairwiseSupportShift.lean",
@@ -7245,7 +7250,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_3_QuadraticPairwiseSupportShift.lean",
@@ -7267,7 +7272,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_4_DyadicBinadeEdgeAsymmetry.lean",
@@ -7289,7 +7294,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_4_DyadicBinadeEdgeAsymmetry.lean",
@@ -7311,7 +7316,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_4_DyadicBinadeEdgeAsymmetry.lean",
@@ -7333,7 +7338,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_4_DyadicBinadeEdgeAsymmetry.lean",
@@ -7355,7 +7360,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_4_DyadicBinadeEdgeAsymmetry.lean",
@@ -7377,7 +7382,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_5_RetrospectiveSelectionBias.lean",
@@ -7399,7 +7404,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_5_RetrospectiveSelectionBias.lean",
@@ -7421,7 +7426,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_5_RetrospectiveSelectionBias.lean",
@@ -7443,7 +7448,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_5_RetrospectiveSelectionBias.lean",
@@ -7465,7 +7470,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_6_MaskedRatioBiasAndPositiveDrift.lean",
@@ -7487,7 +7492,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_6_MaskedRatioBiasAndPositiveDrift.lean",
@@ -7509,7 +7514,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_6_MaskedRatioBiasAndPositiveDrift.lean",
@@ -7531,7 +7536,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_6_MaskedRatioBiasAndPositiveDrift.lean",
@@ -7553,7 +7558,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave7/W7_6_MaskedRatioBiasAndPositiveDrift.lean",
@@ -7575,7 +7580,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_1_CyclicTournamentAndGibbsMax.lean",
@@ -7597,7 +7602,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_1_CyclicTournamentAndGibbsMax.lean",
@@ -7619,7 +7624,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_1_CyclicTournamentAndGibbsMax.lean",
@@ -7641,7 +7646,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_1_CyclicTournamentAndGibbsMax.lean",
@@ -7663,7 +7668,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_1_CyclicTournamentAndGibbsMax.lean",
@@ -7685,7 +7690,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_1_CyclicTournamentAndGibbsMax.lean",
@@ -7707,7 +7712,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_2_AsymmetricSigmoidUtilityObstructions.lean",
@@ -7729,7 +7734,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_2_AsymmetricSigmoidUtilityObstructions.lean",
@@ -7751,7 +7756,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_2_AsymmetricSigmoidUtilityObstructions.lean",
@@ -7773,7 +7778,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_2_AsymmetricSigmoidUtilityObstructions.lean",
@@ -7795,7 +7800,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_2_AsymmetricSigmoidUtilityObstructions.lean",
@@ -7817,7 +7822,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_3_LengthDividedPartitionObstruction.lean",
@@ -7839,7 +7844,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_3_LengthDividedPartitionObstruction.lean",
@@ -7861,7 +7866,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_3_LengthDividedPartitionObstruction.lean",
@@ -7883,7 +7888,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_3_LengthDividedPartitionObstruction.lean",
@@ -7905,7 +7910,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_3_LengthDividedPartitionObstruction.lean",
@@ -7927,7 +7932,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_4_LogOddsBoundarySingularity.lean",
@@ -7949,7 +7954,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_4_LogOddsBoundarySingularity.lean",
@@ -7971,7 +7976,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_4_LogOddsBoundarySingularity.lean",
@@ -7993,7 +7998,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_4_LogOddsBoundarySingularity.lean",
@@ -8015,7 +8020,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_4_LogOddsBoundarySingularity.lean",
@@ -8037,7 +8042,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_4_LogOddsBoundarySingularity.lean",
@@ -8059,7 +8064,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_5_ZeroSumSaddleVsCyclicReplicator.lean",
@@ -8081,7 +8086,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_5_ZeroSumSaddleVsCyclicReplicator.lean",
@@ -8103,7 +8108,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_5_ZeroSumSaddleVsCyclicReplicator.lean",
@@ -8125,7 +8130,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_5_ZeroSumSaddleVsCyclicReplicator.lean",
@@ -8147,7 +8152,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_5_ZeroSumSaddleVsCyclicReplicator.lean",
@@ -8169,7 +8174,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_5_ZeroSumSaddleVsCyclicReplicator.lean",
@@ -8191,7 +8196,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_6_LinearEmbeddingLikelihoodDisplacement.lean",
@@ -8213,7 +8218,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_6_LinearEmbeddingLikelihoodDisplacement.lean",
@@ -8235,7 +8240,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_6_LinearEmbeddingLikelihoodDisplacement.lean",
@@ -8257,7 +8262,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_6_LinearEmbeddingLikelihoodDisplacement.lean",
@@ -8279,7 +8284,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave8/W8_6_LinearEmbeddingLikelihoodDisplacement.lean",
@@ -8301,7 +8306,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_1_VariableHorizonScoreAndBaseline.lean",
@@ -8323,7 +8328,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_1_VariableHorizonScoreAndBaseline.lean",
@@ -8345,7 +8350,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_1_VariableHorizonScoreAndBaseline.lean",
@@ -8367,7 +8372,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_1_VariableHorizonScoreAndBaseline.lean",
@@ -8389,7 +8394,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_1_VariableHorizonScoreAndBaseline.lean",
@@ -8411,7 +8416,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_2_MetricSteepestAscentAndDiscountBias.lean",
@@ -8433,7 +8438,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_2_MetricSteepestAscentAndDiscountBias.lean",
@@ -8455,7 +8460,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_2_MetricSteepestAscentAndDiscountBias.lean",
@@ -8477,7 +8482,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_2_MetricSteepestAscentAndDiscountBias.lean",
@@ -8499,7 +8504,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_2_MetricSteepestAscentAndDiscountBias.lean",
@@ -8521,7 +8526,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_3_PerformanceDiffAndMeanKLObstruction.lean",
@@ -8543,7 +8548,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_3_PerformanceDiffAndMeanKLObstruction.lean",
@@ -8565,7 +8570,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_3_PerformanceDiffAndMeanKLObstruction.lean",
@@ -8587,7 +8592,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_3_PerformanceDiffAndMeanKLObstruction.lean",
@@ -8609,7 +8614,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_3_PerformanceDiffAndMeanKLObstruction.lean",
@@ -8631,7 +8636,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_3_PerformanceDiffAndMeanKLObstruction.lean",
@@ -8653,7 +8658,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_4_ExponentialTDTelescopingAndTimeoutBias.lean",
@@ -8675,7 +8680,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_4_ExponentialTDTelescopingAndTimeoutBias.lean",
@@ -8697,7 +8702,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_4_ExponentialTDTelescopingAndTimeoutBias.lean",
@@ -8719,7 +8724,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_4_ExponentialTDTelescopingAndTimeoutBias.lean",
@@ -8741,7 +8746,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_4_ExponentialTDTelescopingAndTimeoutBias.lean",
@@ -8763,7 +8768,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_5_ClippedSurrogateUnboundedAndDrop.lean",
@@ -8785,7 +8790,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_5_ClippedSurrogateUnboundedAndDrop.lean",
@@ -8807,7 +8812,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_5_ClippedSurrogateUnboundedAndDrop.lean",
@@ -8829,7 +8834,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_5_ClippedSurrogateUnboundedAndDrop.lean",
@@ -8851,7 +8856,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_5_ClippedSurrogateUnboundedAndDrop.lean",
@@ -8873,7 +8878,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_5_ClippedSurrogateUnboundedAndDrop.lean",
@@ -8895,7 +8900,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_6_SoftBackupContractionAndTanhSingularity.lean",
@@ -8917,7 +8922,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_6_SoftBackupContractionAndTanhSingularity.lean",
@@ -8939,7 +8944,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_6_SoftBackupContractionAndTanhSingularity.lean",
@@ -8961,7 +8966,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_6_SoftBackupContractionAndTanhSingularity.lean",
@@ -8983,7 +8988,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_6_SoftBackupContractionAndTanhSingularity.lean",
@@ -9005,7 +9010,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_7_TruncatedImportanceContractionAndShift.lean",
@@ -9027,7 +9032,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_7_TruncatedImportanceContractionAndShift.lean",
@@ -9049,7 +9054,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_7_TruncatedImportanceContractionAndShift.lean",
@@ -9071,7 +9076,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_7_TruncatedImportanceContractionAndShift.lean",
@@ -9093,7 +9098,7 @@
         "Classical.choice",
         "Quot.sound"
       ],
-      "spec_verified": true,
+      "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_7_TruncatedImportanceContractionAndShift.lean",
@@ -9101,6 +9106,490 @@
       "proof_sha256": "89e6c0f89fdb203feddddf2f260be9fb22c030d5caa483c482978367ff5128f3",
       "statement_sha256": "89e6c0f89fdb203feddddf2f260be9fb22c030d5caa483c482978367ff5128f3",
       "summary": "When pi <= c_bar*mu everywhere, V-trace recovers exact Z = 1, pi_bar = pi, and gamma-contraction."
+    },
+    {
+      "declaration": "PureMathWave10.M1.M1_1_PullbackExteriorDerivEq",
+      "spec_declaration": null,
+      "wave": "wave10_fable",
+      "vault_theorem_id": "W10-Pullback",
+      "vault_source_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+      "paper_target": "P6",
+      "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "spec_verified": null,
+      "axiom_audit_passed": true,
+      "halo_contracts_epistemic_tag": "PROVEN_LEAN",
+      "proof_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+      "statement_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+      "proof_sha256": "e1d4e1b310f8da265e658c9ce1d3831b20368551a0de199ca95b4bd645cf11fc",
+      "statement_sha256": "e1d4e1b310f8da265e658c9ce1d3831b20368551a0de199ca95b4bd645cf11fc",
+      "summary": "General Banach-space naturality of exterior derivative d(phi*omega) = phi*(d omega) under any C^2 map."
+    },
+    {
+      "declaration": "PureMathWave10.M1.M1_2_PullbackFrobeniusEq",
+      "spec_declaration": null,
+      "wave": "wave10_fable",
+      "vault_theorem_id": "W10-Pullback",
+      "vault_source_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+      "paper_target": "P6",
+      "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "spec_verified": null,
+      "axiom_audit_passed": true,
+      "halo_contracts_epistemic_tag": "PROVEN_LEAN",
+      "proof_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+      "statement_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+      "proof_sha256": "e1d4e1b310f8da265e658c9ce1d3831b20368551a0de199ca95b4bd645cf11fc",
+      "statement_sha256": "e1d4e1b310f8da265e658c9ce1d3831b20368551a0de199ca95b4bd645cf11fc",
+      "summary": "General Banach-space naturality of Frobenius 3-form (phi*omega) ^ d(phi*omega) = phi*(omega ^ d omega) under any C^2 map."
+    },
+    {
+      "declaration": "PureMathWave10.M1.M1_3_SubmersionTransfersNoC2Potential",
+      "spec_declaration": null,
+      "wave": "wave10_fable",
+      "vault_theorem_id": "W10-Pullback",
+      "vault_source_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+      "paper_target": "P6",
+      "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "spec_verified": null,
+      "axiom_audit_passed": true,
+      "halo_contracts_epistemic_tag": "PROVEN_LEAN",
+      "proof_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+      "statement_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+      "proof_sha256": "e1d4e1b310f8da265e658c9ce1d3831b20368551a0de199ca95b4bd645cf11fc",
+      "statement_sha256": "e1d4e1b310f8da265e658c9ce1d3831b20368551a0de199ca95b4bd645cf11fc",
+      "summary": "Surjective differential D phi(theta_0) transfers nonzero curl and rules out any local C^2 scalar potential in parameter space."
+    },
+    {
+      "declaration": "PureMathWave10.M1.M1_4_SubmersionTransfersNoIntegratingFactor",
+      "spec_declaration": null,
+      "wave": "wave10_fable",
+      "vault_theorem_id": "W10-Pullback",
+      "vault_source_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+      "paper_target": "P6",
+      "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "spec_verified": null,
+      "axiom_audit_passed": true,
+      "halo_contracts_epistemic_tag": "PROVEN_LEAN",
+      "proof_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+      "statement_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+      "proof_sha256": "e1d4e1b310f8da265e658c9ce1d3831b20368551a0de199ca95b4bd645cf11fc",
+      "statement_sha256": "e1d4e1b310f8da265e658c9ce1d3831b20368551a0de199ca95b4bd645cf11fc",
+      "summary": "Surjective differential D phi(theta_0) transfers nonzero Frobenius 3-form and rules out both any local C^2 potential and any nonvanishing C^1 integrating factor."
+    },
+    {
+      "declaration": "PureMathWave10.M1.M1_5_ExpSimplexMapSurjective",
+      "spec_declaration": null,
+      "wave": "wave10_fable",
+      "vault_theorem_id": "W10-Pullback",
+      "vault_source_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+      "paper_target": "P6",
+      "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "spec_verified": null,
+      "axiom_audit_passed": true,
+      "halo_contracts_epistemic_tag": "PROVEN_LEAN",
+      "proof_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+      "statement_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+      "proof_sha256": "e1d4e1b310f8da265e658c9ce1d3831b20368551a0de199ca95b4bd645cf11fc",
+      "statement_sha256": "e1d4e1b310f8da265e658c9ce1d3831b20368551a0de199ca95b4bd645cf11fc",
+      "summary": "Exponential softmax map expSimplex : R^{n+1} -> Delta_n^o is C^2 and has surjective Frechet derivative at every z."
+    },
+    {
+      "declaration": "PureMathWave10.M1.M1_6_ExpSimplexTransfersFrobeniusObstruction",
+      "spec_declaration": null,
+      "wave": "wave10_fable",
+      "vault_theorem_id": "W10-Pullback",
+      "vault_source_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+      "paper_target": "P6",
+      "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "spec_verified": null,
+      "axiom_audit_passed": true,
+      "halo_contracts_epistemic_tag": "PROVEN_LEAN",
+      "proof_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+      "statement_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+      "proof_sha256": "e1d4e1b310f8da265e658c9ce1d3831b20368551a0de199ca95b4bd645cf11fc",
+      "statement_sha256": "e1d4e1b310f8da265e658c9ce1d3831b20368551a0de199ca95b4bd645cf11fc",
+      "summary": "Composition theorem transferring any simplex Frobenius obstruction through expSimplex to logit/neural parameter space."
+    },
+    {
+      "declaration": "PureMathWave10.M2.M2_1_UniversalBinaryExactPotential",
+      "spec_declaration": null,
+      "wave": "wave10_fable",
+      "vault_theorem_id": "W10-GRPO-G",
+      "vault_source_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "paper_target": "P6",
+      "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "spec_verified": null,
+      "axiom_audit_passed": true,
+      "halo_contracts_epistemic_tag": "PROVEN_LEAN",
+      "proof_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "statement_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "proof_sha256": "b348aef26e41c643075054e52da48dd3f992d099e2b368b3330e11975c3dc7ae",
+      "statement_sha256": "b348aef26e41c643075054e52da48dd3f992d099e2b368b3330e11975c3dc7ae",
+      "summary": "Universal exactness for all G >= 2, all finite outcome spaces, and all peer-symmetric binary weightings via explicit degree-G polynomial potential."
+    },
+    {
+      "declaration": "PureMathWave10.M2.M2_1_StdNormalizedBinaryExact",
+      "spec_declaration": null,
+      "wave": "wave10_fable",
+      "vault_theorem_id": "W10-GRPO-G",
+      "vault_source_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "paper_target": "P6",
+      "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "spec_verified": null,
+      "axiom_audit_passed": true,
+      "halo_contracts_epistemic_tag": "PROVEN_LEAN",
+      "proof_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "statement_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "proof_sha256": "b348aef26e41c643075054e52da48dd3f992d099e2b368b3330e11975c3dc7ae",
+      "statement_sha256": "b348aef26e41c643075054e52da48dd3f992d099e2b368b3330e11975c3dc7ae",
+      "summary": "Instantiation of universal binary exactness to both population-std and Bessel-corrected sample-std GRPO for all G >= 2 and all eps >= 0."
+    },
+    {
+      "declaration": "PureMathWave10.M2.M2_2_SampleStd3ExactFrobeniusValue",
+      "spec_declaration": null,
+      "wave": "wave10_fable",
+      "vault_theorem_id": "W10-GRPO-G",
+      "vault_source_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "paper_target": "P6",
+      "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "spec_verified": null,
+      "axiom_audit_passed": true,
+      "halo_contracts_epistemic_tag": "PROVEN_LEAN",
+      "proof_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "statement_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "proof_sha256": "b348aef26e41c643075054e52da48dd3f992d099e2b368b3330e11975c3dc7ae",
+      "statement_sha256": "b348aef26e41c643075054e52da48dd3f992d099e2b368b3330e11975c3dc7ae",
+      "summary": "Exact closed-form Frobenius 3-form for G=3 Bessel-corrected std GRPO on R=(0,1,2,3) at barycenter: -9/14 - (2/7)*sqrt(7) - (1/14)*sqrt(21)."
+    },
+    {
+      "declaration": "PureMathWave10.M2.M2_3_SampleStd3FrobeniusStrictlyNegative",
+      "spec_declaration": null,
+      "wave": "wave10_fable",
+      "vault_theorem_id": "W10-GRPO-G",
+      "vault_source_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "paper_target": "P6",
+      "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "spec_verified": null,
+      "axiom_audit_passed": true,
+      "halo_contracts_epistemic_tag": "PROVEN_LEAN",
+      "proof_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "statement_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "proof_sha256": "b348aef26e41c643075054e52da48dd3f992d099e2b368b3330e11975c3dc7ae",
+      "statement_sha256": "b348aef26e41c643075054e52da48dd3f992d099e2b368b3330e11975c3dc7ae",
+      "summary": "Strict negativity frob3 omega3 xUnif < -9/14 < 0 for G=3 Bessel-std graded GRPO."
+    },
+    {
+      "declaration": "PureMathWave10.M2.M2_4_SampleStd3NoPotentialOrIntegratingFactor",
+      "spec_declaration": null,
+      "wave": "wave10_fable",
+      "vault_theorem_id": "W10-GRPO-G",
+      "vault_source_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "paper_target": "P6",
+      "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "spec_verified": null,
+      "axiom_audit_passed": true,
+      "halo_contracts_epistemic_tag": "PROVEN_LEAN",
+      "proof_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "statement_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "proof_sha256": "b348aef26e41c643075054e52da48dd3f992d099e2b368b3330e11975c3dc7ae",
+      "statement_sha256": "b348aef26e41c643075054e52da48dd3f992d099e2b368b3330e11975c3dc7ae",
+      "summary": "Non-existence of any local C^2 potential or nonvanishing C^1 integrating factor for G=3 Bessel-std graded GRPO."
+    },
+    {
+      "declaration": "PureMathWave10.M2.M2_5_SampleStd4FrobeniusStrictlyNegative",
+      "spec_declaration": null,
+      "wave": "wave10_fable",
+      "vault_theorem_id": "W10-GRPO-G",
+      "vault_source_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "paper_target": "P6",
+      "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "spec_verified": null,
+      "axiom_audit_passed": true,
+      "halo_contracts_epistemic_tag": "PROVEN_LEAN",
+      "proof_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "statement_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "proof_sha256": "b348aef26e41c643075054e52da48dd3f992d099e2b368b3330e11975c3dc7ae",
+      "statement_sha256": "b348aef26e41c643075054e52da48dd3f992d099e2b368b3330e11975c3dc7ae",
+      "summary": "Strict negativity frob3 omega4 xUnif < -1 < 0 for G=4 Bessel-std graded GRPO on R=(0,1,2,3)."
+    },
+    {
+      "declaration": "PureMathWave10.M2.M2_6_SampleStd4NoPotentialOrIntegratingFactor",
+      "spec_declaration": null,
+      "wave": "wave10_fable",
+      "vault_theorem_id": "W10-GRPO-G",
+      "vault_source_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "paper_target": "P6",
+      "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "spec_verified": null,
+      "axiom_audit_passed": true,
+      "halo_contracts_epistemic_tag": "PROVEN_LEAN",
+      "proof_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "statement_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "proof_sha256": "b348aef26e41c643075054e52da48dd3f992d099e2b368b3330e11975c3dc7ae",
+      "statement_sha256": "b348aef26e41c643075054e52da48dd3f992d099e2b368b3330e11975c3dc7ae",
+      "summary": "Non-existence of any local C^2 potential or nonvanishing C^1 integrating factor for G=4 Bessel-std graded GRPO."
+    },
+    {
+      "declaration": "PureMathWave10.M3.M3_1_TwoContextNaiveExactValuesAtZero",
+      "spec_declaration": null,
+      "wave": "wave10_fable",
+      "vault_theorem_id": "THM-E9",
+      "vault_source_file": "HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
+      "paper_target": "P6",
+      "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "spec_verified": null,
+      "axiom_audit_passed": true,
+      "halo_contracts_epistemic_tag": "PROVEN_LEAN",
+      "proof_file": "HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
+      "statement_file": "HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
+      "proof_sha256": "a0d4b41ca7609ca8e7f465ad30595c40ea47efb16a0ab10f10562ef32c9cf546",
+      "statement_sha256": "a0d4b41ca7609ca8e7f465ad30595c40ea47efb16a0ab10f10562ef32c9cf546",
+      "summary": "Exact 1-form and curl values at theta=0 for 2-context shared-parameter naive ALP for all beta."
+    },
+    {
+      "declaration": "PureMathWave10.M3.M3_2_TwoContextNaiveExactFrobenius",
+      "spec_declaration": null,
+      "wave": "wave10_fable",
+      "vault_theorem_id": "THM-E9",
+      "vault_source_file": "HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
+      "paper_target": "P6",
+      "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "spec_verified": null,
+      "axiom_audit_passed": true,
+      "halo_contracts_epistemic_tag": "PROVEN_LEAN",
+      "proof_file": "HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
+      "statement_file": "HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
+      "proof_sha256": "a0d4b41ca7609ca8e7f465ad30595c40ea47efb16a0ab10f10562ef32c9cf546",
+      "statement_sha256": "a0d4b41ca7609ca8e7f465ad30595c40ea47efb16a0ab10f10562ef32c9cf546",
+      "summary": "Exact Frobenius 3-form frob3 (omega_naive beta) 0 = beta*(2*beta + 1)/972 for all beta."
+    },
+    {
+      "declaration": "PureMathWave10.M3.M3_3_TwoContextNaiveUniversalNoPotentialOrIntegratingFactor",
+      "spec_declaration": null,
+      "wave": "wave10_fable",
+      "vault_theorem_id": "THM-E9",
+      "vault_source_file": "HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
+      "paper_target": "P6",
+      "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "spec_verified": null,
+      "axiom_audit_passed": true,
+      "halo_contracts_epistemic_tag": "PROVEN_LEAN",
+      "proof_file": "HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
+      "statement_file": "HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
+      "proof_sha256": "a0d4b41ca7609ca8e7f465ad30595c40ea47efb16a0ab10f10562ef32c9cf546",
+      "statement_sha256": "a0d4b41ca7609ca8e7f465ad30595c40ea47efb16a0ab10f10562ef32c9cf546",
+      "summary": "For every beta > 0, 2-context shared-parameter naive ALP has strictly positive Frobenius 3-form and admits no local C^2 potential or C^1 integrating factor."
+    },
+    {
+      "declaration": "PureMathWave10.M3.M3_4_TwoContextExactPotentialGlobal",
+      "spec_declaration": null,
+      "wave": "wave10_fable",
+      "vault_theorem_id": "THM-E9",
+      "vault_source_file": "HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
+      "paper_target": "P6",
+      "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "spec_verified": null,
+      "axiom_audit_passed": true,
+      "halo_contracts_epistemic_tag": "PROVEN_LEAN",
+      "proof_file": "HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
+      "statement_file": "HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
+      "proof_sha256": "a0d4b41ca7609ca8e7f465ad30595c40ea47efb16a0ab10f10562ef32c9cf546",
+      "statement_sha256": "a0d4b41ca7609ca8e7f465ad30595c40ea47efb16a0ab10f10562ef32c9cf546",
+      "summary": "Product-rule Theorem LP 1-form equals grad U_exact globally with zero curl and zero Frobenius everywhere for all beta and theta."
+    },
+    {
+      "declaration": "PureMathWave10.M4.M4_1_MixedGroupExactBiasIdentity",
+      "spec_declaration": null,
+      "wave": "wave10_fable",
+      "vault_theorem_id": "THM-E3",
+      "vault_source_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+      "paper_target": "P6",
+      "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "spec_verified": null,
+      "axiom_audit_passed": true,
+      "halo_contracts_epistemic_tag": "PROVEN_LEAN",
+      "proof_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+      "statement_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+      "proof_sha256": "d76b25a4770705254e6e175a3d6da6b434e16a8ea2a946f606458a05c7af2093",
+      "statement_sha256": "d76b25a4770705254e6e175a3d6da6b434e16a8ea2a946f606458a05c7af2093",
+      "summary": "Exact closed-form mixed-group bias E_mixed - E_pure = (1/2) sum_{a,b} (q_b - p_b) p_a A(R_a, R_b) score(a) despite exact likelihood ratio W(x*)=p/q."
+    },
+    {
+      "declaration": "PureMathWave10.M4.M4_2_MixedGroupExactISSignReversalWitness",
+      "spec_declaration": null,
+      "wave": "wave10_fable",
+      "vault_theorem_id": "THM-E3",
+      "vault_source_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+      "paper_target": "P6",
+      "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "spec_verified": null,
+      "axiom_audit_passed": true,
+      "halo_contracts_epistemic_tag": "PROVEN_LEAN",
+      "proof_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+      "statement_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+      "proof_sha256": "d76b25a4770705254e6e175a3d6da6b434e16a8ea2a946f606458a05c7af2093",
+      "statement_sha256": "d76b25a4770705254e6e175a3d6da6b434e16a8ea2a946f606458a05c7af2093",
+      "summary": "Exact rational witness on R=(0,1,10) where pure on-policy GRPO ascends (+8061/12500000 > 0) while literal mixed-group exact-IS ExGRPO reverses downhill (-15261/156250000 < 0)."
+    },
+    {
+      "declaration": "PureMathWave10.M4.M4_3_FilteredMeanOnlyBinaryTilt",
+      "spec_declaration": null,
+      "wave": "wave10_fable",
+      "vault_theorem_id": "THM-E3",
+      "vault_source_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+      "paper_target": "P6",
+      "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "spec_verified": null,
+      "axiom_audit_passed": true,
+      "halo_contracts_epistemic_tag": "PROVEN_LEAN",
+      "proof_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+      "statement_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+      "proof_sha256": "d76b25a4770705254e6e175a3d6da6b434e16a8ea2a946f606458a05c7af2093",
+      "statement_sha256": "d76b25a4770705254e6e175a3d6da6b434e16a8ea2a946f606458a05c7af2093",
+      "summary": "Exact 1/q1 difficulty distortion ((1-p1)/(4*q1) + 1/4)*gradJ for correctness-filtered mixed groups even without std normalization."
+    },
+    {
+      "declaration": "PureMathWave10.M4.M4_4_FilteredMeanOnlyGradedNonCollinear",
+      "spec_declaration": null,
+      "wave": "wave10_fable",
+      "vault_theorem_id": "THM-E3",
+      "vault_source_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+      "paper_target": "P6",
+      "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "spec_verified": null,
+      "axiom_audit_passed": true,
+      "halo_contracts_epistemic_tag": "PROVEN_LEAN",
+      "proof_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+      "statement_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+      "proof_sha256": "d76b25a4770705254e6e175a3d6da6b434e16a8ea2a946f606458a05c7af2093",
+      "statement_sha256": "d76b25a4770705254e6e175a3d6da6b434e16a8ea2a946f606458a05c7af2093",
+      "summary": "Exact non-collinearity (det = -3/500 != 0) of correctness-filtered mean-only mixed-group expectation against gradJ on R=(0,1,2)."
+    },
+    {
+      "declaration": "PureMathWave10.M4.M4_5_DecoupledBaselineExactUnbiased",
+      "spec_declaration": null,
+      "wave": "wave10_fable",
+      "vault_theorem_id": "THM-E3",
+      "vault_source_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+      "paper_target": "P6",
+      "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "spec_verified": null,
+      "axiom_audit_passed": true,
+      "halo_contracts_epistemic_tag": "PROVEN_LEAN",
+      "proof_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+      "statement_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+      "proof_sha256": "d76b25a4770705254e6e175a3d6da6b434e16a8ea2a946f606458a05c7af2093",
+      "statement_sha256": "d76b25a4770705254e6e175a3d6da6b434e16a8ea2a946f606458a05c7af2093",
+      "summary": "Computing fresh peer baselines independently of replayed x* restores exact unbiasedness E_decoupled = gradJ identically for all p, q, R."
     }
   ]
 }

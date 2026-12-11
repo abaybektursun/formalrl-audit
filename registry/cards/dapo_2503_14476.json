@@ -8,8 +8,10 @@
     "Yufeng Yuan",
     "Xiaochen Zuo",
     "Yu Yue",
+    "Weinan Dai",
     "Tiantian Fan",
     "Gaohong Liu",
+    "Juncai Liu",
     "Lingjun Liu",
     "Xin Liu",
     "Haibin Lin",
@@ -19,7 +21,7 @@
     "Yuxuan Tong"
   ],
   "year": 2025,
-  "venue": "arXiv preprint",
+  "venue": "NeurIPS 2025",
   "arxiv_id": "2503.14476",
   "tier": "tier3_rlvr",
   "audit_status": "PROVEN_LEAN",
@@ -36,7 +38,7 @@
   },
   "claimed_result": {
     "summary": "Clip-Higher (asymmetric clipping), Dynamic Sampling (filtering zero-variance all-0/all-1 groups), Token-Level Policy Gradient Loss, and Overlong Reward Shaping stabilize large-scale RLVR without degrading objective alignment.",
-    "primary_source_ref": "Section 3.1-3.4, Eq. (8)-(12) (arXiv:2503.14476)",
+    "primary_source_ref": "Section 3.1-3.4, Eq. (8)-(12) (arXiv:2503.14476, NeurIPS 2025)",
     "formal_claim_exists": false
   },
   "valid_scope": "On a single prompt (B=1) with binary verifiable rewards and no std-normalization (DAPO + Dr. GRPO), conditioning on non-degenerate groups rescales grad J by the positive policy-dependent factor 1/(1 - p^G - (1-p)^G) > 0, which integrates to an exact scalar potential Phi_G(J) (Level-0 exact). Clip-Higher also empirically mitigates low-probability exploration token suppression.",

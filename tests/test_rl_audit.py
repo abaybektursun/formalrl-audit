@@ -14,13 +14,17 @@ import pytest
 
 from rl_audit.ast_loo_gate import audit_file, audit_source
 from rl_audit.cli import main as cli_main
+import rl_audit.curl_probe as curl_probe_mod
 from rl_audit.curl_probe import (
     LEVEL_0_EXACT,
     LEVEL_1_CONFORMALLY_EXACT,
     LEVEL_2_FROBENIUS_NON_INTEGRABLE,
     PRESETS,
+    SimplexOneForm,
     audit_all_presets,
     make_grpo_std,
+    preset_bf16_rtn_loo,
+    preset_keyed_sr_loo,
     probe_estimator,
 )
 from rl_audit.fixes import (
@@ -41,6 +45,7 @@ from rl_audit.quant_voronoi import (
     rn_bf16_exact,
     rn_bf16_via_fp32,
     run_quant_voronoi_audit,
+    verify_tp_sharding_invariance,
 )
 from rl_audit.recipe_contracts import _simple_yaml_load, validate_recipe
 
@@ -110,11 +115,22 @@ class TestFixes:
             acc += Fraction(struct.unpack(">f", struct.pack(">I", out_b))[0])
         assert acc / 65536 == Fraction(x32)
 
-        # Bitwise determinism & TP/row-compaction invariance
+        # Bitwise determinism & genuine 2D matrix TP sharding invariance (TP=1,2,4,8 col & row + compaction)
         val = 1.0 / 3.0
         assert keyed_sr_fp32_to_bf16(val, (99, 42, 3, 17, 1)) == keyed_sr_fp32_to_bf16(val, (99, 42, 3, 17, 1))
-        assert keyed_sr_u16_bits(val, (99, 42, 3, 16 + 1, 1)) == keyed_sr_u16_bits(val, (99, 42, 3, 17, 1))
         assert 0 <= splitmix1_noise_16((7, 1, 2, 3, 4)) < 65536
+
+        tp_audit = verify_tp_sharding_invariance(n_rows=16, n_cols=32, tp_degrees=(1, 2, 4, 8), seed=99, depth=3, stream=1)
+        assert tp_audit.tp_degrees == [1, 2, 4, 8]
+        assert tp_audit.keyed_col_shard_mismatches == 0
+        assert tp_audit.keyed_row_shard_mismatches == 0
+        assert tp_audit.keyed_row_compaction_mismatches == 0
+        assert tp_audit.keyed_total_mismatches == 0
+        # Naive shard-local PRNG counter (using local_col / local_row without persistent coordinates) MUST diverge!
+        assert tp_audit.naive_col_shard_mismatches > 0
+        assert tp_audit.naive_row_shard_mismatches > 0
+        assert tp_audit.naive_row_compaction_mismatches > 0
+        assert tp_audit.naive_total_mismatches > 0
 
         # Non-finite and -0.0 handling
         assert math.isinf(keyed_sr_fp32_to_bf16(float("inf"), (1, 0, 0, 0, 0)))
@@ -200,6 +216,8 @@ class TestQuantVoronoi:
         assert bf.sr_exact_expectation_max_bias == "0"
         assert bf.sr_curl_reduction_factor > 60_000.0
         assert bf.sr_keyed_tp_compaction_mismatches == 0
+        assert bf.sr_naive_local_tp_mismatches > 0
+        assert bf.sr_tp_degrees_tested == [1, 2, 4, 8]
         assert bf.sr_restores_zero_curl is True
 
         rep_block = run_quant_voronoi_audit("bf16_rtn", "graded")
@@ -270,11 +288,30 @@ class TestCurlProbe:
         assert math.isclose(bf.frobenius_g4, 503637.0 / 16777216.0, abs_tol=1e-12)
         assert bf.blocking is True
 
-        # 6. keyed_sr_loo: Level-0 Exact (W4_1d)
+        # 6. keyed_sr_loo: Level-0 Exact (W4_1d) via genuine 65,536-dither bit-rounding expectation
+        assert not hasattr(preset_keyed_sr_loo, "_expected_advantage_fn")
+        assert "Fraction" not in vars(curl_probe_mod)
         sr = reports["keyed_sr_loo"]
         assert sr.classification == LEVEL_0_EXACT
+        assert sr.multi_prompt_classification == LEVEL_0_EXACT
         assert sr.binary_exact is True
+        assert abs(sr.simplex3_curl_g2) < 1e-12
+        # Honest FP32 input rounding floor (~5.96e-8 / ~8.67e-8) rather than bypassed FP64 0.0:
+        assert 1e-9 < abs(sr.simplex3_curl_g4) < 1e-6
+        assert abs(sr.frobenius_g4) < 1e-6
         assert sr.blocking is False
+
+    def test_keyed_sr_65536_dither_expectation_exact_zero_on_fp32_subgrid(self) -> None:
+        # On FP32-exact graded rewards R = (0, 171/256, 341/128) at G=3, BF16-RTN has curl 3/128,
+        # while the exact 65,536-dither bit-rounded average restores literally 0.0 curl!
+        r_sub = (0.0, 171.0 / 256.0, 341.0 / 128.0)
+        p_unif = (1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0)
+        f_rtn = SimplexOneForm.from_estimator(preset_bf16_rtn_loo, r_sub, None, group_size=3, pass_lengths=False)
+        assert math.isclose(f_rtn.domega_matrix(p_unif)[0][1], 3.0 / 128.0, abs_tol=1e-12)
+
+        sr_exp_fn = curl_probe_mod._make_keyed_sr_loo_expectation_fn()
+        f_sr = SimplexOneForm.from_estimator(sr_exp_fn, r_sub, None, group_size=3, pass_lengths=False)
+        assert abs(f_sr.domega_matrix(p_unif)[0][1]) < 1e-15
 
     def test_universal_regularized_grpo_eps_half_matches_lean(self) -> None:
         # Lean W4_2a_UniversalRegularizedGRPOContactTheorem explicit witness:

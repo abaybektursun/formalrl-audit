@@ -32,14 +32,44 @@
     "formal_claim_exists": true
   },
   "valid_scope": "The single-term importance-sampling identity Eq. (10) holds strictly in isolation if (i) o* is sampled unconditionally from pi_past (no correctness or lowest-entropy filtering), AND (ii) the advantage baseline is strictly decoupled from o* (no mixed-group coupling into the K-1 fresh rollouts). Empirically, replaying cached successes provides practical bootstrap signal on hard 0%-pass prompts when properly guarded.",
-  "obstruction_summary": "Appendix D Theorem 1 is literally false as stated for the mixed-group estimator G_exp = (1/K)(W(o*) U(o*, G) + sum_{i=1}^{K-1} U(o_i, G)) for two independent mathematical reasons: (1) Missed cross-member coupling: importance weight W(o*) only reweights the replayed trajectory term while omitting the perturbation that o*'s reward injects into the K-1 fresh trajectories through the shared group mean mu_G (and std sigma_G). (2) Selection conditioning bias: selecting o* from correctness-filtered, lowest-entropy buffer buckets violates o* ~ pi_past. Q2_GatedReweightingPotential proves the exact gated-replay expectation E[U_gated] = grad J + a*P0^G*Gamma + b*P0^{G-1}*grad P(R > 0), with strict downhill reversal (< -5 ||grad J||^2, exact -708/125 = -5.664) on graded rewards and sharp value-suboptimality b/G on binary rewards. Furthermore, even at zero staleness (k=0), naive IS inflates KernelForge median MSE/LOO by 4.805x (G=4), 3.588x (G=8), and 1.617x (G=16).",
+  "obstruction_summary": "Appendix D Theorem 1 is literally false as stated for the mixed-group estimator G_exp = (1/K)(W(o*) U(o*, G) + sum_{i=1}^{K-1} U(o_i, G)) — even under ZERO buffer selection with exact likelihood ratio W(o*) = p/q. Wave 10 (W10_4_LiteralMixedGroupISBias) establishes our flagship literal refutation in Lean 4.36: (1) Exact closed-form mixed-group bias identity (M4_1): E_mixed - E_pure = (1/2) sum_{a,b} (q_b - p_b) p_a A(R_a, R_b) score(a) != 0 because W(o*) reweights only o* while omitting the perturbation o* injects into the K-1 fresh trajectories via the shared group baseline mu_G/sigma_G. (2) Exact rational sign-reversal witness under zero buffer selection (M4_2): on R=(0, 1, 10), pure on-policy GRPO ascends strictly (+8061/12500000 > 0), whereas literal mixed-group ExGRPO with exact W(o*) reverses strictly downhill (-15261/156250000 < 0). (3) Selection conditioning bias even without std-normalization: correctness-filtered mean-only mixed groups distort binary gradients by an exact 1/q1 difficulty tilt ((1 - p1)/(4*q1) + 1/4) grad J (M4_3) and become strictly non-collinear with grad J on graded rewards R=(0, 1, 2) (det = -3/500 != 0, M4_4). (4) Certified zero-overhead fix (M4_5): computing fresh peer baselines independently of replayed o* restores exact unbiasedness E_decoupled = grad J identically for all p, q, R. Companion Wave 3 proofs (Q2_GatedReweightingPotential) further certify the exact gated-replay expectation identity with strict downhill reversal (< -5 ||grad J||^2, exact -708/125 = -5.664) on graded rewards; empirically (Python-numeric witness), even at zero staleness (k=0), naive IS inflates KernelForge median MSE/LOO by 4.805x (G=4), 3.588x (G=8), and 1.617x (G=16).",
   "zero_overhead_fix": {
     "name": "Decoupled Baseline + THM-E13 Budget-Gated Off-Policy Mixing",
-    "description": "Compute fresh-rollout baselines strictly from fresh peers (exact LOO over the K-1 fresh samples so o* never contaminates fresh baselines), and treat filtered experience replay explicitly as a budget-gated auxiliary objective (THM-E13 budget_gate) rather than an unbiased IS gradient.",
+    "description": "Compute fresh-rollout baselines strictly from fresh peers (exact LOO over the K-1 fresh samples so o* never contaminates fresh baselines — certified identically unbiased E_decoupled = grad J for all p, q, R in PureMathWave10.M4.M4_5_DecoupledBaselineExactUnbiased), and treat filtered experience replay explicitly as a budget-gated auxiliary objective (THM-E13 budget_gate) rather than an unbiased IS gradient.",
     "overhead": "0 extra rollouts; O(K) advantage decoupling",
     "lean_certified": true
   },
   "lean_theorems": [
+    {
+      "declaration": "PureMathWave10.M4.M4_1_MixedGroupExactBiasIdentity",
+      "module": "HaloUnified.Wave10.W10_4_LiteralMixedGroupISBias",
+      "status": "PROVEN_LEAN",
+      "summary": "Proves the exact closed-form mixed-group bias identity E_mixed - E_pure = (1/2) sum_{a,b} (q_b - p_b) p_a A(R_a, R_b) score(a) despite exact likelihood ratio W(o*)=p/q and zero buffer selection."
+    },
+    {
+      "declaration": "PureMathWave10.M4.M4_2_MixedGroupExactISSignReversalWitness",
+      "module": "HaloUnified.Wave10.W10_4_LiteralMixedGroupISBias",
+      "status": "PROVEN_LEAN",
+      "summary": "Exact rational sign-reversal witness on R=(0,1,10) under zero buffer selection: pure on-policy GRPO ascends (+8061/12500000 > 0) while literal mixed-group exact-IS ExGRPO reverses strictly downhill (-15261/156250000 < 0)."
+    },
+    {
+      "declaration": "PureMathWave10.M4.M4_3_FilteredMeanOnlyBinaryTilt",
+      "module": "HaloUnified.Wave10.W10_4_LiteralMixedGroupISBias",
+      "status": "PROVEN_LEAN",
+      "summary": "Proves exact 1/q1 difficulty tilt ((1-p1)/(4*q1) + 1/4)*grad J for correctness-filtered mean-only mixed groups even without std normalization."
+    },
+    {
+      "declaration": "PureMathWave10.M4.M4_4_FilteredMeanOnlyGradedNonCollinear",
+      "module": "HaloUnified.Wave10.W10_4_LiteralMixedGroupISBias",
+      "status": "PROVEN_LEAN",
+      "summary": "Proves exact non-collinearity (det = -3/500 != 0) of correctness-filtered mean-only mixed-group expectation against grad J on graded rewards R=(0,1,2)."
+    },
+    {
+      "declaration": "PureMathWave10.M4.M4_5_DecoupledBaselineExactUnbiased",
+      "module": "HaloUnified.Wave10.W10_4_LiteralMixedGroupISBias",
+      "status": "PROVEN_LEAN",
+      "summary": "Certifies the decoupled-baseline fix: computing fresh peer baselines independently of replayed o* restores exact unbiasedness E_decoupled = grad J identically for all p, q, R."
+    },
     {
       "declaration": "HaloUnified.Wave3.Proofs.Q2.Q2_GatedReweightingPotential",
       "module": "HaloUnified.Wave3.Proofs.Q2",
@@ -57,7 +87,7 @@
     "script": "reproducers/04_exgrpo_clipcov_ar3po.py",
     "command": "python3 reproducers/04_exgrpo_clipcov_ar3po.py",
     "runtime_seconds": 0.4,
-    "expected_witness": "Mixed-group fresh-member coupling bias != 0; graded replay exact projection = -708/125 = -5.664 ||grad J||^2"
+    "expected_witness": "Literal mixed-group exact-IS sign reversal (+8061/12500000 vs -15261/156250000); filtered non-collinearity det = -3/500; graded gated replay = -708/125 = -5.664 ||grad J||^2"
   },
   "code_bridge": [
     {
@@ -69,5 +99,5 @@
   ],
   "priority_verdict": "GENUINELY_FIRST",
   "author_disclosure_status": "CVD_SCHEDULED",
-  "prior_art_notes": "Exhaustive audit of ExGRPO's ICLR 2026 OpenReview thread and citing 2026 literature confirmed zero reviewers or errata noticed the missing K-1 fresh-term coupling or buffer selection bias in App. D Theorem 1."
+  "prior_art_notes": "To the best of our survey of ExGRPO's public preprint versions and citing 2026 RLVR literature, neither the missing K-1 fresh-member baseline coupling nor the correctness/entropy selection bias in App. D Theorem 1 had previously been formally refuted; Wave 10 supplies the first machine-checked closed-form mixed-group bias identity and exact rational sign-reversal witness under literal exact W(o*)."
 }

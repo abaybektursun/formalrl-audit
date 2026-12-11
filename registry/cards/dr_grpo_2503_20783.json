@@ -12,7 +12,7 @@
     "Min Lin"
   ],
   "year": 2025,
-  "venue": "arXiv preprint",
+  "venue": "COLM 2025",
   "arxiv_id": "2503.20783",
   "tier": "tier3_rlvr",
   "audit_status": "PROVEN_LEAN",
@@ -28,7 +28,7 @@
   },
   "claimed_result": {
     "summary": "Removing per-response 1/|o_i| length normalization (replacing it with a constant max-length divisor) and 1/std(r) difficulty normalization from GRPO removes response-length and question-difficulty biases, recovering an unbiased critic-free policy-gradient estimator.",
-    "primary_source_ref": "Section 3.1-3.2, Eq. (4)-(6) (arXiv:2503.20783)",
+    "primary_source_ref": "Section 3.1-3.2, Eq. (4)-(6) (arXiv:2503.20783, COLM 2025)",
     "formal_claim_exists": false
   },
   "valid_scope": "EXPLICITLY CERTIFIED FOR FIXED G >= 2: PureMathWave7.M1.M1_1_InverseLengthWrongDrift machine-checks Dr. GRPO's core diagnosis (1/L weighting produces strictly positive drift p1*(1 - 1/L_long) > 0 toward longer incorrect responses), M1_4_ConstantDivisorUnbiased certifies exact (1/C)*dJ unbiasedness with constant max-length divisor C, and Wave4GRPOContact.W4_2c_UniversalSymmetricRLVRExactness certifies universal Level-0 exactness for both binary and graded rewards whenever G is fixed across prompts.",

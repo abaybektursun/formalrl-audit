@@ -27,15 +27,15 @@
     "binary": "L0_EXACT",
     "graded": "L2_FROBENIUS_NON_INTEGRABLE",
     "bf16": "L2_FROBENIUS_NON_INTEGRABLE",
-    "details": "Single-context binary GRPO (G=2,3, any eps >= 0) is Level-0 exact via the Binary Exactness Miracle (omega = c * dJ). On any 4-level strictly ordered graded reward R0 < R1 < R2 < R3 and every eps >= 0, G=2 GRPO is a maximally non-integrable contact 1-form (omega_eps ^ d(omega_eps) = -2 * Pf(M_eps) < 0 everywhere on Delta_3^o)."
+    "details": "Single-context binary GRPO is universally Level-0 exact for ALL group sizes G >= 2, both population std and Bessel-corrected sample std (torch.std), and every stabilizer eps >= 0 (Wave 10 M2_1_UniversalBinaryExactPotential & M2_1_StdNormalizedBinaryExact). On graded rewards, GRPO is strictly Level-2 Frobenius non-integrable at G=2 (forall R0 < R1 < R2 < R3, forall eps >= 0, omega_eps ^ d(omega_eps) = -2 * Pf(M_eps) < 0 everywhere on Delta_3^o) AND at practical G=3 (-9/14 - (2/7)*sqrt(7) - (1/14)*sqrt(21) < 0) and G=4 (< -1 < 0) with Bessel-corrected torch.std (Wave 10 M2_2..M2_6), transferring from the probability simplex to unconstrained logit/neural parameter space via the Submersion Pullback Theorem (W10_1 M1_6)."
   },
   "claimed_result": {
     "summary": "Group-relative std-normalized advantage A_i = (r_i - mean(r)) / (std(r) + eps) eliminates the critic network while estimating a policy-gradient ascent direction for KL-regularized expected return.",
     "primary_source_ref": "Section 4.1.1, Eq. (3)-(4) (arXiv:2402.03300)",
     "formal_claim_exists": false
   },
-  "valid_scope": "On single-prompt binary verifiable rewards R in {0, 1}, Lean 4.36 explicitly certifies GRPO's Binary Exactness Miracle for G in {2, 3} and EVERY stabilizer eps >= 0: omega_{GRPO, G=2, eps} = ((1/2)/(1/2 + eps)) dJ and omega_{GRPO, G=3, eps} = ((2/3)/(sqrt(2/9) + eps)) dJ (exact Level-0 gradient scaling, consistent with Mroueh 2503.06639, Vojnovic & Yun 2502.18548, and Bay & Yearick 2607.00152).",
-  "obstruction_summary": "Sharp binary-to-graded phase transition: for EVERY strictly ordered 4-level graded reward R0 < R1 < R2 < R3 and EVERY stabilizer eps >= 0, G=2 std-normalized GRPO defines a Level-2 Frobenius non-integrable contact 1-form with omega_eps ^ d(omega_eps) = -2 * Pf(M_eps) < 0 everywhere on the interior simplex Delta_3^o (exact witness -143/210 at eps = 1/2, R = (0,1,3,7); identically -2 at eps = 0). Neither a local C^2 scalar objective U nor ANY smooth nonzero integrating factor / Lyapunov function exists. At G=3, R=(1, 1/2, 0), curl = -2*sqrt(2)/27 = -0.1048; on a graded jackpot bandit (0.49 safe vs 10 @ 5%, G=4), GRPO reverses ascent to -137.8981 ||grad J||^2.",
+  "valid_scope": "On single-prompt binary verifiable rewards R in {0, 1}, Lean 4.36 certifies GRPO's Universal Binary Exactness Miracle for ALL group sizes G >= 2, ALL finite outcome spaces, BOTH population std and Bessel-corrected sample std (torch.std), and EVERY stabilizer eps >= 0 via an explicit degree-G polynomial potential (PureMathWave10.M2.M2_1_UniversalBinaryExactPotential, M2_1_StdNormalizedBinaryExact, extending Wave 4 W4_2b G in {2, 3}; consistent with Mroueh 2503.06639, Vojnovic & Yun 2502.18548, and Bay & Yearick 2607.00152).",
+  "obstruction_summary": "Sharp binary-to-graded phase transition across group sizes and neural parameterizations: whereas binary GRPO is universally Level-0 exact for all G >= 2 (population & Bessel std, all eps >= 0), graded std-normalized GRPO is strictly Level-2 Frobenius non-integrable with NO local C^2 scalar objective U and NO smooth nonzero integrating factor / Lyapunov function: (1) At G=2 (W4_2a), for EVERY strictly ordered 4-level graded reward R0 < R1 < R2 < R3 and EVERY stabilizer eps >= 0, omega_eps ^ d(omega_eps) = -2 * Pf(M_eps) < 0 everywhere on the interior simplex Delta_3^o (exact rational witness -143/210 at eps = 1/2, R = (0,1,3,7); identically -2 at eps = 0). (2) At practical G=3 and G=4 with Bessel-corrected torch.std on R = (0,1,2,3) (Wave 10 W10_2), exact Frobenius 3-forms are strictly negative at the barycenter: -9/14 - (2/7)*sqrt(7) - (1/14)*sqrt(21) < -9/14 < 0 at G=3 (M2_2..M2_4) and < -1 < 0 at G=4 (M2_5..M2_6), proving no potential or C^1 integrating factor exists. (3) Neural-space transfer (Wave 10 W10_1, M1_6_ExpSimplexTransfersFrobeniusObstruction): every simplex Frobenius obstruction pulls back through the surjective exponential softmax map expSimplex (and any C^2 surjective submersion) into unconstrained logit/neural parameter space. Python-numeric witnesses: at G=3, R=(1, 1/2, 0), curl = -2*sqrt(2)/27 = -0.1048; on a graded jackpot bandit (0.49 safe vs 10 @ 5%, G=4), GRPO reverses ascent to -137.8981 ||grad J||^2.",
   "zero_overhead_fix": {
     "name": "Unbiased LOO / Dr. GRPO (drop std-normalization)",
     "description": "Disable group standard-deviation division (normalize_std=False) and use exact leave-one-out centering A_g = R_g - mean(R_{-g}) via exclusive prefix/suffix sums (THM-E9 Cor. 6). Universally Level-0 exact (d(omega) = 0, omega = dJ) for all graded rewards and all G >= 2.",
@@ -43,6 +43,54 @@
     "lean_certified": true
   },
   "lean_theorems": [
+    {
+      "declaration": "PureMathWave10.M2.M2_1_UniversalBinaryExactPotential",
+      "module": "HaloUnified.Wave10.W10_2_GeneralGroupBesselStdFrobenius",
+      "status": "PROVEN_LEAN",
+      "summary": "Universal Level-0 exactness for ALL G >= 2, all finite outcome spaces, and all peer-symmetric binary weightings via an explicit degree-G polynomial potential."
+    },
+    {
+      "declaration": "PureMathWave10.M2.M2_1_StdNormalizedBinaryExact",
+      "module": "HaloUnified.Wave10.W10_2_GeneralGroupBesselStdFrobenius",
+      "status": "PROVEN_LEAN",
+      "summary": "Instantiates universal binary exactness to both population-std and Bessel-corrected sample-std (torch.std) GRPO for ALL G >= 2 and ALL eps >= 0."
+    },
+    {
+      "declaration": "PureMathWave10.M2.M2_2_SampleStd3ExactFrobeniusValue",
+      "module": "HaloUnified.Wave10.W10_2_GeneralGroupBesselStdFrobenius",
+      "status": "PROVEN_LEAN",
+      "summary": "Exact closed-form Frobenius 3-form for G=3 Bessel-corrected std GRPO on R=(0,1,2,3) at the barycenter: -9/14 - (2/7)*sqrt(7) - (1/14)*sqrt(21)."
+    },
+    {
+      "declaration": "PureMathWave10.M2.M2_3_SampleStd3FrobeniusStrictlyNegative",
+      "module": "HaloUnified.Wave10.W10_2_GeneralGroupBesselStdFrobenius",
+      "status": "PROVEN_LEAN",
+      "summary": "Proves strict negativity frob3 omega3 xUnif < -9/14 < 0 for G=3 Bessel-std graded GRPO."
+    },
+    {
+      "declaration": "PureMathWave10.M2.M2_4_SampleStd3NoPotentialOrIntegratingFactor",
+      "module": "HaloUnified.Wave10.W10_2_GeneralGroupBesselStdFrobenius",
+      "status": "PROVEN_LEAN",
+      "summary": "Rules out any local C^2 potential or nonvanishing C^1 integrating factor for G=3 Bessel-std graded GRPO."
+    },
+    {
+      "declaration": "PureMathWave10.M2.M2_5_SampleStd4FrobeniusStrictlyNegative",
+      "module": "HaloUnified.Wave10.W10_2_GeneralGroupBesselStdFrobenius",
+      "status": "PROVEN_LEAN",
+      "summary": "Proves strict negativity frob3 omega4 xUnif < -1 < 0 for G=4 Bessel-std graded GRPO on R=(0,1,2,3)."
+    },
+    {
+      "declaration": "PureMathWave10.M2.M2_6_SampleStd4NoPotentialOrIntegratingFactor",
+      "module": "HaloUnified.Wave10.W10_2_GeneralGroupBesselStdFrobenius",
+      "status": "PROVEN_LEAN",
+      "summary": "Rules out any local C^2 potential or nonvanishing C^1 integrating factor for G=4 Bessel-std graded GRPO."
+    },
+    {
+      "declaration": "PureMathWave10.M1.M1_6_ExpSimplexTransfersFrobeniusObstruction",
+      "module": "HaloUnified.Wave10.W10_1_SubmersionPullbackObstruction",
+      "status": "PROVEN_LEAN",
+      "summary": "Submersion Pullback composition theorem transferring any simplex Frobenius obstruction through expSimplex into unconstrained logit/neural parameter space."
+    },
     {
       "declaration": "Wave4GRPOContact.W4_2a_GradedGRPOContactFormTheorem",
       "module": "HaloUnified.Wave4.Wave4GRPOContact",
@@ -53,13 +101,13 @@
       "declaration": "Wave4GRPOContact.W4_2a_UniversalRegularizedGRPOContactTheorem",
       "module": "HaloUnified.Wave4.Wave4GRPOContact",
       "status": "PROVEN_LEAN",
-      "summary": "For EVERY stabilizer eps >= 0 and EVERY R0 < R1 < R2 < R3, Pf(M_eps) > 0 and omega_eps ^ d(omega_eps) < 0 everywhere on Delta_3^o, ruling out any potential or smooth integrating factor."
+      "summary": "At G=2, for EVERY stabilizer eps >= 0 and EVERY R0 < R1 < R2 < R3, Pf(M_eps) > 0 and omega_eps ^ d(omega_eps) < 0 everywhere on Delta_3^o, ruling out any potential or smooth integrating factor."
     },
     {
       "declaration": "Wave4GRPOContact.W4_2a_PositiveEpsWitness",
       "module": "HaloUnified.Wave4.Wave4GRPOContact",
       "status": "PROVEN_LEAN",
-      "summary": "Explicit exact rational witness: eps=1/2, R=(0,1,3,7) yields omega_eps ^ d(omega_eps) = -143/210 != 0."
+      "summary": "Explicit exact rational witness at G=2: eps=1/2, R=(0,1,3,7) yields omega_eps ^ d(omega_eps) = -143/210 != 0."
     },
     {
       "declaration": "Wave4GRPOContact.W4_2b_BinaryGRPO2ExactMiracle",
