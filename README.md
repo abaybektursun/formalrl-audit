@@ -1,24 +1,16 @@
 # FormalRL-Audit
 
-**Machine-Checked Lean 4.36 Verification, Pre-Flight CI Linting (`rl-audit`), Exact Counterexamples, and Living Paper Verification Registry (`FormalRL-Audit-35`) for Reinforcement Learning Theory & Frontier Post-Training Stacks**
-
-[![Lean 4.36](https://img.shields.io/badge/Lean-4.36.0%20%7C%20Mathlib-blue.svg)](lean/lean-toolchain)
-[![Theorems](https://img.shields.io/badge/Theorems-410%2F410%20AUDIT%20PASS-brightgreen.svg)](lean/certificates.json)
-[![Sorry Count](https://img.shields.io/badge/sorry-0-brightgreen.svg)](lean/scripts/verify_all.sh)
-[![leanchecker](https://img.shields.io/badge/C%2B%2B%20leanchecker-96%2F96%20EXIT%200-brightgreen.svg)](lean/README.md)
-[![Registry](https://img.shields.io/badge/Registry-36%2F36%20PROVEN__LEAN-brightgreen.svg)](registry/index.json)
-[![Stack Audit](https://img.shields.io/badge/Live%20Stack%20Audit-5%20Repos%20%7C%203%20PRs-blue.svg)](stack_audits/STACK_AUDIT_REPORT.md)
-[![License](https://img.shields.io/badge/License-Apache--2.0-lightgrey.svg)](LICENSE)
+**Machine-Checked Lean 4.36 Verification, Cohomological 1-Form Probing (`rl-audit`), Exact Counterexamples, and Living Paper Verification Registry (`FormalRL-Audit-36`) for Reinforcement Learning Theory & Frontier Post-Training Stacks**
 
 > **What is FormalRL-Audit (`v0.2.0`)?**  
 > Modern LLM post-training (`GRPO`, `DAPO`, `GSPO`, `ALP`/`DDCA`, `Clip-Cov`, `ExGRPO`, `AR3PO`, `TEMPO`/`TreePO`/`BPO`/`RTMC`, `EBPO`/James–Stein, and `BF16`/`FP4` RL kernels) ships into `verl`, `TRL`, `OpenRLHF`, `Tinker`, and frontier GPU clusters within weeks of arXiv posting—carrying silent non-integrable vector fields (`dω ≠ 0`, `ω ∧ dω ≠ 0`), live Hopf limit cycles, downhill gradient sign reversals (`-10.46 ‖∇J‖²`, `-137.90 ‖∇J‖²`), broken unbiasedness proofs, and quantization-induced curl.
 >
 > **FormalRL-Audit** closes the loop from mathematics to production hardware across **34 years of Reinforcement Learning (1992–2026)**:
-> 1. **Machine-Checked Lean 4.36 Certificates (`lean/`):** **`410` audited theorems** across Waves 1–9 (**`207` RL & RLVR theory theorems** spanning all 4 Tiers), `0 sorry`, `0 native_decide`, strictly standard axioms `{propext, Classical.choice, Quot.sound}`, and **`96/96` external C++ `leanchecker` PASS**!
-> 2. **Pre-Flight CI Gate, PyTorch Autograd Probe & `pytest` Plugin (`rl_audit/`):** Zero-dependency Python CLI (`rl-audit`) + optional **`rl_audit.torch_probe`** (`~24 ms` `torch.func.jacrev` exact curl/Frobenius/BF16 probing) + **`pytest11` plugin** (`@pytest.mark.rl_exact_gradient`) catching obstructions before a single GPU is allocated.
-> 3. **Live 5-Repo Production Stack Audit (`stack_audits/`):** Forensic line-by-line audit of pinned Dec 2026 commits of **`verl`**, **Hugging Face `TRL`**, **`OpenRLHF`**, **`tinker-cookbook`**, and **`CleanRL`** (`21` targets audited live with `torch_probe` + `ast_loo_gate`: `5 CERTIFIED_EXACT`, `11 SCOPE_BOUNDARY_IDENTIFIED`, `5 IMPLEMENTATION_DRIFT`) + **3 surgical `< 25`-LoC `git apply --check`-verified upstream PRs**.
+> 1. **Machine-Checked Lean 4.36 Proofs (`lean/`):** **`410` audited certificates** across Waves 1–9 (**`207` RL & RLVR theory theorems** + `203` precision/systems theorems), `0 sorry`, `0 native_decide`, strictly standard axioms `{propext, Classical.choice, Quot.sound}`.
+> 2. **Cohomological 1-Form & PyTorch Autograd Probing (`rl_audit/`):** Zero-dependency Python CLI (`rl-audit`) + optional **`rl_audit.torch_probe`** (`torch.func.jacrev` exact curl/Frobenius/BF16 probing) and drop-in certified fixes (`THM-E9 Theorem LP`, `THM-H10` keyed SR, `THM-E13` budget gate).
+> 3. **5-Repo Production Stack Audit (`stack_audits/`):** Forensic line-by-line analysis of pinned Dec 2026 commits of **`verl`**, **Hugging Face `TRL`**, **`OpenRLHF`**, **`tinker-cookbook`**, and **`CleanRL`** (`21` targets probed: `5 CERTIFIED_EXACT`, `11 SCOPE_BOUNDARY_IDENTIFIED`, `5 IMPLEMENTATION_DRIFT`).
 > 4. **Complete `36/36 PROVEN_LEAN` Living Registry (`registry/`) & `10` Sub-Second Reproducers (`reproducers/`):** **`36/36`** foundational & modern RL papers (`0` queued, `0` partial, `183` verbatim Lean certificate links) + `10` standalone exact `Fraction` reproducers running in `0.68 s` total.
-> 5. **Interactive Playground (`web/`), HF Space (`hf_space/`), Watermarked Figures (`figures/`) & Zero-Waste Open-Weight GPU Ablations (`experiments/`):** Zero-backend `Distill`-style 4-widget playground (Node v22 verified bit-for-bit against Lean `ℚ`), 4-layer sandboxed Gradio 5 HF Space, 3 dual-format watermarked `.svg`/`.pdf`/`.png` figures, hermetic private-vs-public exporter (`tools/export_public_release.py`), and a pre-registered shortest-first `Qwen3-4B-Base` GPU harness (`62/62` CPU preflight checks PASS).
+> 5. **Interactive Explorer (`web/`), Publication Figures (`figures/`), Flagship Paper (`papers/`) & Zero-Waste Open-Weight GPU Ablations (`experiments/`):** Zero-backend `Distill`-style 4-widget math explorer, dual-format ICML `.svg`/`.pdf`/`.png` figures, Paper `P6` (`PAPER_P6_RLVR_CALCULUS.tex`), and a shortest-first `Qwen3-4B-Base` ablation harness.
 
 ---
 
@@ -62,37 +54,32 @@ Every obstruction below pairs an explicit certification of **where the paper DOE
 
 ```text
 formalrl-audit/
-├── lean/                  # 410 Lean 4.36 theorems (0 sorry, 3 standard axioms, 96/96 C++ leanchecker PASS)
+├── lean/                  # 410 Lean 4.36 theorems (0 sorry, 3 standard axioms)
 │   ├── HaloUnified/       # Waves 1–9 (36/36 foundational & modern RL papers) + Audit/{CheckSpecs,AxiomCheck}.lean
-│   ├── certificates.json  # Machine-generated SHA-256 & axiom registry (schema 3.3.0, 410 certs)
+│   ├── certificates.json  # Machine-generated SHA-256 & axiom registry (410 certs)
 │   └── scripts/verify_all.sh
-├── rl_audit/              # Zero-dep pre-flight CLI + optional PyTorch autograd probe & pytest11 plugin
+├── rl_audit/              # Cohomological 1-form probes, PyTorch autograd probe & certified fixes
 │   ├── cli.py             # `rl-audit {check, presets, repro, registry}`
 │   ├── curl_probe.py      # Exact d(omega), Frobenius omega ^ d(omega), B=2 multi-prompt & jackpot probes
-│   ├── torch_probe.py     # ~24ms PyTorch torch.func.jacrev probe (advantage, loss, preference, verl/TRL adapters)
-│   ├── pytest_plugin.py   # Zero-dep pytest11 plugin (`rl_audit_probe` fixture & `@pytest.mark.rl_exact_gradient`)
-│   ├── ast_loo_gate.py    # Pure-stdlib Python AST taint checker (self-inclusion, total-minus-self, round() curl)
+│   ├── torch_probe.py     # PyTorch torch.func.jacrev probe (advantage, loss, preference, verl/TRL adapters)
+│   ├── ast_loo_gate.py    # Pure-stdlib Python AST checker
 │   ├── quant_voronoi.py   # BF16-RTN curl, k=128 binade edge, 42-tie E2M1+LoRA Voronoi checker
 │   ├── recipe_contracts.py# Typed YAML/JSON training recipe safety laws
 │   └── fixes.py           # Certified drop-in Python implementations (THM-E9 Theorem LP, THM-H10 keyed SR, E13/E14)
-├── stack_audits/          # Live forensic audit of pinned Dec 2026 verl, TRL, OpenRLHF, tinker-cookbook & CleanRL
-│   ├── STACK_AUDIT_REPORT.md # 21 live-probed targets (5 CERTIFIED_EXACT, 11 SCOPE_BOUNDARY, 5 IMPLEMENTATION_DRIFT)
-│   ├── findings.json      # Schema-validated live torch_probe + AST results + pinned_commits.json
-│   └── pr_drafts/         # 3 surgical <25-LoC `git apply --check`-verified upstream PR diffs (TRL, verl, OpenRLHF)
+├── stack_audits/          # Forensic audit of pinned Dec 2026 verl, TRL, OpenRLHF, tinker-cookbook & CleanRL
+│   ├── STACK_AUDIT_REPORT.md # 21 probed targets (5 CERTIFIED_EXACT, 11 SCOPE_BOUNDARY, 5 IMPLEMENTATION_DRIFT)
+│   └── findings.json      # Schema-validated probe results + pinned_commits.json
 ├── reproducers/           # 10 standalone sub-second exact rational/numeric reproducers (`01_`..`10_`, 0.68s total)
 ├── registry/              # Complete 36/36 PROVEN_LEAN Living Paper Registry (`0` queued, `0` partial, 183 cert refs)
-├── web/                   # Zero-backend Distill-style 4-widget interactive playground (Node v22 verified vs Lean Q)
-├── hf_space/              # 4-layer sandboxed Gradio 5 Hugging Face Space (`app.py`, `sandbox.py`)
-├── figures/               # Watermarked dual-format ICML PDF/SVG & web SVG/PNG publication figures (`generate_figures.py`)
+├── web/                   # Zero-backend Distill-style 4-widget interactive math explorer
+├── figures/               # Dual-format ICML PDF/SVG & web SVG/PNG publication figures (`generate_figures.py`)
 ├── experiments/           # Pre-registered, shortest-first, zero-waste open-weight Qwen3-4B GPU ablation harness
-├── tools/                 # Fail-closed pure-math sanitizer + hermetic private-vs-public exporter (`export_public_release.py`)
+├── tools/                 # Fail-closed pure-math sanitizer for air-gapped Lean proving (`pure_math_sanitizer.py`)
 ├── formal_spine/          # Compositional verification spine (halo_contracts, Z3 Tile-SSA 0.00% FPR, lane_a_proto)
 ├── math_vault/            # Private master math vault (111 problems, 57 manuscripts P1–P7, 125 KILL-*.md refutations)
-├── evidence/              # Primary-source audit dossiers, novelty/prior-art audits, 26.4B GPU proof-of-impact, launch guide
-├── papers/                # Camera-ready Flagship Paper P6 (PAPER_P6_RLVR_CALCULUS.{tex,md}, references.bib)
-├── tests/                 # Automated pytest suite (CLI, torch_probe, pytest11, stack_audits, web/export, ablations, registry)
-├── .github/workflows/     # python-ci.yml (zero-dep + [torch] matrix) & lean-ci.yml (410/410 + leanchecker)
-└── GOVERNANCE.md          # 5 Governance Rules, 4-Tier Finding Taxonomy, 14-Day CVD Template & Self-Errata Log
+├── evidence/              # Primary-source audit dossiers, novelty/prior-art audits, 26.4B GPU proof-of-impact
+├── papers/                # Flagship Paper P6 (PAPER_P6_RLVR_CALCULUS.{tex,md}, references.bib)
+└── tests/                 # Core math & probe verification tests (reproducers, registry, rl_audit, torch_probe)
 ```
 
 ---
@@ -116,10 +103,10 @@ rl-audit check grpo_std --reward-regime graded --dtype bf16_rtn
 # 4. Run all 10 standalone exact counterexample & zero-overhead-fix reproducers (~0.68 s)
 python3 reproducers/run_all.py
 
-# 5. Validate the 36/36 Registry (schema, Governance invariants, 183 Lean certs & reproducer paths)
+# 5. Validate the 36/36 Registry (schema, 183 Lean certs & reproducer paths)
 python3 registry/validate_registry.py --require-reproducers
 
-# 6. Run the full test suite (CLI, PyTorch torch_probe, pytest11, 5-repo stack_audits, web/export, ablation scaffold)
+# 6. Run the core math & probe verification suite
 pytest -v
 ```
 
@@ -156,7 +143,7 @@ FormalRL-Audit is **NOT** the first formalization of RL or REINFORCE in a proof 
 
 ### 6.2 Strict Attribution Honesty & Leading With Our Own Self-Errata
 - **Zero attribution conflation:** `ExGRPO` App. D Thm 1, `BPO` Thm 4.1, `RTMC` §3, and `EBPO` Thm 3.2 carry `LITERAL_THEOREM_REFUTED`. `ALP`, `DDCA`, and `Clip-Cov` carry `HEURISTIC_NO_PROOF` + `IMPLICIT_GUARANTEE_BROKEN` (*Clip-Cov never claimed `⟨E[U], ∇J⟩ ≥ 0`*). `GRPO`, `AR3PO`, `Fair Cast`, `BPO Thm 4.3`, `DPO`, and `Zeng JS-RLVR` carry `CONDITIONALLY_VALID` + `SCOPE_BOUNDARY_IDENTIFIED` with explicit praise for where they hold (`Q1`'s 42-tie FP4+LoRA refutes off-grid `THM-C2`, *not* Fair Cast on-grid; `BLUP(k)` is our own `THM-E11` credibility family).
-- **Our own Lean-caught self-errata (full log in [GOVERNANCE.md](GOVERNANCE.md#5-self-errata-transparency-log-leading-by-example)):**
+- **Our own Lean-caught self-errata:**
   - Lean caught a **`+2.47%` (`+u²`) omission** in our own `THM-A1 §8.6` manuscript (`k* = 22 → 21`, recorded in `lean/certificates.json`).
   - Blinded air-gapped **Fable 5.2** formally refuted our own `P3_Thm2_ChainBound_Spec` at `(B=2, Δ=3)` for omitting `Δ < 1`.
   - Our own `Q3_RadixFutureLeakageBias` (`-1/54`) first caught our own structural-$k$ paraphrase (`KILL-E11-structural-k`) before illuminating the identical leakage mechanism in BPO Thm 4.1 / TreeRL.
@@ -164,16 +151,14 @@ FormalRL-Audit is **NOT** the first formalization of RL or REINFORCE in a proof 
 
 ---
 
-## 7. Governance, Disclosure & Citation
+## 7. Citation & License
 
-See **[GOVERNANCE.md](GOVERNANCE.md)** for our Five Governance Rules, 2-Axis Epistemic Grading System, 14-Day Coordinated Author Disclosure (CVD) template, and Red-Team Merge Gate.
-
-If you use **FormalRL-Audit**, `rl-audit`, the `FormalRL-Audit-35` registry, or the Lean 4.36 verification library, please cite [`CITATION.cff`](CITATION.cff):
+If you use **FormalRL-Audit**, `rl-audit`, the `FormalRL-Audit-36` registry, or the Lean 4.36 verification library, please cite [`CITATION.cff`](CITATION.cff):
 
 ```bibtex
 @software{bektursun2026formalrlaudit,
   author       = {Bektursun, Abay},
-  title        = {{FormalRL-Audit}: Machine-Checked {Lean 4} Verification, Pre-Flight {CI} Linting, and Living Registry for Reinforcement Learning Theory},
+  title        = {{FormalRL-Audit}: Machine-Checked {Lean 4} Verification, Cohomological Probing, and Living Registry for Reinforcement Learning Theory},
   year         = {2026},
   month        = dec,
   version      = {0.2.0},

@@ -44,9 +44,6 @@ dev = ["pytest>=7.4", "torch>=2.2"]
 [project.scripts]
 rl-audit = "rl_audit.cli:main"
 
-[project.entry-points.pytest11]
-rl_audit = "rl_audit.pytest_plugin"
-
 [tool.setuptools.packages.find]
 include = ["rl_audit*"]
 

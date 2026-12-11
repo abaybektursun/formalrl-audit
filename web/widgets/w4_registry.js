@@ -3,7 +3,7 @@
  *
  * Loads `./data/registry_bundle.json` (auto-built by `web/scripts/build_bundle.py`)
  * with seamless fallback to `../registry/index.json` + lazy `../registry/cards/*.json`.
- * Strictly enforces `GOVERNANCE.md` Rules 1–3: every expanded Audit Card highlights
+ * Every expanded Audit Card highlights valid scope, obstruction, and exact fix.
  * **Certified Valid Scope** in emerald FIRST before presenting the exact obstruction,
  * zero-overhead fix, Lean 4.36 SHA-256 certificates, code-bridge table, and copyable
  * `<1s` reproducer command.
@@ -75,7 +75,7 @@ export async function mountRegistryWidget(container, helpers) {
     <div class="widget-shell">
       <div class="widget-header">
         <div>
-          <div class="eyebrow">WIDGET 4 · LIVING VERIFICATION CORPUS · GOVERNANCE RULES 1–3 ENFORCED</div>
+          <div class="eyebrow">WIDGET 4 · LIVING VERIFICATION CORPUS · 36/36 LEAN-VERIFIED</div>
           <h2 class="widget-title"><code>FormalRL-Audit-35</code> Paper Verification Registry</h2>
           <p class="widget-subtitle">
             Every Audit Card certifies <strong>where the paper DOES work first</strong> (Emerald Valid Scope), separates literal theorem refutations from heuristic gaps, and pairs every obstruction with a Lean 4.36 SHA-256 certificate, zero-overhead fix, and <code>&lt;1s</code> reproducer.
@@ -199,7 +199,7 @@ export async function mountRegistryWidget(container, helpers) {
             <div class="drawer-panel panel-amber">
               <h4>Suspected Obstruction / Scope Boundary</h4>
               <p>${esc(entry.suspected_obstruction || "Under active analysis.")}</p>
-              <a class="btn btn-secondary btn-sm" href="https://github.com/abaybektursun/formalrl-audit/blob/main/GOVERNANCE.md" target="_blank" rel="noopener">Propose Lean Proof / Open PR ↗</a>
+              <a class="btn btn-secondary btn-sm" href="https://github.com/abaybektursun/formalrl-audit" target="_blank" rel="noopener">View Repository ↗</a>
             </div>
           </div>
         </div>
