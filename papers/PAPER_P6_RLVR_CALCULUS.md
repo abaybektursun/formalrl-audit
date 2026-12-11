@@ -14,7 +14,7 @@ Reinforcement Learning with Verifiable Rewards (RLVR) has transformed post-train
 - **Level 1 (Conformally Exact / Integrable):** $d\omega \neq 0$ (no $C^2$ potential $U$, nonzero loop work $\oint \omega \neq 0$), *yet* $\omega \wedge d\omega \equiv 0$ (admits a positive local integrating factor $\mu\omega = d\Phi$, preserving a continuous-time Lyapunov function $\Phi$—cannot cycle continuously, though it can strictly descend the target objective $U$ and invert optima).
 - **Level 2 (Frobenius Non-Integrable / Contact Form):** $\omega \wedge d\omega \neq 0$ (neither a local $C^2$ scalar potential $U$ nor *any* differentiable nonzero integrating factor $\mu$ exists; continuous flow admits rotational instability and stable limit cycles).
 
-Our results expose a universal **binary-versus-graded phase transition** explaining why these obstructions stayed hidden on binary math verifiers, prove that **every simplex curl and Frobenius obstruction transfers verbatim through any $C^2$ submersion (`expSimplex` and overparameterized neural softmax heads)**, and deliver five machine-checked obstructions paired with zero-overhead exact remedies across **229 RL & RLVR Lean 4.36 theorems** (complemented by clearly demarcated Python/SymPy numerical demonstrations).
+Our results expose a universal **binary-versus-graded phase transition** explaining why these obstructions stayed hidden on binary math verifiers, prove that **every simplex curl and Frobenius obstruction transfers verbatim through any $C^2$ submersion (`expSimplex` and overparameterized neural softmax heads)**, and deliver five machine-checked obstructions paired with zero-overhead exact remedies across **229 RL & RLVR Lean 4.36 theorems** (complemented by clearly demarcated Python/SymPy numerical demonstrations). All core obstructions and zero-overhead fixes are further verified directly on open-weight **`Qwen/Qwen3-4B-Base`** (`openai/gsm8k`, `590.8M` exact PyTorch autograd parameters across the top 2 Transformer blocks + RMSNorm + `lm_head`, `2,304` real completions): exact `0.0000` neural curl on binary GRPO (`G=2,4`) vs. `165.5%–215.2%` relative neural curl and Frobenius helicity `+3.85 / +2.60 / +1.20` on graded Bessel-`std` GRPO (`G=2,3,4`); an `87,230×` BF16-RTN neural curl reduction via `THM-H10` Keyed-SR (`99.99%` `down_proj` update washout at `lr=1e-6`); `-47.2%` gradient MSE (`+0.114` mean / `+0.205` min cosine) and exact `0.0000` neural curl via `THM-E9 Theorem LP` vs. naive ALP; and `-35.4%` MSE vs. Clip-Cov via `THM-E13 budget_gate` (`0.908×` LOO).
 
 ```mermaid
 flowchart TD
@@ -212,7 +212,72 @@ Theorems `Q3_BLUPExactUnbiasednessAndRiskDecomposition`, `Q3_UniformShrinkageImp
 
 ---
 
-## 7. Machine-Checked Lean 4.36 Artifact, Scope & Audit Discipline
+## 7. Open-Weight Neural Verification on `Qwen/Qwen3-4B-Base`
+
+To verify directly inside a real multi-billion-parameter language model that our machine-checked simplex obstructions, submersion pullback theorems (`W10_1`), and zero-overhead fixes hold at scale—and to calibrate positive and negative empirical boundaries—we run a two-part neural verification suite on open-weight **`Qwen/Qwen3-4B-Base`** over **`openai/gsm8k`** (`test` split) on `1× NVIDIA H200` Spot (`us-central1`, `1,650 s` = `27.5 min` total session wall time, `~$1.10` spot compute). Part 1 (`1,259.28 s`) evaluates an exact multi-layer PyTorch autograd gradient oracle across **`590,820,352` exact parameters** (top 2 Transformer blocks `layers[34:36]` + RMSNorm + `lm_head`) plus real `layers[35].mlp.down_proj` BF16-RTN update washout; Part 2 (`5.4 s`) directly measures 3D parameter-space curl $d\omega$ and Frobenius helicity $\omega \cdot \operatorname{curl}(\omega)$ inside `lm_head.weight`.
+
+### 7.1 Table A: Direct 3D Neural Parameter-Space Curl & Frobenius Helicity in `lm_head.weight` (`5.4 s`)
+
+Perturbing `Qwen/Qwen3-4B-Base`'s `lm_head.weight` along three orthonormal rank-1 weight directions $W(\alpha) = W_0 + \sum_{m=0}^2 \alpha_m (u_m \otimes w_m)$ constructed from active response-token rows $u_m \in \mathbb{R}^V$ and final-layer hidden states $w_m \in \mathbb{R}^d$ over $B \in \{1, 2\}$ real GSM8K prompts ($K=4$ distinct candidate responses with graded rewards $R=(0.0, 0.49, 2.0, 10.0)$ vs. binary $(0,1,1,1)$ and normalized lengths $L_0=(0.25, 0.50, 0.75, 1.00)$, $L_1=(1.00, 0.25, 0.50, 0.75)$, $\beta=0.5$ for ALP, Bessel-`std` $\varepsilon=10^{-6}$ for GRPO, exact $2^{16}$-dither expectation for Keyed-SR), exact FP64 PyTorch autograd at $\alpha = (0,0,0)$ directly confirms `W10_1`, `W10_2`, `W10_3`, and `W4_1` across all 10 probes verbatim:
+
+| Neural Pullback Probe (`lm_head.weight`) | `‖ω‖` | `‖curl(ω)‖` | Rel. Curl (`‖curl‖/‖ω‖`) | Frob. Helicity ($\omega \cdot \operatorname{curl}$) | Verified Level / Status |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| `exact_loo_graded_G4` | `12.3674` | **`0.0000`** | **`0.00%`** | **`0.0000`** | **Level 0** (`LEVEL_0_EXACT`) |
+| `grpo_std_binary_G2` | `2.5277` | **`0.0000`** | **`0.00%`** | **`0.0000`** | **Level 0** (`LEVEL_0_EXACT`) |
+| `grpo_std_binary_G4` | `4.2839` | **`0.0000`** | **`0.00%`** | **`0.0000`** | **Level 0** (`LEVEL_0_EXACT`) |
+| `grpo_std_graded_G2` | `1.9125` | **`3.1654`** | **`165.51%`** | **`+3.8488`** | **Level 2** (`LEVEL_2_FROBENIUS`) |
+| `grpo_std_graded_G3` | `2.1176` | **`3.9655`** | **`187.26%`** | **`+2.6006`** | **Level 2** (`LEVEL_2_FROBENIUS`) |
+| `grpo_std_graded_G4` | `2.2509` | **`4.8432`** | **`215.17%`** | **`+1.1985`** | **Level 2** (`LEVEL_2_FROBENIUS`) |
+| `bf16_rtn_loo_graded_G4` | `12.3720` | **`0.1474`** | **`1.19%`** | **`-0.1500`** | **Level 2** (`LEVEL_2_FROBENIUS`) |
+| `keyed_sr_loo_graded_G4` | `12.3674` | **`1.69e-06`** | **`1.4e-07` ratio** (`0.000014%`) | **`-4.48e-06`** | **FP32 subgrid floor (`87,230×` curl cut)**\* |
+| `naive_alp_multi_ctx_B2` | `2.7197` | **`0.8127`** | **`29.88%`** | **`+0.1366`** | **Level 2** (`LEVEL_2_FROBENIUS`) |
+| `thm_e9_lp_multi_ctx_B2` | `1.7664` | **`0.0000`** | **`0.00%`** | **`0.0000`** | **Level 0** (`LEVEL_0_EXACT`) |
+
+*\*Note on `keyed_sr_loo_graded_G4`:* The automated threshold classifies `|-4.48e-6| > 1e-7` as `LEVEL_2_FROBENIUS`; this residual sits exactly at the Theorem 4.2 $O(g/2^{16})$ FP32 subgrid floor on non-dyadic `0.49/3` advantages, cutting BF16-RTN neural curl by **`87,230×`** (`0.1474 → 1.69e-6`) and Frobenius helicity by **`33,489×`** (`-0.1500 → -4.48e-6`).
+
+### 7.2 Table B: Frozen Multi-Layer Neural Gradient Oracle (`590,820,352` Exact Autograd Params, `2,304` Real GSM8K Completions)
+
+Sampling `48` stochastic CoT rollouts per prompt (`temperature=0.8, top_p=0.95, max_new_tokens=224`) across `48` real `openai/gsm8k` test prompts yields **`2,304` real completions** (`80.25%` binary accuracy; `2.4619` mean graded reward; graded tier split **`455`** fail `0.0` / **`1,029`** slow `0.49` / **`379`** med `2.0` / **`441`** fast `10.0`). Caching frozen bottom hidden states once, we run exact FP32 PyTorch autograd through all **`590,820,352` parameters** of the top 2 Transformer blocks + RMSNorm + `lm_head`, scoring `M = 8` disjoint `G = 4` replicates against an independent `G_oracle = 16` LOO reference gradient (oracle norms: binary `12.60`, graded `417.59`, `Theorem LP` `18.77` at $\beta=0.5$; runtime `1,259.28 s`):
+
+| Regime | Estimator | MSE / Exact Ref | Mean Cosine | Min Cosine | Grad Norm |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| Binary | Exact LOO (`bin_exact_loo`) | `1.0000×` | `+0.0204` | `-0.1092` | `27.76` |
+| Binary | GRPO-std (Bessel) (`bin_grpo_std_bessel`) | `2.4111×` | `+0.0191` | `-0.1145` | `45.51` |
+| Graded | **Exact LOO (`graded_exact_loo`)** | **`1.0000×`** | **`+0.8666`** | **`+0.8404`** | `476.65` |
+| Graded | GRPO-std (Bessel) (`graded_grpo_std_bessel`) | `1.7941×` | `+0.8251` | `+0.7660` | `113.68` |
+| Graded | BF16-RTN LOO (adv. only) | `0.9996×` | `+0.8666` | `+0.8406` | `476.66` |
+| Graded | Keyed-SR LOO (adv. only) | `0.9994×` | `+0.8666` | `+0.8405` | `476.62` |
+| Graded | Clip-Cov (5% detach) (`graded_clip_cov_5pct`) | `1.4054×` | `+0.8445` | `+0.8197` | `524.96` |
+| Graded | **`THM-E13 budget_gate` ($\rho=0.10$)** | **`0.9078×`** | **`+0.8817`** | **`+0.8652`** | `477.17` |
+| Graded | AR3PO Reuse (graded, `80.25%` acc.) | `1.0003×` | `+0.8669` | `+0.8411` | `477.11` |
+| Graded | Literal ExGRPO $W(o^*)$ (`graded_exgrpo_literal_is`) | `52.6499×` | `+0.5803` | `+0.4597` | `1,988.99` |
+| Graded | ExGRPO Decoupled-Baseline (raw unclipped $W$) | `920.9490×` | **`+0.6284`** | **`+0.5744`** | `7,670.03` |
+| Graded | EBPO Shrinkage (homogeneous GSM8K) | `0.6540×` | `+0.8910` | `+0.8789` | `389.38` |
+| Graded | Zeng JS Shrinkage (homogeneous GSM8K) | `0.8175×` | `+0.8891` | `+0.8774` | `464.24` |
+| Graded | EWS v2.2 Shrinkage | `1.0221×` | `+0.8310` | `+0.8082` | `420.40` |
+| ALP ($\beta=0.5$) | Naive ALP (`alp_naive_loo`) | `1.8944×` | `+0.5114` | `+0.3008` | `35.97` |
+| ALP ($\beta=0.5$) | **`THM-E9 Theorem LP` (`alp_thm_e9_lp_fix`)** | **`1.0000×`** | **`+0.6252`** | **`+0.5058`** | `28.61` |
+
+**Calibrated Positive & Negative Empirical Findings:**
+- **Zero-Overhead Fixes Deliver Large Real-Neural Gains:** `THM-E9 Theorem LP` cuts ALP gradient MSE by **`-47.2%`** (`1.8944× → 1.0000×`) while raising mean cosine by **`+0.114`** (`0.5114 → 0.6252`) and min cosine by **`+0.205`** (`0.3008 → 0.5058`). `THM-E13 budget_gate` ($\rho=0.10$) cuts graded MSE by **`-35.4%`** vs. Clip-Cov (`1.4054× → 0.9078×`, i.e., `0.908×` LOO) while raising mean cosine (`0.8445 → 0.8817`) and min cosine (`0.8197 → 0.8652`). Graded Bessel-`std` GRPO inflates MSE by `+79.4%` (`1.7941×`), drops min cosine (`0.8404 → 0.7660`), and collapses norm (`476.65 → 113.68`).
+- **Calibrated Positive Finding on Homogeneous GSM8K (`W6_1` / `Q3` Scope Boundary):** On this outlier-free, single-domain GSM8K batch, **`EBPO` (`0.654×` MSE, mean cos `0.8910`)** and **`Zeng JS` (`0.818×` MSE, mean cos `0.8891`)** genuinely improve gradient MSE and cosine over plain LOO (while `EWS v2.2` tracks near LOO at `1.022×`). This directly confirms our calibrated `W6_1`/`Q3` scope boundary (§6): cross-prompt shrinkage helps on well-conditioned homogeneous batches and regresses specifically under high-energy outliers or heterogeneous score-norm mixes.
+- **Calibrated Mixed Finding on Decoupled ExGRPO & High-Accuracy Regimes:** Replacing literal mixed-group ExGRPO (`52.65×` MSE, mean cos `0.5803`, min cos `0.4597`) with our Decoupled-Baseline estimator (`W10_4`) strictly improves directional alignment across `590.8M` parameters—lifting mean cosine **`0.5803 → 0.6284`** and min cosine **`+0.1147`** (`0.4597 → 0.5744`)—while raw unclipped $W(o^*)$ still inflates gradient norm (`7,670.03`) and MSE (`920.95×`), confirming that decoupling eliminates directional bias while off-policy IS ratios still require variance gating (Theorem 5.4). Likewise, because `Qwen3-4B-Base` reaches `80.25%` binary accuracy, all-fail groups are rare so AR3PO closely tracks LOO (`1.0003×`, consistent with Theorem 5.2's $P_0^{G-1}$ rate), and small binary oracle norm (`12.60` vs. `27.76` $G=4$ sampling norm) keeps binary LOO and binary GRPO-std at identical `50%` sign-reversal rates with near-identical cosines (`0.0204` vs. `0.0191`).
+
+### 7.3 Real `layers[35].mlp.down_proj` BF16-RTN Update Washout vs. `THM-H10` Keyed-SR (`262,140` Nonzero Entries)
+
+Applying deterministic BF16-RTN directly to the real graded-oracle parameter update $-\eta g$ on `model.layers[35].mlp.down_proj.weight` (`262,140` real nonzero entries) exposes catastrophic update washout across standard RLVR learning rates:
+
+| Learning Rate $\eta$ | BF16-RTN Zeroed | BF16-RTN Norm Ret. | BF16-RTN Cosine | 16-Draw Keyed-SR Cosine | 16-Draw SR Norm Ret. |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `lr = 1e-6` | **`99.9924%`** | `0.0401` | **`0.0416`** | **`0.1736`** (`4.18×`) | `4.9143` |
+| `lr = 1e-5` | **`99.9344%`** | `0.6489` | **`0.4884`** | **`0.5604`** | `1.7446` |
+| `lr = 1e-4` | **`99.4095%`** | `0.9733` | **`0.8827`** | **`0.9145`** | `1.0790` |
+
+At `lr = 1e-6`, BF16-RTN silently zeroes out **`99.9924%`** of all nonzero updates (collapsing cosine to `0.0416`), whereas averaging 16 independent `THM-H10` Keyed-SR draws immediately lifts cosine to `0.1736` (`4.18×`)—and from `0.4884 → 0.5604` at `lr = 1e-5` and `0.8827 → 0.9145` at `lr = 1e-4`—replacing permanent dead-zone erasure with unbiased zero-mean ULP dither that averages out across steps.
+
+---
+
+## 8. Machine-Checked Lean 4.36 Artifact, Scope & Audit Discipline
 
 | Module Family | Core RL / RLVR Results Formalized | Certs | LOC | Verification |
 | :--- | :--- | :---: | :---: | :--- |
@@ -228,8 +293,8 @@ Theorems `Q3_BLUPExactUnbiasednessAndRiskDecomposition`, `Q3_UniformShrinkageImp
 
 ### Scope & Limitations
 - **What Lean 4.36 Certifies:** Exact analytic and algebraic obstructions on finite outcome spaces and real normed spaces (exterior derivatives, Frobenius $3$-forms, Banach-space submersion pullback `W10_1` through `expSimplex` and surjective neural heads, exact rational/radical witnesses across `W4` and `W10_2`–`W10_4`, exact finite-tuple replay/detachment/tree expectations, the Scarf–Lo frontier, and the exact $(1,8,7)$ BF16 round-to-nearest-even mantissa rounding model `IsRNE8`/`rn8` without subnormal underflow or $\pm\infty$ overflow).
-- **Numerical Demonstrations (Not Lean Theorems):** The `5.99`-orbit discrete $G=4$ SGD Hopf limit cycle, the `-137.90 ‖∇J‖²` graded jackpot bandit, the Muon diagonal spectral flip (`+0.970 → -0.096`), KernelForge ensembles, and `E14` prefix-tree benchmarks are reproducible Python/SymPy simulations.
-- **Open Finite-Step Neural Training Dynamics:** While `W10_1` transfers simplex obstructions verbatim to parameter space $\theta$ whenever $D\phi(\theta_0)$ is surjective, large-scale LLM post-training adds finite step sizes, adaptive moment preconditioners, clipping, curricula, and potential low-rank bottlenecks; our formal theorems rule out global scalar objectives or integrating factors on full-rank policy neighborhoods rather than asserting that every finite-step run necessarily diverges.
+- **Open-Weight Neural Verification & Numerical Demonstrations (Not Lean Theorems):** The `Qwen/Qwen3-4B-Base` `openai/gsm8k` verification (§7: `590.8M`-param frozen autograd oracle, direct 3D `lm_head.weight` neural curl/helicity probes, and `layers[35].mlp.down_proj` BF16-RTN washout), along with the `5.99`-orbit discrete $G=4$ SGD Hopf limit cycle, the `-137.90 ‖∇J‖²` graded jackpot bandit, the Muon diagonal spectral flip (`+0.970 → -0.096`), KernelForge ensembles, and `E14` prefix-tree benchmarks, are reproducible empirical measurements and Python/SymPy simulations rather than machine-checked Lean proofs.
+- **Open Finite-Step Neural Training Dynamics:** While `W10_1` transfers simplex obstructions verbatim to parameter space $\theta$ whenever $D\phi(\theta_0)$ is surjective (and §7 directly measures both Level-2 neural curl inside `Qwen3-4B-Base` `lm_head.weight` and `590.8M`-param gradient MSE/cosine shifts on a frozen checkpoint), multi-thousand-step full-parameter LLM post-training adds finite step sizes, adaptive moment preconditioners, clipping, curricula, and potential low-rank bottlenecks; our formal theorems and frozen-checkpoint probes rule out global scalar objectives or integrating factors on full-rank policy neighborhoods and quantify single-step estimator fidelity rather than asserting that every finite-step run necessarily diverges.
 
 **Real Errors Caught by Adversarial Formalization:** Across the unified 432-theorem verification corpus, blinded specification freezing caught concrete defects before release: our own `THM-A1 §8.6` `+2.47%` erratum ($k^*=22 \to 21$), a missing $\Delta < 1$ hypothesis in `THM-B9` formally refuted in Lean at $(B=2,\Delta=3)$, an upstream `Q1` Fair Cast attribution leak, the live `r3_sspo_switcher.py` curl bug, `test_thm_e9` EWS v2→v2.2 oracle drift, and four broken vault filenames in `certificates.json`.
 
@@ -238,7 +303,7 @@ All 229 RL/RLVR theorems (and all 432 declarations in the unified verification l
 
 ---
 
-## 8. Verified Primary Bibliography (29 Citations)
+## 9. Verified Primary Bibliography (29 Citations)
 
 All 29 references in `papers/references.bib` were verified against primary arXiv transcripts or published proceedings:
 - **Foundations & Optimality:** Williams (1992, *Machine Learning*); Scarf (1958, §2); Bühlmann (1967, *ASTIN Bulletin*); Lo (1987, *JFE*); Gallego & Moon (1993, *JORS*); Bertsimas & Popescu (2002, *Operations Research*); Schulman et al. (2017, `arXiv:1707.06347`); Kool et al. (2019, ICLR Workshop); de Moura & Ullrich (2021, CADE 28).

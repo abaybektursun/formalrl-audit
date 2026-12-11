@@ -1,0 +1,75 @@
+{
+  "probes": {
+    "exact_loo_graded_G4": {
+      "omega_norm": 12.36737736,
+      "curl_norm": 0.0,
+      "curl_relative": 0.0,
+      "frobenius_helicity": 0.0,
+      "level": "LEVEL_0_EXACT"
+    },
+    "grpo_std_binary_G2": {
+      "omega_norm": 2.52773878,
+      "curl_norm": 0.0,
+      "curl_relative": 0.0,
+      "frobenius_helicity": -0.0,
+      "level": "LEVEL_0_EXACT"
+    },
+    "grpo_std_binary_G4": {
+      "omega_norm": 4.28386396,
+      "curl_norm": 0.0,
+      "curl_relative": 0.0,
+      "frobenius_helicity": 0.0,
+      "level": "LEVEL_0_EXACT"
+    },
+    "grpo_std_graded_G2": {
+      "omega_norm": 1.91253243,
+      "curl_norm": 3.16541399,
+      "curl_relative": 1.65509036,
+      "frobenius_helicity": 3.84877785,
+      "level": "LEVEL_2_FROBENIUS"
+    },
+    "grpo_std_graded_G3": {
+      "omega_norm": 2.11762085,
+      "curl_norm": 3.96553168,
+      "curl_relative": 1.87263536,
+      "frobenius_helicity": 2.6005678,
+      "level": "LEVEL_2_FROBENIUS"
+    },
+    "grpo_std_graded_G4": {
+      "omega_norm": 2.25088761,
+      "curl_norm": 4.84322272,
+      "curl_relative": 2.1516946,
+      "frobenius_helicity": 1.19853301,
+      "level": "LEVEL_2_FROBENIUS"
+    },
+    "bf16_rtn_loo_graded_G4": {
+      "omega_norm": 12.37197924,
+      "curl_norm": 0.14741876,
+      "curl_relative": 0.01191554,
+      "frobenius_helicity": -0.15003293,
+      "level": "LEVEL_2_FROBENIUS"
+    },
+    "keyed_sr_loo_graded_G4": {
+      "omega_norm": 12.36737738,
+      "curl_norm": 1.69e-06,
+      "curl_relative": 1.4e-07,
+      "frobenius_helicity": -4.48e-06,
+      "level": "LEVEL_2_FROBENIUS"
+    },
+    "naive_alp_multi_ctx_B2": {
+      "omega_norm": 2.71971705,
+      "curl_norm": 0.81271328,
+      "curl_relative": 0.29882273,
+      "frobenius_helicity": 0.13660738,
+      "level": "LEVEL_2_FROBENIUS"
+    },
+    "thm_e9_lp_multi_ctx_B2": {
+      "omega_norm": 1.76640774,
+      "curl_norm": 0.0,
+      "curl_relative": 0.0,
+      "frobenius_helicity": -0.0,
+      "level": "LEVEL_0_EXACT"
+    }
+  },
+  "runtime_seconds": 5.4
+}

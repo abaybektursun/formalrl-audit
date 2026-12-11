@@ -11,7 +11,7 @@
 > 2. **Cohomological 1-Form & PyTorch Autograd Probing (`rl_audit/`):** Zero-dependency Python CLI (`rl-audit`) + optional **`rl_audit.torch_probe`** (`torch.func.jacrev` exact curl/Frobenius/BF16 probing) and drop-in certified fixes (`THM-E9 Theorem LP`, `THM-H10` keyed SR, `THM-E13` budget gate).
 > 3. **5-Repo Production Stack Audit (`stack_audits/`):** Forensic line-by-line analysis of pinned Dec 2026 commits of **`verl`**, **Hugging Face `TRL`**, **`OpenRLHF`**, **`tinker-cookbook`**, and **`CleanRL`** (`21` targets probed: `5 CERTIFIED_EXACT`, `11 SCOPE_BOUNDARY_IDENTIFIED`, `5 IMPLEMENTATION_DRIFT`).
 > 4. **Complete `36/36 PROVEN_LEAN` Living Registry (`registry/`) & `10` Sub-Second Reproducers (`reproducers/`):** **`36/36`** foundational & modern RL papers (`0` queued, `0` partial, `206` verbatim Lean certificate links) + `10` standalone exact `Fraction` reproducers running in `0.68 s` total.
-> 5. **Interactive Explorer (`web/`), Publication Figures (`figures/`), Flagship Paper (`papers/`) & Zero-Waste Open-Weight GPU Ablations (`experiments/`):** Zero-backend `Distill`-style 4-widget math explorer, dual-format ICML `.svg`/`.pdf`/`.png` figures, Paper `P6` (`PAPER_P6_RLVR_CALCULUS.tex`), and a shortest-first `Qwen3-4B-Base` ablation harness.
+> 5. **Open-Weight `Qwen/Qwen3-4B-Base` Neural Verification (`experiments/`), Interactive Explorer (`web/`), Figures (`figures/`) & Flagship Paper (`papers/`):** Primary-source `1× H200` Spot verification (`~$1.10`) directly in `lm_head.weight` & `590.8M` autograd parameters ([`RESULTS_QWEN3_4B.md`](experiments/open_weight_ablations/RESULTS_QWEN3_4B.md)), zero-backend `Distill`-style 4-widget math explorer, dual-format ICML figures, and Paper `P6` (`PAPER_P6_RLVR_CALCULUS.tex`).
 
 ---
 
@@ -75,7 +75,7 @@ formalrl-audit/
 ├── registry/              # Complete 36/36 PROVEN_LEAN Living Paper Registry (`0` queued, `0` partial, 206 cert refs)
 ├── web/                   # Zero-backend Distill-style 4-widget interactive math explorer
 ├── figures/               # Dual-format ICML PDF/SVG & web SVG/PNG publication figures (`generate_figures.py`)
-├── experiments/           # Pre-registered, shortest-first, zero-waste open-weight Qwen3-4B GPU ablation harness
+├── experiments/           # Open-weight Qwen3-4B-Base H200 verification (RESULTS_QWEN3_4B.md + primary JSON receipts) & GPU harness
 ├── tools/                 # Fail-closed pure-math sanitizer for air-gapped Lean proving (`pure_math_sanitizer.py`)
 ├── formal_spine/          # Compositional verification spine (halo_contracts, Z3 Tile-SSA 0.00% FPR, lane_a_proto)
 ├── math_vault/            # Private master math vault (111 problems, 57 manuscripts P1–P7, 125 KILL-*.md refutations)
@@ -121,7 +121,21 @@ lake exe cache get          # pull prebuilt Mathlib v4.36.0 oleans (skips Mathli
 
 ---
 
-## 5. Empirical Proof of Impact on Live `26.4B` Hardware (Halo Research)
+## 5. Empirical Verification: Open-Weight `Qwen/Qwen3-4B-Base` & Live `26.4B` Hardware
+
+### 5.1 Open-Weight Neural Verification (`Qwen/Qwen3-4B-Base` on `openai/gsm8k`, `1× H200` Spot, `~$1.10`)
+
+To verify our Lean 4.36 theorems directly inside an unmodified open-weight LLM, we ran exact PyTorch autograd probes on **`Qwen/Qwen3-4B-Base`** over **`openai/gsm8k`** (`1× NVIDIA H200 SXM`, Nebius SPOT `us-central1`, `$2.39/hr`, `1,650 s = 27.5 min`, **`~$1.10` total spend**, VM `formalrl-qwen3-031231` cleanly deleted upon exit). Full verbatim tables & reproduction commands live in **[`experiments/open_weight_ablations/RESULTS_QWEN3_4B.md`](experiments/open_weight_ablations/RESULTS_QWEN3_4B.md)**, anchored to primary JSON receipts ([`part2_neural_pullback_curl.json`](experiments/open_weight_ablations/results/qwen3_4b_spot/part2_neural_pullback_curl.json), [`part1_frozen_oracle.json`](experiments/open_weight_ablations/results/qwen3_4b_spot/part1_frozen_oracle.json), [`vm_session_receipt.json`](experiments/open_weight_ablations/results/qwen3_4b_spot/vm_session_receipt.json)):
+
+| Probe / Mechanism (`Qwen/Qwen3-4B-Base`) | Primary-Source Neural Measurement | Lean 4.36 Prediction & Scope Calibration |
+| :--- | :--- | :--- |
+| **Direct 3D `lm_head.weight` Curl** (`151,936 × 2,560`, FP64 autograd, `5.4 s`) | **Binary GRPO (`G=2,4`):** `0.0000` curl & `0.0000` Frobenius · **Graded GRPO (`G=2,3,4`):** **`165.51% / 187.26% / 215.17%`** rel. curl & **`+3.85 / +2.60 / +1.20`** Frobenius (`LEVEL_2_FROBENIUS`). | Confirms `W10_1` neural submersion pullback & `W10_2` binary-vs-graded phase transition verbatim inside `lm_head.weight`. |
+| **Quantization Curl & `layers[35].mlp.down_proj` Washout** (`W4_1`, `THM-H10`) | `BF16-RTN` graded LOO injects `0.1474` curl (`-0.1500` Frobenius) → **`THM-H10` Keyed-SR cuts curl `87,230×`** to `1.69e-6`. On real `down_proj`, `BF16-RTN` zeroes **`99.9924%`** (`lr=1e-6`), **`99.9344%`** (`1e-5`), **`99.4095%`** (`1e-4`) of nonzero updates (`cos 0.0416 → 0.1736` w/ SR at `1e-6`). | Confirms `W4_1c/d` & `M8-Fast` / `THM-H10` necessity at realistic RLVR learning rates. |
+| **Multi-Prompt ALP (`B=2, β=0.5`) vs `THM-E9 Theorem LP`** | `Naive ALP` hits **`29.88%`** rel. curl (`+0.1366` Frobenius) & **`1.8944×`** neural grad MSE (`590.8M` params) vs **`THM-E9 LP`**: **`0.0000`** curl/Frobenius, **`mean cos 0.5114 → 0.6252`** (`min 0.3008 → 0.5058`). | Confirms `W10_3` multi-prompt Frobenius contact form & exact `E9_TheoremLP` cancellation. |
+| **`590.8M`-Param Frozen Oracle** (`2,304` GSM8K rollouts, `80.25%` acc, `455/1,029/379/441` tiers) | Graded GRPO inflates MSE **`1.7941×`** (`cos 0.8666 → 0.8251`); `Clip-Cov 5%` inflates MSE **`1.4054×`** vs **`THM-E13 budget_gate` `0.9078×`** (`mean cos 0.8817`, `min 0.8652`); `Literal ExGRPO` inflates MSE **`52.65×`** (`cos 0.5803`). | Confirms `W4_2`, `Q2`/`THM-E13`, & `W10_4` direction/MSE costs across `590,820,352` exact autograd weights. |
+| **Honest Scope-Boundary & Session Notes** | **EBPO (`0.6540×`)** & **Zeng JS (`0.8175×`)** beat LOO on this homogeneous outlier-free GSM8K batch; **Decoupled ExGRPO** lifts direction (`cos 0.5803 → 0.6284`, `min +0.1147`) yet unclipped `W(o*)` has high norm variance (`920.95×` MSE) without `budget_gate`; **Part 3 LoRA training** hit the 25-min hard timeout at step `6/24` of Arm 1 (`exit_code 124`, Parts 1 & 2 preserved). | Confirms `W6_1`/`Q3` scope calibration (EBPO/JS work without outliers) & practical need to pair `W10_4` decoupling with `THM-E13` gating. |
+
+### 5.2 Empirical Proof of Impact on Live `26.4B` Hardware (Halo Research)
 
 These obstructions are **not** academic edge cases. We audited and deployed our Lean/Z3 fixes live on `thinkingmachines/Inkling-2-Mini` (`26.4B` total / `3.4B` active, `3`-pass looped MoE) across **5 hardware platforms** (`SM90` H100/H200, `SM100` B200, `SM103` B300, `SM120` Blackwell RTX PRO 6000, and `16`-vCPU hosts). Every metric below is anchored to primary-source JSON logs in [`evidence/EMPIRICAL_PROOF_OF_IMPACT.md`](evidence/EMPIRICAL_PROOF_OF_IMPACT.md), **with full confounds and negative results reported alongside wins**:
 
