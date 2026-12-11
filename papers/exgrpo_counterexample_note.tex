@@ -1,6 +1,6 @@
 \documentclass[11pt]{article}
 
-\usepackage[margin=0.88in]{geometry}
+\usepackage[margin=0.95in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{microtype}
 \usepackage[authoryear,round]{natbib}
@@ -17,15 +17,15 @@
 \newcommand{\1}{\mathbf{1}}
 \DeclareMathOperator{\sign}{sign}
 
-\setlength{\bibsep}{1.0pt plus 0.4pt}
+\setlength{\bibsep}{0.9pt plus 0.4pt}
 \makeatletter
 \g@addto@macro\normalsize{%
-  \setlength\abovedisplayskip{5pt plus 2pt minus 2pt}%
-  \setlength\belowdisplayskip{5pt plus 2pt minus 2pt}%
-  \setlength\abovedisplayshortskip{3.5pt plus 1pt minus 1pt}%
-  \setlength\belowdisplayshortskip{3.5pt plus 1pt minus 1pt}%
+  \setlength\abovedisplayskip{4.5pt plus 2pt minus 2pt}%
+  \setlength\belowdisplayskip{4.5pt plus 2pt minus 2pt}%
+  \setlength\abovedisplayshortskip{3pt plus 1pt minus 1pt}%
+  \setlength\belowdisplayshortskip{3pt plus 1pt minus 1pt}%
 }
-\renewcommand{\bibsection}{\vspace{0.55em}\noindent{\normalsize\bfseries References}\par\smallskip}
+\renewcommand{\bibsection}{\vspace{0.5em}\noindent{\normalsize\bfseries References}\par\smallskip}
 \makeatother
 
 \begin{document}
@@ -33,19 +33,20 @@
 \begin{center}
   {\Large A Counterexample to the Unbiasedness of Mixed-Group\\[0.12em]
   Importance-Weighted Replay\par}
-  \vspace{0.35em}
+  \vspace{0.3em}
   {\normalsize Abay Bektursun\quad (\texttt{abay.tech})\par}
 \end{center}
-\vspace{0.1em}
+\vspace{0.05em}
 
-\begin{list}{}{\leftmargin=0.4in\rightmargin=0.4in\topsep=0pt\parsep=0pt}
+\begin{list}{}{\leftmargin=0.38in\rightmargin=0.38in\topsep=0pt\parsep=0pt}
 \item\small\noindent\textsc{Abstract.}
-Combining standard-deviation-normalized group advantages with mixed on-policy/off-policy experience replay breaks unbiasedness even under exact importance ratios and unfiltered replay. A closed-form bias identity shows that shared normalization couples the unweighted on-policy draw to the stale policy; a three-outcome witness reverses ascent into descent. ExGRPO's actual mean-centered binary success-only implementation avoids this reversal, though filtering still induces a stale-dependent tilt (and non-collinearity on graded rewards). Decoupling baselines restores unbiasedness for unfiltered replay.
+Experience-replay variants of GRPO, such as ExGRPO, mix replayed off-policy rollouts with fresh on-policy rollouts in a shared normalization group while importance-weighting the replayed trajectories. We give an exact discrete characterization of when this mixed-group update is unbiased. Under standard-deviation normalization, a closed-form bias identity shows that shared normalization couples the unweighted fresh draw to the stale policy; even under exact importance ratios and unfiltered replay, a three-outcome witness reverses ascent into descent. Omitting standard-deviation division (as in ExGRPO's mean-centered implementation) cancels this unfiltered coupling bias, yet positive-reward filtering with unnormalized importance ratios still induces a stale-dependent scaling tilt on binary rewards and breaks collinearity on graded rewards. Decoupling peer normalization from stale rollouts restores exact equivalence to the pure on-policy update for any advantage map.
 \end{list}
-\vspace{0.3em}
+\vspace{0.25em}
 
-Experience replay improves sample efficiency in group-relative policy optimization \citep{zhan2026exgrpo}. In ExGRPO, \citet[Appendix~D.2, Theorem~1]{zhan2026exgrpo} prove conditional unbiasedness of the importance-weighted replayed term alone, given the fresh rollouts. Their actual implementation omits standard-deviation normalization (using mean-centered advantages only) and replays binary positive-reward trajectories, where the fresh draw remains unbiased. If instead mixed-group importance-weighted replay is combined with standard-deviation-normalized GRPO \citep{shao2024deepseekmath}, shared group statistics couple the unweighted on-policy draw to the stale policy. Let $\Omega = \{0,\dots,m-1\}$, reward $R : \Omega \to \R$, target policy $p \in \Delta_{m-1}^\circ$, and stale policy $q \in \Delta_{m-1}^\circ$.\footnote{Proposition~\ref{prop:bias}, the sign inequalities of Theorem~\ref{thm:sign}, the binary tilt and graded non-collinearity of Remark~\ref{rem:filter}, and Proposition~\ref{prop:fix} have been formally verified in Lean~4; proof scripts are available at \url{https://github.com/abaybektursun/formalrl-audit}.}
-Under softmax logits $z \in \R^m$ ($p_a \propto e^{z_a}$), the score $s_k(a) = \partial_{z_k}\log p_a = \1_{a=k} - p_k$ satisfies $\sum_a p_a s(a) = 0$ and $\sum_a p_a c(a) s_k(a) = p_k(c(k) - \E_p[c])$, so $\nabla_k J(p) = \sum_a p_a R_a s_k(a) = p_k(R_k - \E_p[R])$ \citep{williams1992simple}. For $K=2$, exact ratio $p(x^*)/q(x^*)$, unfiltered replay, and advantage map $A : \R^2 \to \R$, the pure ($x^*, x_1 \stackrel{\mathrm{i.i.d.}}{\sim} p$) and mixed ($x^* \sim q$, $x_1 \sim p$ independent) expected updates are
+Experience replay improves sample efficiency in group-relative policy optimization by mixing replayed off-policy trajectories $x^* \sim q$ with fresh on-policy trajectories $x_1 \sim p$ inside a shared normalization group and importance-weighting the replayed term by $p(x^*)/q(x^*)$ \citep{zhan2026exgrpo}. In ExGRPO, \citet[Appendix~D.2, Theorem~1]{zhan2026exgrpo} prove conditional unbiasedness of the importance-weighted replayed term given the fresh rollouts. Whether the combined mixed-group gradient remains unbiased, however, depends on two design choices: whether group advantages divide by empirical standard deviation \citep{shao2024deepseekmath}, and whether replay is conditioned on positive reward ($R > 0$). We analyze both mechanisms explicitly: standard-deviation normalization couples the unweighted fresh draw to $q$ and can reverse ascent into descent even without filtering (Proposition~\ref{prop:bias}, Theorem~\ref{thm:sign}), whereas mean-centered positive-reward filtering (ExGRPO's binary implementation) avoids that reversal yet still introduces an exact stale-dependent binary tilt and graded non-collinearity (Proposition~\ref{prop:filter}).\footnote{Proposition~\ref{prop:bias}, the sign inequalities of Theorem~\ref{thm:sign}, the binary tilt (second logit coordinate, hence both by zero-sum) and graded non-collinearity of Proposition~\ref{prop:filter}, and the variance-free specialization of Proposition~\ref{prop:fix} have been formally verified in Lean~4; proof scripts are available at \url{https://github.com/abaybektursun/formalrl-audit}.}
+
+Let $\Omega = \{0,\dots,m-1\}$, reward $R : \Omega \to \R$, target policy $p \in \Delta_{m-1}^\circ$, and stale policy $q \in \Delta_{m-1}^\circ$. Under softmax logits $z \in \R^m$ ($p_a \propto e^{z_a}$), the score $s_k(a) = \partial_{z_k}\log p_a = \1_{a=k} - p_k$ satisfies $\sum_a p_a s(a) = 0$ and $\sum_a p_a c(a) s_k(a) = p_k(c(k) - \E_p[c])$, so $\nabla_k J(p) = \sum_a p_a R_a s_k(a) = p_k(R_k - \E_p[R])$ \citep{williams1992simple}. For total group size $K=2$, exact ratio $p(x^*)/q(x^*)$, unfiltered replay, and advantage map $A : \R^2 \to \R$, the pure ($x^*, x_1 \stackrel{\mathrm{i.i.d.}}{\sim} p$) and mixed ($x^* \sim q$, $x_1 \sim p$ independent) expected updates are
 \begin{align*}
   E_{\mathrm{pure}}(A) &:= \frac{1}{2}\sum_{a,b} p_a p_b\bigl(A(R_a, R_b)\, s(a) + A(R_b, R_a)\, s(b)\bigr), \\
   E_{\mathrm{mixed}}(A) &:= \frac{1}{2}\sum_{a,b} q_a p_b\Bigl(\frac{p_a}{q_a}\, A(R_a, R_b)\, s(a) + A(R_b, R_a)\, s(b)\Bigr).
@@ -62,7 +63,7 @@ For all $p, q \in \Delta_{m-1}^\circ$, $R : \Omega \to \R$, and $A : \R^2 \to \R
 Canceling $q_a$ with $p_a/q_a$ in the first term of $E_{\mathrm{mixed}}(A)$ and swapping $a \leftrightarrow b$ in the second gives $E_{\mathrm{mixed}}(A) = \sum_{a,b} p_a \bar\mu_b A(R_a, R_b)\, s(a)$ with $\bar\mu := (p+q)/2$. Setting $q = p$ yields $E_{\mathrm{pure}}(A) = \sum_{a,b} p_a p_b A(R_a, R_b)\, s(a)$; subtracting gives the claim since $\bar\mu_b - p_b = (q_b - p_b)/2$.
 \end{proof}
 
-Reweighting $x^*$ removes $q$ from its term, while $x_1$ still normalizes against $x^* \sim q$, replacing peer distribution $p$ by $\bar\mu$. For $K=2$, std-normalized GRPO \citep{shao2024deepseekmath} uses $\bar r = (r_1+r_2)/2$ and $\sigma = |r_1-r_2|/2$ ($0/0 := 0$), giving $A_{\mathrm{norm}}(r_1, r_2) = \sign(r_1 - r_2)$.
+Reweighting $x^*$ removes $q$ from its term, while $x_1$ still normalizes against $x^* \sim q$, replacing peer distribution $p$ by $\bar\mu$. For $K=2$, std-normalized GRPO \citep{shao2024deepseekmath} uses $\bar r = (r_1+r_2)/2$ and $\sigma = |r_1-r_2|/2$ ($0/0 := 0$), giving $A_{\mathrm{norm}}(r_1, r_2) = \sign(r_1 - r_2)$ ($\sign(0) := 0$).
 
 \begin{theorem}[Sign-reversal counterexample]\label{thm:sign}
 For $m = 3$, $R = (0, 1, 10)$, $p = (\frac{1}{50}, \frac{97}{100}, \frac{1}{100})$, and $q = (\frac{49}{50}, \frac{1}{100}, \frac{1}{100})$ (an extreme stale-replay shift with $p_1/q_1 = 97$),
@@ -71,6 +72,7 @@ For $m = 3$, $R = (0, 1, 10)$, $p = (\frac{1}{50}, \frac{97}{100}, \frac{1}{100}
   \qquad
   \langle E_{\mathrm{mixed}}(A_{\mathrm{norm}}), \nabla J(p)\rangle = -\frac{15{,}261}{156{,}250{,}000} < 0.
 \]
+(Bessel normalization scales both inner products by $1/\sqrt{2}$, and the sign reversal persists for small $\varepsilon > 0$.)
 \end{theorem}
 
 \begin{proof}
@@ -82,7 +84,7 @@ At $\mu = p$, $c_p = \frac{1}{100}(-98, 1, 99)$ and $\E_p[c_p] = 0$ by skew-symm
   = \frac{64{,}488}{10^8}
   = +\frac{8{,}061}{12{,}500{,}000}.
 \]
-At $\bar\mu = \frac{1}{100}(50, 49, 1)$, $c_{\bar\mu} = \frac{1}{100}(-50, 49, 99)$ and $\E_p[c_{\bar\mu}] = \frac{-100 + 4{,}753 + 99}{10^4} = \frac{4{,}752}{10^4}$, giving $c_{\bar\mu} - \E_p[c_{\bar\mu}] = \frac{1}{2{,}500}(-2{,}438, 37, 1{,}287)$, hence $E_{\mathrm{mixed}}(A_{\mathrm{norm}}) = \frac{1}{250{,}000}(-4{,}876, 3{,}589, 1{,}287)$ and
+At $\bar\mu = \frac{1}{100}(50, 49, 1)$, we obtain $c_{\bar\mu} = \frac{1}{100}(-50, 49, 99)$ and $\E_p[c_{\bar\mu}] = \frac{-100 + 4{,}753 + 99}{10^4} = \frac{4{,}752}{10^4}$. Subtracting gives $c_{\bar\mu} - \E_p[c_{\bar\mu}] = \frac{1}{2{,}500}(-2{,}438, 37, 1{,}287)$, hence $E_{\mathrm{mixed}}(A_{\mathrm{norm}}) = \frac{1}{250{,}000}(-4{,}876, 3{,}589, 1{,}287)$ and
 \[
   \langle E_{\mathrm{mixed}}(A_{\mathrm{norm}}), \nabla J(p)\rangle
   = \frac{1{,}043{,}464 - 2{,}436{,}931 + 1{,}149{,}291}{25 \times 10^8}
@@ -91,29 +93,35 @@ At $\bar\mu = \frac{1}{100}(50, 49, 1)$, $c_{\bar\mu} = \frac{1}{100}(-50, 49, 9
 \]
 \end{proof}
 
-\begin{remark}[Mean-centered positive-payoff replay filtering]\label{rem:filter}
-Dropping variance division ($A_{\mathrm{mean}}(r_1, r_2) = (r_1 - r_2)/2 = \frac{1}{2}A_{\mathrm{RLOO}}$, \citealp{ahmadian2024backtobasics}) cancels Proposition~\ref{prop:bias} for unfiltered $x^* \sim q$ because $\sum_b (q_b - p_b) = 0$ and $\sum_a p_a s(a) = 0$, giving $E_{\mathrm{mixed}}(A_{\mathrm{mean}}) = \frac{1}{2}\nabla J(p)$. Conditioning $x^*$ on positive reward, $x^* \sim q(\cdot \mid R > 0)$, replaces $q_a$ by $\1_{R_a > 0}\, q_a / Q_+$ ($Q_+ := \sum_{R_a > 0} q_a > 0$) while keeping the unnormalized ratio $p_a/q_a$ \citep{zhan2026exgrpo}; the fresh term stays $\frac{1}{4}\nabla J(p)$, while the replayed term yields
+\begin{proposition}[Mean-centered positive-payoff replay filtering]\label{prop:filter}
+For variance-free mean centering $A_{\mathrm{mean}}(r_1, r_2) = (r_1 - r_2)/2 = \frac{1}{2}A_{\mathrm{RLOO}}$ \citep{ahmadian2024backtobasics}, unfiltered replay ($x^* \sim q$) cancels Proposition~\ref{prop:bias} and yields $E_{\mathrm{mixed}}(A_{\mathrm{mean}}) = \frac{1}{2}\nabla J(p)$. Conditioning $x^*$ on positive reward, $x^* \sim q(\cdot \mid R > 0)$, with unnormalized ratio $p_a/q_a$ \citep{zhan2026exgrpo} ($Q_+ := \sum_{R_a > 0} q_a > 0$) keeps the fresh term at $\frac{1}{4}\nabla J(p)$ and changes the replayed term to $\frac{1}{4 Q_+}\sum_{R_a > 0} p_a(R_a - \E_p[R])\,s(a)$, giving total filtered update
 \[
   g := \frac{1}{4 Q_+}\sum_{R_a > 0} p_a\bigl(R_a - \E_p[R]\bigr)\, s(a) + \frac{1}{4}\nabla J(p).
 \]
-On binary $R = (0, 1)$ with $p = (1 - p_1, p_1)$ and $q = (1 - q_1, q_1)$, $Q_+ = q_1$ and $p_1(1 - p_1)s(1) = (1 - p_1)\nabla J(p)$ give $g = (\frac{1 - p_1}{4 q_1} + \frac{1}{4})\nabla J(p)$, a positive stale-dependent scaling (preserving ascent, diverging as $q_1 \to 0$). On graded $R = (0, 1, 2)$ at $p = (\frac{1}{2}, \frac{2}{5}, \frac{1}{10})$ and $q = (\frac{1}{2}, \frac{1}{10}, \frac{2}{5})$, $Q_+ = \frac{1}{2}$, $\E_p[R] = \frac{3}{5}$, $\nabla J(p) = (-\frac{3}{10}, \frac{4}{25}, \frac{7}{50})$, and $p_0\E_p[R]s(0) = (\frac{3}{20}, -\frac{3}{25}, -\frac{3}{100})$ give $g = (-\frac{3}{20}, \frac{3}{50}, \frac{9}{100})$, breaking collinearity: $g_0\nabla_1 J(p) - g_1\nabla_0 J(p) = -\frac{3}{500} \neq 0$.
-\end{remark}
-
-\begin{proposition}[Decoupled-baseline fix for unfiltered replay]\label{prop:fix}
-Centering each draw against an independent target peer $y \sim p$ without variance division (extending to $K \ge 3$ fresh leave-one-out peers),
-\[
-  E_{\mathrm{decoupled}}(p, q, R)
-  := \frac{1}{2}\sum_{a,y} q_a p_y \frac{p_a}{q_a}(R_a - R_y)\, s(a)
-   + \frac{1}{2}\sum_{b,y} p_b p_y (R_b - R_y)\, s(b),
-\]
-satisfies $E_{\mathrm{decoupled}}(p, q, R) = \nabla J(p)$ for all unfiltered $p, q \in \Delta_{m-1}^\circ$ and $R : \Omega \to \R$.
+In particular: (i) on binary $R = (0, 1)$ with $p = (1 - p_1, p_1)$ and $q = (1 - q_1, q_1)$, $g = (\frac{1 - p_1}{4 q_1} + \frac{1}{4})\nabla J(p)$ (preserving ascent but diverging as $q_1 \to 0$); (ii) on graded $R = (0, 1, 2)$ at $p = (\frac{1}{2}, \frac{2}{5}, \frac{1}{10})$ and $q = (\frac{1}{2}, \frac{1}{10}, \frac{2}{5})$, $g = (-\frac{3}{20}, \frac{3}{50}, \frac{9}{100})$ is non-collinear with $\nabla J(p) = (-\frac{3}{10}, \frac{4}{25}, \frac{7}{50})$, since $g_0\nabla_1 J(p) - g_1\nabla_0 J(p) = -\frac{3}{500} \neq 0$.
 \end{proposition}
 
 \begin{proof}
-Expanding $R_b - R_y$ in the second sum gives $(\sum_y p_y)\sum_b p_b R_b s(b) - (\sum_y p_y R_y)\sum_b p_b s(b) = \nabla J(p)$, since $\sum_y p_y = 1$ and $\sum_b p_b s(b) = 0$. Canceling $q_a$ with $p_a/q_a$ reduces the first sum to the identical expression, so the average equals $\nabla J(p)$.
+For unfiltered $x^* \sim q$, $\sum_b (q_b - p_b) = 0$ and $\sum_a p_a s(a) = 0$ zero Proposition~\ref{prop:bias}. Conditioning on $R > 0$ replaces $q_a$ by $\1_{R_a > 0} q_a/Q_+$; canceling $q_a$ with $p_a/q_a$ and using $\sum_b p_b s(b) = 0$ drops $\E_{q(\cdot \mid R > 0)}[R]$ from the fresh term, giving $g$. For (i), $Q_+ = q_1$ and $p_1(1-p_1)s(1) = (1-p_1)\nabla J(p)$. For (ii), $Q_+ = \frac{1}{2}$ and $\E_p[R] = \frac{3}{5}$; since $R_0 = 0 < R_1, R_2$, we have $\sum_{R_a > 0} p_a(R_a - \E_p[R])s(a) = \nabla J(p) + p_0\E_p[R]s(0)$ with $p_0\E_p[R]s(0) = (\frac{3}{20}, -\frac{3}{25}, -\frac{3}{100})$, giving $g = \frac{3}{4}\nabla J(p) + \frac{1}{2}p_0\E_p[R]s(0) = (-\frac{3}{20}, \frac{3}{50}, \frac{9}{100})$ and $g_0\nabla_1 J(p) - g_1\nabla_0 J(p) = -\frac{3}{500}$.
 \end{proof}
 
-\noindent\textbf{Acknowledgments.} This note was developed with AI assistance from Gemini Neon for mathematical exploration, Lean~4 formalization support, and manuscript preparation; the author verified all calculations and takes full responsibility for the contents.
+\begin{proposition}[Decoupled peer normalization for unfiltered replay]\label{prop:fix}
+For any advantage map $A : \R^2 \to \R$, normalizing each draw against an independent target peer $y \sim p$,
+\[
+  \widetilde{E}_{\mathrm{decoupled}}(A)
+  := \frac{1}{2}\sum_{a,y} q_a p_y \frac{p_a}{q_a}\,A(R_a, R_y)\, s(a)
+   + \frac{1}{2}\sum_{b,y} p_b p_y\, A(R_b, R_y)\, s(b),
+\]
+satisfies $\widetilde{E}_{\mathrm{decoupled}}(A) = E_{\mathrm{pure}}(A)$ for all unfiltered $p, q \in \Delta_{m-1}^\circ$ and $R : \Omega \to \R$. In particular, taking $A(r_1, r_2) = r_1 - r_2$ yields $\widetilde{E}_{\mathrm{decoupled}}(A) = \nabla J(p)$.
+\end{proposition}
+
+\begin{proof}
+Canceling $q_a$ with $p_a/q_a$ collapses both sums to $\sum_{a,y} p_a p_y A(R_a, R_y)\,s(a) = E_{\mathrm{pure}}(A)$. For $A(r_1, r_2) = r_1 - r_2$, $\sum_y p_y = 1$ and $\sum_a p_a s(a) = 0$ reduce this to $\nabla J(p)$.
+\end{proof}
+
+Unlike dropping variance division alone, decoupling removes Proposition~\ref{prop:bias}'s bias even for nonlinear or std-normalized advantages (and avoids stale-baseline variance inflation in the fresh term). Within a single mixed group of one replayed rollout and $F \ge 2$ fresh rollouts (total size $K = F + 1 \ge 3$), normalizing each fresh rollout against its $F - 1$ fresh leave-one-out peers and normalizing the replayed rollout against any $(F-1)$-subset of the fresh rollouts (at $F = 2$, $K = 3$, each draw uses a single fresh peer, directly realizing Proposition~\ref{prop:fix}) matches the pure $F$-rollout on-policy update identically; for variance-free leave-one-out centering, any peer count $\ge 1$ yields $\nabla J(p)$, so all $F$ fresh rollouts may serve as peers for $x^*$.
+
+\noindent\textbf{Acknowledgments.} The author used Gemini Neon as an AI assistant for exploratory calculations, Lean~4 formalization, and drafting assistance. All proofs and calculations were independently verified by the author, who assumes full responsibility for this note.
 
 {\footnotesize
 \bibliographystyle{abbrvnat}
