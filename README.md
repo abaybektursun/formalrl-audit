@@ -170,6 +170,9 @@ FormalRL-Audit is **NOT** the first formalization of RL or REINFORCE in a proof 
   - Our own `Q3_RadixFutureLeakageBias` (`-1/54`) first caught our own structural-$k$ paraphrase (`KILL-E11-structural-k`) before illuminating the identical leakage mechanism in BPO Thm 4.1 / TreeRL.
   - Our own code-bridge audit caught **`9` real bugs** in our own Halo stack (including `r3_sspo_switcher.py`'s `0.0575` curl bug and `propagator.py`'s `67.7%` RMS underestimate).
 
+### 6.3 AI Assistance & Transparency
+This project and its accompanying manuscripts were developed with AI assistance from **Gemini Neon** (for mathematical exploration, code/experiment engineering, Lean 4 formalization orchestration, and manuscript drafting). All formal theorems are independently machine-checked by the Lean 4.36 kernel and external `leanchecker`, and the author takes full responsibility for all claims and artifacts.
+
 ---
 
 ## 7. Citation & License
