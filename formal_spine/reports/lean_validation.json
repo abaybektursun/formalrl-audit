@@ -1,7 +1,7 @@
 {
   "status": "PASS",
   "generated_at_utc": "2026-12-09T05:28:00Z",
-  "project_root": "/home/ubuntu/halo-scratch/formal_spine/lean_cert",
+  "project_root": "formal_spine/lean_cert",
   "toolchain": {
     "elan_version": "4.5.0",
     "lean_toolchain": "leanprover/lean4:v4.36.0",
@@ -46,8 +46,12 @@
       "paper_id": "THM-E9",
       "theorem": "Halo.Proofs.E9.E9_TheoremLP",
       "spec": "Halo.Statements.E9.E9_TheoremLP_Spec",
-      "file": "/home/ubuntu/halo-scratch/formal_spine/lean_cert/Halo/Proofs/E9.lean",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "file": "formal_spine/lean_cert/Halo/Proofs/E9.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "summary": "Finite trajectory space (Fintype Ω), G ≥ 2 i.i.d. rollouts, arbitrary τ_{-g}-measurable baseline b_g: expected LOO U-statistic gradient equals fderiv ℝ U θ for U = J - β (ℓ₀ + ℓ₁ J) E[L]."
     },
     {
@@ -55,8 +59,12 @@
       "paper_id": "THM-E9",
       "theorem": "Halo.Proofs.E9.E9_NaiveFieldExpectation",
       "spec": "Halo.Statements.E9.E9_NaiveFieldExpectation_Spec",
-      "file": "/home/ubuntu/halo-scratch/formal_spine/lean_cert/Halo/Proofs/E9.lean",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "file": "formal_spine/lean_cert/Halo/Proofs/E9.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "summary": "Corollary 2 companion: dropping the chain-rule factor (1 - β ℓ₁ Lb_g) yields exact expected update dJ - β (ℓ₀ + ℓ₁ J) dEL."
     },
     {
@@ -64,8 +72,12 @@
       "paper_id": "THM-E9",
       "theorem": "Halo.Proofs.E9.E9_NonExactOneForm",
       "spec": "Halo.Statements.E9.E9_NonExactOneForm_Spec",
-      "file": "/home/ubuntu/halo-scratch/formal_spine/lean_cert/Halo/Proofs/E9.lean",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "file": "formal_spine/lean_cert/Halo/Proofs/E9.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "summary": "Corollary 2 non-exact 1-form obstruction proved via ContDiffAt.isSymmSndFDerivAt on arbitrary real normed space E: if β*ℓ₁ ≠ 0 and dJ(u)*dEL(v) ≠ dJ(v)*dEL(u), no C² potential U satisfies fderiv U = ω on any neighborhood of θ."
     },
     {
@@ -73,8 +85,12 @@
       "paper_id": "THM-E9",
       "theorem": "Halo.Proofs.E9.E9_ConcreteWitness",
       "spec": "Halo.Statements.E9.E9_ConcreteWitness_Spec",
-      "file": "/home/ubuntu/halo-scratch/formal_spine/lean_cert/Halo/Proofs/E9.lean",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "file": "formal_spine/lean_cert/Halo/Proofs/E9.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "summary": "Explicit 2-parameter softmax policy witness on Fin 3 with R=(1,0,0), L=(1,2,3): strictly positive, sums to 1, C² at (0,0), dJ∧dEL = -1/27 ≠ 0, hence no local C² potential exists for any β*ℓ₁ ≠ 0."
     },
     {
@@ -82,8 +98,12 @@
       "paper_id": "THM-H2",
       "theorem": "Halo.Proofs.H2.H2_NearestGridInhabited",
       "spec": "Halo.Statements.H2.H2_NearestGridInhabited_Spec",
-      "file": "/home/ubuntu/halo-scratch/formal_spine/lean_cert/Halo/Proofs/H2.lean",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "file": "formal_spine/lean_cert/Halo/Proofs/H2.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "summary": "Non-vacuity proof: explicit odd-symmetric rnE2M1 satisfies the tie-agnostic IsNearestE2M1 predicate on the 15-point E2M1 grid."
     },
     {
@@ -91,8 +111,12 @@
       "paper_id": "THM-H2",
       "theorem": "Halo.Proofs.H2.H2_PhaseTransition",
       "spec": "Halo.Statements.H2.H2_PhaseTransition_Spec",
-      "file": "/home/ubuntu/halo-scratch/formal_spine/lean_cert/Halo/Proofs/H2.lean",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "file": "formal_spine/lean_cert/Halo/Proofs/H2.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "summary": "Exact phase transition b ≤ 23 ↔ 24*(b-1) ≤ 540 ↔ (t=5 branch ≥ t=1/4 branch), plus exact specializations R*(16) = 5/137 (NVFP4) and R*(32) = 31/607 (MXFP4)."
     },
     {
@@ -100,8 +124,12 @@
       "paper_id": "THM-H2",
       "theorem": "Halo.Proofs.H2.H2_Claim1",
       "spec": "Halo.Statements.H2.H2_Claim1_Spec",
-      "file": "/home/ubuntu/halo-scratch/formal_spine/lean_cert/Halo/Proofs/H2.lean",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "file": "formal_spine/lean_cert/Halo/Proofs/H2.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "summary": "Exact block-E2M1 worst-case relative MSE R*(b) for all b ≥ 2 and every tie-agnostic nearest-grid quantizer via Dinkelbach + 7-cell convex/monotone analysis, with exact attainment by (6,5,...,5) for b ≤ 23 and (6,1/4,...,1/4) for b ≥ 24."
     },
     {
@@ -109,8 +137,12 @@
       "paper_id": "THM-H2",
       "theorem": "Halo.Proofs.H2.H2_Claim2b",
       "spec": "Halo.Statements.H2.H2_Claim2b_Spec",
-      "file": "/home/ubuntu/halo-scratch/formal_spine/lean_cert/Halo/Proofs/H2.lean",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "file": "formal_spine/lean_cert/Halo/Proofs/H2.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "summary": "End-to-end RHT pipeline Tᵀ Q(T x) with Sylvester Hadamard orthogonality: oblivious adversary x = e₀ + e₁/11 achieves exact relative MSE 1/61 for every n = 2^(m₁+m₂) ≥ b = 2^m₂ ≥ 2, every sign vector D ∈ {±1}^n, and every tie rule."
     },
     {
@@ -118,8 +150,12 @@
       "paper_id": "THM-H2",
       "theorem": "Halo.Proofs.H2.H2_Claim3a",
       "spec": "Halo.Statements.H2.H2_Claim3a_Spec",
-      "file": "/home/ubuntu/halo-scratch/formal_spine/lean_cert/Halo/Proofs/H2.lean",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "file": "formal_spine/lean_cert/Halo/Proofs/H2.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "summary": "Exact Sylvester Kronecker factorization H_{2^(m₁+m₂)} = H_{2^m₁} ⊗ H_{2^m₂} and exact uniform-sign block reduction E_D[‖x - x̂‖²/‖x‖²] = E_D[err(H_b z(D)) / (b ‖x‖²)] over Fin n → Bool."
     },
     {
@@ -127,8 +163,11 @@
       "paper_id": "THM-G3",
       "theorem": "Halo.Proofs.G3.G3_Claim5_DoubleBufferingRefutation",
       "spec": "Halo.Statements.G3.G3_Claim5_DoubleBufferingRefutation_Spec",
-      "file": "/home/ubuntu/halo-scratch/formal_spine/lean_cert/Halo/Proofs/G3.lean",
-      "axioms": ["propext", "Quot.sound"],
+      "file": "formal_spine/lean_cert/Halo/Proofs/G3.lean",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
       "summary": "Refutation of double-buffering sufficiency on [2,1,2] (M=6): k=3 achieves makespan 7 (Variants V & F); EVERY feasible contiguous partition under k=2 has makespan ≥ 8 (pure kernel decide + proven completeness of allContigPartitions)."
     },
     {
@@ -136,8 +175,12 @@
       "paper_id": "THM-G3",
       "theorem": "Halo.Proofs.G3.G3_Claim1_NonFifoRefutation",
       "spec": "Halo.Statements.G3.G3_Claim1_NonFifoRefutation_Spec",
-      "file": "/home/ubuntu/halo-scratch/formal_spine/lean_cert/Halo/Proofs/G3.lean",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "file": "formal_spine/lean_cert/Halo/Proofs/G3.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "summary": "FIFO wire suboptimality on [2,1,1,1] scaled ×8: EVERY feasible FIFO partition has makespan ≥ 78 (9.75×8), while explicit non-FIFO schedule on [[2],[1],[1],[1]] satisfies IsFeasibleNonFifoV at every t : ℕ with makespan 74 (9.25×8)."
     },
     {
@@ -145,8 +188,11 @@
       "paper_id": "THM-G3",
       "theorem": "Halo.Proofs.G3.G3_Claim7_UnimodalityRefutation",
       "spec": "Halo.Statements.G3.G3_Claim7_UnimodalityRefutation_Spec",
-      "file": "/home/ubuntu/halo-scratch/formal_spine/lean_cert/Halo/Proofs/G3.lean",
-      "axioms": ["propext", "Quot.sound"],
+      "file": "formal_spine/lean_cert/Halo/Proofs/G3.lean",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
       "summary": "Arena unimodality refutation on [1,1,1,1,1] scaled ×2: [[1,1],[1],[1,1]] (sizes 2,1,2) is non-unimodal and is the unique optimum at makespan 28 (14×2); EVERY feasible unimodal partition has makespan ≥ 29 (14.5×2)."
     },
     {
@@ -154,8 +200,12 @@
       "paper_id": "THM-G3",
       "theorem": "Halo.Proofs.G3.G3_Claim3_BarrierDecomp",
       "spec": "Halo.Statements.G3.G3_Claim3_BarrierDecomp_Spec",
-      "file": "/home/ubuntu/halo-scratch/formal_spine/lean_cert/Halo/Proofs/G3.lean",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "file": "formal_spine/lean_cert/Halo/Proofs/G3.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "summary": "General real-valued barrier decomposition over WithBot ℝ: for any K ≥ 1, γ, ω : Fin K → ℝ, and valid l(i) ≤ i, C_max(π, θ) = max(C_0(π), θ + D(π)), with monotonicity in θ and exact t_q* ≤ C* - τ - D(π) characterization."
     },
     {
@@ -163,8 +213,12 @@
       "paper_id": "THM-B9",
       "theorem": "Halo.Proofs.B9.B9_H100PromDominance",
       "spec": "Halo.Statements.B9.B9_H100PromDominance_Spec",
-      "file": "/home/ubuntu/halo-scratch/formal_spine/lean_cert/Halo/Proofs/B9.lean",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "file": "formal_spine/lean_cert/Halo/Proofs/B9.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "summary": "H100/B200 DeepGEMM 128-tile promotion dominance: 19*((m+15)/16) ≤ 2*(m-1) and h100PromReal K ≤ rnTreeReal K for all K ≥ 20, exact exception set {1..10, 17, 18, 19} for K ≥ 1 via omega, plus exact table checks for K ∈ {128, 1024, 8192, 32768}."
     },
     {
@@ -172,8 +226,12 @@
       "paper_id": "THM-A1",
       "theorem": "Halo.Proofs.A1.A1_PropB_Sterbenz",
       "spec": "Halo.Statements.A1.A1_PropB_Sterbenz_Spec",
-      "file": "/home/ubuntu/halo-scratch/formal_spine/lean_cert/Halo/Proofs/A1.lean",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "file": "formal_spine/lean_cert/Halo/Proofs/A1.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "summary": "THM-A1 §8.6 Prop B exact 3-term algebraic identity, Sterbenz cancellation p₁ - k p₂ = k a δ₁ - k(a - p₁)δ₂, tight entrywise error bound, exact attainment witness δ = (-u, +u, -u, +(u+u₃₂)), and formal audit proof that the tight bound strictly exceeds the manuscript's simplified display at k=21, u=2⁻⁸."
     }
   ],

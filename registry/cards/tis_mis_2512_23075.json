@@ -83,6 +83,6 @@
     }
   ],
   "priority_verdict": "FIRST_FORMAL_PROOF_OF_NEW_OBSTRUCTION",
-  "author_disclosure_status": "CVD_SCHEDULED",
+  "author_disclosure_status": "PENDING_AUTHOR_NOTIFICATION",
   "prior_art_notes": "Credits Scarf (1958 §2) and Lo (1987, JFE) for sharp nonnegative moment-extremal bounds (and Gallego & Moon 1993 for the unconstrained branch), and Yao et al. (NeurIPS 2025/2026 Workshop) for uncovering hybrid vLLM/FSDP rollout-training mismatch. Our Lean proof of universal log-variance and finite-sample staleness-guard impossibility is new."
 }

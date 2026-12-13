@@ -10,14 +10,18 @@
     "docker_image": "math-swarm-box:latest",
     "container_hostname": "math-verify-node-2"
   },
-  "workspace_root": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/fable_tier2_gold/workspace",
+  "workspace_root": "formal_spine/gold_mining/fable_tier2_gold/workspace",
   "summary": {
     "total_theorems": 15,
     "proved": 15,
     "refuted_specs": 0,
     "spec_pass": 15,
     "axiom_audit_pass": 15,
-    "allowed_axioms": ["propext", "Classical.choice", "Quot.sound"],
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
     "hygiene_pass": true,
     "forbidden_tokens_count": 0,
     "zero_leak_audit_hits": 0,
@@ -32,7 +36,7 @@
     "fable_pass2_note": "Focused pass with CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 completed all 3 Q3 theorems and passed ./scripts/verify_all.sh (15/15 SPEC PASS, 15/15 AUDIT PASS)."
   },
   "pre_freeze_spec_fuzzing": {
-    "script": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/fable_tier2_gold/host_checks/fuzz_specs.py",
+    "script": "formal_spine/gold_mining/fable_tier2_gold/host_checks/fuzz_specs.py",
     "all_15_specs_fuzz_passed": true,
     "subtle_conditions_caught_before_freeze": [
       "Q5.1(b) finite-alpha centered shift maximizer t* = sqrt(2*(1-alpha)) requires 0 < alpha <= 1/2 so G* >= 1; for alpha > 1/2 the optimum hits boundary G = 1.",
@@ -102,7 +106,11 @@
       "status": "PROVED",
       "spec_match": "PASS",
       "axiom_audit": "PASS",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "significance": "Exact (1,8,7) dequantization rounding classification over all 128 significands x 7 E2M1 codes: 85/128 inexact, 42/128 ties, sharp 1/261 relative error attained at k=174, and complete immunity for <=6-bit (including E4M3 / (1,4,3)) scales."
     },
     {
@@ -113,7 +121,11 @@
       "status": "PROVED",
       "spec_match": "PASS",
       "axiom_audit": "PASS",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "significance": "Exact closed/open Voronoi cell characterization of RNE8 + universal arbitrary-small-perturbation midpoint tie-flip across all 42 tie significands (triggering full ULP jump > 2^-8 |w|) + explicit witness w=387/256, delta=-2^-24 refuting |delta| < 2^-9 |W| absorption."
     },
     {
@@ -124,7 +136,11 @@
       "status": "PROVED",
       "spec_match": "PASS",
       "axiom_audit": "PASS",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "significance": "Exact 4-cycle harmonic FLOP criterion (s <= d*M/(d+M) optimal for all N > 0), exact regime dominance against dense cotangent materialization (6s(d+M) <= (15/8)Md), and per-bucket hybrid zero-regression optimality."
     },
     {
@@ -135,7 +151,11 @@
       "status": "PROVED",
       "spec_match": "PASS",
       "axiom_audit": "PASS",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "significance": "Exact gated expectation identity E[U_gated] = grad J + a P0^G Gamma + b P0^(G-1) grad P(R>0), conservative increasing concave potential Phi(x) for binary payoffs, explicit graded-payoff inner-product reversal < -5 ||grad J||^2 (exact -5.664), and sharp b/G value-loss bound."
     },
     {
@@ -146,7 +166,11 @@
       "status": "PROVED",
       "spec_match": "PASS",
       "axiom_audit": "PASS",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "significance": "General l2 pathwise detachment bound <= sqrt(2) (m/G) max|A|, exact 256-tuple proof of top-1 batch-covariance detachment sign reversal < -10 ||grad J||^2 (exact -4183306709/400000000 = -10.4583), and nonzero entropy-raising drift under flat payoffs."
     },
     {
@@ -157,7 +181,11 @@
       "status": "PROVED",
       "spec_match": "PASS",
       "axiom_audit": "PASS",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "significance": "Sharp two-branch variance frontier for truncated mean-one ratios with exact two-point attainment on both branches + universal impossibility theorem: for EVERY (sigma2_max, c, eta, N, delta), a two-point law passes the log-variance guard and evades N-sample detection with prob >= 1-delta while losing >= eta of mass."
     },
     {
@@ -168,7 +196,11 @@
       "status": "PROVED",
       "spec_match": "PASS",
       "axiom_audit": "PASS",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "significance": "Exact Buhlmann-GLS shrinkage weight normalization, boundary limits, strict interior separation w_in > 1/(G-1) > w_out, exact three-mechanism risk difference Delta_target + Delta_var + Delta_pair, and strict risk excess over LOO under V = Vbar, sigma2 = sigma_bar2."
     },
     {
@@ -179,7 +211,11 @@
       "status": "PROVED",
       "spec_match": "PASS",
       "axiom_audit": "PASS",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "significance": "Universal uniform no-regression impossibility: for EVERY group size G >= 3 and EVERY finite k >= 0, BLUP(k) has strictly higher MSE than LOO on the symmetric 2-level binary tree (matched against exact 64-tuple enumeration at G=3), plus |b* - V| <= sigma_Q * CV_e and opposite-side target error amplification."
     },
     {
@@ -190,7 +226,11 @@
       "status": "PROVED",
       "spec_match": "PASS",
       "axiom_audit": "PASS",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "significance": "General G >= 2 exact unbiasedness of prefix-and-other-sample measurable baselines contrasted with an exact G = 3 proof that branch-structure-dependent k induces strictly nonzero bias (-7/54 vs target -1/9, bias = -1/54)."
     },
     {
@@ -201,7 +241,11 @@
       "status": "PROVED",
       "spec_match": "PASS",
       "axiom_audit": "PASS",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "significance": "Universal 2-round 2+2-scalar sharded protocol reproducing exact value and EVERY local x- and y-coordinate derivative for arbitrary differentiable f-divergences with zero extra rounds, plus associative commutative folded max-shift monoid with guarded empty-shard identity."
     },
     {
@@ -212,7 +256,11 @@
       "status": "PROVED",
       "spec_match": "PASS",
       "axiom_audit": "PASS",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "significance": "Abelson 1-round mixed-Hessian rank <= k (correcting naive k^2), horizontally stacked Nerode rank <= k, multi-round communication rank <= sum_r m_r, and round-1 fiber restriction rank <= sum_{r != 0} m_r."
     },
     {
@@ -223,7 +271,11 @@
       "status": "PROVED",
       "spec_match": "PASS",
       "axiom_audit": "PASS",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "significance": "Universal pointwise mixed-Hessian rank <= 4 for all exponentially-normalized separable objectives, exact 4-function linear independence certifying rank 4 for JSD_{1/2}, and unbounded stacked rank n for EVERY n >= 1 via shifted derivative curves proving 1-round impossibility for JSD_{1/2}."
     },
     {
@@ -234,7 +286,11 @@
       "status": "PROVED",
       "spec_match": "PASS",
       "axiom_audit": "PASS",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "significance": "Exact universal centered shift optimum phi* = sqrt(2) - 1 via square identity, exact finite-alpha centered gain maximizer t* = sqrt(2(1-alpha)) for 0 < alpha <= 1/2, monotonicity of Tikhonov-shifted segment map, and inductive greedy optimality across S segments."
     },
     {
@@ -245,7 +301,11 @@
       "status": "PROVED",
       "spec_match": "PASS",
       "axiom_audit": "PASS",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "significance": "Closed 2x2 symmetric circulant commutant algebra & Hadamard diagonalization + exact-algebra universal lower bound over ALL x, y in F_8 at (a,b)=(7/4, 49/32) (kappa=15): orthogonality error >= 214279/4194304 > 0.05 and > 0.84*2^-8*15, attained at (133/64, -152/64)."
     },
     {
@@ -256,15 +316,19 @@
       "status": "PROVED",
       "spec_match": "PASS",
       "axiom_audit": "PASS",
-      "axioms": ["propext", "Classical.choice", "Quot.sound"],
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
       "significance": "Universal x/(1+x) worst-case lower bound for ANY Gram-space algorithm, optimal centering halving spread, exact two-sided certifiability threshold beta < 1 (multiplicative lower bound vs rank-1 singularity witness), and unconditional Tikhonov shift rescue."
     }
   ],
   "artifacts": {
-    "frozen_sha256_file": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/fable_tier2_gold/host_checks/frozen_sha256.txt",
-    "fuzz_script": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/fable_tier2_gold/host_checks/fuzz_specs.py",
-    "fable_pass1_log": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/fable_tier2_gold/host_checks/fable_tier2_run.log",
-    "fable_pass2_log": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/fable_tier2_gold/host_checks/fable_tier2_q3_finish.log",
-    "independent_verify_log": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/fable_tier2_gold/host_checks/independent_verify.log"
+    "frozen_sha256_file": "formal_spine/gold_mining/fable_tier2_gold/host_checks/frozen_sha256.txt",
+    "fuzz_script": "formal_spine/gold_mining/fable_tier2_gold/host_checks/fuzz_specs.py",
+    "fable_pass1_log": "formal_spine/gold_mining/fable_tier2_gold/host_checks/fable_tier2_run.log",
+    "fable_pass2_log": "formal_spine/gold_mining/fable_tier2_gold/host_checks/fable_tier2_q3_finish.log",
+    "independent_verify_log": "formal_spine/gold_mining/fable_tier2_gold/host_checks/independent_verify.log"
   }
 }

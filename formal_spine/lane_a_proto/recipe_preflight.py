@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -23,7 +24,7 @@ __all__ = [
 
 GIT_BLOB_BUDGET_MB = 80.0
 _PLACEHOLDER_RE = re.compile(r"\b(PENDING_USER_APPROVAL[A-Z0-9_]*|TODO|TBD|FIXME|PLACEHOLDER)\b", re.IGNORECASE)
-_LOCAL_PATH_RE = re.compile(r"(?:^|[\s=\"'])(/(?:tmp|home/ubuntu|workspace|root|var/tmp)/[^\s\"',]+)")
+_LOCAL_PATH_RE = re.compile(r"(?:^|[\s=\"'])(/(?:tmp|home/[^/\s]+|workspace|root|var/tmp)/[^\s\"',]+)")
 _LOOPCD_RE = re.compile(r"\bLoopCD(?:-Hidden)?\b|--loop_cd_alpha\s+(?!0(?:\.0+)?(?:\s|$))", re.IGNORECASE)
 
 
@@ -265,7 +266,7 @@ def check_submission_repo(repo_path: str | pathlib.Path) -> PreflightReport:
         if not str(partner.get("url", "") or "").strip():
             warnings.append("submission_yaml_empty_partner_url")
 
-    # Ephemeral / machine-local paths (`/tmp/`, `/home/ubuntu/`, `/workspace/`)
+    # Ephemeral / machine-local paths (`/tmp/`, `/home/<user>/`, `/workspace/`)
     local_paths = sorted({m.group(1) for m in _LOCAL_PATH_RE.finditer(raw_yaml)})
     if local_paths:
         fatal.append(f"submission_yaml_local_paths:{len(local_paths)}_found")
@@ -359,7 +360,7 @@ def run_preflight(
 if __name__ == "__main__":
     import sys
 
-    target = sys.argv[1] if len(sys.argv) > 1 else "/home/ubuntu/projects/halo-wt-ft-inkling"
+    target = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("HALO_FT_INKLING_DIR", str(pathlib.Path.cwd()))
     report = check_submission_repo(target)
     print(json.dumps(report.to_dict(), indent=2))
     sys.exit(0 if report.ok else 1)

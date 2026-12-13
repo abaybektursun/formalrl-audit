@@ -116,6 +116,6 @@
     }
   ],
   "priority_verdict": "GENUINELY_FIRST",
-  "author_disclosure_status": "CVD_SCHEDULED",
+  "author_disclosure_status": "PENDING_AUTHOR_NOTIFICATION",
   "prior_art_notes": "CRITICAL ATTRIBUTION RULE: Q1's 42-tie FP4+LoRA Voronoi midpoint tie-flip refutes off-grid THM-C2 (C2-K4), NOT Fair Cast on-grid (which Q1.2 clause 1 certifies 256/256!). Binade lower-edge ULP halving is classical IEEE-754 (Higham 2002) applied as a precision refinement to Fair Cast §3; BF16-RTN graded advantage curl (W4.1) and 42-tie FP4+LoRA classification (Q1) are genuinely first."
 }

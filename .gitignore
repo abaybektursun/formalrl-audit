@@ -5,6 +5,8 @@
 *.trace
 *.hash
 build/
+_build/
+*.so
 
 # Python / Packaging / Tests
 __pycache__/

@@ -26,27 +26,29 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tile_ssa_z3 import ModuleAuditResult, audit_module
 
 
+_SCRATCH = os.environ.get("HALO_SCRATCH_DIR", "halo-scratch")
+
 PRIMARY_DATASETS: list[tuple[str, str, str]] = [
-    ("swarm_v2_winners_clean", "/home/ubuntu/halo-scratch/campaign6_swarm_v2_wc_audit/swarm_v2_winners_wc_clean.jsonl", "clean"),
-    ("swarm_v2_dpo_clean", "/home/ubuntu/halo-scratch/campaign6_swarm_v2_wc_audit/swarm_v2_dpo_wc_clean.jsonl", "dpo"),
-    ("swarm_v2_winners_quarantine", "/home/ubuntu/halo-scratch/campaign6_swarm_v2_wc_audit/swarm_v2_winners_wc_quarantine.jsonl", "quarantine"),
-    ("v80_onpolicy_clean", "/home/ubuntu/halo-scratch/cycle11_h100_v80/v80_train/v80_onpolicy_wc_clean_0spill.jsonl", "clean"),
-    ("c10_halotrain_lowp_clean", "/home/ubuntu/halo-scratch/colab_cycle10_base_v4_and_lowp/halotrain_lowp_harvest/c10_halotrain_lowp_wc_clean.jsonl", "mixed"),
-    ("tandem_v31_clean", "/home/ubuntu/halo-scratch/vast_tandem_v31_primary/runs/tandem_v31_fable_primary_6op_wc_clean.jsonl", "mixed"),
-    ("ring2_v3_SM120", "/home/ubuntu/halo-scratch/colab_cycle12_v80soup_sm120_2560/v80_soup_m8fast_guards_ring2_v3_s42_43_44_2560_SM120_all_generations.jsonl", "ring2"),
-    ("ring2_v4_SM120", "/home/ubuntu/halo-scratch/colab_cycle12_v80soup_sm120_2560/v80_soup_m8fast_guards_ring2_v4_s42_43_44_2560_SM120_all_generations.jsonl", "ring2"),
-    ("ring2_v3_SM90", "/home/ubuntu/halo-scratch/vast_guards_v2_and_agentic/v75_soup_m8fast_guards_v2_ring2_v3_s42_43_44_SM90_all_generations.jsonl", "ring2"),
-    ("ring2_v4_SM90", "/home/ubuntu/halo-scratch/vast_guards_v2_and_agentic/v75_soup_m8fast_guards_v2_ring2_v4_s42_43_44_SM90_all_generations.jsonl", "ring2"),
+    ("swarm_v2_winners_clean", f"{_SCRATCH}/campaign6_swarm_v2_wc_audit/swarm_v2_winners_wc_clean.jsonl", "clean"),
+    ("swarm_v2_dpo_clean", f"{_SCRATCH}/campaign6_swarm_v2_wc_audit/swarm_v2_dpo_wc_clean.jsonl", "dpo"),
+    ("swarm_v2_winners_quarantine", f"{_SCRATCH}/campaign6_swarm_v2_wc_audit/swarm_v2_winners_wc_quarantine.jsonl", "quarantine"),
+    ("v80_onpolicy_clean", f"{_SCRATCH}/cycle11_h100_v80/v80_train/v80_onpolicy_wc_clean_0spill.jsonl", "clean"),
+    ("c10_halotrain_lowp_clean", f"{_SCRATCH}/colab_cycle10_base_v4_and_lowp/halotrain_lowp_harvest/c10_halotrain_lowp_wc_clean.jsonl", "mixed"),
+    ("tandem_v31_clean", f"{_SCRATCH}/vast_tandem_v31_primary/runs/tandem_v31_fable_primary_6op_wc_clean.jsonl", "mixed"),
+    ("ring2_v3_SM120", f"{_SCRATCH}/colab_cycle12_v80soup_sm120_2560/v80_soup_m8fast_guards_ring2_v3_s42_43_44_2560_SM120_all_generations.jsonl", "ring2"),
+    ("ring2_v4_SM120", f"{_SCRATCH}/colab_cycle12_v80soup_sm120_2560/v80_soup_m8fast_guards_ring2_v4_s42_43_44_2560_SM120_all_generations.jsonl", "ring2"),
+    ("ring2_v3_SM90", f"{_SCRATCH}/vast_guards_v2_and_agentic/v75_soup_m8fast_guards_v2_ring2_v3_s42_43_44_SM90_all_generations.jsonl", "ring2"),
+    ("ring2_v4_SM90", f"{_SCRATCH}/vast_guards_v2_and_agentic/v75_soup_m8fast_guards_v2_ring2_v4_s42_43_44_SM90_all_generations.jsonl", "ring2"),
 ]
 
 EXTENDED_HOLDOUT_DATASETS: list[tuple[str, str, str]] = [
-    ("holdout_v80_ring2_v3_SM120", "/home/ubuntu/halo-scratch/colab_cycle12_v80soup_sm120_2560/v80_m8fast_guards_ring2_v3_s42_43_2560_SM120_all_generations.jsonl", "ring2"),
-    ("holdout_v80_ring2_v4_SM120", "/home/ubuntu/halo-scratch/colab_cycle12_v80soup_sm120_2560/v80_m8fast_guards_ring2_v4_s42_2560_SM120_all_generations.jsonl", "ring2"),
-    ("holdout_swarm_v2_dpo_quarantine", "/home/ubuntu/halo-scratch/campaign6_swarm_v2_wc_audit/swarm_v2_dpo_wc_quarantine.jsonl", "dpo"),
-    ("holdout_c10_lowp_quarantine", "/home/ubuntu/halo-scratch/colab_cycle10_base_v4_and_lowp/halotrain_lowp_harvest/c10_halotrain_lowp_wc_quarantine.jsonl", "mixed"),
+    ("holdout_v80_ring2_v3_SM120", f"{_SCRATCH}/colab_cycle12_v80soup_sm120_2560/v80_m8fast_guards_ring2_v3_s42_43_2560_SM120_all_generations.jsonl", "ring2"),
+    ("holdout_v80_ring2_v4_SM120", f"{_SCRATCH}/colab_cycle12_v80soup_sm120_2560/v80_m8fast_guards_ring2_v4_s42_2560_SM120_all_generations.jsonl", "ring2"),
+    ("holdout_swarm_v2_dpo_quarantine", f"{_SCRATCH}/campaign6_swarm_v2_wc_audit/swarm_v2_dpo_wc_quarantine.jsonl", "dpo"),
+    ("holdout_c10_lowp_quarantine", f"{_SCRATCH}/colab_cycle10_base_v4_and_lowp/halotrain_lowp_harvest/c10_halotrain_lowp_wc_quarantine.jsonl", "mixed"),
 ]
 
-HALO_KERNELS_DIR = "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels"
+HALO_KERNELS_DIR = os.environ.get("HALO_KERNELS_DIR", "halo-wt-ft-inkling/halo/kernels")
 
 
 def load_records(datasets: list[tuple[str, str, str]], is_holdout: bool = False) -> list[dict[str, Any]]:

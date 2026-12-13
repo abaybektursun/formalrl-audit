@@ -88,6 +88,6 @@
     }
   ],
   "priority_verdict": "GENUINELY_FIRST",
-  "author_disclosure_status": "CVD_SCHEDULED",
+  "author_disclosure_status": "PENDING_AUTHOR_NOTIFICATION",
   "prior_art_notes": "First machine-checked proofs of inclusive subtree attenuation w_G(pi), shared-parameter sign flip, universal non-integrability of surprisal/entropy advantage shaping (dH ^ dJ != 0), and universal K >= 3 descent reversal for all alpha > 0."
 }

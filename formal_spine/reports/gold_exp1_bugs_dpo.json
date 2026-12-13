@@ -1,7 +1,7 @@
 {
   "experiment": "exp1_formal_bug_hunt_and_minimal_diff_dpo_synthesizer",
   "generated_utc": "2026-12-09T07:42:02.017208+00:00",
-  "python_env": "/home/ubuntu/halo-scratch/formal_spine/.venv/bin/python3",
+  "python_env": "formal_spine/.venv/bin/python3",
   "worktree_commits_scanned_readonly": {
     "halo-wt-ft-inkling": "819b62a9",
     "halo-wt-inkling": "dd8692dd",
@@ -149,7 +149,7 @@
       }
     ],
     "mamba2_ssd_audit_verdict": {
-      "file": "/home/ubuntu/projects/halo-wt-nemotron/halo/kernels/triton_mamba2_ssd.py",
+      "file": "halo-wt-nemotron/halo/kernels/triton_mamba2_ssd.py",
       "lines_audited": 1687,
       "verdict": "CLEAN (0 genuine P0/P1 bugs found). Verified _prescale_split_rows subnormal exponent shift (2^-60 -> bexp>=42>=40 safe), monotonic _normalize_seq_idx segment isolation across _k1.._k6c, non-multiple S % C != 0 masking, initial_states, and retain_states=False."
     },
@@ -157,22 +157,22 @@
       {
         "id": "CHAMP-BUG-1",
         "severity": "P0",
-        "category": "Wrong Math: Dropped sqrt(2/pi) in gelu(approximate='tanh') \u2014 Slipped Past bf16 Parity!",
-        "file": "/home/ubuntu/halo-scratch/colab_cycle12_v80soup_sm120_2560/v80_soup_m8fast_guards_ring2_v4_s42_43_44_2560_SM120_all_generations.jsonl",
+        "category": "Wrong Math: Dropped sqrt(2/pi) in gelu(approximate='tanh') — Slipped Past bf16 Parity!",
+        "file": "halo-scratch/colab_cycle12_v80soup_sm120_2560/v80_soup_m8fast_guards_ring2_v4_s42_43_44_2560_SM120_all_generations.jsonl",
         "row_idx": 46,
         "problem_id": "dag_swizzled_gemm_residual_epilogue_s302646",
         "seed": 42,
         "passed_parity": true,
         "exact_line": "L35: `t = 2.0 * tl.sigmoid(2.0 * (z + 0.044715 * z * z * z)) - 1.0` (omits `0.7978845608` = sqrt(2/pi)).",
-        "concrete_evidence": "At z=1.0, produces +0.0487 (+5.8% relative error). Verifier receipt confirms `canonical: max_abs=0.078125, rel_l2=0.022623` and `heavy_tail_outliers: max_abs=0.25` \u2014 slipped JUST under the 2.5% bf16 tolerance! NOTE: `lane_a_validation.json` previously miscounted this as Lane A's sole false positive (`hard_reject_fp: 1`) \u2014 it is actually a TRUE POSITIVE!"
+        "concrete_evidence": "At z=1.0, produces +0.0487 (+5.8% relative error). Verifier receipt confirms `canonical: max_abs=0.078125, rel_l2=0.022623` and `heavy_tail_outliers: max_abs=0.25` — slipped JUST under the 2.5% bf16 tolerance! NOTE: `lane_a_validation.json` previously miscounted this as Lane A's sole false positive (`hard_reject_fp: 1`) — it is actually a TRUE POSITIVE!"
       },
       {
         "id": "CHAMP-BUG-2",
         "severity": "P0",
-        "category": "Unmasked OOB Tail Leak in BOTH Pass-1 tl.max AND Pass-2 tl.sum \u2014 Passing Cycle 13 & Iter 2c DPO Chosen Kernels!",
+        "category": "Unmasked OOB Tail Leak in BOTH Pass-1 tl.max AND Pass-2 tl.sum — Passing Cycle 13 & Iter 2c DPO Chosen Kernels!",
         "instances": [
           {
-            "file": "/home/ubuntu/halo-scratch/colab_cycle13_m8fast_4way_ablation/v75_soup_m8_fast_ring2_v4_s42_43_2560_SM120_all_generations.jsonl",
+            "file": "halo-scratch/colab_cycle13_m8fast_4way_ablation/v75_soup_m8_fast_ring2_v4_s42_43_2560_SM120_all_generations.jsonl",
             "row_idx": 0,
             "problem_id": "dag_online_softcap_kl_reduction_s302600",
             "exact_lines": "L23-L28 (Pass-1 tl.max unmasked), L35-L40 (Pass-2 tl.sum(tl.exp(...)) unmasked)",
@@ -180,19 +180,19 @@
             "concrete_failure_input": "N=4608, BLOCK=1024 (512 OOB lanes); on any negative-shifted row (e.g. logits_p = -1000.0), tanh saturates OOB -inf to finite -softcap*inv_temp=-21.9126 -> s_p sums 5120 instead of 4608 (+0.1054 error in lse_p/ent, >10% wrong!)."
           },
           {
-            "file": "/home/ubuntu/halo-scratch/moe_growth_research/iter2c_concise_expert_lora/stage/dpo_train.jsonl",
+            "file": "halo-scratch/moe_growth_research/iter2c_concise_expert_lora/stage/dpo_train.jsonl",
             "row_idx": 134,
             "id": "trunc_dpo_0027_dag_online_softcap_kl_reduction_s1000",
             "exact_lines": "CHOSEN L21-L22 (Pass-1 tl.max unmasked) & L32-L33 (Pass-2 tl.sum(tl.exp(...)) unmasked)",
             "impact": "Active DPO CHOSEN training sample (sample_weight=2.3625!) training the model to omit BOTH Pass-1 and Pass-2 OOB masks!"
           },
           {
-            "file": "/home/ubuntu/halo-scratch/moe_growth_research/iter2c_concise_expert_lora/stage/dpo_train.jsonl",
+            "file": "halo-scratch/moe_growth_research/iter2c_concise_expert_lora/stage/dpo_train.jsonl",
             "row_idx": 135,
             "exact_lines": "CHOSEN L40-L41 (Pass-2 tl.sum(tl.exp(...)) unmasked; hidden at N=7168/BLOCK=1024, fails on non-multiple N or BLOCK=2048)."
           },
           {
-            "file": "/home/ubuntu/halo-scratch/moe_growth_research/iter2c_concise_expert_lora/stage/sft_sdpo_train.jsonl",
+            "file": "halo-scratch/moe_growth_research/iter2c_concise_expert_lora/stage/sft_sdpo_train.jsonl",
             "row_indices": [
               137,
               142
@@ -205,7 +205,7 @@
         "id": "CHAMP-BUG-3",
         "severity": "P1",
         "category": "Unmasked Tail Read CUDA Memcheck UB in Passing SM90 Kernels",
-        "file": "/home/ubuntu/halo-scratch/vast_guards_v2_and_agentic/v75_soup_m8fast_guards_v2_ring2_v4_s42_43_44_SM90_all_generations.jsonl",
+        "file": "halo-scratch/vast_guards_v2_and_agentic/v75_soup_m8fast_guards_v2_ring2_v4_s42_43_44_SM90_all_generations.jsonl",
         "rows": [
           {
             "row_idx": 44,
@@ -240,11 +240,11 @@
     ]
   },
   "deliverable_2_formal_witness_minimal_diff_dpo_synthesizer": {
-    "synthesizer_script": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp1_bug_hunt_dpo/formal_dpo_synthesizer.py",
-    "exported_dataset_jsonl": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp1_bug_hunt_dpo/formal_repaired_dpo_pairs.jsonl",
-    "pytest_suite": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp1_bug_hunt_dpo/test_formal_dpo_synthesizer.py",
+    "synthesizer_script": "formal_spine/gold_mining/exp1_bug_hunt_dpo/formal_dpo_synthesizer.py",
+    "exported_dataset_jsonl": "formal_spine/gold_mining/exp1_bug_hunt_dpo/formal_repaired_dpo_pairs.jsonl",
+    "pytest_suite": "formal_spine/gold_mining/exp1_bug_hunt_dpo/test_formal_dpo_synthesizer.py",
     "pytest_receipt": {
-      "command": "/home/ubuntu/halo-scratch/formal_spine/.venv/bin/python3 -m pytest -v /home/ubuntu/halo-scratch/formal_spine/gold_mining/exp1_bug_hunt_dpo/test_formal_dpo_synthesizer.py",
+      "command": "formal_spine/.venv/bin/python3 -m pytest -v formal_spine/gold_mining/exp1_bug_hunt_dpo/test_formal_dpo_synthesizer.py",
       "tests_collected": 11,
       "tests_passed": 11,
       "tests_failed": 0,

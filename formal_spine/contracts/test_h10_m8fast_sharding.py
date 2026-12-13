@@ -7,12 +7,12 @@ import sys
 import time
 
 # Read-only access to numpy (halo-cpu-venv) and live vault impl/h10_keyed_sr.py
-_CPU_VENV_SITE = "/home/ubuntu/halo-cpu-venv/lib/python3.12/site-packages"
-if os.path.isdir(_CPU_VENV_SITE) and _CPU_VENV_SITE not in sys.path:
+_CPU_VENV_SITE = os.environ.get("HALO_CPU_VENV_SITE", "")
+if _CPU_VENV_SITE and os.path.isdir(_CPU_VENV_SITE) and _CPU_VENV_SITE not in sys.path:
     sys.path.append(_CPU_VENV_SITE)
 
-_VAULT_IMPL_DIR = "/home/ubuntu/halo-scratch/claude-math-vault/snapshot/impl"
-if _VAULT_IMPL_DIR not in sys.path:
+_VAULT_IMPL_DIR = os.environ.get("HALO_VAULT_IMPL_DIR", "claude-math-vault/snapshot/impl")
+if _VAULT_IMPL_DIR and os.path.isdir(_VAULT_IMPL_DIR) and _VAULT_IMPL_DIR not in sys.path:
     sys.path.insert(0, _VAULT_IMPL_DIR)
 
 import numpy as np  # type: ignore  # noqa: E402

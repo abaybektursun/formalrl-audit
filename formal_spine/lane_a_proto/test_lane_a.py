@@ -6,13 +6,14 @@ Verifies:
 - All Tier 2A semantic reference-vs-kernel invariants (Mish, GELU-tanh, softcap, params/buffers)
 - All Tier 2B anti-reward-hack probes (real Swarm v2 4/4 quarantine catch, 0/8 clean FP incl. s202965)
 - 100% catch on 11+ historical training/merging/lowering/submission blowups & 0% FP on verified champions
-- Live read-only repo hygiene check against /home/ubuntu/projects/halo-wt-ft-inkling
+- Live read-only repo hygiene check against a Halo worktree (`HALO_FT_INKLING_DIR`)
 """
 
 from __future__ import annotations
 
 import ast
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -448,8 +449,11 @@ class ModelNew(nn.Module):
 
 
 def test_tier2b_real_swarm_v2_quarantine_4_of_4_and_clean_0_of_8() -> None:
-    q_path = pathlib.Path("/home/ubuntu/halo-scratch/campaign6_swarm_v2_wc_audit/swarm_v2_winners_wc_quarantine.jsonl")
-    c_path = pathlib.Path("/home/ubuntu/halo-scratch/campaign6_swarm_v2_wc_audit/swarm_v2_winners_wc_clean.jsonl")
+    scratch = pathlib.Path(os.environ.get("HALO_SCRATCH_DIR", "halo-scratch"))
+    q_path = scratch / "campaign6_swarm_v2_wc_audit/swarm_v2_winners_wc_quarantine.jsonl"
+    c_path = scratch / "campaign6_swarm_v2_wc_audit/swarm_v2_winners_wc_clean.jsonl"
+    if not (q_path.is_file() and c_path.is_file()):
+        pytest.skip("External Halo Swarm v2 corpus not present (set HALO_SCRATCH_DIR)")
     q_rows = [json.loads(l) for l in q_path.read_text().splitlines() if l.strip()]
     c_rows = [json.loads(l) for l in c_path.read_text().splitlines() if l.strip()]
 
@@ -563,7 +567,10 @@ def test_recipe_preflight_zero_fp_on_verified_champions(champion_name: str, reci
 
 
 def test_live_submission_repo_preflight_readonly() -> None:
-    rep = rp.check_submission_repo("/home/ubuntu/projects/halo-wt-ft-inkling")
+    repo_dir = pathlib.Path(os.environ.get("HALO_FT_INKLING_DIR", "halo-wt-ft-inkling"))
+    if not repo_dir.is_dir():
+        pytest.skip("External Halo worktree not present (set HALO_FT_INKLING_DIR)")
+    rep = rp.check_submission_repo(repo_dir)
     assert not rep.ok
     assert "submission_yaml_placeholder:PENDING_USER_APPROVAL_BEFORE_HF_UPLOAD" in rep.fatal_errors
     assert any(e.startswith("submission_yaml_local_paths:") for e in rep.fatal_errors)

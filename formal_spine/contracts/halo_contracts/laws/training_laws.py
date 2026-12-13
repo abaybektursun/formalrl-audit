@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import time
 from dataclasses import dataclass
 from typing import Callable, Optional
@@ -160,9 +161,9 @@ def law_a14_zero_spill_and_contamination_promotion_gate(s: RunContractSpec, m: L
     return None
 
 
-_BASE_INKLING = "/home/ubuntu/projects/halo-wt-ft-inkling"
-_BASE_SCRATCH = "/home/ubuntu/halo-scratch"
-_BASE_VAULT = "/home/ubuntu/halo-scratch/claude-math-vault/snapshot"
+_BASE_INKLING = os.environ.get("HALO_FT_INKLING_DIR", "halo-wt-ft-inkling")
+_BASE_SCRATCH = os.environ.get("HALO_SCRATCH_DIR", "halo-scratch")
+_BASE_VAULT = os.environ.get("HALO_MATH_VAULT_SNAPSHOT", "claude-math-vault/snapshot")
 
 TRAINING_LAWS: list[RegisteredLaw] = [
     RegisteredLaw(

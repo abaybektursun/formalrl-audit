@@ -66,10 +66,7 @@ def test_full_registry_passes_validator() -> None:
     ok, errors, _warnings, stats = vr.validate_registry(require_reproducers=True)
     assert ok, f"Registry validation failed: {errors}"
     assert stats["cards_checked"] == 36
-    if (vr.REPO_ROOT / "math_vault").is_dir():
-        assert stats["lean_certs_loaded"] == 432
-    else:
-        assert stats["lean_certs_loaded"] >= 200
+    assert stats["lean_certs_loaded"] >= 432
     assert stats["proven_lean_refs_verified"] >= 200
     assert stats["wave6_refs_tracked"] == 0
 
@@ -84,6 +81,11 @@ def test_exact_36_cards_and_zero_queued_or_partial() -> None:
     assert index["queued_count"] == 0
     assert len(index["entries"]) == 36
     assert index["counts_by_audit_status"] == {"PROVEN_LEAN": 36}
+    assert index["counts_by_badge"] == {
+        "CERTIFIED_LEAN": 7,
+        "CONDITIONALLY_VALID": 21,
+        "HEURISTIC_NO_PROOF": 8,
+    }
     assert index["counts_by_tier"] == {
         "tier1_classic": 8,
         "tier2_preference_opt": 7,
@@ -120,11 +122,22 @@ def test_non_negotiable_venues_and_arxiv_ids() -> None:
 
 
 def test_non_negotiable_attribution_calibrations() -> None:
-    # Literal published theorem refuted (ExGRPO App. D Thm 1)
+    # ExGRPO: App. D.2 Theorem 1 holds conditionally; the accompanying Remark is refuted under std norm
     exgrpo = _load_card("exgrpo_2510_02245")
-    assert exgrpo["badge"] == "COUNTEREXAMPLE_REFUTED"
-    assert "LITERAL_THEOREM_REFUTED" in exgrpo["finding_tags"]
+    assert exgrpo["badge"] == "CONDITIONALLY_VALID"
+    assert set(exgrpo["finding_tags"]) == {
+        "REMARK_REFUTED",
+        "IMPLICIT_GUARANTEE_BROKEN",
+        "IMPLEMENTATION_DRIFT",
+    }
+    assert "LITERAL_THEOREM_REFUTED" not in exgrpo["finding_tags"]
     assert exgrpo["claimed_result"]["formal_claim_exists"] is True
+    assert "replay introduces no bias" in exgrpo["obstruction_summary"].lower()
+
+    # No card uses stale CVD_SCHEDULED status or falsely claims LITERAL_THEOREM_REFUTED on ExGRPO
+    for slug in EXPECTED_36_SLUGS:
+        card = _load_card(slug)
+        assert card["author_disclosure_status"] != "CVD_SCHEDULED", slug
 
     # Heuristics / prose definitions without formal proof claims (never over-tagged as LITERAL_THEOREM_REFUTED)
     for slug in ("alp_2506_05256", "ddca_2602_02099", "clip_cov_2505_22617", "reinforce_pp_vapo_2501_03262", "rtmc_2604_11037"):
@@ -178,10 +191,32 @@ def test_non_negotiable_attribution_calibrations() -> None:
     assert "Theorem 4.3" in bpo["valid_scope"]
     assert "-7/4" in bpo["obstruction_summary"]
 
+    # Wave-1 precision & scoping calibrations (GRPO, GSPO, REINFORCE++, DAPO)
+    grpo = _load_card("grpo_2402_03300")
+    assert grpo["cohomological_level"]["binary"] == "L2_FROBENIUS_NON_INTEGRABLE"
+    assert "1/|o_i|" in grpo["cohomological_level"]["details"]
+    assert "length-free" in grpo["valid_scope"].lower()
+    assert "2510.13651" in grpo["valid_scope"]
+    assert "miracle" not in grpo["valid_scope"].lower()
+
+    gspo = _load_card("gspo_2507_18071")
+    assert gspo["cohomological_level"]["binary"] == "L2_FROBENIUS_NON_INTEGRABLE"
+    assert "1/|y_i|" in gspo["cohomological_level"]["details"]
+    assert "matches the sequence-level policy gradient" not in gspo["cohomological_level"]["details"].lower()
+
+    dapo = _load_card("dapo_2503_14476")
+    assert dapo["cohomological_level"]["binary"] == "L2_FROBENIUS_NON_INTEGRABLE"
+    assert "integrating factor z" in dapo["cohomological_level"]["details"].lower()
+    assert "1 / sum" in dapo["cohomological_level"]["details"].lower()
+
     # Six Wave 7-9 mathematical trap calibrations (§0.3)
     rpp = _load_card("reinforce_pp_vapo_2501_03262")
-    assert rpp["cohomological_level"]["binary"] == "L0_EXACT"
+    assert rpp["cohomological_level"]["binary"] == "L2_FROBENIUS_NON_INTEGRABLE"
     assert "zero curl" in rpp["valid_scope"].lower()
+    assert "token-level" in rpp["cohomological_level"]["details"].lower()
+    assert "baseline" in rpp["cohomological_level"]["details"].lower()
+    assert "miracle" not in rpp["cohomological_level"]["details"].lower()
+    assert "miracle" not in rpp["valid_scope"].lower()
 
     ipo = _load_card("ipo_2310_12036")
     assert "invariant" in ipo["valid_scope"].lower()
@@ -237,6 +272,14 @@ def test_validator_rejects_broken_invariants(tmp_path: Path) -> None:
         p3.write_text(json.dumps(bad3), encoding="utf-8")
         _, errs3 = vr.validate_card(p3, schema, lean_decls, declared_mods, False, [])
         assert any("path traversal" in e for e in errs3)
+
+        # 4. CERTIFIED_LEAN cannot carry REMARK_REFUTED
+        bad4 = copy.deepcopy(_load_card("rloo_2402_14740"))
+        bad4["finding_tags"] = ["REMARK_REFUTED"]
+        p4 = tmp_path / "rloo_2402_14740.json"
+        p4.write_text(json.dumps(bad4), encoding="utf-8")
+        _, errs4 = vr.validate_card(p4, schema, lean_decls, declared_mods, False, [])
+        assert any("REMARK_REFUTED" in e for e in errs4)
     finally:
         vr.REPO_ROOT = orig_root
 

@@ -26,21 +26,21 @@
     "SCOPE_BOUNDARY_IDENTIFIED"
   ],
   "cohomological_level": {
-    "binary": "NON_EXACT_BIASED",
-    "graded": "NON_EXACT_BIASED",
+    "binary": "L2_FROBENIUS_NON_INTEGRABLE",
+    "graded": "L2_FROBENIUS_NON_INTEGRABLE",
     "bf16": "L2_FROBENIUS_NON_INTEGRABLE",
-    "details": "At exact on-policy initialization (pi_theta = pi_old), s_i(theta) = 1 identically and the first-order gradient matches the sequence-level policy gradient. Whenever pi_theta != pi_old and |y_i| > 1, the geometric-mean importance ratio s_i = rho_i^{1/|y_i|} satisfies E_{pi_old}[s_i] < 1 strictly by Jensen's inequality and leaks an exponentially wide trust region (1+eps)^{|y_i|}."
+    "details": "Even at exact on-policy initialization (pi_theta = pi_old), s_i(theta) = 1 has first-order gradient grad s_i = (1/|y_i|) grad log pi_theta(y_i|x) (GSPO Eq. 10), carrying the 1/|y_i| response-length divisor rather than the unnormalized sequence-level policy gradient. Consequently, on-policy GSPO shares DeepSeekMath GRPO Eq. (3)'s exact binary Level-2 Frobenius contact obstruction (omega ^ d(omega) = Q_G(p)^2 dp ^ dA ^ dC, e.g., -1/3 at G=2 and -25/18 as G -> inf on r=(1,1,0,0), |y|=(1,2,1,3), pi=(1/5,1/5,3/10,3/10)) whenever both correct and wrong responses vary in length, with no decay in G. Whenever pi_theta != pi_old and |y_i| > 1, the geometric-mean importance ratio s_i = rho_i^{1/|y_i|} additionally satisfies E_{pi_old}[s_i] < 1 strictly by Jensen's inequality and leaks an exponentially wide trust region (1+eps)^{|y_i|} (Wave 6 W6_3)."
   },
   "claimed_result": {
     "summary": "Replacing token-level importance ratios with the length-normalized geometric-mean sequence ratio s_i(theta) = (pi_theta(y_i|x) / pi_old(y_i|x))^{1/|y_i|} aligns reward and clipping granularity and stabilizes MoE RLVR.",
-    "primary_source_ref": "Section 3, Eq. (6)-(7) (arXiv:2507.18071)",
+    "primary_source_ref": "Section 3-4, Eq. (5)-(7), Eq. (10) (arXiv:2507.18071v2)",
     "formal_claim_exists": false
   },
-  "valid_scope": "Strictly on-policy (single gradient step at pi_theta = pi_old), s_i(theta_old) = 1 and grad log s_i = (1/|y_i|) grad log pi_theta(y_i|x), eliminating per-token MoE router ratio variance across positions within a sequence. Empirically effective for stabilizing multi-expert routing variance.",
-  "obstruction_summary": "Two exact off-policy obstructions proven in Wave 6 (W6_3_GeometricMeanRatioJensenBias): (1) Strict Jensen tempering bias: because x -> x^{1/L} is strictly concave for L = |y_i| >= 2, E_{pi_old}[s_i(theta)] = exp(-((L-1)/L) D_{1/L}(pi_theta || pi_old)) < 1 strictly whenever pi_theta != pi_old, so s_i(theta) is NOT an unbiased importance weight for off-policy / multi-epoch updates (it targets a tempered Rényi-skewed distribution rather than pi_theta). (2) Length-exponential trust-region leak: clipping s_i in [1-eps, 1+eps] allows the true sequence likelihood ratio rho_i = s_i^L to reach (1+eps)^L (e.g., 1.0004^4096 = 5.15x, or 1.01^500 = 144.8x) on long chains of thought.",
+  "valid_scope": "Strictly on-policy (single gradient step at pi_theta = pi_old) with uniform sequence lengths within reward classes, s_i(theta_old) = 1 and grad log s_i = (1/|y_i|) grad log pi_theta(y_i|x) reduces to a uniform scalar multiple of the sequence-level policy gradient, eliminating per-token MoE router ratio variance across positions within a sequence. Empirically effective for stabilizing multi-expert routing variance.",
+  "obstruction_summary": "Three exact obstructions spanning both on-policy and off-policy regimes: (1) On-policy 1/|y_i| binary Level-2 Frobenius contact obstruction (correcting an earlier card inconsistency that conflated on-policy GSPO with unnormalized sequence-level PG): at pi_theta = pi_old, GSPO Eq. (10) carries grad log s_i = (1/|y_i|) grad log pi_theta(y_i|x) and coincides identically with DeepSeekMath GRPO Eq. (3)'s length-normalized gradient. On pure binary rewards whenever both correct and wrong responses vary in length, omega ^ d(omega) = Q_G(p)^2 dp ^ dA ^ dC != 0 (exact witness r=(1,1,0,0), |y|=(1,2,1,3), pi=(1/5,1/5,3/10,3/10): -1/3 at G=2, -2/3 at G=3, -1/6 Bessel G=2, -25/18 as G -> inf, with no decay in G; control without 1/|y_i| gives d(omega) = 0). (2) Off-policy strict Jensen tempering bias (Wave 6 W6_3_GeometricMeanRatioJensenBias): because x -> x^{1/L} is strictly concave for L = |y_i| >= 2, E_{pi_old}[s_i(theta)] = exp(-((L-1)/L) D_{1/L}(pi_theta || pi_old)) < 1 strictly whenever pi_theta != pi_old, so s_i(theta) is NOT an unbiased importance weight for off-policy / multi-epoch updates (it targets a tempered Rényi-skewed distribution rather than pi_theta). (3) Length-exponential trust-region leak (W6_3 M3_3/M3_4): clipping s_i in [1-eps, 1+eps] allows the true sequence likelihood ratio rho_i = s_i^L to reach (1+eps)^L (e.g., 1.0004^4096 = 5.15x, or 1.01^500 = 144.8x) on long chains of thought.",
   "zero_overhead_fix": {
-    "name": "Length-Scaled Sequence Log-Ratio Cap + Self-Normalized IS Check",
-    "description": "Use exact on-policy single-step updates where feasible; for multi-epoch / off-policy updates, bound total sequence log-ratio |log rho_i| <= delta_seq (rather than per-token eps independent of L) and audit truncation mass loss against the exact Scarf/Lo frontier B(c, V) (THM-E3 Q2.3).",
+    "name": "Length-Free Sequence Log-Ratio Cap + Self-Normalized IS Check",
+    "description": "Remove the per-response 1/|y_i| divisor from the on-policy gradient (using a constant length normalizer to restore Level-0 binary exactness), and for multi-epoch / off-policy updates bound total sequence log-ratio |log rho_i| <= delta_seq (rather than per-token eps independent of L) while auditing truncation mass loss against the exact Scarf/Lo frontier B(c, V) (THM-E3 Q2.3).",
     "overhead": "0 extra rollouts; O(1) log-sum clamp per sequence",
     "lean_certified": true
   },
@@ -87,16 +87,16 @@
       "framework": "verl",
       "location": "verl/trainer/ppo/core_algos.py::compute_policy_loss_gspo",
       "status": "AFFECTED",
-      "notes": "Implements geometric-mean sequence ratio exp(mean(log_ratio)) with constant clip range independent of sequence length L."
+      "notes": "Implements geometric-mean sequence ratio exp(mean(log_ratio)) with constant clip range independent of sequence length L; carries 1/|y_i| even on-policy (Level-2 binary Frobenius contact under variable lengths) and Jensen tempering off-policy."
     },
     {
       "framework": "TRL",
       "location": "trl/trainer/grpo_trainer.py (importance_sampling_level='sequence')",
       "status": "AFFECTED",
-      "notes": "Uses sequence-averaged log-ratios with fixed epsilon clipping; multi-epoch updates inherit Jensen tempering bias."
+      "notes": "Uses sequence-averaged log-ratios with fixed epsilon clipping; on-policy gradient inherits 1/|y_i| Level-2 binary contact under variable lengths and multi-epoch updates inherit Jensen tempering bias."
     }
   ],
   "priority_verdict": "FIRST_FORMAL_PROOF_OF_NEW_OBSTRUCTION",
-  "author_disclosure_status": "CVD_SCHEDULED",
-  "prior_art_notes": "Strict concavity of x^{1/L} (Jensen's inequality / Rényi divergence) is classical; formally proving GSPO's off-policy geometric-mean IS bias and length-exponential trust-region leak in Lean 4 is the first formal analysis of GSPO."
+  "author_disclosure_status": "PENDING_AUTHOR_NOTIFICATION",
+  "prior_art_notes": "Strict concavity of x^{1/L} (Jensen's inequality / Rényi divergence) is classical; Schwab (2610.14670) proved Level-1 d(omega) != 0 and binary descent for length-normalized mean-centered updates; LUSPO (2602.05261) noted GSPO length collapse empirically. Formally proving GSPO's off-policy geometric-mean IS bias and length-exponential trust-region leak in Lean 4, and identifying on-policy GSPO's exact binary 1/|y_i| Level-2 Frobenius contact obstruction surviving G -> inf, are genuinely first."
 }

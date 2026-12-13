@@ -14,8 +14,8 @@ from halo_contracts.graph.propagator import eval_sram_bytes
 from halo_contracts.graph.vault_bridge import SNAPSHOT_ROOT, VaultBridge
 
 # Ensure read-only access to numpy (from halo-cpu-venv) when executing vault impl reference functions
-_CPU_VENV_SITE = "/home/ubuntu/halo-cpu-venv/lib/python3.12/site-packages"
-if os.path.isdir(_CPU_VENV_SITE) and _CPU_VENV_SITE not in sys.path:
+_CPU_VENV_SITE = os.environ.get("HALO_CPU_VENV_SITE", "")
+if _CPU_VENV_SITE and os.path.isdir(_CPU_VENV_SITE) and _CPU_VENV_SITE not in sys.path:
     sys.path.append(_CPU_VENV_SITE)
 
 

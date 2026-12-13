@@ -230,5 +230,7 @@ def lint_tex(tex_path: Path, bib_path: Path) -> int:
 
 
 if __name__ == "__main__":
-    pub_dir = Path("/home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/publications")
-    sys.exit(lint_tex(pub_dir / "PAPER_P6_RLVR_CALCULUS.tex", pub_dir / "references.bib"))
+    pub_dir = Path(__file__).resolve().parent
+    tex_target = Path(sys.argv[1]) if len(sys.argv) > 1 else pub_dir / "PAPER_P6_RLVR_CALCULUS.tex"
+    bib_target = Path(sys.argv[2]) if len(sys.argv) > 2 else pub_dir / "references.bib"
+    sys.exit(lint_tex(tex_target, bib_target))

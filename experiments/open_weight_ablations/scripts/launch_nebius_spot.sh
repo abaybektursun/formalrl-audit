@@ -8,7 +8,8 @@ set -euo pipefail
 # - Guaranteed `~/bin/nb down --force` on EVERY exit path (success/error/Ctrl-C)
 # ==============================================================================
 
-REPO_ROOT="/home/ubuntu/.gemini/antigravity-cli/scratch/formalrl-audit"
+REPO_ROOT="${REPO_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
+PYTHON_BIN="${PYTHON_BIN:-python3}"
 OUT_LOCAL="${REPO_ROOT}/experiments/open_weight_ablations/results/qwen3_4b_spot"
 STAGE_TAR="/tmp/formalrl_qwen3_spot_bundle.tar.gz"
 VM_GPU="${VM_GPU:-H200}"
@@ -69,7 +70,7 @@ EOF
 trap cleanup EXIT
 
 echo "=== [1/4] Local $0 CPU-Smoke Pre-Flight & Bundle Packaging ==="
-/home/ubuntu/venv/bin/python "${REPO_ROOT}/experiments/open_weight_ablations/scripts/run_qwen3_4b_gpu_suite.py" \
+"${PYTHON_BIN}" "${REPO_ROOT}/experiments/open_weight_ablations/scripts/run_qwen3_4b_gpu_suite.py" \
   --cpu-smoke --out-dir /tmp/smoke_qwen3_preflight >/dev/null
 rm -rf /tmp/smoke_qwen3_preflight
 echo "CPU-SMOKE PREFLIGHT: PASS"

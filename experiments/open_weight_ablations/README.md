@@ -40,7 +40,7 @@ experiments/open_weight_ablations/
 Validates all 6 YAML configs and every arm override against `rl_audit.recipe_contracts`, confirms mathematically expected `LEVEL_0_EXACT` vs `LEVEL_2_FROBENIUS_NON_INTEGRABLE` classifications via `rl_audit.curl_probe` and `rl_audit.torch_probe`, verifies `THM-H10` `0`-bit TP invariance, and tests verifier determinism:
 
 ```bash
-PYTHONPATH=. /home/ubuntu/venv/bin/python \
+PYTHONPATH=. python3 \
   experiments/open_weight_ablations/scripts/preflight_cpu_gate.py \
   --json-out /tmp/preflight_receipt.json
 ```
@@ -49,7 +49,7 @@ PYTHONPATH=. /home/ubuntu/venv/bin/python \
 
 ```bash
 # Test Stage 0b frozen neural oracle on synthetic 2-layer model (real PyTorch autograd)
-PYTHONPATH=. /home/ubuntu/venv/bin/python \
+PYTHONPATH=. python3 \
   experiments/open_weight_ablations/scripts/frozen_oracle_probe.py \
   --cpu-smoke --output /tmp/stage0b_smoke.json
 
@@ -58,7 +58,7 @@ bash experiments/open_weight_ablations/scripts/run_stage_gated.sh \
   --stage all --dry-run
 
 # Run full pytest suite
-/home/ubuntu/venv/bin/python -m pytest tests/test_ablation_scaffold.py -v
+python3 -m pytest tests/test_ablation_scaffold.py -v
 ```
 
 ### 3. Cloud GPU Launch Ladder (Only After Steps 1–2 Exit `0`)
@@ -95,7 +95,7 @@ When `--auto-shutdown` is passed (without `--dry-run`), `run_stage_gated.sh` che
 ### 5. Paper `P6` §7 Statistics & LaTeX Table Generation (`$0.00`, CPU)
 
 ```bash
-PYTHONPATH=. /home/ubuntu/venv/bin/python \
+PYTHONPATH=. python3 \
   experiments/open_weight_ablations/analysis/stats_and_plots.py \
   --results-json results/ablation_bundle.json \
   --output-dir results/p6_section7

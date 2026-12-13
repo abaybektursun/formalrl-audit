@@ -8,21 +8,21 @@
     "moe_growth_research_modified": false,
     "writes_confined_to_owned_paths": true,
     "owned_paths": [
-      "/home/ubuntu/halo-scratch/formal_spine/halo_lean_unified/",
-      "/home/ubuntu/halo-scratch/formal_spine/gold_mining/v82_formal_dpo_bundle/",
-      "/home/ubuntu/halo-scratch/formal_spine/reports/unified_49_and_v82_dpo.json"
+      "lean/",
+      "formal_spine/gold_mining/v82_formal_dpo_bundle/",
+      "formal_spine/reports/unified_49_and_v82_dpo.json"
     ]
   },
   "part1_unified_49_lean": {
-    "repo_root": "/home/ubuntu/halo-scratch/formal_spine/halo_lean_unified",
+    "repo_root": "lean",
     "toolchain": "leanprover/lean4:v4.36.0",
     "mathlib_rev": "v4.36.0",
-    "shared_packages_symlink": "/home/ubuntu/halo-scratch/formal_spine/lean_cert/.lake/packages",
+    "shared_packages_symlink": "formal_spine/lean_cert/.lake/packages",
     "mathlib_rebuilt": false,
     "mathlib_olean_mtime_unchanged": 1796792618,
     "clean_rebuild_lake_ms": 45636,
     "clean_rebuild_total_wall_s": 48,
-    "verify_command": "cd /home/ubuntu/halo-scratch/formal_spine/halo_lean_unified && ./scripts/verify_all.sh",
+    "verify_command": "cd lean && ./scripts/verify_all.sh",
     "verify_exit_code": 0,
     "summary_line": "Summary: SPEC PASS = 49/49 | AUDIT PASS = 49/49 | FAIL = 0",
     "hygiene_line": "HYGIENE PASS: zero forbidden tokens in HaloUnified.lean, Wave1/, Wave2/, and Wave3/",
@@ -68,7 +68,7 @@
       "halo_contracts_epistemic_tag": "PROVEN_LEAN"
     },
     "thm_a1_8_6_errata": {
-      "errata_file": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp4_competition_audit/THM_A1_8_6_ERRATA.md",
+      "errata_file": "formal_spine/gold_mining/exp4_competition_audit/THM_A1_8_6_ERRATA.md",
       "manuscript_coeff_exact": "1037/1441792",
       "tight_coeff_u32_0_exact": "69639609/94489280512",
       "tight_coeff_u32_fp32_exact": "4563921134777/6192449487634432",
@@ -88,17 +88,17 @@
       "HaloUnified/Wave3/Proofs/Q5_ShiftedGramPolar.lean"
     ],
     "wave3_mathematical_content_changed": false,
-    "certificates_json": "/home/ubuntu/halo-scratch/formal_spine/halo_lean_unified/certificates.json",
-    "readme_md": "/home/ubuntu/halo-scratch/formal_spine/halo_lean_unified/README.md"
+    "certificates_json": "lean/certificates.json",
+    "readme_md": "lean/README.md"
   },
   "part2_v82_formal_dpo_bundle": {
-    "bundle_dir": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/v82_formal_dpo_bundle",
-    "builder_script": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/v82_formal_dpo_bundle/build_v82_dpo_bundle.py",
-    "test_script": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/v82_formal_dpo_bundle/test_v82_dpo_bundle.py",
-    "manifest_json": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/v82_formal_dpo_bundle/bundle_manifest.json",
+    "bundle_dir": "formal_spine/gold_mining/v82_formal_dpo_bundle",
+    "builder_script": "formal_spine/gold_mining/v82_formal_dpo_bundle/build_v82_dpo_bundle.py",
+    "test_script": "formal_spine/gold_mining/v82_formal_dpo_bundle/test_v82_dpo_bundle.py",
+    "manifest_json": "formal_spine/gold_mining/v82_formal_dpo_bundle/bundle_manifest.json",
     "build_elapsed_s": 24.75,
     "pytest_receipt": {
-      "command": "/home/ubuntu/halo-scratch/formal_spine/.venv/bin/python3 -m pytest -v /home/ubuntu/halo-scratch/formal_spine/gold_mining/v82_formal_dpo_bundle/test_v82_dpo_bundle.py",
+      "command": "formal_spine/.venv/bin/python3 -m pytest -v formal_spine/gold_mining/v82_formal_dpo_bundle/test_v82_dpo_bundle.py",
       "tests_collected": 7,
       "tests_passed": 7,
       "tests_failed": 0,
@@ -251,37 +251,37 @@
     },
     "files": {
       "quarantined_poisoned_rows.jsonl": {
-        "path": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/v82_formal_dpo_bundle/quarantined_poisoned_rows.jsonl",
+        "path": "formal_spine/gold_mining/v82_formal_dpo_bundle/quarantined_poisoned_rows.jsonl",
         "rows": 9,
         "bytes": 129278,
         "sha256": "61ca8a52ebe377717ce18d46c8d0d74fe3047e6958c958a66c3d21f4a9ed0370"
       },
       "iter2c_dpo_train_cleaned.jsonl": {
-        "path": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/v82_formal_dpo_bundle/iter2c_dpo_train_cleaned.jsonl",
+        "path": "formal_spine/gold_mining/v82_formal_dpo_bundle/iter2c_dpo_train_cleaned.jsonl",
         "rows": 140,
         "bytes": 1930688,
         "sha256": "daeb30a5d501752640426988ec17c2c947408e29ef52f1f14833bd6180a2c303"
       },
       "iter2c_sft_sdpo_train_cleaned.jsonl": {
-        "path": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/v82_formal_dpo_bundle/iter2c_sft_sdpo_train_cleaned.jsonl",
+        "path": "formal_spine/gold_mining/v82_formal_dpo_bundle/iter2c_sft_sdpo_train_cleaned.jsonl",
         "rows": 156,
         "bytes": 1595679,
         "sha256": "740d9c9af4d4a6f8f663a6bd8fd8a0cc0c6a1c27de64682463f0f9982be3c55f"
       },
       "v82_formal_dpo_train_only.jsonl": {
-        "path": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/v82_formal_dpo_bundle/v82_formal_dpo_train_only.jsonl",
+        "path": "formal_spine/gold_mining/v82_formal_dpo_bundle/v82_formal_dpo_train_only.jsonl",
         "rows": 27,
         "bytes": 414804,
         "sha256": "f9e944eb2324b441f493ce45ec94e48178fbaf955a87e091e68fa654adc26581"
       },
       "v82_formal_dpo_eval_diagnostic_only.jsonl": {
-        "path": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/v82_formal_dpo_bundle/v82_formal_dpo_eval_diagnostic_only.jsonl",
+        "path": "formal_spine/gold_mining/v82_formal_dpo_bundle/v82_formal_dpo_eval_diagnostic_only.jsonl",
         "rows": 197,
         "bytes": 3790222,
         "sha256": "8ce2440c3f51e99b27b925b4cbef57b8671533616092fdfb2f596e23152a5d18"
       },
       "v82_combined_clean_dpo_train.jsonl": {
-        "path": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/v82_formal_dpo_bundle/v82_combined_clean_dpo_train.jsonl",
+        "path": "formal_spine/gold_mining/v82_formal_dpo_bundle/v82_combined_clean_dpo_train.jsonl",
         "rows": 167,
         "bytes": 2345492,
         "sha256": "e5814ba11a04ec319b7a42171a4403f4b806eb2ad2a497faa785315be713a6d0"

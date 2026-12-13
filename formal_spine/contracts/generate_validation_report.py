@@ -1,4 +1,4 @@
-"""Generate /home/ubuntu/halo-scratch/formal_spine/reports/contracts_validation.json with full empirical metrics."""
+"""Generate formal_spine/reports/contracts_validation.json with full empirical metrics."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from halo_contracts.schemas.training import RunContractSpec
 from test_h10_m8fast_sharding import run_h10_m8fast_benchmark
 
 CORPUS_DIR = Path(__file__).resolve().parent / "halo_contracts" / "corpus"
-REPORT_PATH = Path("/home/ubuntu/halo-scratch/formal_spine/reports/contracts_validation.json")
+REPORT_PATH = Path(__file__).resolve().parent.parent / "reports" / "contracts_validation.json"
 
 
 def _run_subdomain_a_metrics() -> dict:

@@ -1,6 +1,6 @@
 {
   "schema_version": "3.4.0",
-  "generated_at_utc": "2026-12-11T02:48:53Z",
+  "generated_at_utc": "2026-12-13T01:50:00Z",
   "repo_root": "lean/",
   "toolchain": "leanprover/lean4:v4.36.0",
   "mathlib_rev": "v4.36.0",
@@ -8531,8 +8531,8 @@
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_3_PerformanceDiffAndMeanKLObstruction.lean",
       "statement_file": "HaloUnified/Wave9/W9_3_PerformanceDiffAndMeanKLObstruction.lean",
-      "proof_sha256": "e33dffb56ee52f0644022364145ede6444b66a16014f235abe20dbbffd2874f7",
-      "statement_sha256": "e33dffb56ee52f0644022364145ede6444b66a16014f235abe20dbbffd2874f7",
+      "proof_sha256": "3bb1716850de7c78c1a59f51c377e4721978bb2d8cdfb8f75550a4106aa56acf",
+      "statement_sha256": "3bb1716850de7c78c1a59f51c377e4721978bb2d8cdfb8f75550a4106aa56acf",
       "summary": "General finite (S, A) Kakade-Langford resolvent performance-difference lemma."
     },
     {
@@ -8553,8 +8553,8 @@
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_3_PerformanceDiffAndMeanKLObstruction.lean",
       "statement_file": "HaloUnified/Wave9/W9_3_PerformanceDiffAndMeanKLObstruction.lean",
-      "proof_sha256": "e33dffb56ee52f0644022364145ede6444b66a16014f235abe20dbbffd2874f7",
-      "statement_sha256": "e33dffb56ee52f0644022364145ede6444b66a16014f235abe20dbbffd2874f7",
+      "proof_sha256": "3bb1716850de7c78c1a59f51c377e4721978bb2d8cdfb8f75550a4106aa56acf",
+      "statement_sha256": "3bb1716850de7c78c1a59f51c377e4721978bb2d8cdfb8f75550a4106aa56acf",
       "summary": "Surrogate-to-true return gap bounded by B * ||d_q - d_p||_1."
     },
     {
@@ -8575,8 +8575,8 @@
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_3_PerformanceDiffAndMeanKLObstruction.lean",
       "statement_file": "HaloUnified/Wave9/W9_3_PerformanceDiffAndMeanKLObstruction.lean",
-      "proof_sha256": "e33dffb56ee52f0644022364145ede6444b66a16014f235abe20dbbffd2874f7",
-      "statement_sha256": "e33dffb56ee52f0644022364145ede6444b66a16014f235abe20dbbffd2874f7",
+      "proof_sha256": "3bb1716850de7c78c1a59f51c377e4721978bb2d8cdfb8f75550a4106aa56acf",
+      "statement_sha256": "3bb1716850de7c78c1a59f51c377e4721978bb2d8cdfb8f75550a4106aa56acf",
       "summary": "Exact TRPO Theorem 1 monotonic improvement lower bound eta(q) >= L_p(q) - 4*eps*gamma/(1-gamma)^2 * alpha^2."
     },
     {
@@ -8597,8 +8597,8 @@
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_3_PerformanceDiffAndMeanKLObstruction.lean",
       "statement_file": "HaloUnified/Wave9/W9_3_PerformanceDiffAndMeanKLObstruction.lean",
-      "proof_sha256": "e33dffb56ee52f0644022364145ede6444b66a16014f235abe20dbbffd2874f7",
-      "statement_sha256": "e33dffb56ee52f0644022364145ede6444b66a16014f235abe20dbbffd2874f7",
+      "proof_sha256": "3bb1716850de7c78c1a59f51c377e4721978bb2d8cdfb8f75550a4106aa56acf",
+      "statement_sha256": "3bb1716850de7c78c1a59f51c377e4721978bb2d8cdfb8f75550a4106aa56acf",
       "summary": "Exact Bernoulli Pinsker inequality 2*(p-q)^2 <= KL_bern(p||q) linking TV^2 to KL."
     },
     {
@@ -8619,8 +8619,8 @@
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_3_PerformanceDiffAndMeanKLObstruction.lean",
       "statement_file": "HaloUnified/Wave9/W9_3_PerformanceDiffAndMeanKLObstruction.lean",
-      "proof_sha256": "e33dffb56ee52f0644022364145ede6444b66a16014f235abe20dbbffd2874f7",
-      "statement_sha256": "e33dffb56ee52f0644022364145ede6444b66a16014f235abe20dbbffd2874f7",
+      "proof_sha256": "3bb1716850de7c78c1a59f51c377e4721978bb2d8cdfb8f75550a4106aa56acf",
+      "statement_sha256": "3bb1716850de7c78c1a59f51c377e4721978bb2d8cdfb8f75550a4106aa56acf",
       "summary": "Exact 2-state witness refuting mean-KL TRPO monotonicity: L_diff = +1/250, mean_KL < 1/16, yet eta drops -1/50."
     },
     {
@@ -8641,8 +8641,8 @@
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
       "proof_file": "HaloUnified/Wave9/W9_3_PerformanceDiffAndMeanKLObstruction.lean",
       "statement_file": "HaloUnified/Wave9/W9_3_PerformanceDiffAndMeanKLObstruction.lean",
-      "proof_sha256": "e33dffb56ee52f0644022364145ede6444b66a16014f235abe20dbbffd2874f7",
-      "statement_sha256": "e33dffb56ee52f0644022364145ede6444b66a16014f235abe20dbbffd2874f7",
+      "proof_sha256": "3bb1716850de7c78c1a59f51c377e4721978bb2d8cdfb8f75550a4106aa56acf",
+      "statement_sha256": "3bb1716850de7c78c1a59f51c377e4721978bb2d8cdfb8f75550a4106aa56acf",
       "summary": "Worst-case max_s KL / mean KL ratio diverges unboundedly on low-visitation states."
     },
     {
@@ -9112,7 +9112,7 @@
       "spec_declaration": null,
       "wave": "wave10_fable",
       "vault_theorem_id": "W10-Pullback",
-      "vault_source_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+      "vault_source_file": "lean/HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
       "paper_target": "P6",
       "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
       "axioms": [
@@ -9134,7 +9134,7 @@
       "spec_declaration": null,
       "wave": "wave10_fable",
       "vault_theorem_id": "W10-Pullback",
-      "vault_source_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+      "vault_source_file": "lean/HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
       "paper_target": "P6",
       "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
       "axioms": [
@@ -9156,7 +9156,7 @@
       "spec_declaration": null,
       "wave": "wave10_fable",
       "vault_theorem_id": "W10-Pullback",
-      "vault_source_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+      "vault_source_file": "lean/HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
       "paper_target": "P6",
       "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
       "axioms": [
@@ -9178,7 +9178,7 @@
       "spec_declaration": null,
       "wave": "wave10_fable",
       "vault_theorem_id": "W10-Pullback",
-      "vault_source_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+      "vault_source_file": "lean/HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
       "paper_target": "P6",
       "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
       "axioms": [
@@ -9200,7 +9200,7 @@
       "spec_declaration": null,
       "wave": "wave10_fable",
       "vault_theorem_id": "W10-Pullback",
-      "vault_source_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+      "vault_source_file": "lean/HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
       "paper_target": "P6",
       "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
       "axioms": [
@@ -9222,7 +9222,7 @@
       "spec_declaration": null,
       "wave": "wave10_fable",
       "vault_theorem_id": "W10-Pullback",
-      "vault_source_file": "HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
+      "vault_source_file": "lean/HaloUnified/Wave10/W10_1_SubmersionPullbackObstruction.lean",
       "paper_target": "P6",
       "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
       "axioms": [
@@ -9244,7 +9244,7 @@
       "spec_declaration": null,
       "wave": "wave10_fable",
       "vault_theorem_id": "W10-GRPO-G",
-      "vault_source_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "vault_source_file": "lean/HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
       "paper_target": "P6",
       "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
       "axioms": [
@@ -9266,7 +9266,7 @@
       "spec_declaration": null,
       "wave": "wave10_fable",
       "vault_theorem_id": "W10-GRPO-G",
-      "vault_source_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "vault_source_file": "lean/HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
       "paper_target": "P6",
       "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
       "axioms": [
@@ -9288,7 +9288,7 @@
       "spec_declaration": null,
       "wave": "wave10_fable",
       "vault_theorem_id": "W10-GRPO-G",
-      "vault_source_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "vault_source_file": "lean/HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
       "paper_target": "P6",
       "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
       "axioms": [
@@ -9310,7 +9310,7 @@
       "spec_declaration": null,
       "wave": "wave10_fable",
       "vault_theorem_id": "W10-GRPO-G",
-      "vault_source_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "vault_source_file": "lean/HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
       "paper_target": "P6",
       "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
       "axioms": [
@@ -9332,7 +9332,7 @@
       "spec_declaration": null,
       "wave": "wave10_fable",
       "vault_theorem_id": "W10-GRPO-G",
-      "vault_source_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "vault_source_file": "lean/HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
       "paper_target": "P6",
       "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
       "axioms": [
@@ -9354,7 +9354,7 @@
       "spec_declaration": null,
       "wave": "wave10_fable",
       "vault_theorem_id": "W10-GRPO-G",
-      "vault_source_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "vault_source_file": "lean/HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
       "paper_target": "P6",
       "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
       "axioms": [
@@ -9376,7 +9376,7 @@
       "spec_declaration": null,
       "wave": "wave10_fable",
       "vault_theorem_id": "W10-GRPO-G",
-      "vault_source_file": "HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
+      "vault_source_file": "lean/HaloUnified/Wave10/W10_2_GeneralGroupBesselStdFrobenius.lean",
       "paper_target": "P6",
       "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
       "axioms": [
@@ -9398,7 +9398,7 @@
       "spec_declaration": null,
       "wave": "wave10_fable",
       "vault_theorem_id": "THM-E9",
-      "vault_source_file": "HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
+      "vault_source_file": "lean/HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
       "paper_target": "P6",
       "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
       "axioms": [
@@ -9420,7 +9420,7 @@
       "spec_declaration": null,
       "wave": "wave10_fable",
       "vault_theorem_id": "THM-E9",
-      "vault_source_file": "HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
+      "vault_source_file": "lean/HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
       "paper_target": "P6",
       "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
       "axioms": [
@@ -9442,7 +9442,7 @@
       "spec_declaration": null,
       "wave": "wave10_fable",
       "vault_theorem_id": "THM-E9",
-      "vault_source_file": "HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
+      "vault_source_file": "lean/HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
       "paper_target": "P6",
       "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
       "axioms": [
@@ -9464,7 +9464,7 @@
       "spec_declaration": null,
       "wave": "wave10_fable",
       "vault_theorem_id": "THM-E9",
-      "vault_source_file": "HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
+      "vault_source_file": "lean/HaloUnified/Wave10/W10_3_MultiContextBilinearFrobenius.lean",
       "paper_target": "P6",
       "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
       "axioms": [
@@ -9486,7 +9486,7 @@
       "spec_declaration": null,
       "wave": "wave10_fable",
       "vault_theorem_id": "THM-E3",
-      "vault_source_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+      "vault_source_file": "lean/HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
       "paper_target": "P6",
       "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
       "axioms": [
@@ -9508,7 +9508,7 @@
       "spec_declaration": null,
       "wave": "wave10_fable",
       "vault_theorem_id": "THM-E3",
-      "vault_source_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+      "vault_source_file": "lean/HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
       "paper_target": "P6",
       "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
       "axioms": [
@@ -9530,7 +9530,7 @@
       "spec_declaration": null,
       "wave": "wave10_fable",
       "vault_theorem_id": "THM-E3",
-      "vault_source_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+      "vault_source_file": "lean/HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
       "paper_target": "P6",
       "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
       "axioms": [
@@ -9552,7 +9552,7 @@
       "spec_declaration": null,
       "wave": "wave10_fable",
       "vault_theorem_id": "THM-E3",
-      "vault_source_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+      "vault_source_file": "lean/HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
       "paper_target": "P6",
       "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
       "axioms": [
@@ -9574,7 +9574,7 @@
       "spec_declaration": null,
       "wave": "wave10_fable",
       "vault_theorem_id": "THM-E3",
-      "vault_source_file": "HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
+      "vault_source_file": "lean/HaloUnified/Wave10/W10_4_LiteralMixedGroupISBias.lean",
       "paper_target": "P6",
       "paper_title": "The Cohomological Calculus of Reinforcement Learning with Verifiable Rewards",
       "axioms": [

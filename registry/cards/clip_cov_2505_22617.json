@@ -77,6 +77,6 @@
     }
   ],
   "priority_verdict": "GENUINELY_FIRST",
-  "author_disclosure_status": "CVD_SCHEDULED",
+  "author_disclosure_status": "PENDING_AUTHOR_NOTIFICATION",
   "prior_art_notes": "Follow-up entropy papers (2509.26114, 2610.34044) analyze only the sign of entropy drift Delta H. Proving that Clip-Cov-style batch-covariance detachment reverses the expected reward gradient itself (<-10 ||grad J||^2) and induces flat-payoff drift is genuinely first, while strictly respecting that Cui et al. made no formal ascent claim."
 }

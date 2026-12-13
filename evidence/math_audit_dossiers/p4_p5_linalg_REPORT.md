@@ -6,7 +6,7 @@
 - **Paper P5 (`THM-A1` + Errata):** `Wave1/{Core,Statements,Proofs}/A1.lean`, `Wave2/{Statements,Proofs}/P5_TwoProductRounding.lean`, `THM_A1_8_6_ERRATA.md`, and Vault Family A (`THM-A1..A12`, `KILL-A*`).
 - **Paper P4 (`THM-B1`, `THM-B2`):** `Wave2/{Statements,Proofs}/P4_MinimaxPolar.lean`, `Wave3/{Statements,Proofs}/Q5_ShiftedGramPolar.lean`, live production wiring in `halo-wt-ft-inkling/halo/optimizers/{spectral_polar.py,muon.py}`, and Vault Family B (`THM-B1..B16`, `KILL-B*`).
 - **Adjacent Families Audited:** Family F (`THM-F1`, `THM-F6`, `KILL-F*`) and Family I (`THM-I1..I5`, `KILL-I*`).
-- **Safety Compliance:** `/home/ubuntu/halo-scratch/` and `/home/ubuntu/projects/` treated strictly read-only. All independent verification scripts, logs, and JSON data written to `/home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p4_p5_linalg/`.
+- **Safety Compliance:** `halo-scratch/` and `halo-projects/` treated strictly read-only. All independent verification scripts, logs, and JSON data written to `math_audit/p4_p5_linalg/`.
 
 ---
 
@@ -52,7 +52,7 @@ All 10 Lean theorems targeting **Paper P4 (6 theorems)** and **Paper P5 (4 theor
 
 ## 2. Exact Rational & PyTorch Audit of `THM-A1 §8.6` Errata (Paper P5)
 
-Independent script: [`verify_p5_thm_a1_errata.py`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p4_p5_linalg/verify_p5_thm_a1_errata.py) ([JSON results](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p4_p5_linalg/p5_thm_a1_audit_results.json)).
+Independent script: `verify_p5_thm_a1_errata.py` (`JSON results`).
 
 ### 2.1 First-Principles Symbolic Re-Derivation & Sharper Excess Decomposition
 Under $p_1 = a\frac{k}{k+1}(1+\delta_1)$, $p_2 = (a-p_1)(1+\delta_2)$, $q_1 = b(1+\delta_3)$, $q_2 = (b - k(q_1-b))(1+\delta_4)$:
@@ -96,7 +96,7 @@ At $k=21, u=2^{-8}, u_{32}=2^{-24}$, every rational figure in `THM_A1_8_6_ERRATA
 
 ## 3. Paper P4 Numerical Stress Tests: Polar Chains, Shifted Gram Segments & Live `ft-inkling` Audit
 
-Independent scripts: [`verify_p4_thm_b1_b2_polar.py`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p4_p5_linalg/verify_p4_thm_b1_b2_polar.py) ([JSON](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p4_p5_linalg/p4_thm_b1_b2_audit_results.json)) and [`verify_b3_b4_b5_b16_live.py`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p4_p5_linalg/verify_b3_b4_b5_b16_live.py) ([JSON](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p4_p5_linalg/b3_b4_b5_b16_audit_results.json)).
+Independent scripts: `verify_p4_thm_b1_b2_polar.py` (`JSON`) and `verify_b3_b4_b5_b16_live.py` (`JSON`).
 
 ### 3.1 Muon Newton–Schulz vs. Polar Express vs. `THM-B1` vs. `THM-B2` (`64×256`, $\max_i|\sigma_i(Q)-1|$)
 
@@ -156,7 +156,7 @@ Unshifted `G1-plain` blows up linearly as $\Theta(u\kappa)$ (crossing $0.05$ nea
 
 ## 4. Exhaustive Pytest Verification Audit (Families A, B, F, I — 26 Files, 968 Tests)
 
-Full log: [`pytest_vault_abfi.log`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p4_p5_linalg/pytest_vault_abfi.log) (`OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1`, `/home/ubuntu/halo-cpu-venv/bin/python3` with `formal_spine` `hypothesis` added read-only to `PYTHONPATH`).
+Full log: `pytest_vault_abfi.log` (`OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1`, `python3` with `formal_spine` `hypothesis` added read-only to `PYTHONPATH`).
 
 | Family | Files | Collected | Passed (Batch / Isolated) | Failed (Batch / Isolated) | Skipped | Notes |
 | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -208,7 +208,7 @@ Across all **30 kill documents** in Families A, B, F, I, every kill encodes a sh
 ---
 
 ## Appendix: Scratch Audit Artifacts Generated
-- [`verify_p5_thm_a1_errata.py`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p4_p5_linalg/verify_p5_thm_a1_errata.py) + [`p5_thm_a1_audit_results.json`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p4_p5_linalg/p5_thm_a1_audit_results.json)
-- [`verify_p4_thm_b1_b2_polar.py`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p4_p5_linalg/verify_p4_thm_b1_b2_polar.py) + [`p4_thm_b1_b2_audit_results.json`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p4_p5_linalg/p4_thm_b1_b2_audit_results.json)
-- [`verify_b3_b4_b5_b16_live.py`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p4_p5_linalg/verify_b3_b4_b5_b16_live.py) + [`b3_b4_b5_b16_audit_results.json`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p4_p5_linalg/b3_b4_b5_b16_audit_results.json)
-- [`pytest_vault_abfi.log`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p4_p5_linalg/pytest_vault_abfi.log)
+- `verify_p5_thm_a1_errata.py` + `p5_thm_a1_audit_results.json`
+- `verify_p4_thm_b1_b2_polar.py` + `p4_thm_b1_b2_audit_results.json`
+- `verify_b3_b4_b5_b16_live.py` + `b3_b4_b5_b16_audit_results.json`
+- `pytest_vault_abfi.log`

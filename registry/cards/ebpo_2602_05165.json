@@ -81,6 +81,6 @@
     }
   ],
   "priority_verdict": "SHARPENS_PARTIAL_PRIOR_ART",
-  "author_disclosure_status": "CVD_SCHEDULED",
+  "author_disclosure_status": "PENDING_AUTHOR_NOTIFICATION",
   "prior_art_notes": "Explicitly credits Efron & Morris (JASA 1971, 1972) for classical James-Stein / Empirical Bayes unbounded component risk and limited-translation estimators. Our novel delta is exposing the scope boundary between unweighted baseline MSE (EBPO Thm 3.3 / Zeng et al.) and RLVR score-energy-weighted policy-gradient MSE, plus formalizing the impossibility and EWS fallback in Lean 4."
 }

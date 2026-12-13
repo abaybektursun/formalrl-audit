@@ -2,7 +2,7 @@
 
 **Scope:** All 13 Lean 4.36 theorems for Paper P3 (`THM-H2`, `THM-B9` / `P3`, `THM-C2` / `Q1`), Vault Families C, H, B9, and I3 (`THM-C1, C2, C5, C6, C7, C8`, `THM-H2, H5, H7, H10`, `THM-B9`, `THM-I3`, plus `KILL-B9`, `KILL-C1..C8`, `KILL-H2-1..5`, `KILL-H5-1..6`, `KILL-H7-*`, `KILL-H10-1..3`, `KILL-H11-*`, `KILL-I3-1..4`), `arXiv:2610.41073` (Fair Cast), and `M8-Fast` (`m8_fast_h10_keyed_sr.py`).
 
-**Safety Guarantee:** `/home/ubuntu/halo-scratch/` and `/home/ubuntu/projects/` were treated strictly **read-only**. All scratch scripts, JSON outputs, logs, and this report reside in `/home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p3_lowprec/`.
+**Safety Guarantee:** `halo-scratch/` and `halo-projects/` were treated strictly **read-only**. All scratch scripts, JSON outputs, logs, and this report reside in `math_audit/p3_lowprec/`.
 
 ---
 
@@ -71,7 +71,7 @@ Executed read-only (`PYTHONDONTWRITEBYTECODE=1`, `-p no:cacheprovider`, `OMP_NUM
 
 ## 4. Deep Dive: The "42 Tie-Points" & `arXiv:2610.41073` Forensic Analysis
 
-Independent bit-level script: [`verify_q1_bf16_ties_and_arxiv2610.py`](./verify_q1_bf16_ties_and_arxiv2610.py) → [`res_q1_bf16_ties.json`](./res_q1_bf16_ties.json).
+Independent bit-level script: `verify_q1_bf16_ties_and_arxiv2610.py` → `res_q1_bf16_ties.json`.
 
 ### 4.1 Why **42**? Exact Number-Theoretic Derivation
 The number **42** is **NOT** "all BF16 rounding tie-points" (BF16 has `128` midpoints per normal binade × `254` normal binades × `2` signs = `65,024` normal midpoints). Instead, **42** is the exact count of **normal BF16 block-scale significands `k ∈ {128, ..., 255}`** whose dequantized product `w = s · c` with any **3-type E2M1 code** (`c ∈ {±3/2, ±3, ±6}`) lands **exactly on a BF16 midpoint tie-point**:
@@ -120,7 +120,7 @@ We read the downloaded full text of **`arXiv:2610.41073v1`** (*"bf16 Rounding Si
 
 ## 5. Independent Bit-Level Stress Testing: `THM-H2` (Hadamard + E2M1 FP4)
 
-Independent script: [`verify_h2_hadamard_e2m1.py`](./verify_h2_hadamard_e2m1.py) → [`res_h2_hadamard_e2m1.json`](./res_h2_hadamard_e2m1.json).
+Independent script: `verify_h2_hadamard_e2m1.py` → `res_h2_hadamard_e2m1.json`.
 
 1. **Claim 1 (`R*(b)` & `b = 23 → 24` Phase Transition):** Verified across `b ∈ {2, 4, 8, 16, 23, 24, 32, 64}` over **100,000 adversarial vectors per `b`** (`0` violations across all 4 tie rules `even/upper/lower/neginf`):
    - `b = 16` (NVFP4): `R*(16) = 5/137 = 0.03649635` (attained by `(6, 5, ..., 5)`; `t=1/4` gives `0.02538`).
@@ -144,7 +144,7 @@ Independent script: [`verify_h2_hadamard_e2m1.py`](./verify_h2_hadamard_e2m1.py)
 
 ## 6. Independent Bit-Level Stress Testing: `THM-B9` / `P3` & Hopper FP8 14-Bit Accumulator
 
-Independent script: [`verify_b9_p3_truncating_accum.py`](./verify_b9_p3_truncating_accum.py) → [`res_b9_p3_truncating.json`](./res_b9_p3_truncating.json).
+Independent script: `verify_b9_p3_truncating_accum.py` → `res_b9_p3_truncating.json`.
 
 ### 6.1 Tightness of Lean `P3_Lemma1_OneBlock` Constants & Unnormalized Hardware Exponents
 | Architecture | `(N_FMA, neab, F)` | Lean `Δ` (`u32 = 2⁻²⁴`) | Exact-Rational vs `tc_formats` Mismatches (200 blk) | Exact-Rational Adversary `err / (Δ·A)` | Real BF16-Product Adversary `err / (Δ·A)` | Unnorm vs Norm Max Ratio (20k blk w/ `s_a s_b ∈ [2,4)`) |
@@ -172,7 +172,7 @@ On **Hopper `wgmma` FP8** (14-bit significand = `F = 13` fractional alignment bi
 
 ## 7. Independent Bit-Level Verification: `THM-H10` (Keyed SR) & `M8-Fast`
 
-Independent script: [`verify_h10_m8fast_keyed_sr.py`](./verify_h10_m8fast_keyed_sr.py) → [`res_h10_m8fast.json`](./res_h10_m8fast.json).
+Independent script: `verify_h10_m8fast_keyed_sr.py` → `res_h10_m8fast.json`.
 
 1. **Exhaustive `2¹⁶ = 65,536`-Noise Exact Rational Law (`THM-H10` Thm 1):** Verified across 10 critical FP32 bit patterns (normal midpoint `0x3F808000`, arbitrary normal `0x3F80ABCD`, binade carry `0x3FFFABCD`, negative normal, min subnormal `0x00000001`, subnormal midpoint `0x00008000`, max subnormal carry `0x007FFFFF`, `MAX_BF16 = 0x7F7F0000`, `±0.0`):
    - **Exact rational bias `E[SR(x)] - x == 0` identically** on all 10 cases.
@@ -204,9 +204,9 @@ Independent script: [`verify_h10_m8fast_keyed_sr.py`](./verify_h10_m8fast_keyed_
 
 ## 9. Artifacts Generated (All in Scratch Directory)
 
-- [`REPORT.md`](./REPORT.md) — This comprehensive audit report.
-- [`verify_q1_bf16_ties_and_arxiv2610.py`](./verify_q1_bf16_ties_and_arxiv2610.py) & [`res_q1_bf16_ties.json`](./res_q1_bf16_ties.json) — Exhaustive bit-level `Q1` / `THM-C2` / `arXiv:2610.41073` / `torch.bfloat16` / `Fraction` verification.
-- [`verify_h2_hadamard_e2m1.py`](./verify_h2_hadamard_e2m1.py) & [`res_h2_hadamard_e2m1.json`](./res_h2_hadamard_e2m1.json) — Exact `R*(b)`, `1/61` oblivious adversary, Kronecker reduction, `κ_G` quadrature, and `KILL-H2-1..5` stress tests.
-- [`verify_b9_p3_truncating_accum.py`](./verify_b9_p3_truncating_accum.py) & [`res_b9_p3_truncating.json`](./res_b9_p3_truncating.json) — Exact-rational BFMA, `Δ` sharpness, `B9` dominance, Hopper FP8 14-bit mantissa simulation, and `B9-K4` Gram collapse.
-- [`verify_h10_m8fast_keyed_sr.py`](./verify_h10_m8fast_keyed_sr.py) & [`res_h10_m8fast.json`](./res_h10_m8fast.json) — Exhaustive `2¹⁶` SR law, `KILL-H10-1..3`, `M8-Fast` vs vault bit-exact parity, and 432-module Inkling-2-Mini key injectivity.
+- [`p3_lowprec_REPORT.md`](./p3_lowprec_REPORT.md) — This comprehensive audit report.
+- `verify_q1_bf16_ties_and_arxiv2610.py` & `res_q1_bf16_ties.json` — Exhaustive bit-level `Q1` / `THM-C2` / `arXiv:2610.41073` / `torch.bfloat16` / `Fraction` verification.
+- `verify_h2_hadamard_e2m1.py` & `res_h2_hadamard_e2m1.json` — Exact `R*(b)`, `1/61` oblivious adversary, Kronecker reduction, `κ_G` quadrature, and `KILL-H2-1..5` stress tests.
+- `verify_b9_p3_truncating_accum.py` & `res_b9_p3_truncating.json` — Exact-rational BFMA, `Δ` sharpness, `B9` dominance, Hopper FP8 14-bit mantissa simulation, and `B9-K4` Gram collapse.
+- `verify_h10_m8fast_keyed_sr.py` & `res_h10_m8fast.json` — Exhaustive `2¹⁶` SR law, `KILL-H10-1..3`, `M8-Fast` vs vault bit-exact parity, and 432-module Inkling-2-Mini key injectivity.
 - `pytest_*.log`, `pytest_summary.txt`, `test_thm_c7_relocated.py`, `pytest_c7_relocated.log` — Full pytest execution logs for all 14 suites.

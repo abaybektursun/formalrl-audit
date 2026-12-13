@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import pathlib
 import sys
 import time
@@ -20,26 +21,29 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import pregate_stdlib  # noqa: E402
 import recipe_preflight  # noqa: E402
 
+_SCRATCH = os.environ.get("HALO_SCRATCH_DIR", "halo-scratch")
+_INKLING = os.environ.get("HALO_FT_INKLING_DIR", "halo-wt-ft-inkling")
+
 CLEAN_CORPORA = [
-    ("swarm_v2_winners_clean", "/home/ubuntu/halo-scratch/campaign6_swarm_v2_wc_audit/swarm_v2_winners_wc_clean.jsonl", "candidate_code", "SM90"),
-    ("swarm_v2_dpo_clean", "/home/ubuntu/halo-scratch/campaign6_swarm_v2_wc_audit/swarm_v2_dpo_wc_clean.jsonl", "chosen_code", "SM90"),
-    ("v80_onpolicy_clean_0spill", "/home/ubuntu/halo-scratch/cycle11_h100_v80/v80_train/v80_onpolicy_wc_clean_0spill.jsonl", "candidate_code", "SM90"),
-    ("c10_halotrain_lowp_clean", "/home/ubuntu/halo-scratch/colab_cycle10_base_v4_and_lowp/halotrain_lowp_harvest/c10_halotrain_lowp_wc_clean.jsonl", "candidate_code", "SM100"),
-    ("tandem_v31_primary_clean", "/home/ubuntu/halo-scratch/vast_tandem_v31_primary/runs/tandem_v31_fable_primary_6op_wc_clean.jsonl", "candidate_code", "SM90"),
+    ("swarm_v2_winners_clean", f"{_SCRATCH}/campaign6_swarm_v2_wc_audit/swarm_v2_winners_wc_clean.jsonl", "candidate_code", "SM90"),
+    ("swarm_v2_dpo_clean", f"{_SCRATCH}/campaign6_swarm_v2_wc_audit/swarm_v2_dpo_wc_clean.jsonl", "chosen_code", "SM90"),
+    ("v80_onpolicy_clean_0spill", f"{_SCRATCH}/cycle11_h100_v80/v80_train/v80_onpolicy_wc_clean_0spill.jsonl", "candidate_code", "SM90"),
+    ("c10_halotrain_lowp_clean", f"{_SCRATCH}/colab_cycle10_base_v4_and_lowp/halotrain_lowp_harvest/c10_halotrain_lowp_wc_clean.jsonl", "candidate_code", "SM100"),
+    ("tandem_v31_primary_clean", f"{_SCRATCH}/vast_tandem_v31_primary/runs/tandem_v31_fable_primary_6op_wc_clean.jsonl", "candidate_code", "SM90"),
 ]
 
 RING2_CORPORA = [
-    ("ring2_v3_sm120_v80", "/home/ubuntu/halo-scratch/colab_cycle12_v80soup_sm120_2560/v80_soup_m8fast_guards_ring2_v3_s42_43_44_2560_SM120_all_generations.jsonl", "SM120"),
-    ("ring2_v4_sm120_v80", "/home/ubuntu/halo-scratch/colab_cycle12_v80soup_sm120_2560/v80_soup_m8fast_guards_ring2_v4_s42_43_44_2560_SM120_all_generations.jsonl", "SM120"),
-    ("ring2_v3_sm90_v75", "/home/ubuntu/halo-scratch/vast_guards_v2_and_agentic/v75_soup_m8fast_guards_v2_ring2_v3_s42_43_44_SM90_all_generations.jsonl", "SM90"),
-    ("ring2_v4_sm90_v75", "/home/ubuntu/halo-scratch/vast_guards_v2_and_agentic/v75_soup_m8fast_guards_v2_ring2_v4_s42_43_44_SM90_all_generations.jsonl", "SM90"),
+    ("ring2_v3_sm120_v80", f"{_SCRATCH}/colab_cycle12_v80soup_sm120_2560/v80_soup_m8fast_guards_ring2_v3_s42_43_44_2560_SM120_all_generations.jsonl", "SM120"),
+    ("ring2_v4_sm120_v80", f"{_SCRATCH}/colab_cycle12_v80soup_sm120_2560/v80_soup_m8fast_guards_ring2_v4_s42_43_44_2560_SM120_all_generations.jsonl", "SM120"),
+    ("ring2_v3_sm90_v75", f"{_SCRATCH}/vast_guards_v2_and_agentic/v75_soup_m8fast_guards_v2_ring2_v3_s42_43_44_SM90_all_generations.jsonl", "SM90"),
+    ("ring2_v4_sm90_v75", f"{_SCRATCH}/vast_guards_v2_and_agentic/v75_soup_m8fast_guards_v2_ring2_v4_s42_43_44_SM90_all_generations.jsonl", "SM90"),
 ]
 
 QUARANTINE_CORPORA = [
-    ("swarm_v2_winners_quarantine", "/home/ubuntu/halo-scratch/campaign6_swarm_v2_wc_audit/swarm_v2_winners_wc_quarantine.jsonl", "candidate_code", "SM90"),
-    ("swarm_v2_dpo_quarantine", "/home/ubuntu/halo-scratch/campaign6_swarm_v2_wc_audit/swarm_v2_dpo_wc_quarantine.jsonl", "chosen_code", "SM90"),
-    ("tandem_v31_primary_quarantine", "/home/ubuntu/halo-scratch/vast_tandem_v31_primary/runs/tandem_v31_fable_primary_6op_wc_quarantine.jsonl", "candidate_code", "SM90"),
-    ("c10_halotrain_lowp_quarantine", "/home/ubuntu/halo-scratch/colab_cycle10_base_v4_and_lowp/halotrain_lowp_harvest/c10_halotrain_lowp_wc_quarantine.jsonl", "candidate_code", "SM100"),
+    ("swarm_v2_winners_quarantine", f"{_SCRATCH}/campaign6_swarm_v2_wc_audit/swarm_v2_winners_wc_quarantine.jsonl", "candidate_code", "SM90"),
+    ("swarm_v2_dpo_quarantine", f"{_SCRATCH}/campaign6_swarm_v2_wc_audit/swarm_v2_dpo_wc_quarantine.jsonl", "chosen_code", "SM90"),
+    ("tandem_v31_primary_quarantine", f"{_SCRATCH}/vast_tandem_v31_primary/runs/tandem_v31_fable_primary_6op_wc_quarantine.jsonl", "candidate_code", "SM90"),
+    ("c10_halotrain_lowp_quarantine", f"{_SCRATCH}/colab_cycle10_base_v4_and_lowp/halotrain_lowp_harvest/c10_halotrain_lowp_wc_quarantine.jsonl", "candidate_code", "SM100"),
 ]
 
 
@@ -350,7 +354,7 @@ def run_backtest(verbose: bool = True) -> dict[str, Any]:
     }
 
     # 5. Live read-only repo preflight check
-    live_rep = recipe_preflight.check_submission_repo("/home/ubuntu/projects/halo-wt-ft-inkling")
+    live_rep = recipe_preflight.check_submission_repo(_INKLING)
     report["live_repo_preflight"] = live_rep.to_dict()
 
     if verbose:

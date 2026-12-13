@@ -2,21 +2,21 @@
   "schema_version": "gold_exp2_upgrades.v1",
   "generated_utc": "2026-12-09T07:31:07Z",
   "artifacts_written": [
-    "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp2_systems_upgrades/m8_fast_h10_keyed_sr.py",
-    "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp2_systems_upgrades/test_m8_fast_h10_keyed_sr.py",
-    "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp2_systems_upgrades/g4_fifo_bench.cpp",
-    "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp2_systems_upgrades/bench_upgrade2_opt_hf.py",
-    "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp2_systems_upgrades/audit_upgrade3_kernels.py",
-    "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp2_systems_upgrades/build_gold_exp2_report.py",
-    "/home/ubuntu/halo-scratch/formal_spine/reports/gold_exp2_upgrades.json"
+    "formal_spine/gold_mining/exp2_systems_upgrades/m8_fast_h10_keyed_sr.py",
+    "formal_spine/gold_mining/exp2_systems_upgrades/test_m8_fast_h10_keyed_sr.py",
+    "formal_spine/gold_mining/exp2_systems_upgrades/g4_fifo_bench.cpp",
+    "formal_spine/gold_mining/exp2_systems_upgrades/bench_upgrade2_opt_hf.py",
+    "formal_spine/gold_mining/exp2_systems_upgrades/audit_upgrade3_kernels.py",
+    "formal_spine/gold_mining/exp2_systems_upgrades/build_gold_exp2_report.py",
+    "formal_spine/reports/gold_exp2_upgrades.json"
   ],
   "upgrade_1_m8_fast_h10_keyed_sr": {
     "source_audited": [
-      "/home/ubuntu/projects/halo-wt-ft-inkling/scripts/environments/preparation/merge_m8_fast.py",
-      "/home/ubuntu/halo-scratch/claude-math-vault/snapshot/impl/h10_keyed_sr.py"
+      "halo-wt-ft-inkling/scripts/environments/preparation/merge_m8_fast.py",
+      "halo-scratch/claude-math-vault/snapshot/impl/h10_keyed_sr.py"
     ],
-    "prototype_path": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp2_systems_upgrades/m8_fast_h10_keyed_sr.py",
-    "test_path": "/home/ubuntu/halo-scratch/formal_spine/gold_mining/exp2_systems_upgrades/test_m8_fast_h10_keyed_sr.py",
+    "prototype_path": "formal_spine/gold_mining/exp2_systems_upgrades/m8_fast_h10_keyed_sr.py",
+    "test_path": "formal_spine/gold_mining/exp2_systems_upgrades/test_m8_fast_h10_keyed_sr.py",
     "pytest_passed": true,
     "pytest_summary": "============================== 4 passed in 3.74s ===============================",
     "torch_2_15_cpu_parity_mismatches": 0,
@@ -155,13 +155,13 @@
   },
   "upgrade_2_opt_hf_p0_5_and_thm_g4_fifo": {
     "source_audited": [
-      "/home/ubuntu/projects/halo-wt-hf/halo/data/pipeline/bfd_packer.py",
-      "/home/ubuntu/projects/halo-wt-hf/halo/data/pipeline/bpe_encoder.py",
-      "/home/ubuntu/projects/halo-wt-hf/halo/data/pipeline/is_bfd_fifo.c",
-      "/home/ubuntu/projects/halo-wt-hf/competition/submission.yaml",
-      "/home/ubuntu/projects/halo-wt-hf/scripts/benchmarks/reference/launching.py",
-      "/home/ubuntu/projects/halo-wt-hf/agent-docs/optimization/reference-benchmarks.md",
-      "/home/ubuntu/halo-scratch/claude-math-vault/snapshot/impl/g4_fast_machine.hpp"
+      "halo-wt-hf/halo/data/pipeline/bfd_packer.py",
+      "halo-wt-hf/halo/data/pipeline/bpe_encoder.py",
+      "halo-wt-hf/halo/data/pipeline/is_bfd_fifo.c",
+      "halo-wt-hf/competition/submission.yaml",
+      "halo-wt-hf/scripts/benchmarks/reference/launching.py",
+      "halo-wt-hf/agent-docs/optimization/reference-benchmarks.md",
+      "halo-scratch/claude-math-vault/snapshot/impl/g4_fast_machine.hpp"
     ],
     "fable_p0_5_independent_verification": {
       "docker_version_tested": "29.1.3",
@@ -172,8 +172,8 @@
       "mounted_volume_st_noexec": false,
       "dlopen_on_tmp_result": "FAILED -> OSError: /tmp/test_noexec.so: failed to map segment from shared object",
       "dlopen_on_mounted_volume_result": "SUCCEEDED -> halo_pack_bfd_arrow symbol loaded",
-      "verdict_on_origin_e91d53f9_and_measured_59767c5b": "CONFIRMED CATASTROPHIC (100% REAL): origin/opt-hf-bfd (e91d53f9) compiles exclusively into tempfile.gettempdir() (/tmp), fails dlopen under `docker run --read-only --tmpfs /tmp`, and silently falls back to Python TRL/HF tokenizers \u2014 erasing the 12.93x gain while still passing SHA-256 digests!",
-      "verdict_on_local_head_aa05f238": "PARTIALLY FIXED BUT UNPUSHED + 859.5ms DOUBLE-COMPILE BUG: local HEAD aa05f238 (not pushed to origin/opt-hf-bfd!) adds _candidate_cache_roots() falling back to XDG_CACHE_HOME/HALO_DATA_ROOT/HOME/.cache/HF_HOME (which launching.py:470-476 puts on the exec --root volume). HOWEVER, it tries TMPDIR (/tmp) FIRST without an os.statvfs ST_NOEXEC pre-check, so on EVERY cold judge launch it compiles BOTH is_bfd_fifo.c (228.1 ms) and bpe_encoder.c (631.4 ms) TWICE \u2014 wasting 859.5 ms (~29% of the 2.93s measured clock!) and leaving dead .so files in /tmp. Also fails silently if the judge puts HOME/--root under /tmp (reference-benchmarks.md:655) with read-only HF_HOME. submission.yaml also still cites 59767c5b, empty hardware:'', and stale 'TMPDIR only' limitations.",
+      "verdict_on_origin_e91d53f9_and_measured_59767c5b": "CONFIRMED CATASTROPHIC (100% REAL): origin/opt-hf-bfd (e91d53f9) compiles exclusively into tempfile.gettempdir() (/tmp), fails dlopen under `docker run --read-only --tmpfs /tmp`, and silently falls back to Python TRL/HF tokenizers — erasing the 12.93x gain while still passing SHA-256 digests!",
+      "verdict_on_local_head_aa05f238": "PARTIALLY FIXED BUT UNPUSHED + 859.5ms DOUBLE-COMPILE BUG: local HEAD aa05f238 (not pushed to origin/opt-hf-bfd!) adds _candidate_cache_roots() falling back to XDG_CACHE_HOME/HALO_DATA_ROOT/HOME/.cache/HF_HOME (which launching.py:470-476 puts on the exec --root volume). HOWEVER, it tries TMPDIR (/tmp) FIRST without an os.statvfs ST_NOEXEC pre-check, so on EVERY cold judge launch it compiles BOTH is_bfd_fifo.c (228.1 ms) and bpe_encoder.c (631.4 ms) TWICE — wasting 859.5 ms (~29% of the 2.93s measured clock!) and leaving dead .so files in /tmp. Also fails silently if the judge puts HOME/--root under /tmp (reference-benchmarks.md:655) with read-only HF_HOME. submission.yaml also still cites 59767c5b, empty hardware:'', and stale 'TMPDIR only' limitations.",
       "verified_5line_fix_statvfs_us": {
         "tmp_noexec_rejected_us": 19.1,
         "rootfs_ro_rejected_us": 7.4,
@@ -547,7 +547,7 @@
       "reason": "TRL 1.14.2 _pack_bfd uses defaultdict(deque) FIFO tie-breaking per residual bucket; unmodified THM-G4 breaks ties by smallest bin index, diverging on 22.4% of fuzz cases (counterexample C=12, [8,6,5,3,1,1]) and 205-394 items on uniform 100k-500k runs -> FAILS compare.py batch_digests!",
       "thm_g4_fifo_adaptation_viable_and_exact": true,
       "thm_g4_fifo_algorithmic_result": "NEW DISCOVERY (THM-G4-FIFO): Adapting THM-G4's fill/drain phase-split + O(D log C) interval sweep to FIFO ELIMINATES sort_runs() entirely (0/1000 fuzz mismatches, 0/100 live-TRL mismatches, 0/N scale mismatches). Beats is_bfd_fifo.c by 8.8x-73.7x on machine-only (1.85x-3.37x full sort+machine+expand) for unbatched N=100k..500k, and beats unmodified THM-G4 itself by 1.06x-1.29x!",
-      "opt_hf_competition_roi_verdict": "DO NOT CHASE BFD MACHINE SPEED IN opt-hf's qwen3-4b-data-processing-cpu16 ROW: because opt-hf packs in batch_size=1000 batches (D\u2248M) and 99.0% of pack_bfd_batches wall time (22.68 ms at 16T / 178.5 ms at 1T) is Arrow memcpy scatter of 89.2M tokens, swapping is_bfd_fifo -> THM-G4-FIFO saves only 0.05 ms on the 100 batches (1.992 ms -> 1.941 ms). By contrast, shipping the 5-line ST_NOEXEC fix + pushing aa05f238 saves 859.5 ms per cold judge launch AND prevents total 12.93x -> 1x collapse!"
+      "opt_hf_competition_roi_verdict": "DO NOT CHASE BFD MACHINE SPEED IN opt-hf's qwen3-4b-data-processing-cpu16 ROW: because opt-hf packs in batch_size=1000 batches (D≈M) and 99.0% of pack_bfd_batches wall time (22.68 ms at 16T / 178.5 ms at 1T) is Arrow memcpy scatter of 89.2M tokens, swapping is_bfd_fifo -> THM-G4-FIFO saves only 0.05 ms on the 100 batches (1.992 ms -> 1.941 ms). By contrast, shipping the 5-line ST_NOEXEC fix + pushing aa05f238 saves 859.5 ms per cold judge launch AND prevents total 12.93x -> 1x collapse!"
     }
   },
   "upgrade_3_cross_arch_kernel_contract_audit": {
@@ -564,14 +564,14 @@
     },
     "shared_hardware_dispatch_bugs": [
       {
-        "file": "/home/ubuntu/projects/halo-wt-inkling/halo/hardware.py",
+        "file": "halo-wt-inkling/halo/hardware.py",
         "lines": "L34-36",
         "symbol": "is_blackwell_gpu()",
         "bug": "`get_device_capability()[0] >= 10` returns True on SM120 (RTX PRO 6000 Blackwell, cc=(12,0)), misrouting SM120 (99 KiB SMEM, no tcgen05/TMEM) into SM100 FA4 paths!",
         "patch": "Distinguish datacenter Blackwell `is_blackwell_dc_gpu()` (`cc in ((10,0),(10,3))`) from workstation Blackwell SM120 (`cc == (12,0)`)."
       },
       {
-        "file": "/home/ubuntu/projects/halo-wt-inkling/halo/hardware.py",
+        "file": "halo-wt-inkling/halo/hardware.py",
         "lines": "L49-55",
         "symbol": "supports_grouped_mm()",
         "bug": "`(major*10 + minor) >= 90` returns True on SM120 (120 >= 90), disabling grouped_mm.py's Triton fallback even though PyTorch GroupMM.cu CUTLASS targets SM90/SM100!",
@@ -581,7 +581,7 @@
     "kernel_contract_matrix": [
       {
         "track": "opt-inkling",
-        "file": "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/softcap_linear_ce.py",
+        "file": "halo-wt-inkling/halo/kernels/softcap_linear_ce.py",
         "kernel": "_pred_gemm_fwd_u_kernel",
         "lines": "L118-198, L513-520",
         "production_shape": "Inkling-2-Mini M_chunk=2048, V=200058, H=2304, bf16",
@@ -672,7 +672,7 @@
       },
       {
         "track": "opt-inkling",
-        "file": "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/softcap_linear_ce.py",
+        "file": "halo-wt-inkling/halo/kernels/softcap_linear_ce.py",
         "kernel": "_pred_gemm_dw_kernel",
         "lines": "L400-474, L539-545",
         "production_shape": "Inkling-2-Mini V=200058, H=2304, K=M_chunk=2048, bf16",
@@ -763,7 +763,7 @@
       },
       {
         "track": "opt-inkling",
-        "file": "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/softcap_linear_ce.py",
+        "file": "halo-wt-inkling/halo/kernels/softcap_linear_ce.py",
         "kernel": "_pred_gemm_dh_kernel",
         "lines": "L312-398, L523-536",
         "production_shape": "Inkling-2-Mini M_chunk=2048, K_in=V=200058 (SPLIT_K=2 -> 100029/split), N=2304, bf16",
@@ -854,7 +854,7 @@
       },
       {
         "track": "opt-inkling",
-        "file": "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/grouped_mm.py",
+        "file": "halo-wt-inkling/halo/kernels/grouped_mm.py",
         "kernel": "_triton_grouped_mm_wgrad_kernel",
         "lines": "L110-198",
         "production_shape": "MoE LoRA wgrad E=128, K=r=16 (or 32), N=2304, M_per_expert up to 8192",
@@ -933,7 +933,7 @@
       },
       {
         "track": "opt-inkling",
-        "file": "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/short_conv.py",
+        "file": "halo-wt-inkling/halo/kernels/short_conv.py",
         "kernel": "_short_conv_fwd_kernel / _short_conv_bwd_dv_kernel",
         "lines": "L22-371, L521-528",
         "production_shape": "ShortConv K=4, dyn_w P_C=128 -> BLOCK_T=64, BLOCK_D=128, num_warps=4",
@@ -1010,7 +1010,7 @@
       },
       {
         "track": "opt-inkling",
-        "file": "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/block_attn_residual.py",
+        "file": "halo-wt-inkling/halo/kernels/block_attn_residual.py",
         "kernel": "_block_attn_res_bwd_fused_kernel",
         "lines": "L106-200",
         "production_shape": "Inkling-2-Mini n_tokens=16384, K_blocks=3, Q=4, H=2304, BLOCK_H=512, num_warps=4",
@@ -1074,7 +1074,7 @@
       },
       {
         "track": "opt-inkling",
-        "file": "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/message_gate.py",
+        "file": "halo-wt-inkling/halo/kernels/message_gate.py",
         "kernel": "_dual_rmsnorm_cat_fwd_kernel / _tanh_gate_mix_fwd_kernel",
         "lines": "L72-182",
         "production_shape": "Inkling-2-Mini H=2304 -> BLOCK_H=4096 (single-tile), num_warps=8",
@@ -1137,7 +1137,7 @@
       },
       {
         "track": "opt-inkling",
-        "file": "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/fused_glu.py",
+        "file": "halo-wt-inkling/halo/kernels/fused_glu.py",
         "kernel": "_glu_fwd_kernel / _glu_bwd_kernel",
         "lines": "L126-226",
         "production_shape": "Inkling-2-Mini width=1152 -> BLOCK_M=512, ROWS=8, num_warps=4",
@@ -1200,7 +1200,7 @@
       },
       {
         "track": "opt-inkling",
-        "file": "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/grad_norm.py",
+        "file": "halo-wt-inkling/halo/kernels/grad_norm.py",
         "kernel": "_multitensor_ssq_leaf_kernel / _multitensor_clip_kernel",
         "lines": "L51-230",
         "production_shape": "BLOCK=4096, num_warps=8",
@@ -1262,7 +1262,7 @@
       },
       {
         "track": "opt-nemotron",
-        "file": "/home/ubuntu/projects/halo-wt-nemotron/halo/kernels/triton_mamba2_ssd.py",
+        "file": "halo-wt-nemotron/halo/kernels/triton_mamba2_ssd.py",
         "kernel": "_k3_chunk_scan",
         "lines": "L378-545",
         "production_shape": "Nemotron-3.5 C=128, HALF_C=64, P=64, N=128, SLICE_MODE=2, num_stages=2",
@@ -1341,7 +1341,7 @@
       },
       {
         "track": "opt-nemotron",
-        "file": "/home/ubuntu/projects/halo-wt-nemotron/halo/kernels/triton_mamba2_ssd.py",
+        "file": "halo-wt-nemotron/halo/kernels/triton_mamba2_ssd.py",
         "kernel": "_k6a_chunk_bwd_dx_da",
         "lines": "L684-949",
         "production_shape": "Nemotron-3.5 C=128, P=64, N=128 (NH=64), BN_BWD=32, SLICE_MODE=2, ns=1..2",
@@ -1424,7 +1424,7 @@
       },
       {
         "track": "opt-nemotron",
-        "file": "/home/ubuntu/projects/halo-wt-nemotron/halo/kernels/triton_mamba2_ssd.py",
+        "file": "halo-wt-nemotron/halo/kernels/triton_mamba2_ssd.py",
         "kernel": "_k6c_chunk_bwd_db",
         "lines": "L950-1079",
         "production_shape": "Nemotron-3.5 C=128, P=64, N=128 (NH=64), BN_BWD=32, ns=1..2",
@@ -1507,7 +1507,7 @@
       },
       {
         "track": "opt-nemotron",
-        "file": "/home/ubuntu/projects/halo-wt-nemotron/halo/kernels/triton_mamba2_ssd.py",
+        "file": "halo-wt-nemotron/halo/kernels/triton_mamba2_ssd.py",
         "kernel": "_k6b_chunk_bwd_dc",
         "lines": "L1080-1226",
         "production_shape": "Nemotron-3.5 C=128, HALF_C=64, P=64, NH=64, ns=1..2",
@@ -1586,7 +1586,7 @@
       },
       {
         "track": "ft-inkling",
-        "file": "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/distillation_divergences.py",
+        "file": "halo-wt-ft-inkling/halo/kernels/distillation_divergences.py",
         "kernel": "_rkl_fwd_kernel / _jsd_fwd_kernel",
         "lines": "L175-274, L392-496",
         "production_shape": "Inkling-2-Mini V=200058, autotune BLOCK up to 16384 (rkl) / 8192 (jsd), num_warps=8",
@@ -1672,7 +1672,7 @@
       },
       {
         "track": "ft-inkling",
-        "file": "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/inkling2_topk_router.py",
+        "file": "halo-wt-ft-inkling/halo/kernels/inkling2_topk_router.py",
         "kernel": "_fused_sigmoid_topk_renorm_fwd_kernel",
         "lines": "L32-41, L62-153",
         "production_shape": "M>8192, E=256 (_MAX_EXPERTS) -> BLOCK_M=32, BLOCK_N=256, num_warps=8",
@@ -1737,7 +1737,7 @@
       },
       {
         "track": "ft-inkling",
-        "file": "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/muse_spark_residual_gate.py",
+        "file": "halo-wt-ft-inkling/halo/kernels/muse_spark_residual_gate.py",
         "kernel": "_rg_fwd_kernel / _rg_bwd_kernel",
         "lines": "L75-181",
         "production_shape": "Muse Spark D=4096, BLOCK_D=1024, ROWS=32, num_warps=4",
@@ -1814,7 +1814,7 @@
       },
       {
         "track": "ft-inkling",
-        "file": "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/qsa_block_scores_select.py",
+        "file": "halo-wt-ft-inkling/halo/kernels/qsa_block_scores_select.py",
         "kernel": "_qsa_fused_kernel",
         "lines": "L89-191, L238-274",
         "production_shape": "QSA indexer H=16 (or 32), D=128, B=512, BLOCK_H=16, BLOCK_B=128, BLOCK_K=64, CAND=1024",
@@ -1894,7 +1894,7 @@
       },
       {
         "track": "ft-inkling",
-        "file": "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/lowp/dequant_triton.py",
+        "file": "halo-wt-ft-inkling/halo/kernels/lowp/dequant_triton.py",
         "kernel": "_nvfp4_bank_kernel / _mxfp8_bank_kernel",
         "lines": "L68-169",
         "production_shape": "K=2304, BLOCK_K=256, BLOCK_R=8, num_warps=4",
@@ -1958,7 +1958,7 @@
       },
       {
         "track": "ft-inkling",
-        "file": "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/adapter_pack.py",
+        "file": "halo-wt-ft-inkling/halo/kernels/adapter_pack.py",
         "kernel": "_batched_expert_lora_a_transpose_kernel / _b_scale_interleave",
         "lines": "L15-176, L223-267",
         "production_shape": "BLOCK_K=64, BLOCK_R=16..64, num_warps=4",
@@ -2021,7 +2021,7 @@
       }
     ],
     "ast_inventory_by_file": {
-      "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/adapter_pack.py": [
+      "halo-wt-ft-inkling/halo/kernels/adapter_pack.py": [
         {
           "name": "_batched_expert_lora_a_transpose_kernel",
           "lineno": 16,
@@ -2059,7 +2059,7 @@
           "uses_warp_specialize": false
         }
       ],
-      "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/distillation_divergences.py": [
+      "halo-wt-ft-inkling/halo/kernels/distillation_divergences.py": [
         {
           "name": "_rkl_fwd_kernel",
           "lineno": 185,
@@ -2116,7 +2116,7 @@
           "uses_warp_specialize": false
         }
       ],
-      "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/inkling2_topk_router.py": [
+      "halo-wt-ft-inkling/halo/kernels/inkling2_topk_router.py": [
         {
           "name": "_fused_sigmoid_topk_renorm_fwd_kernel",
           "lineno": 63,
@@ -2140,7 +2140,7 @@
           "uses_warp_specialize": false
         }
       ],
-      "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/lowp/dequant_triton.py": [
+      "halo-wt-ft-inkling/halo/kernels/lowp/dequant_triton.py": [
         {
           "name": "_e2m1",
           "lineno": 23,
@@ -2184,7 +2184,7 @@
           "uses_warp_specialize": false
         }
       ],
-      "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/muse_spark_residual_gate.py": [
+      "halo-wt-ft-inkling/halo/kernels/muse_spark_residual_gate.py": [
         {
           "name": "_rg_fwd_kernel",
           "lineno": 76,
@@ -2210,7 +2210,7 @@
           "uses_warp_specialize": false
         }
       ],
-      "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/qsa_block_scores_select.py": [
+      "halo-wt-ft-inkling/halo/kernels/qsa_block_scores_select.py": [
         {
           "name": "_qsa_fused_kernel",
           "lineno": 90,
@@ -2230,7 +2230,7 @@
           "uses_warp_specialize": false
         }
       ],
-      "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/block_attn_residual.py": [
+      "halo-wt-inkling/halo/kernels/block_attn_residual.py": [
         {
           "name": "_load_block_x",
           "lineno": 28,
@@ -2263,7 +2263,7 @@
           "uses_warp_specialize": false
         }
       ],
-      "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/fused_glu.py": [
+      "halo-wt-inkling/halo/kernels/fused_glu.py": [
         {
           "name": "_gelu_tanh_terms",
           "lineno": 106,
@@ -2305,7 +2305,7 @@
           "uses_warp_specialize": false
         }
       ],
-      "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/grad_norm.py": [
+      "halo-wt-inkling/halo/kernels/grad_norm.py": [
         {
           "name": "_pow2_fp32",
           "lineno": 40,
@@ -2343,7 +2343,7 @@
           "uses_warp_specialize": false
         }
       ],
-      "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/grouped_mm.py": [
+      "halo-wt-inkling/halo/kernels/grouped_mm.py": [
         {
           "name": "_grouped_mm_tile_plan_kernel",
           "lineno": 23,
@@ -2376,7 +2376,7 @@
           "uses_warp_specialize": false
         }
       ],
-      "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/message_gate.py": [
+      "halo-wt-inkling/halo/kernels/message_gate.py": [
         {
           "name": "_rms_fwd_one",
           "lineno": 44,
@@ -2440,7 +2440,7 @@
           "uses_warp_specialize": false
         }
       ],
-      "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/short_conv.py": [
+      "halo-wt-inkling/halo/kernels/short_conv.py": [
         {
           "name": "_short_conv_fwd_kernel",
           "lineno": 23,
@@ -2478,7 +2478,7 @@
           "uses_warp_specialize": false
         }
       ],
-      "/home/ubuntu/projects/halo-wt-inkling/halo/kernels/softcap_linear_ce.py": [
+      "halo-wt-inkling/halo/kernels/softcap_linear_ce.py": [
         {
           "name": "_triton_tanh",
           "lineno": 24,
@@ -2603,7 +2603,7 @@
           "uses_warp_specialize": false
         }
       ],
-      "/home/ubuntu/projects/halo-wt-nemotron/halo/kernels/triton_mamba2_ssd.py": [
+      "halo-wt-nemotron/halo/kernels/triton_mamba2_ssd.py": [
         {
           "name": "_ds_add",
           "lineno": 98,

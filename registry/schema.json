@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://formalrl-audit.org/schemas/audit-card-v1.json",
   "title": "FormalRL-Audit Paper Verification Card Schema",
-  "description": "Strict schema for machine-checked RL paper audit cards in the FormalRL-Audit-35 living registry.",
+  "description": "Strict schema for machine-checked RL paper audit cards in the FormalRL-Audit-36 living registry.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -94,6 +94,7 @@
         "type": "string",
         "enum": [
           "LITERAL_THEOREM_REFUTED",
+          "REMARK_REFUTED",
           "IMPLICIT_GUARANTEE_BROKEN",
           "SCOPE_BOUNDARY_IDENTIFIED",
           "IMPLEMENTATION_DRIFT"
@@ -293,6 +294,7 @@
     "author_disclosure_status": {
       "type": "string",
       "enum": [
+        "PENDING_AUTHOR_NOTIFICATION",
         "CVD_SCHEDULED",
         "CVD_NOTIFIED",
         "AUTHOR_VERIFIED_FIX",

@@ -1,4 +1,4 @@
-"""Live read-only bridge to /home/ubuntu/halo-scratch/claude-math-vault/snapshot/REGISTRY.json and HARVEST_MANIFEST.json."""
+"""Live read-only bridge to claude-math-vault/snapshot/REGISTRY.json and HARVEST_MANIFEST.json."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-VAULT_ROOT = Path("/home/ubuntu/halo-scratch/claude-math-vault")
+VAULT_ROOT = Path(os.environ.get("HALO_MATH_VAULT_ROOT", "claude-math-vault"))
 SNAPSHOT_ROOT = VAULT_ROOT / "snapshot"
 REGISTRY_PATH = SNAPSHOT_ROOT / "REGISTRY.json"
 MANIFEST_PATH = VAULT_ROOT / "HARVEST_MANIFEST.json"

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from typing import Optional
 
 from halo_contracts.graph.vault_bridge import VAULT_ROOT, VaultBridge
@@ -32,7 +33,8 @@ CORE_29_IDS: tuple[str, ...] = (
 assert len(CORE_29_IDS) == 29
 
 _SNAP = VAULT_ROOT / "snapshot"
-_INKLING = "/home/ubuntu/projects/halo-wt-ft-inkling"
+_INKLING = os.environ.get("HALO_FT_INKLING_DIR", "halo-wt-ft-inkling")
+_SCRATCH = os.environ.get("HALO_SCRATCH_DIR", "halo-scratch")
 
 PILLAR1_LAWS: list[Pillar1Law] = [
     Pillar1Law(
@@ -47,7 +49,7 @@ PILLAR1_LAWS: list[Pillar1Law] = [
         law_id="P1-2",
         name="Register-File & Zero-Spill Occupancy Law",
         epistemic_status="PROVEN_HUMAN_EXHAUSTIVE",
-        owner_path="/home/ubuntu/halo-scratch/kernel_promotion_c13_audit_matrix.md",
+        owner_path=f"{_SCRATCH}/kernel_promotion_c13_audit_matrix.md",
         kill_refs=[],
         description="Per-thread registers <= 255 and regs_per_thread * threads_per_cta <= 65536 (0 register spills).",
     ),
@@ -55,7 +57,7 @@ PILLAR1_LAWS: list[Pillar1Law] = [
         law_id="P1-3",
         name="128-Bit Vectorized Load/Store (vec4) & Unit-Stride Law",
         epistemic_status="PROVEN_HUMAN_EXHAUSTIVE",
-        owner_path="/home/ubuntu/halo-scratch/kernel_math_validation/build_ood_math_suite.py",
+        owner_path=f"{_SCRATCH}/kernel_math_validation/build_ood_math_suite.py",
         kill_refs=[],
         description="Inner contiguous dimension must satisfy (inner_dim * dtype_bytes) % 16 == 0 and inner_stride == 1 across sequential/fused composition.",
     ),

@@ -1,10 +1,10 @@
 # Lean 4.36 Kernel & Formal Verification Metatheory Audit Report (`halo_lean_unified`)
 
 - **Auditor Role:** Lean Kernel & Formal Verification Metatheory Auditor
-- **Target Repository (read-only):** `/home/ubuntu/halo-scratch/formal_spine/halo_lean_unified`
-- **Toolchain Verified:** `leanprover/lean4:v4.36.0` + Mathlib `v4.36.0` (symlinked read-only cache at `/home/ubuntu/halo-scratch/formal_spine/lean_cert/.lake/packages`)
+- **Target Repository (read-only):** `lean/`
+- **Toolchain Verified:** `leanprover/lean4:v4.36.0` + Mathlib `v4.36.0` (symlinked read-only cache at `formal_spine/lean_cert/.lake/packages`)
 - **Codebase Scale:** 10,195 LOC across 37 `.lean` files in `HaloUnified/` + `HaloUnified.lean`, containing **1,636** kernel constants and **49** audited theorem specifications across **14** vault theorem families and **6** paper targets (`P1–P6`).
-- **Audit Logs Directory:** `/home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/lean_audit/`
+- **Audit Logs Directory:** `math_audit/lean_audit/`
 
 ---
 
@@ -28,9 +28,9 @@
 ## 1. Live Independent Kernel Verification
 
 ### 1.1 `./scripts/verify_all.sh`
-Executed from `/home/ubuntu/halo-scratch/formal_spine/halo_lean_unified` with `/home/ubuntu/.elan/bin` prepended to `PATH` (full transcript in `verify_all_output.log`):
+Executed from `lean/` with `$HOME/.elan/bin` prepended to `PATH` (full transcript in `verify_all_output.log`):
 - **Exit code:** `0`
-- **Cache gate:** `CACHE PASS: prebuilt Mathlib v4.36.0 cache linked at /home/ubuntu/halo-scratch/formal_spine/lean_cert/.lake/packages`
+- **Cache gate:** `CACHE PASS: prebuilt Mathlib v4.36.0 cache linked at formal_spine/lean_cert/.lake/packages`
 - **Hygiene gate:** `HYGIENE PASS: zero forbidden tokens in HaloUnified.lean, Wave1/, Wave2/, and Wave3/`
 - **Spec & Axiom audit gate:**
   `Summary: SPEC PASS = 49/49 | AUDIT PASS = 49/49 | FAIL = 0`
@@ -81,7 +81,7 @@ Comprehensive regex scan across all 37 `.lean` files in `halo_lean_unified` (`li
 ### 2.1 `certificates.json` Digest Verification & Broken Vault Paths
 - **File Digests:** **98 / 98** SHA-256 hashes (49 `proof_sha256` + 49 `statement_sha256`) match the files on disk in `halo_lean_unified/` with **0 mismatches**.
 - **Defect — Broken `vault_source_file` Links (4 / 14 families, 18 / 49 certificates):**
-  The following four paths recorded in `certificates.json` do **not** exist on disk (mismatching the actual filenames in `/home/ubuntu/halo-scratch/claude-math-vault/snapshot/theorems/`):
+  The following four paths recorded in `certificates.json` do **not** exist on disk (mismatching the actual filenames in `claude-math-vault/snapshot/theorems/`):
 
 | Vault ID | Certificates Affected | Non-Existent Path in `certificates.json` | Actual File on Disk |
 | :--- | :---: | :--- | :--- |
@@ -230,7 +230,7 @@ Legend for **Spec Strength**: **Strong** (end-to-end mathematical formalization 
 
 ## 6. Saved Audit Artifacts
 
-All read-only audit logs and standalone verification scripts are archived under `/home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/lean_audit/`:
+All read-only audit logs and standalone verification scripts are archived under `math_audit/lean_audit/`:
 - `REPORT.md` (this report)
 - `verify_all_output.log`, `mtimes_before.txt`, `mtimes_after.txt`
 - `leanchecker_root.log`, `leanchecker_all_modules.log`

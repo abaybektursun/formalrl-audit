@@ -5,7 +5,7 @@
 - **Paper P1** (*Combinatorial Sequence Packing & Weight-Sync Pipeline Scheduling*): `THM-G2`, `THM-G3`, `THM-G4` (certified in Lean 4.36) + Vault Family G (`THM-G1`, `THM-G6`, `THM-G8`, `G9`, `G10`) + all 33 `KILL-G*` files.
 - **Paper P2** (*Streaming Exponential-Family Divergence Monoids & Sharded Loss Protocols*): `THM-D1`, `THM-D3` (certified in Lean 4.36) + Vault Family D (`THM-D2`, `THM-D7`, `THM-D8`, `THM-D9`) + all 9 `KILL-D*` files (+ `KILL-A9-A11-D8-wave3-corrections.md`).
 
-**Safety Compliance:** `/home/ubuntu/halo-scratch/` and `/home/ubuntu/projects/` were treated as **strictly read-only**. All pytest runs executed inside an isolated sandbox copy (`vault_sandbox/`), and all independent adversarial stress tests live in `/home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p1_p2_sys/`.
+**Safety Compliance:** `halo-scratch/` and `halo-projects/` were treated as **strictly read-only**. All pytest runs executed inside an isolated sandbox copy (`vault_sandbox/`), and all independent adversarial stress tests live in `math_audit/p1_p2_sys/`.
 
 ---
 
@@ -36,7 +36,7 @@ All **16 / 16** Lean 4.36 theorems backing **Paper P1 (8 theorems)** and **Paper
 
 ## 2. Existing Vault Verification Suite Results (`test_thm_g*.py` & `test_thm_d*.py`)
 
-Executed in isolated `vault_sandbox/` using `/home/ubuntu/halo-cpu-venv/bin/python3` (`pytest 9.0.3`, `numpy`, `scipy`, `mpmath`, `g++`).
+Executed in isolated `vault_sandbox/` using `python3` (`pytest 9.0.3`, `numpy`, `scipy`, `mpmath`, `g++`).
 
 ### Family D (`test_thm_d*.py`) — **237 / 237 PASSED (100%, 0 Failed, 0 Skipped, 11.28 s)**
 
@@ -69,7 +69,7 @@ Executed in isolated `vault_sandbox/` using `/home/ubuntu/halo-cpu-venv/bin/pyth
 
 ### 3.1 `THM-G3`: Weight-Sync Arena Ring Scheduling & Constructive Refutations
 
-Our independent script [`stress_p1_g3_ring.py`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p1_p2_sys/stress_p1_g3_ring.py) reconstructed the discrete max-plus model from `Wave1/Core/G3.lean` from scratch and exhaustively verified every Lean refutation and Vault kill:
+Our independent script `stress_p1_g3_ring.py` reconstructed the discrete max-plus model from `Wave1/Core/G3.lean` from scratch and exhaustively verified every Lean refutation and Vault kill:
 
 1. **Double-Buffering Refutation (`G3_Claim5` & `KILL-G3-K1`):**
    - On `shards = [2, 1, 2]`, `M = 6`, `(α_g, β_g, α_w, β_w, θ) = (0, 1, 0, 1, 0)`:
@@ -106,7 +106,7 @@ Our independent script [`stress_p1_g3_ring.py`](file:///home/ubuntu/.gemini/anti
 
 ### 3.2 `THM-G2`, `THM-G4`, `THM-G8`: Interval-Sweep & Phase-Split BFD
 
-Our independent script [`stress_p1_g2_g4_bfd.py`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p1_p2_sys/stress_p1_g2_g4_bfd.py) re-implemented `refRun`, `isRunAll`, and `psRunAll` directly from `Wave2/Statements/P1_BinPacking.lean` and cross-checked them against the compiled C++17 `g4_fast_bfd`, `g8_csr_is_bfd`, and a newly compiled C++17 `std::set` `O(N log N)` baseline:
+Our independent script `stress_p1_g2_g4_bfd.py` re-implemented `refRun`, `isRunAll`, and `psRunAll` directly from `Wave2/Statements/P1_BinPacking.lean` and cross-checked them against the compiled C++17 `g4_fast_bfd`, `g8_csr_is_bfd`, and a newly compiled C++17 `std::set` `O(N log N)` baseline:
 
 1. **Bit-for-Bit Equivalence Across 21 Adversarial Suites:**
    - Tested heavy-tailed Zipf (`α ∈ {1.05, 1.3, 1.8}`), extreme bimodal (`{1..40} ∪ {C-40..C}`), `1/3 + 1/2` bimodal traps, exact-boundary weights (`{1, C/4, C/3, C/2±1, C-1, C}`), power-of-2 halving chains (`C = 2^m - 1`), and `KILL-G2-K6` worst-case `Θ(D log C)` families.
@@ -148,7 +148,7 @@ Our independent script [`stress_p1_g2_g4_bfd.py`](file:///home/ubuntu/.gemini/an
 
 ### 4.1 `THM-D1`: Streaming Exponential-Family Divergence Monoids
 
-Our independent script [`stress_p2_d1_d3_monoids.py`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p1_p2_sys/stress_p2_d1_d3_monoids.py) tested all algebraic, analytic, and numerical guarantees of `THM-D1`:
+Our independent script `stress_p2_d1_d3_monoids.py` tested all algebraic, analytic, and numerical guarantees of `THM-D1`:
 
 1. **Monoid Associativity, Commutativity, Identity & Homomorphism (Including Fisher / Logit-Variance):**
    - Across **50 random binary merge trees and permutations** over ragged tiles `[1, 7, 13, 0, 128, 333, 0, 512, 1024, 2078]` (including empty tiles!) with logits in `[-80, +80]`:
@@ -217,7 +217,7 @@ Our independent script [`stress_p2_d1_d3_monoids.py`](file:///home/ubuntu/.gemin
 Line-by-line cross-referencing of Lean, Vault, `certificates.json`, and tests surfaced **7 concrete findings**:
 
 1. **Broken `vault_source_file` path in `certificates.json` for `THM-G3` (metadata fix):**
-   Lines 271, 292, 314, 335 of `/home/ubuntu/halo-scratch/formal_spine/halo_lean_unified/certificates.json` list `THM-G3-weight-sync-arena-makespan.md`, which does not exist; the actual vault file is `THM-G3-arena-ring-schedule.md`.
+   Lines 271, 292, 314, 335 of `lean/certificates.json` list `THM-G3-weight-sync-arena-makespan.md`, which does not exist; the actual vault file is `THM-G3-arena-ring-schedule.md`.
 2. **Missing middle bridge in `Wave2/Statements/P1_BinPacking.lean`:**
    `P1_BinPacking.lean` defines `expandRecord` / `expandRecords` (lines 64–68) but never references them in any of the 4 specs! Currently `P1_RunSweepEquiv` proves `refRun = sweepRun` (item-level) and `P1_PhaseSplitEquiv` proves `psRunAll = isRunAll` (record-level), leaving the ~80-line bridge `expandRecords (isRunAll C runs 0 ⟨0,[]⟩).1 = refRunAll C runs []` formalized on paper (Vault Lemma 2) and fuzz-tested (`500k+` cases) but not yet linked in Lean.
 3. **Minor constant difference in `P1_RecordBound` (Lean vs Vault):**
@@ -228,7 +228,7 @@ Line-by-line cross-referencing of Lean, Vault, `certificates.json`, and tests su
    FIX 1 rejects *all* `α_w = 0` instances with `ValueError`, including barrier-mode instances where `r > (b_g - β_w)^+ S` attains an exact finite-`K` optimum (e.g., `(10, 1, 0, 2, 1)` attains `C* = 21` at `K = 4`).
 6. **Non-FIFO wire suboptimality holds already at `k = 2` (`G3_Claim1`):**
    The Lean witness `nonFifoWitness` (`74` vs FIFO `≥ 78`) never exceeds `2` simultaneously alive chunks (`max_alive_slots = 2 ≤ 3`), strengthening the practical takeaway: double-buffered rings are already strictly non-FIFO-suboptimal under tight byte caps + barriers.
-7. **Missing `numba` in `/home/ubuntu/halo-cpu-venv`:**
+7. **Missing `numba` in `<python-venv>`:**
    Prevents `test_thm_g6_precision_remat_planner.py` and `test_thm_g9_exact_band_closure.py` from collecting out of the box (though all 10 unit/kill tests pass under a pure-Python no-op `numba` shim).
 
 ---
@@ -261,8 +261,8 @@ Line-by-line cross-referencing of Lean, Vault, `certificates.json`, and tests su
 
 ## 7. Artifact Index (All Scratch Outputs)
 
-- Report: [`REPORT.md`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p1_p2_sys/REPORT.md)
-- Independent `THM-G3` stress test: [`stress_p1_g3_ring.py`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p1_p2_sys/stress_p1_g3_ring.py)
-- Independent `THM-G2/G4/G8` stress test & C++ benchmark: [`stress_p1_g2_g4_bfd.py`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p1_p2_sys/stress_p1_g2_g4_bfd.py)
-- Independent `THM-D1/D3/D7` monoid & `V=200,058` sharded stress test: [`stress_p2_d1_d3_monoids.py`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p1_p2_sys/stress_p2_d1_d3_monoids.py)
-- Pytest logs: [`pytest_d.log`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p1_p2_sys/pytest_d.log), [`pytest_g.log`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p1_p2_sys/pytest_g.log)
+- Report: [`REPORT.md`](./p1_p2_sys_REPORT.md)
+- Independent `THM-G3` stress test: `stress_p1_g3_ring.py`
+- Independent `THM-G2/G4/G8` stress test & C++ benchmark: `stress_p1_g2_g4_bfd.py`
+- Independent `THM-D1/D3/D7` monoid & `V=200,058` sharded stress test: `stress_p2_d1_d3_monoids.py`
+- Pytest logs: `pytest_d.log`, `pytest_g.log`

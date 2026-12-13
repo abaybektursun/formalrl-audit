@@ -2,7 +2,7 @@
 ## *Exact Leave-One-Out Policy Gradients & Non-Exact 1-Form Obstructions in RLVR*
 **Scope:** `THM-E9` (`Wave1/E9`), `THM-E3` (`Wave3/Q2`), `THM-E11` (`Wave3/Q3`), and Vault Family E (`THM-E1, E2, E3, E5, E9, E11, E13, E14` + all 18 `KILL-E*` files + `impl/e*.py` + `verify/test_thm_e*.py`).
 **Audit Date:** 2026-12-10
-**Safety Compliance:** `/home/ubuntu/halo-scratch/` and `/home/ubuntu/projects/` treated strictly read-only (`PYTHONDONTWRITEBYTECODE=1`, pytest cache redirected to scratch). All scripts, JSON receipts, logs, and this report reside in `/home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p6_rlvr/`.
+**Safety Compliance:** `halo-scratch/` and `halo-projects/` treated strictly read-only (`PYTHONDONTWRITEBYTECODE=1`, pytest cache redirected to scratch). All scripts, JSON receipts, logs, and this report reside in `math_audit/p6_rlvr/`.
 
 ---
 
@@ -21,34 +21,34 @@
 
 ### 1.1 Lean 4.36 Unified Certification Audit (Paper P6: 10/10 Declarations)
 
-All 10 Paper P6 declarations in [`HaloUnified`](file:///home/ubuntu/halo-scratch/formal_spine/halo_lean_unified/HaloUnified/Audit/CheckSpecs.lean#L11-L100) were inspected line by line across Core, Statements, Proofs, and Audit files:
+All 10 Paper P6 declarations in [`HaloUnified`](../../lean/HaloUnified/Audit/CheckSpecs.lean#L11-L100) were inspected line by line across Core, Statements, Proofs, and Audit files:
 
 | Wave | Module | Declaration | Spec Match & Axioms | `certificates.json` Vault Path Check |
 | :---: | :--- | :--- | :---: | :--- |
-| Wave 1 | [`Wave1/Proofs/E9.lean`](file:///home/ubuntu/halo-scratch/formal_spine/halo_lean_unified/HaloUnified/Wave1/Proofs/E9.lean#L332-L574) | `E9_TheoremLP` | PASS `{propext, Classical.choice, Quot.sound}` | **BROKEN PATH** (`THM-E9-length-penalised-policy-gradient.md` missing; real file [`THM-E9-estimator-toolkit.md`](file:///home/ubuntu/halo-scratch/claude-math-vault/snapshot/theorems/THM-E9-estimator-toolkit.md)) |
-| Wave 1 | [`Wave1/Proofs/E9.lean`](file:///home/ubuntu/halo-scratch/formal_spine/halo_lean_unified/HaloUnified/Wave1/Proofs/E9.lean#L361-L440) | `E9_NaiveFieldExpectation` | PASS `{propext, Classical.choice, Quot.sound}` | **BROKEN PATH** (same) |
-| Wave 1 | [`Wave1/Proofs/E9.lean`](file:///home/ubuntu/halo-scratch/formal_spine/halo_lean_unified/HaloUnified/Wave1/Proofs/E9.lean#L443-L490) | `E9_NonExactOneForm` | PASS `{propext, Classical.choice, Quot.sound}` | **BROKEN PATH** (same) |
-| Wave 1 | [`Wave1/Proofs/E9.lean`](file:///home/ubuntu/halo-scratch/formal_spine/halo_lean_unified/HaloUnified/Wave1/Proofs/E9.lean#L509-L574) | `E9_ConcreteWitness` | PASS `{propext, Classical.choice, Quot.sound}` | **BROKEN PATH** (same) |
-| Wave 3 | [`Wave3/Proofs/Q2_ReweightedScoreFields.lean`](file:///home/ubuntu/halo-scratch/formal_spine/halo_lean_unified/HaloUnified/Wave3/Proofs/Q2_ReweightedScoreFields.lean#L195-L246) | `Q2_GatedReweightingPotential` | PASS `{propext, Classical.choice, Quot.sound}` | OK ([`THM-E3-stale-replay-cov-gate.md`](file:///home/ubuntu/halo-scratch/claude-math-vault/snapshot/theorems/THM-E3-stale-replay-cov-gate.md)) |
-| Wave 3 | [`Wave3/Proofs/Q2_ReweightedScoreFields.lean`](file:///home/ubuntu/halo-scratch/formal_spine/halo_lean_unified/HaloUnified/Wave3/Proofs/Q2_ReweightedScoreFields.lean#L405-L443) | `Q2_CovarianceGateReversal` | PASS `{propext, Classical.choice, Quot.sound}` (uses kernel-checked `decide +kernel`, zero `native_decide`) | OK |
-| Wave 3 | [`Wave3/Proofs/Q2_ReweightedScoreFields.lean`](file:///home/ubuntu/halo-scratch/formal_spine/halo_lean_unified/HaloUnified/Wave3/Proofs/Q2_ReweightedScoreFields.lean#L696-L715) | `Q2_TruncationFrontierAndGuardImpossibility` | PASS `{propext, Classical.choice, Quot.sound}` | OK |
-| Wave 3 | [`Wave3/Proofs/Q3_ShrinkageImpossibility.lean`](file:///home/ubuntu/halo-scratch/formal_spine/halo_lean_unified/HaloUnified/Wave3/Proofs/Q3_ShrinkageImpossibility.lean#L224-L244) | `Q3_BLUPExactUnbiasednessAndRiskDecomposition` | PASS `{propext, Classical.choice, Quot.sound}` | OK ([`THM-E11-tree-td-switch.md`](file:///home/ubuntu/halo-scratch/claude-math-vault/snapshot/theorems/THM-E11-tree-td-switch.md)) |
-| Wave 3 | [`Wave3/Proofs/Q3_ShrinkageImpossibility.lean`](file:///home/ubuntu/halo-scratch/formal_spine/halo_lean_unified/HaloUnified/Wave3/Proofs/Q3_ShrinkageImpossibility.lean#L363-L386) | `Q3_UniformShrinkageImpossibility` | PASS `{propext, Classical.choice, Quot.sound}` | OK |
-| Wave 3 | [`Wave3/Proofs/Q3_ShrinkageImpossibility.lean`](file:///home/ubuntu/halo-scratch/formal_spine/halo_lean_unified/HaloUnified/Wave3/Proofs/Q3_ShrinkageImpossibility.lean#L389-L402) | `Q3_RadixFutureLeakageBias` | PASS `{propext, Classical.choice, Quot.sound}` | OK |
+| Wave 1 | [`Wave1/Proofs/E9.lean`](../../lean/HaloUnified/Wave1/Proofs/E9.lean#L332-L574) | `E9_TheoremLP` | PASS `{propext, Classical.choice, Quot.sound}` | **BROKEN PATH** (`THM-E9-length-penalised-policy-gradient.md` missing; real file `THM-E9-estimator-toolkit.md`) |
+| Wave 1 | [`Wave1/Proofs/E9.lean`](../../lean/HaloUnified/Wave1/Proofs/E9.lean#L361-L440) | `E9_NaiveFieldExpectation` | PASS `{propext, Classical.choice, Quot.sound}` | **BROKEN PATH** (same) |
+| Wave 1 | [`Wave1/Proofs/E9.lean`](../../lean/HaloUnified/Wave1/Proofs/E9.lean#L443-L490) | `E9_NonExactOneForm` | PASS `{propext, Classical.choice, Quot.sound}` | **BROKEN PATH** (same) |
+| Wave 1 | [`Wave1/Proofs/E9.lean`](../../lean/HaloUnified/Wave1/Proofs/E9.lean#L509-L574) | `E9_ConcreteWitness` | PASS `{propext, Classical.choice, Quot.sound}` | **BROKEN PATH** (same) |
+| Wave 3 | [`Wave3/Proofs/Q2_ReweightedScoreFields.lean`](../../lean/HaloUnified/Wave3/Proofs/Q2_ReweightedScoreFields.lean#L195-L246) | `Q2_GatedReweightingPotential` | PASS `{propext, Classical.choice, Quot.sound}` | OK (`THM-E3-stale-replay-cov-gate.md`) |
+| Wave 3 | [`Wave3/Proofs/Q2_ReweightedScoreFields.lean`](../../lean/HaloUnified/Wave3/Proofs/Q2_ReweightedScoreFields.lean#L405-L443) | `Q2_CovarianceGateReversal` | PASS `{propext, Classical.choice, Quot.sound}` (uses kernel-checked `decide +kernel`, zero `native_decide`) | OK |
+| Wave 3 | [`Wave3/Proofs/Q2_ReweightedScoreFields.lean`](../../lean/HaloUnified/Wave3/Proofs/Q2_ReweightedScoreFields.lean#L696-L715) | `Q2_TruncationFrontierAndGuardImpossibility` | PASS `{propext, Classical.choice, Quot.sound}` | OK |
+| Wave 3 | [`Wave3/Proofs/Q3_ShrinkageImpossibility.lean`](../../lean/HaloUnified/Wave3/Proofs/Q3_ShrinkageImpossibility.lean#L224-L244) | `Q3_BLUPExactUnbiasednessAndRiskDecomposition` | PASS `{propext, Classical.choice, Quot.sound}` | OK (`THM-E11-tree-td-switch.md`) |
+| Wave 3 | [`Wave3/Proofs/Q3_ShrinkageImpossibility.lean`](../../lean/HaloUnified/Wave3/Proofs/Q3_ShrinkageImpossibility.lean#L363-L386) | `Q3_UniformShrinkageImpossibility` | PASS `{propext, Classical.choice, Quot.sound}` | OK |
+| Wave 3 | [`Wave3/Proofs/Q3_ShrinkageImpossibility.lean`](../../lean/HaloUnified/Wave3/Proofs/Q3_ShrinkageImpossibility.lean#L389-L402) | `Q3_RadixFutureLeakageBias` | PASS `{propext, Classical.choice, Quot.sound}` | OK |
 
 ### 1.2 Existing Vault Family E Verification Suite Execution
 
-Executed `/home/ubuntu/halo-cpu-venv/bin/python3 -m pytest -v` (with `PYTHONPATH` supplying `impl/`, `verify/`, and `hypothesis` from `formal_spine/.venv`) on all 7 `verify/test_thm_e*.py` suites plus the 2 Wave-5 E14 test files. Full log: [`pytest_family_e.log`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p6_rlvr/pytest_family_e.log).
+Executed `python3 -m pytest -v` (with `PYTHONPATH` supplying `impl/`, `verify/`, and `hypothesis` from `formal_spine/.venv`) on all 7 `verify/test_thm_e*.py` suites plus the 2 Wave-5 E14 test files. Full log: `pytest_family_e.log`.
 
 | Test Suite | Passed | Failed | Notes |
 | :--- | :---: | :---: | :--- |
-| [`test_thm_e1_unbiased_baselines_shrinkage_tilt.py`](file:///home/ubuntu/halo-scratch/claude-math-vault/snapshot/verify/test_thm_e1_unbiased_baselines_shrinkage_tilt.py) | **53** | 0 | Requires `hypothesis` |
-| [`test_thm_e2_prefix_tree_rb_entropy_field.py`](file:///home/ubuntu/halo-scratch/claude-math-vault/snapshot/verify/test_thm_e2_prefix_tree_rb_entropy_field.py) | **63** | 0 | Requires `hypothesis` |
-| [`test_thm_e3_stale_replay_cov_gate.py`](file:///home/ubuntu/halo-scratch/claude-math-vault/snapshot/verify/test_thm_e3_stale_replay_cov_gate.py) | **77** | 0 | All T1–T2, F0–F10, G0–G7, FP-E3 checks |
-| [`test_thm_e5_ews_crossfit_shrinkage.py`](file:///home/ubuntu/halo-scratch/claude-math-vault/snapshot/verify/test_thm_e5_ews_crossfit_shrinkage.py) | **68** | 0 | Pins `split=None, c_near=None` for v2 oracle |
-| [`test_thm_e9_estimator_toolkit.py`](file:///home/ubuntu/halo-scratch/claude-math-vault/snapshot/verify/test_thm_e9_estimator_toolkit.py) | **49** | **1** | **LIVE FAILURE:** `test_ews_v2_matches_independent_oracle` (47.44s) |
-| [`test_thm_e11_tree_td_switch.py`](file:///home/ubuntu/halo-scratch/claude-math-vault/snapshot/verify/test_thm_e11_tree_td_switch.py) | **42** | 0 | Includes structural-$k$ bias & adversary pins |
-| [`test_thm_e13_energy_replay_gate.py`](file:///home/ubuntu/halo-scratch/claude-math-vault/snapshot/verify/test_thm_e13_energy_replay_gate.py) | **41** | 0 | HH, DLT priority, pathwise `budget_gate` |
+| `test_thm_e1_unbiased_baselines_shrinkage_tilt.py` | **53** | 0 | Requires `hypothesis` |
+| `test_thm_e2_prefix_tree_rb_entropy_field.py` | **63** | 0 | Requires `hypothesis` |
+| `test_thm_e3_stale_replay_cov_gate.py` | **77** | 0 | All T1–T2, F0–F10, G0–G7, FP-E3 checks |
+| `test_thm_e5_ews_crossfit_shrinkage.py` | **68** | 0 | Pins `split=None, c_near=None` for v2 oracle |
+| `test_thm_e9_estimator_toolkit.py` | **49** | **1** | **LIVE FAILURE:** `test_ews_v2_matches_independent_oracle` (47.44s) |
+| `test_thm_e11_tree_td_switch.py` | **42** | 0 | Includes structural-$k$ bias & adversary pins |
+| `test_thm_e13_energy_replay_gate.py` | **41** | 0 | HH, DLT priority, pathwise `budget_gate` |
 | **Subtotal (`verify/test_thm_e*.py`)** | **393** | **1** | **Total runtime: 78.85 s** (31.4 s excl. failing fuzz shrink) |
 | E14 scratch tests (`test_impl_e14.py` + `test_e14_guard.py`) | **51** | 0 | **Total runtime: 3.73 s** |
 | **Grand Total Family E** | **444** | **1** | **99.78% pass** (1 stale-oracle test defect) |
@@ -61,8 +61,8 @@ Executed `/home/ubuntu/halo-cpu-venv/bin/python3 -m pytest -v` (with `PYTHONPATH
 ## 2. Claim A Deep Audit: Adaptive Length Penalties (`THM-E9` / `Wave1/E9`) & GRPO `std`-Normalization
 
 **Verification scripts & receipts:**
-- [`verify_claim_a_length_oneform.py`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p6_rlvr/verify_claim_a_length_oneform.py) → [`claim_a_results.json`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p6_rlvr/claim_a_results.json)
-- [`verify_claim_a_limit_cycle.py`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p6_rlvr/verify_claim_a_limit_cycle.py) → [`claim_a_limit_cycle.json`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p6_rlvr/claim_a_limit_cycle.json)
+- `verify_claim_a_length_oneform.py` → `claim_a_results.json`
+- `verify_claim_a_limit_cycle.py` → `claim_a_limit_cycle.json`
 
 ### 2.1 Lean Formalization vs Continuous Differential 1-Form (`dω ≠ 0`)
 
@@ -129,7 +129,7 @@ What **DOES** break — verified rigorously by our simulations:
 ## 3. Claim B Deep Audit: Clip-Cov / KL-Cov, ExGRPO / AR3PO & Truncation Frontier (`THM-E3` / `Wave3/Q2` / `THM-E13`)
 
 **Verification script & receipt:**
-- [`verify_claim_b_replay_covgate.py`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p6_rlvr/verify_claim_b_replay_covgate.py) → [`claim_b_results.json`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p6_rlvr/claim_b_results.json)
+- `verify_claim_b_replay_covgate.py` → `claim_b_results.json`
 
 ### 3.1 Exact Rational Recomputation of Lean `Wave3/Q2` Counterexamples
 
@@ -199,7 +199,7 @@ Safe baseline Triton kernel (high pass rate $q_s$, modest speedup $r_s$) vs aggr
 ## 4. Claim C Deep Audit: Prefix-Tree BLUP Shrinkage Impossibility & Future-Branch Leakage (`THM-E11` / `Wave3/Q3` / `E14`)
 
 **Verification script & receipt:**
-- [`verify_claim_c_tree_td.py`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p6_rlvr/verify_claim_c_tree_td.py) → [`claim_c_results.json`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/p6_rlvr/claim_c_results.json)
+- `verify_claim_c_tree_td.py` → `claim_c_results.json`
 
 ### 4.1 Exact Symbolic & Rational Verification of `Wave3/Q3`
 
@@ -253,5 +253,5 @@ First, exhaustive 3-tuple enumeration verified that `impl/e9 tree_td`, `impl/e11
    - `Q3.1–Q3.2` closed-form `stratumRisk` assumes **node-local** rules (`n = 0 -> LOO`) and **disjoint per-history tabular blocks** (`GAP-E11-1`, `GAP-E11-2`; though at depth 1 on a 2-level tree, node-local and ancestor-fallback coincide!).
    - Neither `BLUP(k)`, nor `EWS v2.2` (`KILL-E5`, up to `2.26×`), nor `E14` energy guard (own worst case `1.18–1.22×`, drops early-gain retention to `69.4%` on LLM-peaked policies per `KILL-E14`), nor cross-fit `F2` (`KILL-E11-K4`, `1.087–1.145×` on loud-context mixes) is a universal no-regression rule. Paper P6's strongest framing is **honest impossibility + provable unbiasedness + calibrated risk trade-offs**.
 6. **Artifact Release Hygiene Fixes (2 Items):**
-   - Fix the 4 broken `vault_source_file` strings for `THM-E9` in [`certificates.json`](file:///home/ubuntu/halo-scratch/formal_spine/halo_lean_unified/certificates.json#L73-L140) (`THM-E9-length-penalised-policy-gradient.md` $\to$ `THM-E9-estimator-toolkit.md`).
-   - Update [`test_thm_e9_estimator_toolkit.py:689-693`](file:///home/ubuntu/halo-scratch/claude-math-vault/snapshot/verify/test_thm_e9_estimator_toolkit.py#L688-L695) (`test_ews_v2_matches_independent_oracle`) to either pass `split=None, c_near=None` (matching `test_thm_e5_ews_crossfit_shrinkage.py`) or upgrade `o_ews_v2` to v2.2 so the unified Family E test suite runs `394/394` green.
+   - Fix the 4 broken `vault_source_file` strings for `THM-E9` in [`certificates.json`](../../lean/certificates.json#L73-L140) (`THM-E9-length-penalised-policy-gradient.md` $\to$ `THM-E9-estimator-toolkit.md`).
+   - Update `test_thm_e9_estimator_toolkit.py:689-693` (`test_ews_v2_matches_independent_oracle`) to either pass `split=None, c_near=None` (matching `test_thm_e5_ews_crossfit_shrinkage.py`) or upgrade `o_ews_v2` to v2.2 so the unified Family E test suite runs `394/394` green.

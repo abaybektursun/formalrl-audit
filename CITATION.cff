@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: "If you use FormalRL-Audit, rl-audit, or the Lean 4.36 RLVR formalization suite, please cite this repository."
-title: "FormalRL-Audit: Machine-Checked Lean 4 Verification, Pre-Flight CI Linting, and Living Registry for Reinforcement Learning Theory"
+title: "FormalRL-Audit: Machine-Checked Lean 4 Verification, Differential-Form Probing, and Living Registry for Reinforcement Learning Theory"
 type: software
 authors:
   - family-names: Bektursun
     given-names: Abay
-version: 0.2.0
-date-released: 2026-12-11
+version: 0.6.0
+date-released: 2026-12-13
 license: Apache-2.0
 repository-code: "https://github.com/abaybektursun/formalrl-audit"
 keywords:

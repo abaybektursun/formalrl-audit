@@ -121,6 +121,6 @@
     }
   ],
   "priority_verdict": "GENUINELY_FIRST",
-  "author_disclosure_status": "CVD_SCHEDULED",
+  "author_disclosure_status": "PENDING_AUTHOR_NOTIFICATION",
   "prior_art_notes": "Credits Nota & Thomas (1906.07073, AAMAS 2020) for non-exact discounted policy gradients and Mandal et al. (ICML 2023) for performative RL omitted E[grad_theta R]. Proving ALP/DDCA induce self-inflicted algorithmic performativity (d(omega) != 0), multi-prompt Hopf limit cycles, and the exact zero-curl LOO product-rule repair (Theorem LP / W4.3) is genuinely first."
 }

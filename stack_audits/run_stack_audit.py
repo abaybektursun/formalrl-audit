@@ -2282,7 +2282,7 @@ def run_live_audit(
     payload = {
         "schema_version": "1.0.0",
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "rl_audit_version": getattr(rl_audit, "__version__", "0.2.0"),
+        "rl_audit_version": getattr(rl_audit, "__version__", "0.6.0"),
         "torch_version": torch.__version__,
         "repos": repos_payload,
         "summary_counts": summary_counts,

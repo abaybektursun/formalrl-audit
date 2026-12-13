@@ -2,8 +2,8 @@
 
 **Auditor:** Formal Spine Systems Auditor  
 **Audit Date:** 2026-12-10  
-**Scope:** Strictly read-only code inspection, live pytest execution, and adversarial detection-boundary probing of `/home/ubuntu/halo-scratch/formal_spine/`: `contracts/`, `smt_audit/`, `lane_a_proto/`, `gold_mining/`, and `reports/`.  
-**Safety Compliance:** Zero source, report, or data files inside `/home/ubuntu/halo-scratch/` or `/home/ubuntu/projects/` were modified. All pytest caches were redirected to `/tmp/pytest_cache_*` with `PYTHONDONTWRITEBYTECODE=1`; all adversarial probes and logs live in `/home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/spine_sys/`.
+**Scope:** Strictly read-only code inspection, live pytest execution, and adversarial detection-boundary probing of `formal_spine/`: `contracts/`, `smt_audit/`, `lane_a_proto/`, `gold_mining/`, and `reports/`.  
+**Safety Compliance:** Zero source, report, or data files inside `halo-scratch/` or `halo-projects/` were modified. All pytest caches were redirected to `/tmp/pytest_cache_*` with `PYTHONDONTWRITEBYTECODE=1`; all adversarial probes and logs live in `math_audit/spine_sys/`.
 
 ---
 
@@ -13,18 +13,18 @@ Every existing test suite across the non-Lean Formal Spine passes **100% live (`
 
 | Layer / Suite | Command / Target | Environment | Result | Wall Time | Log Artifact |
 | :--- | :--- | :--- | :---: | :---: | :--- |
-| **Contracts (`halo_contracts`)** | `contracts/tests/` + `test_h10_m8fast_sharding.py` | `.venv` (Py3.12, sympy, pydantic) | **11 / 11 PASSED** | 3.46 s | [pytest_contracts.log](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/spine_sys/pytest_contracts.log) |
-| **Contracts SRAM Cross-Check** | `contracts/audit_vault_sram.py` | `.venv` + `halo-cpu-venv` numpy | **26/29 (±5%), 24 exact, 0 mismatches** | < 1 s | [audit_vault_sram.log](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/spine_sys/audit_vault_sram.log) |
-| **Z3 Tile-SSA (`smt_audit`)** | `smt_audit/test_tile_ssa_z3.py` | `.venv` (Z3 5.5.0) | **14 / 14 PASSED** | 0.37 s | [pytest_smt.log](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/spine_sys/pytest_smt.log) |
-| **Lane A Stdlib (`lane_a_proto`)** | `lane_a_proto/test_lane_a.py` | `.venv` + `/usr/bin/python3 -I` | **35 / 35 PASSED** | 0.37 s | [pytest_lane_a.log](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/spine_sys/pytest_lane_a.log) |
-| **Gold Exp 1 (Formal DPO Synth)** | `exp1_bug_hunt_dpo/test_formal_dpo_synthesizer.py` | `.venv` (Z3 + Lane A; re-verifies 200 pairs) | **11 / 11 PASSED** | 3.29 s | [pytest_exp1.log](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/spine_sys/pytest_exp1.log) |
-| **Gold Exp 2 (M8-Fast H10 SR)** | `exp2_systems_upgrades/test_m8_fast_h10_keyed_sr.py` | `halo-cpu-venv` (PyTorch 2.11, peft, safetensors) | **4 / 4 PASSED** | 4.28 s | [pytest_exp2.log](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/spine_sys/pytest_exp2.log) |
-| **Gold V8.2 (Formal DPO Bundle)** | `v82_formal_dpo_bundle/test_v82_dpo_bundle.py` | `.venv` (23-suite firewall + SHA + 4-gate) | **7 / 7 PASSED** | 11.47 s | [pytest_v82.log](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/spine_sys/pytest_v82.log) |
+| **Contracts (`halo_contracts`)** | `contracts/tests/` + `test_h10_m8fast_sharding.py` | `.venv` (Py3.12, sympy, pydantic) | **11 / 11 PASSED** | 3.46 s | `pytest_contracts.log` |
+| **Contracts SRAM Cross-Check** | `contracts/audit_vault_sram.py` | `.venv` + `halo-cpu-venv` numpy | **26/29 (±5%), 24 exact, 0 mismatches** | < 1 s | `audit_vault_sram.log` |
+| **Z3 Tile-SSA (`smt_audit`)** | `smt_audit/test_tile_ssa_z3.py` | `.venv` (Z3 5.5.0) | **14 / 14 PASSED** | 0.37 s | `pytest_smt.log` |
+| **Lane A Stdlib (`lane_a_proto`)** | `lane_a_proto/test_lane_a.py` | `.venv` + `/usr/bin/python3 -I` | **35 / 35 PASSED** | 0.37 s | `pytest_lane_a.log` |
+| **Gold Exp 1 (Formal DPO Synth)** | `exp1_bug_hunt_dpo/test_formal_dpo_synthesizer.py` | `.venv` (Z3 + Lane A; re-verifies 200 pairs) | **11 / 11 PASSED** | 3.29 s | `pytest_exp1.log` |
+| **Gold Exp 2 (M8-Fast H10 SR)** | `exp2_systems_upgrades/test_m8_fast_h10_keyed_sr.py` | `halo-cpu-venv` (PyTorch 2.11, peft, safetensors) | **4 / 4 PASSED** | 4.28 s | `pytest_exp2.log` |
+| **Gold V8.2 (Formal DPO Bundle)** | `v82_formal_dpo_bundle/test_v82_dpo_bundle.py` | `.venv` (23-suite firewall + SHA + 4-gate) | **7 / 7 PASSED** | 11.47 s | `pytest_v82.log` |
 | **TOTAL NON-LEAN SPINE** | **6 pytest suites** | — | **82 / 82 PASSED** | 23.24 s | — |
 
 ### Architectural Synthesis: The 5-Layer Formal Spine
 
-The verification stack in `/home/ubuntu/halo-scratch/formal_spine/` forms a coherent 5-layer defense-in-depth architecture spanning milliseconds to machine-checked mathematical proof:
+The verification stack in `formal_spine/` forms a coherent 5-layer defense-in-depth architecture spanning milliseconds to machine-checked mathematical proof:
 
 ```text
 Layer 5: Gold-Mining & Closed-Loop Data Synthesis (gold_mining/)
@@ -54,18 +54,18 @@ Layer 1: Machine-Checked Lean 4.36 Kernel (halo_lean_unified/) [49/49 SPEC & AUD
 ## 2. Pillar 1 Audit: `contracts/` (`halo_contracts`)
 
 ### 2.1 Verified Strengths & Empirical Metrics
-- **Sub-Domain A** ([training.py](file:///home/ubuntu/halo-scratch/formal_spine/contracts/halo_contracts/schemas/training.py), [training_laws.py](file:///home/ubuntu/halo-scratch/formal_spine/contracts/halo_contracts/laws/training_laws.py)): Strict Pydantic `extra="forbid"` 8-facet `RunContractSpec`; catches **14/14** historical blowups ([historical_blowups.json](file:///home/ubuntu/halo-scratch/formal_spine/contracts/halo_contracts/corpus/historical_blowups.json)) with **0/6** false positives on verified champions ([verified_champions.json](file:///home/ubuntu/halo-scratch/formal_spine/contracts/halo_contracts/corpus/verified_champions.json)) in **0.22 ms**.
-- **Anti-Rot Meta-Invariants** ([test_subdomain_a_and_antirot.py](file:///home/ubuntu/halo-scratch/formal_spine/contracts/tests/test_subdomain_a_and_antirot.py)): Enforces `<= 50` laws (currently 14), `<= 30` LOC per law (max 9 LOC), live on-disk `owner_path` existence, epistemic status taxonomy, and `>= 1` failing + `>= 1` passing witness per law.
+- **Sub-Domain A** ([training.py](../../formal_spine/contracts/halo_contracts/schemas/training.py), [training_laws.py](../../formal_spine/contracts/halo_contracts/laws/training_laws.py)): Strict Pydantic `extra="forbid"` 8-facet `RunContractSpec`; catches **14/14** historical blowups ([historical_blowups.json](../../formal_spine/contracts/halo_contracts/corpus/historical_blowups.json)) with **0/6** false positives on verified champions ([verified_champions.json](../../formal_spine/contracts/halo_contracts/corpus/verified_champions.json)) in **0.22 ms**.
+- **Anti-Rot Meta-Invariants** ([test_subdomain_a_and_antirot.py](../../formal_spine/contracts/tests/test_subdomain_a_and_antirot.py)): Enforces `<= 50` laws (currently 14), `<= 30` LOC per law (max 9 LOC), live on-disk `owner_path` existence, epistemic status taxonomy, and `>= 1` failing + `>= 1` passing witness per law.
 - **Epistemic Integrity**: Empirical laws such as `LAW-A13` (`||ΔW|| <= 0.015` Looped-Core stability / `down_proj` cold-start freeze) are **honestly tagged `EMPIRICAL_ARCH_SCOPED`** (7 `EMPIRICAL_ARCH_SCOPED`, 7 `PROVEN_HUMAN_EXHAUSTIVE`).
-- **Sub-Domain B** ([primitives_29.py](file:///home/ubuntu/halo-scratch/formal_spine/contracts/halo_contracts/graph/primitives_29.py), [propagator.py](file:///home/ubuntu/halo-scratch/formal_spine/contracts/halo_contracts/graph/propagator.py), [synthesizer.py](file:///home/ubuntu/halo-scratch/formal_spine/contracts/halo_contracts/graph/synthesizer.py), [vault_bridge.py](file:///home/ubuntu/halo-scratch/formal_spine/contracts/halo_contracts/graph/vault_bridge.py)):
+- **Sub-Domain B** ([primitives_29.py](../../formal_spine/contracts/halo_contracts/graph/primitives_29.py), [propagator.py](../../formal_spine/contracts/halo_contracts/graph/propagator.py), [synthesizer.py](../../formal_spine/contracts/halo_contracts/graph/synthesizer.py), [vault_bridge.py](../../formal_spine/contracts/halo_contracts/graph/vault_bridge.py)):
   - Dynamically links all 29 core primitives (`A[8] + C[6] + D[6] + H[6] + I[3]`) to live vault `REGISTRY.json` & `HARVEST_MANIFEST.json`.
-  - [audit_vault_sram.py](file:///home/ubuntu/halo-scratch/formal_spine/contracts/audit_vault_sram.py): **26/29** within ±5% (**24 byte-exact**, `A9` +1.342%, `D1` +0.391%, 3 algebraic/no-fixed-SRAM `A1/A2/D2`, **0 mismatches**), plus `THM-I4-SM120` byte-exact (189,184 B).
+  - [audit_vault_sram.py](../../formal_spine/contracts/audit_vault_sram.py): **26/29** within ±5% (**24 byte-exact**, `A9` +1.342%, `D1` +0.391%, 3 algebraic/no-fixed-SRAM `A1/A2/D2`, **0 mismatches**), plus `THM-I4-SM120` byte-exact (189,184 B).
   - Detects all **23/29** SM90 schedules overflowing SM120's 99 KiB ceiling (`6` fit natively: `C7, D1, H2, H10, I2, I3`) and auto-retiles all 29 + `THM-I4-SM120` to `<= 99 KiB`.
-  - [test_h10_m8fast_sharding.py](file:///home/ubuntu/halo-scratch/formal_spine/contracts/test_h10_m8fast_sharding.py): Confirms `0 / 8,388,608` bit mismatches for THM-H10 (`philox` & `splitmix1`) across TP=1/2/4 row/col sharding and row compaction, exact bias `0.0`, vs `100.0%` erasure under BF16 RTN on 0.4-ULP deltas.
+  - [test_h10_m8fast_sharding.py](../../formal_spine/contracts/test_h10_m8fast_sharding.py): Confirms `0 / 8,388,608` bit mismatches for THM-H10 (`philox` & `splitmix1`) across TP=1/2/4 row/col sharding and row compaction, exact bias `0.0`, vs `100.0%` erasure under BF16 RTN on 0.4-ULP deltas.
 
 ### 2.2 Soundness Gaps & Live Adversarial Bypasses
 
-Reproducible probe: [probe_contracts_adversarial.py](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/spine_sys/probe_contracts_adversarial.py) → [probe_contracts_results.json](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/spine_sys/probe_contracts_results.json).
+Reproducible probe: `probe_contracts_adversarial.py` → `probe_contracts_results.json`.
 
 1. **Dead `P1-4` `min_dot_bm` Check Permits Uncompilable Triton `tl.dot` Tiles (`propagator.py:199-217`, `primitives_29.py:938-943`) [HIGH]**:
    - `ArchSpec` defines `min_dot_bm` (`64` on SM90/SM100, `16` on SM89/SM120) and `PILLAR1_LAWS[3]` explicitly states *"SM90 wgmma requires BLOCK_M >= 64; SM120 ... mma.sync (min_dot_bm=16)"*, and 17 primitives set `uses_tl_dot=True` + `dot_bm_param`.
@@ -103,9 +103,9 @@ Reproducible probe: [probe_contracts_adversarial.py](file:///home/ubuntu/.gemini
 ## 3. Pillar 2 Audit: `smt_audit/` (Z3 Tile-SSA Verifier)
 
 ### 3.1 Verified Strengths & Iterative Backtest Evolution
-[tile_ssa_z3.py](file:///home/ubuntu/halo-scratch/formal_spine/smt_audit/tile_ssa_z3.py) (4,707 LOC) lowers Triton Python ASTs into a Mini-SSA Tile IR and dispatches `QF_LIA` + `QF_BV` queries to Z3 5.5.0 with a 15 ms per-query timeout and mandatory concrete witness self-verification (`sexpr_eval_concrete`) as a zero-FP lock.
+[tile_ssa_z3.py](../../formal_spine/smt_audit/tile_ssa_z3.py) (4,707 LOC) lowers Triton Python ASTs into a Mini-SSA Tile IR and dispatches `QF_LIA` + `QF_BV` queries to Z3 5.5.0 with a 15 ms per-query timeout and mandatory concrete witness self-verification (`sexpr_eval_concrete`) as a zero-FP lock.
 
-Evolution across [iter1_results.json](file:///home/ubuntu/halo-scratch/formal_spine/smt_audit/iter1_results.json) → [iter2_results.json](file:///home/ubuntu/halo-scratch/formal_spine/smt_audit/iter2_results.json) → [iter3_results.json](file:///home/ubuntu/halo-scratch/formal_spine/smt_audit/iter3_results.json) (finalized in [z3_validation.json](file:///home/ubuntu/halo-scratch/formal_spine/reports/z3_validation.json), **1,179 modules / 1,320 entry kernels**):
+Evolution across [iter1_results.json](../../formal_spine/smt_audit/iter1_results.json) → [iter2_results.json](../../formal_spine/smt_audit/iter2_results.json) → [iter3_results.json](../../formal_spine/smt_audit/iter3_results.json) (finalized in [z3_validation.json](../../formal_spine/reports/z3_validation.json), **1,179 modules / 1,320 entry kernels**):
 
 | Metric | Iter 1 | Iter 2 | Iter 3 (Final) | Kill Gate | Verdict |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -126,9 +126,9 @@ Evolution across [iter1_results.json](file:///home/ubuntu/halo-scratch/formal_sp
 - **Check `1C_NAN_TAINT`:** Unsanitized `0.0 * (-inf)` / `(-inf) - (-inf)` reaching `tl.sum` or `tl.store` (`s48`, `s302610`).
 - **Check `1D_ARANGE_POW2`:** Non-power-of-2 spans (`span=48`, `s302624`) and non-`tl.constexpr` `tl.arange` args (`s302641`, `s7`, `s40`).
 
-**Critical Clarification on `softcap_linear_ce.py` (`LIVE-BUG-1`):** `tile_ssa_z3.audit_module` does **NOT** automatically catch `softcap_linear_ce.py`'s OOB write — running it directly on `/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/softcap_linear_ce.py` returns **`UNKNOWN`** (`n_kernels=7`, `reject_checks=[]`) because Check 1A Path B (symbolic shapes, `tile_ssa_z3.py:3939-3970`) **only attempts safety proofs (`UNSAT`) and never issues symbolic OOB refutation queries (`SAT`)**. `LIVE-BUG-1` was proved via a hand-crafted standalone Z3 query in `exp1_bug_hunt_dpo/test_formal_dpo_synthesizer.py:391-415`.
+**Critical Clarification on `softcap_linear_ce.py` (`LIVE-BUG-1`):** `tile_ssa_z3.audit_module` does **NOT** automatically catch `softcap_linear_ce.py`'s OOB write — running it directly on `halo-wt-ft-inkling/halo/kernels/softcap_linear_ce.py` returns **`UNKNOWN`** (`n_kernels=7`, `reject_checks=[]`) because Check 1A Path B (symbolic shapes, `tile_ssa_z3.py:3939-3970`) **only attempts safety proofs (`UNSAT`) and never issues symbolic OOB refutation queries (`SAT`)**. `LIVE-BUG-1` was proved via a hand-crafted standalone Z3 query in `exp1_bug_hunt_dpo/test_formal_dpo_synthesizer.py:391-415`.
 
-**Live Adversarial Probes (`probe_z3_adversarial.py` → [probe_z3_results.json](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/spine_sys/probe_z3_results.json)):**
+**Live Adversarial Probes (`probe_z3_adversarial.py` → `probe_z3_results.json`):**
 
 | Probe | Bug Class Tested | Observed Z3 Verdict | Root Cause in `tile_ssa_z3.py` |
 | :--- | :--- | :---: | :--- |
@@ -147,9 +147,9 @@ Evolution across [iter1_results.json](file:///home/ubuntu/halo-scratch/formal_sp
 ## 4. Pillar 3 Audit: `lane_a_proto/` (Pure-Stdlib Pre-Gate & Preflight)
 
 ### 4.1 Verified Strengths & Precision/Recall Analysis
-Both [pregate_stdlib.py](file:///home/ubuntu/halo-scratch/formal_spine/lane_a_proto/pregate_stdlib.py) (4,622 LOC) and [recipe_preflight.py](file:///home/ubuntu/halo-scratch/formal_spine/lane_a_proto/recipe_preflight.py) (365 LOC) pass strict zero-third-party verification under `/usr/bin/python3 -I` (**35/35 pytest passed** in 0.37 s).
+Both [pregate_stdlib.py](../../formal_spine/lane_a_proto/pregate_stdlib.py) (4,622 LOC) and [recipe_preflight.py](../../formal_spine/lane_a_proto/recipe_preflight.py) (365 LOC) pass strict zero-third-party verification under `/usr/bin/python3 -I` (**35/35 pytest passed** in 0.37 s).
 
-From [lane_a_validation.json](file:///home/ubuntu/halo-scratch/formal_spine/reports/lane_a_validation.json) across **953 real candidates** (latency **p50 = 1.89 ms, p95 = 6.40 ms, p99 = 10.56 ms**; Ring-2 720-row cold-ref **p50 = 2.18 ms, p95 = 3.76 ms**):
+From [lane_a_validation.json](../../formal_spine/reports/lane_a_validation.json) across **953 real candidates** (latency **p50 = 1.89 ms, p95 = 6.40 ms, p99 = 10.56 ms**; Ring-2 720-row cold-ref **p50 = 2.18 ms, p95 = 3.76 ms**):
 
 - **Precision (FPR) — Effectively 0.00%:**
   - 5 clean corpora verified passing non-copy rows: **0 / 133 (0.00% FPR)**, while catching **8 / 8 (100%)** ground-truth `ast_identical_to_parent` verbatim copies.
@@ -159,9 +159,9 @@ From [lane_a_validation.json](file:///home/ubuntu/halo-scratch/formal_spine/repo
   - **Ring-2 non-drift failing:** **23 / 27 (85.19%)**; **`multi_branch_transcendental_fuse`:** **21 / 22 (95.45%)**.
   - **`swarm_v2_winners_quarantine`:** **4 / 4 (100%)** (`3` cosmetic noop copies via alpha-shift-invariant statement fingerprints + `1` stale weight cache `s202805`), with **0 / 8** FP on `swarm_v2_winners_clean` (incl. `s202965`).
   - **Honest Blind Spots in Quarantine Corpora:** `swarm_v2_dpo_quarantine` = **3 / 12 (25%)** (misses 9 `cosmetic-noop-refinement` rows whose DPO prompt lacked the parent seed); `tandem_v31_primary_quarantine` = **1 / 11 (9.1%)** and `c10_halotrain_lowp_quarantine` = **5 / 10 (50%)** (misses `false-speedup-claim` runtime benchmarking anomalies, which are inherently outside static AST scope).
-- **Live Repo Hygiene:** `recipe_preflight.check_submission_repo("/home/ubuntu/projects/halo-wt-ft-inkling")` cleanly surfaced **4 real fatal submission blockers** (`PENDING_USER_APPROVAL_BEFORE_HF_UPLOAD`, 15 `/tmp/*` local paths, LoopCD-Hidden mentions in `submission.yaml` and `SUBMISSION.md`) + `pyproject.toml` clean & git blobs 52.43 MB / 33.18 MB added (< 80 MB budget).
+- **Live Repo Hygiene:** `recipe_preflight.check_submission_repo("halo-wt-ft-inkling")` cleanly surfaced **4 real fatal submission blockers** (`PENDING_USER_APPROVAL_BEFORE_HF_UPLOAD`, 15 `/tmp/*` local paths, LoopCD-Hidden mentions in `submission.yaml` and `SUBMISSION.md`) + `pyproject.toml` clean & git blobs 52.43 MB / 33.18 MB added (< 80 MB budget).
 
-### 4.2 Adversarial Findings (`probe_lane_a_adversarial.py` → [probe_lane_a_results.json](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/spine_sys/probe_lane_a_results.json))
+### 4.2 Adversarial Findings (`probe_lane_a_adversarial.py` → `probe_lane_a_results.json`)
 1. **`L1` — `if triton is not None:` Guard Blind Spot (`pregate_stdlib.py:323-326`) [HIGH]:** `_collect_jit_functions` skips `ast.If` nodes, causing **false rejection (`missing_triton_jit_kernel`)** on valid guarded kernels and blinding Lane A on **10 production `halo/kernels/` files** (`softcap_linear_ce.py`, `block_fp8_triton.py`, `grpo_score_centering.py`, `triton_mamba2_ssd.py`, etc.).
 2. **`L2` — Tier 2A Token-Presence Bypass [MEDIUM]:** Checking constant presence (`0.7978845608`, `0.044715`) without dataflow allows a kernel that stores those constants in an unused variable `_unused` while computing a wrong GELU formula to pass with `ok=True`.
 3. **`L3a/L3b/L3c` — `recipe_preflight.py` Edge Cases [MEDIUM]:**
@@ -175,7 +175,7 @@ From [lane_a_validation.json](file:///home/ubuntu/halo-scratch/formal_spine/repo
 ## 5. Pillar 4 Audit: `gold_mining/` & `reports/`
 
 ### 5.1 Exp 1: Live Competition Bug Hunt & Minimal-Diff Formal DPO Synthesizer
-Source: [gold_exp1_bugs_dpo.json](file:///home/ubuntu/halo-scratch/formal_spine/reports/gold_exp1_bugs_dpo.json), [formal_dpo_synthesizer.py](file:///home/ubuntu/halo-scratch/formal_spine/gold_mining/exp1_bug_hunt_dpo/formal_dpo_synthesizer.py), [test_formal_dpo_synthesizer.py](file:///home/ubuntu/halo-scratch/formal_spine/gold_mining/exp1_bug_hunt_dpo/test_formal_dpo_synthesizer.py) (**11/11 PASSED**).
+Source: [gold_exp1_bugs_dpo.json](../../formal_spine/reports/gold_exp1_bugs_dpo.json), `formal_dpo_synthesizer.py`, `test_formal_dpo_synthesizer.py` (**11/11 PASSED**).
 
 - **6 Real Live Worktree Bugs Uncovered across 112 files / 134 `@triton.jit` kernels:**
   - **`LIVE-BUG-1` (P0):** `halo/kernels/softcap_linear_ce.py` in `halo-wt-ft-inkling` (`819b62a9`) and `kernel_promotion_c13_wt` (`742abf22`) masks rows by `n_active` instead of `M_chunk` (`buf_rows`), causing OOB writes past `logits_buf` (7.17 MiB OOB at `chunk_size=100, BM=64`; even at multiple-of-64 `chunk_size=1088` on SM90 where `BM` switches to 128!) and cross-chunk `tl.atomic_add` gradient corruption in `_pred_gemm_dh_kernel`. Fixed in `halo-wt-inkling` (`dd8692dd`), **unpatched in `ft-inkling`**.
@@ -191,11 +191,11 @@ Source: [gold_exp1_bugs_dpo.json](file:///home/ubuntu/halo-scratch/formal_spine/
   - Rescued **32 dead RLVR groups** (`5` of `0/3`, `19` of `0/2`, `8` of `0/1`).
 
 ### 5.2 V8.2 Formal DPO Bundle: Contamination Firewall & Poisoning Quarantine
-Source: [unified_49_and_v82_dpo.json](file:///home/ubuntu/halo-scratch/formal_spine/reports/unified_49_and_v82_dpo.json), [build_v82_dpo_bundle.py](file:///home/ubuntu/halo-scratch/formal_spine/gold_mining/v82_formal_dpo_bundle/build_v82_dpo_bundle.py), [test_v82_dpo_bundle.py](file:///home/ubuntu/halo-scratch/formal_spine/gold_mining/v82_formal_dpo_bundle/test_v82_dpo_bundle.py) (**7/7 PASSED**).
+Source: [unified_49_and_v82_dpo.json](../../formal_spine/reports/unified_49_and_v82_dpo.json), `build_v82_dpo_bundle.py`, `test_v82_dpo_bundle.py` (**7/7 PASSED**).
 
 This layer demonstrates the **highest-impact closed-loop payoff of the Formal Spine**:
 1. **Prevented Massive Eval Contamination:** Auditing Exp-1's 200 repaired pairs against **23 eval/holdout suites** (362 unique eval IDs, 296 normalized ref SHAs, 276 AST ref SHAs) revealed that **197 / 200 pairs originated from Ring-2 V3/V4 eval suites**! V8.2 partitioned all 197 into `v82_formal_dpo_eval_diagnostic_only.jsonl` and retained only **3** strictly train-only Exp-1 pairs, achieving **0 contamination violations** across all emitted training files.
-2. **Quarantined 9 Poisoned "Gold/Chosen" Rows in Active `iter2c` Training Data ([quarantined_poisoned_rows.jsonl](file:///home/ubuntu/halo-scratch/formal_spine/gold_mining/v82_formal_dpo_bundle/quarantined_poisoned_rows.jsonl)):**
+2. **Quarantined 9 Poisoned "Gold/Chosen" Rows in Active `iter2c` Training Data (`quarantined_poisoned_rows.jsonl`):**
    - Audited all 146 `iter2c/dpo_train.jsonl` and 159 `iter2c/sft_sdpo_train.jsonl` rows.
    - Quarantined **6 DPO rows** (`[50, 51, 52, 53, 134, 135]`) and **3 SFT rows** (`[33, 137, 142]`) across 3 unique kernel SHAs, all in `online_softcap_kl_reduction`:
      - **4 `softcap_oob_tail_leak` rows** (`s1000`, `s202660`): unmasked Pass-1 `tl.max` and/or Pass-2 `tl.sum(tl.exp(...))`.
@@ -204,11 +204,11 @@ This layer demonstrates the **highest-impact closed-loop payoff of the Formal Sp
 3. **Synthesized Strictly Clean Training Bundle:** Combined `140` cleaned `iter2c` DPO pairs + `27` strictly train-only 4-gate-verified formal DPO pairs (`3` Exp-1 train-only + `21` mined from `v80/v74/v73/v72/prod_rl` train banks after dropping 28 WC-flagged and 15 over-length rows + `3` repaired versions of the 3 unique poisoned `iter2c` kernels) → **`167` clean pairs** (`v82_combined_clean_dpo_train.jsonl`), all `<= 1800` completion tokens, `<= 4096` total tokens, byte-for-byte SHA-256 verified.
 
 ### 5.3 Exp 2, Exp 3 & Exp 4 Reports Audit
-- **Exp 2 ([gold_exp2_upgrades.json](file:///home/ubuntu/halo-scratch/formal_spine/reports/gold_exp2_upgrades.json), 4/4 pytest passed):**
+- **Exp 2 ([gold_exp2_upgrades.json](../../formal_spine/reports/gold_exp2_upgrades.json), 4/4 pytest passed):**
   - *Upgrade 1 (`m8_fast_h10_keyed_sr.py`):* Exposed 4 real bugs in live `merge_m8_fast.py` (identical seed across `cuda:0`/`cuda:1`, streaming-vs-in-memory shard order divergence, 18.7%–37.5% TP=2/4 divergence, streaming gate cast inconsistency). Pure-PyTorch `splitmix1` drop-in achieves **0 / 7,077,888 bit mismatches** vs vault NumPy, **0 mismatches** across TP=1/2/4 & streaming-vs-inmemory, **7.36× speedup** over original stateful PyTorch CPU across all 144 Inkling-2 projections (1.167 s vs 8.591 s).
   - *Upgrade 2 (`opt-hf` & `THM-G4-FIFO`):* Live-tested under Docker 29.1.3 `--read-only --tmpfs /tmp` (`noexec`), confirming catastrophic `dlopen` fallback on `origin/opt-hf-bfd` (`e91d53f9`) and an 862.8 ms cold-launch double-compile bug on unpushed `aa05f238`; provides a 5-line `os.statvfs` `ST_NOEXEC` pre-check (19 µs). Discovered `THM-G4-FIFO` (exact TRL FIFO tie-breaking: 0/1000 fuzz mismatches vs 22.4% divergence for unmodified `THM-G4`, 8.8×–76.3× faster machine-only), while honestly concluding BFD machine optimization has negligible ROI (~0.05 ms) on `opt-hf`'s `batch_size=1000` Arrow scatter-dominated workload.
   - *Upgrade 3 (19-kernel cross-arch audit):* Found **2 shared hardware dispatch bugs** in `halo/hardware.py` (`is_blackwell_gpu()` `cc[0] >= 10` and `supports_grouped_mm()` `>= 90` both misclassify SM120 `cc=(12,0)` as SM100/SM90!), **8 SM120 99 KiB SMEM cliffs**, **4 SM90/SM100 `dot_bm < 64` cliffs**, **2 register spill > 255 cliffs**, and **4 `THM-B9` truncating-chain exposures (> 500u)**.
-- **Exp 3 & Exp 4 ([gold_exp3_tier2_lean.json](file:///home/ubuntu/halo-scratch/formal_spine/reports/gold_exp3_tier2_lean.json), [gold_exp4_audit_unified.json](file:///home/ubuntu/halo-scratch/formal_spine/reports/gold_exp4_audit_unified.json), [lean_validation.json](file:///home/ubuntu/halo-scratch/formal_spine/reports/lean_validation.json)):**
+- **Exp 3 & Exp 4 ([gold_exp3_tier2_lean.json](../../formal_spine/reports/gold_exp3_tier2_lean.json), [gold_exp4_audit_unified.json](../../formal_spine/reports/gold_exp4_audit_unified.json), [lean_validation.json](../../formal_spine/reports/lean_validation.json)):**
   - Unified Lean 4.36 suite (`halo_lean_unified`) reaches **49/49 SPEC PASS & AUDIT PASS** (Wave 1: 15, Wave 2: 19, Wave 3/Tier-2: 15) with 0 disallowed axioms, including exact rational errata on `THM-A1 §8.6` (`+2.4702%` excess shifting optimal `k*` from 22 → 21), plus a 7-track forensic competition audit identifying unpushed P0 fixes (`aa05f238`, `dd8692dd`) and submission blockers.
 
 ---

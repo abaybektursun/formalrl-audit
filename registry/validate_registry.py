@@ -157,6 +157,12 @@ def validate_card(
         errors.append(
             f"{rel}: COUNTEREXAMPLE_REFUTED badge must include LITERAL_THEOREM_REFUTED tag"
         )
+    if card["badge"] == "CERTIFIED_LEAN" and (
+        "LITERAL_THEOREM_REFUTED" in tags or "REMARK_REFUTED" in tags
+    ):
+        errors.append(
+            f"{rel}: CERTIFIED_LEAN badge cannot carry LITERAL_THEOREM_REFUTED or REMARK_REFUTED tag"
+        )
 
     # Lean theorem cross-check against lean/certificates.json
     if lean_decls:
@@ -417,7 +423,7 @@ def validate_registry(require_reproducers: bool = False) -> tuple[bool, list[str
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Validate the FormalRL-Audit-35 registry.")
+    parser = argparse.ArgumentParser(description="Validate the FormalRL-Audit-36 registry.")
     parser.add_argument(
         "--require-reproducers",
         action="store_true",

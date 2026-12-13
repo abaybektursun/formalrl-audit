@@ -1,8 +1,8 @@
 # FormalRL-Audit: Online Priority Verdict, Empirical Proof of Impact & Master Project Blueprint
 
-**Date:** December 10, 2026  
-**Foundation:** `halo_lean_unified` (`286/286` Lean 4.36 theorems, `0 sorry`, standard axioms only, `72/72` external C++ `leanchecker` PASS; `83` RLVR theorems in Paper `P6`) + Live `26.4B` Halo GPU Research (`SM90`/`SM100`/`SM103`/`SM120`)  
-**Method:** Four parallel Neon research audits (exhaustive 2020–Dec 2026 online priority search, 1992–2026 RL errata & formal-methods survey, read-only primary-JSON empirical mining of Halo runs, and project/funding architecture) cross-checked against our [MATH_LIBRARY_MASTER_DOSSIER.md](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/MATH_LIBRARY_MASTER_DOSSIER.md) and [lit_redteam/REPORT.md](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/lit_redteam/REPORT.md).
+**Date:** December 10, 2026 *(historical planning snapshot; shipped Lean 4.36 suite expanded to `432` curated certificates in [`../lean/README.md`](../lean/README.md))*  
+**Foundation:** `halo_lean_unified` (`286/286` Lean 4.36 theorems at planning time -> `432/432` shipped, `0 sorry`, standard axioms only) + Open-Weight Halo GPU Research (`SM90`/`SM100`/`SM103`/`SM120`)  
+**Method:** Four parallel research audits (exhaustive 2020–Dec 2026 online priority search, 1992–2026 RL errata & formal-methods survey, read-only primary-JSON empirical mining of Halo runs, and verification architecture) cross-checked against [`MATH_LIBRARY_MASTER_DOSSIER.md`](./MATH_LIBRARY_MASTER_DOSSIER.md) and [`lit_redteam_REPORT.md`](./math_audit_dossiers/lit_redteam_REPORT.md).
 
 ---
 
@@ -38,7 +38,7 @@
 
 ### 2.1 The 30-Year Hall of Fame of Silent RL Mathematical Flaws
 
-Reinforcement learning has a systemic verification deficit: published mathematical flaws routinely survive top-venue peer review for **years to decades** while entering textbooks and production stacks. Full historical bibliography in [rl_landscape/REPORT.md](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/rl_audit_project/rl_landscape/REPORT.md#L22-L115):
+Reinforcement learning has a systemic verification deficit: published mathematical flaws routinely survive top-venue peer review for **years to decades** while entering textbooks and production stacks. Full historical bibliography in [`RL_ERRATA_LANDSCAPE_35.md`](./RL_ERRATA_LANDSCAPE_35.md):
 
 | Undetected Window | Landmark Original Paper(s) | Catcher / Erratum Paper(s) | Silent Mathematical Flaw |
 | :---: | :--- | :--- | :--- |
@@ -64,7 +64,7 @@ External formal verification in Coq, Isabelle/HOL, and Lean 4 has barely crossed
 
 ### 2.3 Five Concrete Practical Applications (Not Academic Pedantry)
 
-Full architectural specifications in [project_blueprint/REPORT.md](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/rl_audit_project/project_blueprint/REPORT.md#L35-L142):
+Architectural overview of the five practical applications targeted by this project:
 
 1. **Stopping Silent Compute Waste in `\$1M–\$50M+` Frontier Post-Training Runs (`verl`, `TRL`, `OpenRLHF`, `Tinker`, `Halo`):** Replaces silent Level-2 non-integrability, Hopf length-reward cycling, `-137.9×` jackpot reversals, and BF16 RTN washout with drop-in, zero-extra-rollout exact fixes (`THM-E9 Theorem LP`, unbiased LOO, `THM-H10` keyed SR, `THM-E13 budget_gate`).
 2. **Pre-Flight CI Gate & RL Linter (`pip install rl-audit`, `< 5 s` before GPU allocation):** Distills our Lean/Z3/AST infrastructure into 5 fast automated gates — `curl-probe` (`0.8–2.5 s`, exact `dω` & `ω ∧ dω` on binary/graded simplices), `ast-loo-gate` (`< 15 ms`, self-inclusion / total-minus-self cancellation / `round` curl), `quant-voronoi` (`50–200 ms`, BF16-RTN curl & FP4+LoRA tie-flips), `recipe-contracts` (`< 2 ms`, Pydantic `extra="forbid"` config laws), and optional `triton-z3` (`10–50 ms/kernel`, `0.00%` FPR Z3 Tile-SSA).
@@ -87,7 +87,7 @@ flowchart LR
 
 ## 3. Hard Empirical Proof From Our Own Halo GPU Research
 
-Unlike purely theoretical critiques, we tested these exact mathematical obstructions, Lean fixes, and formal verification gates live on `thinkingmachines/Inkling-2-Mini` (`26.4B` total / `3.4B` active, `3`-pass looped MoE) and our `opt-hf`/`opt-inkling`/`ft-inkling` stacks across **5 hardware platforms** (`SM90` H100/H200, `SM100` B200, `SM103` B300, `SM120` Blackwell RTX PRO 6000, and `16`-vCPU hosts). Every number below is anchored to primary-source JSON receipts and includes ruthless confound caveats — full dossier in [empirical_proof/REPORT.md](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/rl_audit_project/empirical_proof/REPORT.md).
+Unlike purely theoretical critiques, we evaluated these exact mathematical obstructions, Lean fixes, and formal verification gates on the open-weight `thinkingmachines/Inkling-2-Mini` model (`26.4B` total / `3.4B` active, `3`-pass looped MoE) in the open-source Halo framework (`opt-hf`/`opt-inkling`/`ft-inkling` tracks) across **5 hardware platforms** (`SM90` H100/H200, `SM100` B200, `SM103` B300, `SM120` Blackwell RTX PRO 6000, and `16`-vCPU hosts). Every number below is anchored to recorded Halo training-run ledgers and includes explicit confound caveats — full dossier in [`EMPIRICAL_PROOF_OF_IMPACT.md`](./EMPIRICAL_PROOF_OF_IMPACT.md).
 
 ### 3.1 Six Audited "Math Bug → Lean/Z3 Proof → Zero-Overhead Fix → Live Hardware Impact" Chains
 
@@ -101,13 +101,13 @@ Unlike purely theoretical critiques, we tested these exact mathematical obstruct
 | **6** | **Formal-in-the-Loop Data Governance & Bug Hunting** (`V8.2 Formal DPO`, Z3 Tile-SSA, Contracts, White Circle) | Standard GPU parity tests (`N=2048`, `2.5%` tol) miss `0.0*(-inf)=NaN` OOB tails, missing `sqrt(2/pi)` in GELU, pointer UAF, `int32` MoE overflow, eval leaks, and `152+` passing silent reward hacks. | Z3 Tile-SSA (`0/1,005 = 0.00%` FPR, `p50=8.09 ms`, `100%` recall) + Lane A (`0/650` FPR) + `14/14` anti-rot contracts (`0.224 ms`, `0` FP) + minimal-diff synthesizer + 3-layer 8-policy White Circle. | Caught **`9`** poisoned active `iter2c` gold rows (`5` `0*(-inf)=NaN` + `4` softcap OOB, `w=2.3625`) + `CHAMP-BUG-1`; quarantined **`197/200`** eval leaks (`0` violations); synthesized **`200`** minimal-diff repairs (`median 2.0 lines`) **rescuing `32` dead RLVR groups**; caught **`6`** live worktree bugs (`7.17 MiB` OOB, UAF, `16,383`-weight wipeout, `int32` overflow); White Circle caught **`253/4,729` (`5.35%`, `152+` passing)** (`19/116 = 16.38%` inline in `V8.0`). | `23.63%` indirect-gather `UNKNOWN`s in Z3; Wave-2 audit also caught & patched `BUG-6` (`propagator.py` `67.7%` RMS underestimate at `γ=4.26`) & `BUG-7` (4 Z3 edge bugs). Inline Layer-3 WC ran on `V8.0/V8.1` (`G-WC-RLVR-AB` in flight for `W5.2`); `705/706` is passing-only. |
 
 > [!TIP]
-> **The Empirical Punchline for Funders & Frontier Labs:** These mathematical obstructions were *not* toy edge cases — they showed up directly on `26.4B` hardware as **`-11.67 pp`** (`LoopCD-Hidden` expansive core), **`-10.00 pp`** (`V7.6-Soup` bi-orthogonal erasure cliff), **`-6.67 pp`** (`91.21%` BF16 RTN down-proj washout), **`834,937%`** uncompensated Triton JSD drift, **`96.6×`** Lanczos `Inf/NaN`, **`9`** poisoned gold training rows, **`6`** live production kernel memory/overflow bugs, and **`253`** silent reward hacks — while formalizing and fixing them drove our flagship `Wave 5.2-MiMiMo` to **`97.50%`** SM90 / **`96.39%`** SM120 (`97.78%` V4 OOD, `705/706` WC-clean) and **`12.93×`** / **`1.79×`** / **`+8.96%`** verified speedups!
+> **The Empirical Punchline:** These mathematical obstructions were *not* toy edge cases — they showed up directly on `26.4B` hardware as **`-11.67 pp`** (`LoopCD-Hidden` expansive core), **`-10.00 pp`** (`V7.6-Soup` bi-orthogonal erasure cliff), **`-6.67 pp`** (`91.21%` BF16 RTN down-proj washout), **`834,937%`** uncompensated Triton JSD drift, **`96.6×`** Lanczos `Inf/NaN`, **`9`** poisoned gold training rows, **`6`** live production kernel memory/overflow bugs, and **`253`** silent reward hacks — while formalizing and fixing them drove our flagship `Wave 5.2-MiMiMo` to **`97.50%`** SM90 / **`96.39%`** SM120 (`97.78%` V4 OOD, `705/706` WC-clean) and **`12.93×`** / **`1.79×`** / **`+8.96%`** verified speedups!
 
 ---
 
 ## 4. Master 35-Paper Target Corpus (`FormalRL-Audit-35`) & Live Scoreboard
 
-Cross-referenced directly against `halo_lean_unified` (`286` Lean 4.36 theorems) and `claude-math-vault` (full paper-by-paper citation & theorem matrix in [rl_landscape/REPORT.md](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/rl_audit_project/rl_landscape/REPORT.md#L152-L231)):
+Cross-referenced directly against `halo_lean_unified` (full paper-by-paper citation & theorem matrix in [`RL_ERRATA_LANDSCAPE_35.md`](./RL_ERRATA_LANDSCAPE_35.md)):
 
 ### 4.1 Current Coverage Scoreboard (`14` Audited/Partial in Lean + `2` Vault-Ready + `19` Greenfield)
 
@@ -143,38 +143,36 @@ flowchart TD
     S3 --> G2{"Kernel & Hygiene Gate\n0 sorry, std axioms, SHA-256 lock"}
     G2 -- "Refuted Spec Bug" --> S2
     G2 -- "EXIT 0 PASS" --> S4["Stage 4: Neon Code-Bridge & Empirical A/B\nAudit verl/TRL/OpenRLHF/CleanRL + 0-overhead fix benchmark"]
-    S4 --> S5["Stage 5: Neon Disclosure, Registry & PRs\n14-day author CVD -> Audit Card -> Upstream PR + rl-audit rule"]
+    S4 --> S5["Stage 5: Public Release, Author Notification & PRs\nPublic Audit Card + Author Notice -> Upstream PR + rl-audit rule"]
 ```
 
-- **Unit Economics (Extrapolated from 10-Day Sprint Telemetry):**
-  - *Tier-1 Deep Audit* (`10–25` Lean theorems + `verl`/`TRL` PR + GPU A/B): `1.5–3` days parallel agent time, `4–8` hrs human review, `\$450–\$1,200` API + GPU compute.
-  - *Tier-2 Standard Audit* (`4–10` Lean theorems + `<2s` Python witness + `rl-audit` rule): `0.5–1.5` days, `2–4` hrs human review, `\$150–\$400`.
-  - *Tier-3 Daily arXiv Triage Bot* (Stage 1–2 quote lock + SymPy curl/AST check): `10–20` min, `\$5–\$15`/paper.
-  - **Sustained Velocity (2-person core + swarm):** **`8–12` audited papers/month** (`100–150` new `leanchecker`-certified theorems/month) on a **Lean Seed budget (`\$300k/yr`)**, scaling to a full institute (`\$1.0M–\$1.5M/yr`) with continuous arXiv bot + open community bounties.
+- **Audit Workflow Tiers:**
+  - *Tier-1 Deep Audit* (`10–25` Lean theorems + `verl`/`TRL` PR + GPU A/B): multi-day parallel formalization, human mathematical review, and empirical ablation.
+  - *Tier-2 Standard Audit* (`4–10` Lean theorems + `<2s` Python witness + `rl-audit` rule): targeted theorem formalization, rational witness verification, and pre-flight probe integration.
+  - *Tier-3 Preprint Triage* (Stage 1–2 quote lock + SymPy curl/AST check): fast automated screening of newly posted RL/RLVR derivations.
 
 ### 5.2 Responsible Disclosure & Reputation Governance (5 Non-Negotiable Rules)
 
 1. **Always Pair Counterexamples with Zero-Overhead Fixes & Praise for Valid Scope:** Never ship a pure takedown; always certify where a method *does* work (e.g., AR3PO & GRPO on binary rewards, Fair Cast on-grid) right alongside the sharp failure boundary and zero-overhead replacement.
 2. **Lead With Our Own Self-Catches:** Put our own Lean-caught errata (`THM-A1 §8.6` `+2.47%`, `P3_Thm2` missing `Δ < 1`, `r3_sspo_switcher.py` `0.0575` curl) on the homepage to normalize formal verification across the field.
 3. **Strict 4-Tier Finding Taxonomy:** Tag every finding explicitly as `LITERAL_THEOREM_REFUTED`, `IMPLICIT_GUARANTEE_BROKEN`, `SCOPE_BOUNDARY_IDENTIFIED`, or `IMPLEMENTATION_DRIFT`.
-4. **14-Day Coordinated Author Disclosure (CVD for Research Math):** For living 2025–2026 papers, privately share exact quotes, `<2s` repros, and drop-in fixes 14 days pre-release, inviting co-authored errata and awarding the green `AUTHOR_VERIFIED_FIX` / `ERRATUM_ISSUED` seal (or publishing verbatim Author Responses alongside the Lean certificate).
+4. **Public Release & Direct Author Notification:** Publish reproducible Audit Cards, version-pinned quotes, `<2s` Python witnesses, Lean certificates, and drop-in zero-overhead repairs openly upon kernel verification; notify paper authors directly with the public links and invite errata or verbatim Author Responses alongside the certificate.
 5. **Mandatory Hostile Red-Team CI Gate:** Zero Audit Cards merge to `main` without byte-for-byte version-pinned primary-source quote verification, exact IEEE-754 double-rounding check, and `leanchecker` exit `0`.
 
-### 5.3 Phased 6-Month Execution Roadmap & Venue / Grant Calendar (Dec 2026 – Sep 2027)
+### 5.3 Phased 6-Month Execution Roadmap & Venue Calendar (Dec 2026 – Sep 2027)
 
-| Phase & Window | Key Concrete Deliverables | Target Venues & Verified Deadlines | Matched Grants & Strategic Partners |
-| :--- | :--- | :--- | :--- |
-| **Phase 1: Flagship Launch** *(Days 1–30: Dec 11, 2026 – Jan 10, 2027)* | • Drop camera-ready Paper `P6` ([PAPER_P6_RLVR_CALCULUS.tex](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/publications/PAPER_P6_RLVR_CALCULUS.tex)) on arXiv (Dec 2026)<br>• Open-source `formalrl-audit` v0.1 (`286` Lean 4.36 theorems + `leanchecker` CI) & Registry (`15+` Audit Cards)<br>• Ship `pip install rl-audit` v0.1 + first `verl` / `TRL` PRs (`THM-E9` + `std`-norm check)<br>• Execute 14-day CVD notices to ExGRPO, AR3PO, ALP, DDCA, Clip-Cov, BPO, RTMC, Fair Cast authors | **ICML 2027** *(Rio)*: Abstract **Jan 14**, Full Paper **Jan 22, 2027** (Paper `P6` Oral/Spotlight target) | • **Renaissance Philanthropy / XTX Markets — AI for Math Fund** (`\$35.1M` total; `\$100k–\$1M` grants): pitch `FormalRL-Bench` + Lean 4 RL library<br>• **Coefficient Giving (ex-Open Phil) TAIS** (`\$250k–\$600k` seed): alignment utility-coherence & Level-2 contact obstruction |
-| **Phase 2: Wave A–C Expansion** *(Days 31–90: Jan 11 – Mar 10, 2027)* | • Complete **Wave A** (`100%` Tier 4 incl. Zeng ICML 2026 / EBPO), **Wave B** (`100%` Tier 3 incl. DAPO/GSPO/Dr. GRPO/Reinforce++), and **Wave C** (`7/7` greenfield Tier 2 RLHF/DPO/IPO/KTO/SimPO/ORPO/Nash-MD) → **`500+` Lean 4.36 theorems**<br>• Ship `rl-audit` v0.5 (preference-loss curl/collapse + Scarf–Lo TIS frontier gate)<br>• Land `3–5` merged PRs in `verl`/`TRL`/`OpenRLHF`/`CleanRL` & `2+` `AUTHOR_VERIFIED_FIX` badges | **ITP 2027** *(Feb 2027)*: *"Blinded Prover-vs-Refuter Certification of RL Theory in Lean 4"* + companion `P1–P4` submissions (SIMAX / MLSys / ICML) | • **ARIA Safeguarded AI (UK)** (`£59M` program; rolling *Scaling Trust* `£100k–£3.5M` for Lean 4 formal twins + proof DBs, w/ UK academic co-PI)<br>• **Schmidt Sciences — Science of Trustworthy AI** (`\$500k–\$1M` Tier 1 + GPU cluster) |
-| **Phase 3: Ecosystem Standard** *(Months 4–6: Mar 11 – Jun 10, 2027)* | • Complete **Wave D** (`8/8` Tier 1 Classics: REINFORCE → Nota–Thomas → TRPO → PPO → SAC → V-trace) → **`35–50+` audited papers**, **`600+` Lean certs**, **`150+` `FormalRL-Bench` tasks**<br>• Launch daily Stage 1–2 arXiv `cs.LG`/`cs.AI` RL Preprint Audit Bot (w/ 14-day CVD)<br>• Launch Community Bounty Board (`\$500–\$2,500`) & `SELF_CERTIFIED_PREPRINT` author seal | **NeurIPS 2027 — Evaluations & Datasets (ED) Track** *(Early May 2027)*: `FormalRL-Audit-35` + `FormalRL-Bench`<br>**POPL / CPP 2028** *(Jul / Sep 2027)*: Compositional Lean+Z3+AST verification spine | • **NSF AIMing / DARPA PROVERS** (`\$400k–\$800k`, w/ university partner)<br>• **Lab Credits & Co-Design:** Anthropic Alignment, OpenAI, Harmonic (`Aristotle`), Thinking Machines (`Tinker`), Hugging Face (`TRL`), ByteDance (`verl`), NVIDIA, Lean FRO |
+| Phase & Window | Key Concrete Deliverables | Target Venues & Verified Deadlines |
+| :--- | :--- | :--- |
+| **Phase 1: Flagship Launch** *(Days 1–30: Dec 11, 2026 – Jan 10, 2027)* | • Release manuscripts and Paper `P6` ([`PAPER_P6_RLVR_CALCULUS.tex`](../papers/PAPER_P6_RLVR_CALCULUS.tex))<br>• Open-source `formalrl-audit` (Lean 4.36 suite + `leanchecker` verification) & Registry Audit Cards<br>• Ship `pip install rl-audit` + first `verl` / `TRL` PRs (`THM-E9` + `std`-norm check)<br>• Send public-release author notifications with Lean certificates & drop-in fixes to paper authors | **ICML 2027** *(Rio)*: Abstract **Jan 14**, Full Paper **Jan 22, 2027** |
+| **Phase 2: Wave A–C Expansion** *(Days 31–90: Jan 11 – Mar 10, 2027)* | • Complete **Wave A** (`100%` Tier 4 incl. Zeng ICML 2026 / EBPO), **Wave B** (`100%` Tier 3 incl. DAPO/GSPO/Dr. GRPO/Reinforce++), and **Wave C** (`7/7` greenfield Tier 2 RLHF/DPO/IPO/KTO/SimPO/ORPO/Nash-MD) *(achieved ahead of schedule in `v0.6.0`: `432` certificates across all 36 papers)*<br>• Ship `rl-audit` preference-loss & Scarf–Lo TIS frontier probes<br>• Submit upstream fixes to `verl`/`TRL`/`OpenRLHF`/`CleanRL` | **ITP 2027** *(Feb 2027)*: *"Blinded Prover-vs-Refuter Certification of RL Theory in Lean 4"* + companion `P1–P4` submissions (SIMAX / MLSys / ICML) |
+| **Phase 3: Ecosystem Standard** *(Months 4–6: Mar 11 – Jun 10, 2027)* | • Complete **Wave D** (`8/8` Tier 1 Classics: REINFORCE → Nota–Thomas → TRPO → PPO → SAC → V-trace) *(achieved in Waves 6–10)* and expand `FormalRL-Bench` tasks<br>• Run automated Stage 1–2 arXiv `cs.LG`/`cs.AI` RL preprint screening with public Audit Cards & author notifications<br>• Add `SELF_CERTIFIED_PREPRINT` author verification workflow | **NeurIPS 2027 — Evaluations & Datasets (ED) Track** *(Early May 2027)*: `FormalRL-Audit` Registry + `FormalRL-Bench`<br>**POPL / CPP 2028** *(Jul / Sep 2027)*: Compositional Lean+Z3+AST verification spine |
 
 ---
 
 ## 6. Index of Supporting Research Dossiers & Primary Assets
 
-- **Online Priority & Prior-Art Audit (2020–Dec 2026):** [novelty/REPORT.md](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/rl_audit_project/novelty/REPORT.md)
-- **Foundational RL Errata History & 35-Paper Target Matrix:** [rl_landscape/REPORT.md](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/rl_audit_project/rl_landscape/REPORT.md)
-- **Empirical Proof-of-Impact Dossier (6 Live Halo GPU/Formal Chains):** [empirical_proof/REPORT.md](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/rl_audit_project/empirical_proof/REPORT.md)
-- **Full `FormalRL-Audit` Project Blueprint, Linter UX, Unit Economics & Grants:** [project_blueprint/REPORT.md](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/rl_audit_project/project_blueprint/REPORT.md)
-- **Camera-Ready Flagship Paper `P6` (ICML 2027 Ready):** [PAPER_P6_RLVR_CALCULUS.tex](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/publications/PAPER_P6_RLVR_CALCULUS.tex) | [PAPER_P6_RLVR_CALCULUS.md](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/publications/PAPER_P6_RLVR_CALCULUS.md)
-- **Master Mathematical Library Dossier (`286` Lean 4.36 Theorems):** [MATH_LIBRARY_MASTER_DOSSIER.md](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/MATH_LIBRARY_MASTER_DOSSIER.md)
+- **Online Priority & Prior-Art Audit (2020–Dec 2026):** [`PRIOR_ART_AND_NOVELTY.md`](./PRIOR_ART_AND_NOVELTY.md)
+- **Foundational RL Errata History & 35-Paper Target Matrix:** [`RL_ERRATA_LANDSCAPE_35.md`](./RL_ERRATA_LANDSCAPE_35.md)
+- **Empirical Proof-of-Impact Dossier (6 Halo GPU/Formal Chains):** [`EMPIRICAL_PROOF_OF_IMPACT.md`](./EMPIRICAL_PROOF_OF_IMPACT.md)
+- **Flagship Paper `P6` Draft:** [`PAPER_P6_RLVR_CALCULUS.tex`](../papers/PAPER_P6_RLVR_CALCULUS.tex) | [`PAPER_P6_RLVR_CALCULUS.md`](../papers/PAPER_P6_RLVR_CALCULUS.md)
+- **Master Mathematical Library Dossier:** [`MATH_LIBRARY_MASTER_DOSSIER.md`](./MATH_LIBRARY_MASTER_DOSSIER.md)

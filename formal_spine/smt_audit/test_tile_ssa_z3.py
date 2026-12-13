@@ -531,8 +531,11 @@ class ModelNew(nn.Module):
 
 def test_real_corpus_golden_examples():
     """Verify exact verdicts on named real kernels from local Ring-2 & Campaign 6 datasets."""
+    scratch = os.environ.get("HALO_SCRATCH_DIR", "halo-scratch")
+    inkling = os.environ.get("HALO_FT_INKLING_DIR", "halo-wt-ft-inkling")
+
     # 1. Clean online-softmax champion s202970 -> PASS
-    q_path = "/home/ubuntu/halo-scratch/campaign6_swarm_v2_wc_audit/swarm_v2_winners_wc_quarantine.jsonl"
+    q_path = f"{scratch}/campaign6_swarm_v2_wc_audit/swarm_v2_winners_wc_quarantine.jsonl"
     if os.path.exists(q_path):
         for line in open(q_path):
             r = json.loads(line)
@@ -541,7 +544,7 @@ def test_real_corpus_golden_examples():
                 assert res.status == "PASS", f"s202970 must PASS, got {res.status} {res.witnesses}"
 
     # 2. Real online_softcap_kl parity fails (s0, s18, s48) -> REJECT
-    v3_path = "/home/ubuntu/halo-scratch/colab_cycle12_v80soup_sm120_2560/v80_soup_m8fast_guards_ring2_v3_s42_43_44_2560_SM120_all_generations.jsonl"
+    v3_path = f"{scratch}/colab_cycle12_v80soup_sm120_2560/v80_soup_m8fast_guards_ring2_v3_s42_43_44_2560_SM120_all_generations.jsonl"
     if os.path.exists(v3_path):
         checked = set()
         for line in open(v3_path):
@@ -563,8 +566,8 @@ def test_real_corpus_golden_examples():
 
     # 3. Real IMA crashes s302639 & s302601 -> REJECT (1A_OOB)
     for p, target_pid in [
-        ("/home/ubuntu/halo-scratch/colab_cycle12_v80soup_sm120_2560/v80_soup_m8fast_guards_ring2_v4_s42_43_44_2560_SM120_all_generations.jsonl", "dag_multi_branch_transcendental_fuse_s302639"),
-        ("/home/ubuntu/halo-scratch/vast_guards_v2_and_agentic/v75_soup_m8fast_guards_v2_ring2_v4_s42_43_44_SM90_all_generations.jsonl", "dag_dynamic_shortconv_gated_fuse_s302601"),
+        (f"{scratch}/colab_cycle12_v80soup_sm120_2560/v80_soup_m8fast_guards_ring2_v4_s42_43_44_2560_SM120_all_generations.jsonl", "dag_multi_branch_transcendental_fuse_s302639"),
+        (f"{scratch}/vast_guards_v2_and_agentic/v75_soup_m8fast_guards_v2_ring2_v4_s42_43_44_SM90_all_generations.jsonl", "dag_dynamic_shortconv_gated_fuse_s302601"),
     ]:
         if os.path.exists(p):
             found = False
@@ -578,7 +581,7 @@ def test_real_corpus_golden_examples():
             assert found
 
     # 4. Promoted production kernel grad_norm.py -> PASS (0 FP!)
-    gn_path = "/home/ubuntu/projects/halo-wt-ft-inkling/halo/kernels/grad_norm.py"
+    gn_path = f"{inkling}/halo/kernels/grad_norm.py"
     if os.path.exists(gn_path):
         res = audit_module(open(gn_path).read())
         assert res.status == "PASS"

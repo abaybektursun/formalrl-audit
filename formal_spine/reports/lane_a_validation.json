@@ -1034,7 +1034,7 @@
       "git_working_tree_dirty:16_entries"
     ],
     "metrics": {
-      "repo_path": "/home/ubuntu/projects/halo-wt-ft-inkling",
+      "repo_path": "halo-wt-ft-inkling",
       "track": "ft-inkling",
       "base_commit": "2e91de0e3aab1387d608845ecc3ec119c7924775",
       "local_paths_sample": [
@@ -1066,10 +1066,10 @@
       "total": 35
     },
     "artifacts": {
-      "pregate_stdlib": "/home/ubuntu/halo-scratch/formal_spine/lane_a_proto/pregate_stdlib.py",
-      "recipe_preflight": "/home/ubuntu/halo-scratch/formal_spine/lane_a_proto/recipe_preflight.py",
-      "backtest_lane_a": "/home/ubuntu/halo-scratch/formal_spine/lane_a_proto/backtest_lane_a.py",
-      "test_lane_a": "/home/ubuntu/halo-scratch/formal_spine/lane_a_proto/test_lane_a.py"
+      "pregate_stdlib": "formal_spine/lane_a_proto/pregate_stdlib.py",
+      "recipe_preflight": "formal_spine/lane_a_proto/recipe_preflight.py",
+      "backtest_lane_a": "formal_spine/lane_a_proto/backtest_lane_a.py",
+      "test_lane_a": "formal_spine/lane_a_proto/test_lane_a.py"
     }
   },
   "iteration_log": [

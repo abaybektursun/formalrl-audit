@@ -3,25 +3,25 @@
 - **Role:** Formal Spine Hardener & Clean Patch-Kit Packager
 - **Timestamp (UTC):** 2026-12-10
 - **Safety Compliance (100% Verified):**
-  - `/home/ubuntu/projects/halo-wt-ft-inkling` & `/home/ubuntu/projects/halo-wt-nemotron`: **UNMODIFIED** (`git status --short` clean on all target files; read-only `git apply --check` only).
-  - `/home/ubuntu/halo-scratch/ft_inkling_evidence_bundle/`: **UNMODIFIED** (`sha256sum -c SHA256SUMS.txt` passes).
-  - `/home/ubuntu/halo-scratch/claude-math-vault/`: **UNMODIFIED** (`snapshot/` immutable; read-only `git apply --check` only).
-  - `/home/ubuntu/halo-scratch/formal_spine/halo_lean_unified/`: **UNMODIFIED** (`certificates.json` mtime untouched at `2026-12-09 10:42:26 UTC`).
-  - `/home/ubuntu/halo-scratch/formal_spine/contracts/halo_contracts/graph/primitives_29.py`: **UNMODIFIED** (mtime untouched at `2026-12-09 05:14:57 UTC`).
-  - **Only the 4 authorized non-Lean files in `formal_spine/`** were hardened, after verbatim backup with SHA-256 receipts in [`BACKUP_SHA256.txt`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/formal_spine_backup/BACKUP_SHA256.txt) and full reverse-applicable diff in [`hardening_applied.diff`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/formal_spine_backup/hardening_applied.diff).
+  - `halo-wt-ft-inkling` & `halo-wt-nemotron`: **UNMODIFIED** (`git status --short` clean on all target files; read-only `git apply --check` only).
+  - `ft_inkling_evidence_bundle/`: **UNMODIFIED** (`sha256sum -c SHA256SUMS.txt` passes).
+  - `claude-math-vault/`: **UNMODIFIED** (`snapshot/` immutable; read-only `git apply --check` only).
+  - `lean/`: **UNMODIFIED** (`certificates.json` mtime untouched at `2026-12-09 10:42:26 UTC`).
+  - `formal_spine/contracts/halo_contracts/graph/primitives_29.py`: **UNMODIFIED** (mtime untouched at `2026-12-09 05:14:57 UTC`).
+  - **Only the 4 authorized non-Lean files in `formal_spine/`** were hardened, after verbatim backup with SHA-256 receipts in `BACKUP_SHA256.txt` and full reverse-applicable diff in `hardening_applied.diff`.
 
 ---
 
 ## 1. Backup & Post-Hardening SHA-256 Receipts
 
-| File (`/home/ubuntu/halo-scratch/formal_spine/...`) | Original SHA-256 (Verbatim Backup in `orig/`) | Hardened SHA-256 | Diff Summary |
+| File (`formal_spine/...`) | Original SHA-256 (Verbatim Backup in `orig/`) | Hardened SHA-256 | Diff Summary |
 | :--- | :--- | :--- | :--- |
-| [`contracts/halo_contracts/graph/propagator.py`](file:///home/ubuntu/halo-scratch/formal_spine/contracts/halo_contracts/graph/propagator.py) | `b8e047631743a46a548bbe8c408b204b9be9b1311739a1caac1a20880d66f041` | `f631d20cff9a8a9459c16d22f3f46c86481cbfa9377690e595a3ea0f4b103741` | `+144 / -30` lines |
-| [`smt_audit/tile_ssa_z3.py`](file:///home/ubuntu/halo-scratch/formal_spine/smt_audit/tile_ssa_z3.py) | `d37b1ad70c95378961f2f4efc9db32448766be3057eb4dafe946fbdef98cd58e` | `f41e2bfa4460dfaf3d9d9c8594a16fd3e03946795c715c4a7fe2e50725df5ccc` | `+91 / -20` lines |
-| [`reports/gold_exp3_tier2_lean.json`](file:///home/ubuntu/halo-scratch/formal_spine/reports/gold_exp3_tier2_lean.json) | `fc5bb0a97ed856acfe3b7807c9a1a8264fbb4bb28e31a907cfbf8ca68e1dbc9b` | `c504fb199c1c458713b776a1a4bdf532271e565a21db5e1f8803da0d2b27a876` | `+1 / -1` line |
-| [`reports/fable_frozen_sha256.txt`](file:///home/ubuntu/halo-scratch/formal_spine/reports/fable_frozen_sha256.txt) | `ef22e7b1f5bb562537e9c1ca16ea5899e362ff2de749676d99ecc636ce4b53e2` | `f5f024167bdd99d255e2e149573e69d4d4f44dacd79fd0ada393d4cc73c8000b` | `+9 / -3` lines |
+| [`contracts/halo_contracts/graph/propagator.py`](../../formal_spine/contracts/halo_contracts/graph/propagator.py) | `b8e047631743a46a548bbe8c408b204b9be9b1311739a1caac1a20880d66f041` | `f631d20cff9a8a9459c16d22f3f46c86481cbfa9377690e595a3ea0f4b103741` | `+144 / -30` lines |
+| [`smt_audit/tile_ssa_z3.py`](../../formal_spine/smt_audit/tile_ssa_z3.py) | `d37b1ad70c95378961f2f4efc9db32448766be3057eb4dafe946fbdef98cd58e` | `f41e2bfa4460dfaf3d9d9c8594a16fd3e03946795c715c4a7fe2e50725df5ccc` | `+91 / -20` lines |
+| [`reports/gold_exp3_tier2_lean.json`](../../formal_spine/reports/gold_exp3_tier2_lean.json) | `fc5bb0a97ed856acfe3b7807c9a1a8264fbb4bb28e31a907cfbf8ca68e1dbc9b` | `c504fb199c1c458713b776a1a4bdf532271e565a21db5e1f8803da0d2b27a876` | `+1 / -1` line |
+| [`reports/fable_frozen_sha256.txt`](../../formal_spine/reports/fable_frozen_sha256.txt) | `ef22e7b1f5bb562537e9c1ca16ea5899e362ff2de749676d99ecc636ce4b53e2` | `f5f024167bdd99d255e2e149573e69d4d4f44dacd79fd0ada393d4cc73c8000b` | `+9 / -3` lines |
 
-Backup integrity verified: `4/4 OK` via `sha256sum -c` against [`BACKUP_SHA256.txt`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/formal_spine_backup/BACKUP_SHA256.txt).
+Backup integrity verified: `4/4 OK` via `sha256sum -c` against `BACKUP_SHA256.txt`.
 
 ---
 
@@ -63,7 +63,7 @@ Additional integrity checks:
 
 ## 4. Adversarial Probes: Before vs. After Diff
 
-Receipts saved to [`probe_contracts_after.json`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/formal_spine_backup/probe_contracts_after.json) and [`probe_z3_after.json`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/formal_spine_backup/probe_z3_after.json) (compared against Wave-1 baselines in `spine_sys/probe_*_results.json`).
+Receipts saved to `probe_contracts_after.json` and `probe_z3_after.json` (compared against Wave-1 baselines in `spine_sys/probe_*_results.json`).
 
 ### 4.1 `probe_contracts_adversarial.py` + Extra Edge Probes (`propagator.py`)
 
@@ -91,8 +91,8 @@ Receipts saved to [`probe_contracts_after.json`](file:///home/ubuntu/.gemini/ant
 
 ## 5. Clean Ready-to-Apply Patch Kits (`wave2_reconcile/patch_kits/`)
 
-Packaged with full instructions in [`README_APPLY.md`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/wave2_reconcile/patch_kits/README_APPLY.md) and read-only verified via `git apply --check --verbose`:
+Packaged with full instructions in [`README_APPLY.md`](../patch_kits/README_APPLY.md) and read-only verified via `git apply --check --verbose`:
 
-1. [`01_halo_wt_ft_inkling.diff`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/wave2_reconcile/patch_kits/01_halo_wt_ft_inkling.diff) — `git -C /home/ubuntu/projects/halo-wt-ft-inkling apply --check` → **CLEAN** (`3 files, +148/-77`).
-2. [`02_halo_wt_nemotron.diff`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/wave2_reconcile/patch_kits/02_halo_wt_nemotron.diff) — `git -C /home/ubuntu/projects/halo-wt-nemotron apply --check` → **CLEAN** (`1 file, +7/-7`).
-3. [`03_claude_math_vault_optional.diff`](file:///home/ubuntu/.gemini/antigravity-cli/brain/428ec3bb-c203-4b40-bd5c-82b526d49757/scratch/math_audit/wave2_reconcile/patch_kits/03_claude_math_vault_optional.diff) — `git -C /home/ubuntu/halo-scratch/claude-math-vault apply --check` → **CLEAN** (`3 files, +70/-18`; includes `--include=vault_daemon.py` option to keep `snapshot/` untouched).
+1. [`01_halo_wt_ft_inkling.diff`](../patch_kits/01_halo_wt_ft_inkling.diff) — `git -C halo-wt-ft-inkling apply --check` → **CLEAN** (`3 files, +148/-77`).
+2. [`02_halo_wt_nemotron.diff`](../patch_kits/02_halo_wt_nemotron.diff) — `git -C halo-wt-nemotron apply --check` → **CLEAN** (`1 file, +7/-7`).
+3. [`03_claude_math_vault_optional.diff`](../patch_kits/03_claude_math_vault_optional.diff) — `git -C claude-math-vault apply --check` → **CLEAN** (`3 files, +70/-18`; includes `--include=vault_daemon.py` option to keep `snapshot/` untouched).

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rl-audit"
-version = "0.2.0"
-description = "Machine-checked pre-flight verification engines, cohomological 1-form probes, AST/quantization/recipe gates, and certified zero-overhead fixes for RLVR & post-training stacks."
+version = "0.6.0"
+description = "Machine-checked pre-flight verification engines, differential-form (curl and Frobenius) probes, AST/quantization/recipe gates, and certified zero-overhead fixes for RLVR & post-training stacks."
 readme = "README.md"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.10"

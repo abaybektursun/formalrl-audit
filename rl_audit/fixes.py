@@ -25,7 +25,7 @@ __all__ = [
     "splitmix1_noise_16",
 ]
 
-# THM-H10 splitmix1 constants (bitwise identical to math_vault/impl/h10_keyed_sr.py)
+# THM-H10 splitmix1 constants (matching Lean `HaloUnified.Wave4.QuantCurl.W4_1d_THM_H10_SRUnbiased`)
 _MASK64 = 0xFFFFFFFFFFFFFFFF
 _GOLDEN = 0x9E3779B97F4A7C15
 _FMIX_C1 = 0xBF58476D1CE4E5B9
@@ -195,7 +195,7 @@ def _unpack_key_tuple(key_tuple: Sequence[int]) -> tuple[int, int, int, int, int
 def splitmix1_noise_16(key_tuple: Sequence[int]) -> int:
     """THM-H10 `splitmix1` deterministic 16-bit counter-based noise in `[0, 65535]`.
 
-    Matches `math_vault/impl/h10_keyed_sr.py` (`mixer="splitmix1", kbits=16`) bitwise:
+    Implements the `splitmix1` (`kbits=16`) specification verified in Lean (`HaloUnified.Wave4.QuantCurl.W4_1d_THM_H10_SRUnbiased`):
       pack = (row << 32) | (((depth << 3) | stream) << 16) | (col // 4)
       word = fmix64(pack * GOLDEN + fmix64(seed * GOLDEN + GOLDEN))
       r16  = (word >> (16 * (col % 4))) & 0xFFFF

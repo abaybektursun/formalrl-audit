@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "registry_name": "FormalRL-Audit-36 (Closed 35+1 Corpus)",
-  "generated_at_utc": "2026-12-11T02:55:00Z",
+  "generated_at_utc": "2026-12-13T02:00:00Z",
   "lean_toolchain": "leanprover/lean4:v4.36.0",
   "total_papers": 36,
   "detailed_cards_count": 36,
@@ -17,8 +17,7 @@
   },
   "counts_by_badge": {
     "CERTIFIED_LEAN": 7,
-    "CONDITIONALLY_VALID": 20,
-    "COUNTEREXAMPLE_REFUTED": 1,
+    "CONDITIONALLY_VALID": 21,
     "HEURISTIC_NO_PROOF": 8
   },
   "entries": [
@@ -377,8 +376,8 @@
       "arxiv_id": "2510.02245",
       "tier": "tier3_rlvr",
       "audit_status": "PROVEN_LEAN",
-      "badge": "COUNTEREXAMPLE_REFUTED",
-      "finding_tags": ["LITERAL_THEOREM_REFUTED"],
+      "badge": "CONDITIONALLY_VALID",
+      "finding_tags": ["REMARK_REFUTED", "IMPLICIT_GUARANTEE_BROKEN", "IMPLEMENTATION_DRIFT"],
       "target_wave": "Wave 3 (Q2.1) & Wave 10 (W10_4)",
       "card_path": "registry/cards/exgrpo_2510_02245.json"
     },

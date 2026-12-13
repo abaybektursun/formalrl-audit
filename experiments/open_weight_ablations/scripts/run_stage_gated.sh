@@ -19,10 +19,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ABLATION_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 REPO_ROOT="$(cd "${ABLATION_ROOT}/../.." && pwd)"
 
-PYTHON_BIN="${PYTHON_BIN:-/home/ubuntu/venv/bin/python}"
-if [[ ! -x "${PYTHON_BIN}" ]]; then
-  PYTHON_BIN="$(command -v python3 || command -v python)"
-fi
+PYTHON_BIN="${PYTHON_BIN:-$(command -v python3 || command -v python)}"
 
 STAGE="all"
 EXP="all"
