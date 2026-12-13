@@ -5,7 +5,7 @@
 - **Deployed Algorithm Affected:** Flag-specific (`mask_truncated_completions=True` / `overlong_filtering`); unmasked Soft Overlong Punishment (`ρ = 0`) restores exact `∇J`.
 
 ## Formalized Statements (`Challenge.lean`)
-*Note on abstraction level:* `Challenge.lean` formalizes the **exact expectation-level identities directly**—assuming the post-expectation balance `p · a_1 + (1 - p) · a_0 = 0` (which follows from finite-`G` sample exchangeability and `∑_g A_g = 0`) rather than formalizing finite-`G` sample exchangeability from scratch.
+*Abstraction level:* `Challenge.lean` formalizes the exact expectation-level identities directly, assuming the post-expectation balance `p · a_1 + (1 - p) · a_0 = 0` (which follows from finite-`G` sample exchangeability and `∑_g A_g = 0`) rather than formalizing finite-`G` sample exchangeability from scratch.
 
 1. `overlong_masking_exact_potential_algebra`: Proves `p · a_1 + (1 - p) · a_0 = 0 → partialMaskUpdate ρ a_1 a_0 dp dt = Q · p · (dp/p + ρ · dt)` identically for `Q = a_1 / (1 - p)`.
 2. `overlong_keep_curve_potential`: Proves along any differentiable curve `θ ↦ (J θ, P_trunc θ)` that KEEP masking (`ρ = 1`) satisfies `E[U_KEEP] = Q · J(θ) · d/dθ (log J(θ) + P_trunc(θ))`.

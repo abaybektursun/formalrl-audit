@@ -9,7 +9,7 @@
 2. `kto_tendsto_at_one`: Formal `Filter.Tendsto` proof that `lim_{q → 1⁻} ktoLoss(β, ρ, p, λ, q) = ktoLossAtOne(p, λ) = λ(3 - 2p)/2` for all `β > 0, ρ ∈ (0, 1)`.
 3. `kto_strictly_prefers_mirror` *(Positive Companion)*: For all `β > 0, ρ ∈ (0, 1), p > 1/2, λ > 0` and `q ∈ (0, 1/2)`, proves `L_KTO(1 - q) < L_KTO(q)`.
 4. `kto_midpoint_not_optimal` *(Positive Companion)*: Proves `F'(1/2) > 0` universally, yielding `∃ q ∈ (1/2, 1), L_KTO(q) < L_KTO(1/2)`.
-5. `kto_boundary_zero_dominated` *(Positive Companion)*: Formal `Filter.Tendsto` proof that `lim_{q → 0⁺} ktoLoss(β, ρ, p, λ, q) = ktoLossAtZero(p, λ) = λ(2p + 1)/2` together with `ktoLossAtOne(p, λ) < ktoLossAtZero(p, λ)` for `p > 1/2, λ > 0` — closing the `q = 0` boundary so every global minimizer on `[0, 1]` genuinely satisfies `q* > 1/2`.
+5. `kto_boundary_zero_dominated` *(Positive Companion)*: Formal `Filter.Tendsto` proof that `lim_{q → 0⁺} ktoLoss(β, ρ, p, λ, q) = ktoLossAtZero(p, λ) = λ(2p + 1)/2` together with `ktoLossAtOne(p, λ) < ktoLossAtZero(p, λ)` for `p > 1/2, λ > 0`, closing the `q = 0` boundary so every global minimizer on `[0, 1]` satisfies `q* > 1/2`.
 
 ## Verification
 ```bash

@@ -121,5 +121,5 @@
   ],
   "priority_verdict": "FORMALIZES_LANDMARK_PRIOR_ART",
   "author_disclosure_status": "CLASSIC_NO_EMBARGO",
-  "prior_art_notes": "Machine-checks in Lean 4 the landmark DPO-vs-IPO scope boundary discovered by Azar et al. (AISTATS 2024, arXiv:2310.12036), establishing the first formal Tier-2 RLHF preference-optimization certification in any proof assistant (100% greenfield across Coq, Isabelle, and Lean)."
+  "prior_art_notes": "Machine-checks in Lean 4 the DPO-vs-IPO scope boundary discovered by Azar et al. (AISTATS 2024, arXiv:2310.12036), establishing the first formal Tier-2 RLHF preference-optimization certification in any proof assistant (100% greenfield across Coq, Isabelle, and Lean)."
 }

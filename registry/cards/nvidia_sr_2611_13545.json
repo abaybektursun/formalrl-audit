@@ -28,7 +28,7 @@
     "primary_source_ref": "Section 2, Eq. (2) & Section 3 (arXiv:2611.13545v1)",
     "formal_claim_exists": false
   },
-  "valid_scope": "Fully certified in Lean 4.36 across three axes: (1) on-grid RTN sticking holds identically for |u| < 2^{-9}|w_0| (Q1_VoronoiMidpointTieFlip clause 1); (2) 16-bit FP32->BF16 SR is strictly unbiased E[SR(x)] = x (onSubgrid_fp32_to_bf16, W4_1d_THM_H10_SRUnbiased) and strictly dominates RTN RMS by sqrt(P)*u < P*u for all P >= 2 steps (unit_lipschitz_rtn_vs_sr); (3) applied to graded LOO advantages, keyed SR annihilates BF16-RTN quantization curl identically (W4_1d_KeyedSRRestoresExactGradient, W4_1d_KeyedSRZeroCurl).",
+  "valid_scope": "Fully certified in Lean 4.36 across three axes: (1) on-grid RTN sticking holds identically for |u| < 2^{-9}|w_0| (Q1_VoronoiMidpointTieFlip clause 1); (2) 16-bit FP32->BF16 SR is strictly unbiased E[SR(x)] = x (onSubgrid_fp32_to_bf16, W4_1d_THM_H10_SRUnbiased) and strictly dominates RTN RMS by sqrt(P)*u < P*u for all P >= 2 steps (unit_lipschitz_rtn_vs_sr); (3) applied to graded LOO advantages, keyed SR eliminates BF16-RTN quantization curl identically (W4_1d_KeyedSRRestoresExactGradient, W4_1d_KeyedSRZeroCurl).",
   "obstruction_summary": "Three sharp implementation & hardware scope boundaries: (1) PRNG bit-width threshold (k < 16 bias): W4_1d_THM_H10_SRUnbiased proves exact residual 0 <= x - E[SR_k(x)] < g/2^k — strict FP32->BF16 unbiasedness requires k >= 16 random bits (hardware/low-bit SR with k=4 or k=8 leaves measurable residual curl -8.12e-6 / -7.88e-7 vs FP32 floor -6.75e-10 at k=16). (2) Distributed sharding & compaction bug (stateful SR failure): auditing stateful torch.randint SR exposed 18.73%-37.48% BF16 bit mismatches across TP=2/4 row & col shards plus multi-GPU duplicate-seed reuse and streaming key-order divergence; requires injective counter keying on persistent global row IDs (THM-H10). (3) Overflow & nonlinear-rectification boundary: SR near max BF16 requires clamp_max_bf16=True (KILL-H10-1 +Inf trap), and nonlinear rectification breaks orthogonal MSE composition (ErrorMonoid).",
   "zero_overhead_fix": {
     "name": "THM-H10 Persistent-Row-ID 16-Bit Counter-Keyed SR (splitmix1)",
@@ -59,7 +59,7 @@
       "declaration": "Wave4QuantCurl.W4_1d_KeyedSRZeroCurl",
       "module": "HaloUnified.Wave4.Wave4QuantCurl",
       "status": "PROVEN_LEAN",
-      "summary": "Proves keyed SR annihilates BF16 quantization-induced curl (d(omega_SR) = 0 identically)."
+      "summary": "Proves keyed SR eliminates BF16 quantization-induced curl (d(omega_SR) = 0 identically)."
     },
     {
       "declaration": "Wave4BridgeAndMonoid.ErrorMonoid.ErrorTriplet.unit_lipschitz_rtn_vs_sr",
@@ -84,5 +84,5 @@
   ],
   "priority_verdict": "SHARPENS_PARTIAL_PRIOR_ART",
   "author_disclosure_status": "PREPRINT_MONITORING",
-  "prior_art_notes": "Explicitly credits Connolly, Higham & Pranesh (2021) and Croci et al. (2022) for classical SR unbiasedness and Salmon et al. (2011, Random123/Philox) for counter-based PRNGs. Our genuinely new deltas are proving keyed SR annihilates quantization-induced policy-gradient curl (W4_1d) and proving bitwise TP/compaction invariance via persistent global row IDs (THM-H10)."
+  "prior_art_notes": "Explicitly credits Connolly, Higham & Pranesh (2021) and Croci et al. (2022) for classical SR unbiasedness and Salmon et al. (2011, Random123/Philox) for counter-based PRNGs. Our genuinely new deltas are proving keyed SR eliminates quantization-induced policy-gradient curl (W4_1d) and proving bitwise TP/compaction invariance via persistent global row IDs (THM-H10)."
 }

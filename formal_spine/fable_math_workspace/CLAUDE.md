@@ -10,7 +10,7 @@ Prove all 19 frozen theorem specifications in `MathCert/Statements/P1..P5.lean` 
 2. **ZERO `sorry`, ZERO `admit`, ZERO `axiom`, ZERO `native_decide`, ZERO `unsafe`/`partial`/`implemented_by`.** Every theorem must depend strictly on `{propext, Classical.choice, Quot.sound}` as checked by `MathCert/Audit/CheckSpecs.lean`.
 3. **Fast Iteration Workflow:**
    - Check individual proof files rapidly via `lake env lean MathCert/Proofs/<File>.lean` (2–8 seconds).
-   - You may use parallel subagents (one per problem file `P1..P5`) to prove the five independent files concurrently!
+   - You may use parallel subagents (one per problem file `P1..P5`) to prove the five independent files concurrently.
    - When all files are complete, run `./scripts/verify_all.sh` and confirm exit code `0` with all 19 `SPEC PASS` and 19 `AUDIT PASS` lines.
 4. **Lean 4.36 / Mathlib v4.36.0 Notes:**
    - `autoImplicit = false` and `relaxedAutoImplicit = false` are enabled in `lakefile.toml`.

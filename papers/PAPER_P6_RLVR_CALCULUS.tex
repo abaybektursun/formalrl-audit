@@ -77,7 +77,7 @@ Machine-Checked Obstructions and Zero-Overhead Fixes}
 % Abstract
 % ==============================================================================
 \begin{abstract}
-Reinforcement Learning with Verifiable Rewards (RLVR) has transformed post-training for reasoning language models through critic-free, group-relative policy updates---including GRPO, Dr.~GRPO, DAPO, solve-rate-adaptive length penalties (ALP, DDCA), batch-covariance token detachment (Clip-Cov), off-policy response replay (ExGRPO, AR3PO), and prefix-tree advantage shrinkage (TEMPO, TreePO, BPO, RTMC).
+Reinforcement Learning with Verifiable Rewards (RLVR) is widely used in post-training for reasoning language models through critic-free, group-relative policy updates---including GRPO, Dr.~GRPO, DAPO, solve-rate-adaptive length penalties (ALP, DDCA), batch-covariance token detachment (Clip-Cov), off-policy response replay (ExGRPO, AR3PO), and prefix-tree advantage shrinkage (TEMPO, TreePO, BPO, RTMC).
 In practice, these updates are routinely treated as stochastic gradients of an underlying scalar objective.
 We show that this assumption breaks systematically---and that the obstruction is governed by a sharp \emph{three-level cohomological hierarchy} for the expected update $1$-form $\omega(\theta)$ on policy space: \lvlzero{} (exact, $\dd\omega \equiv 0$, $\omega = \dd U$), \lvlone{} (conformally exact, $\dd\omega \neq 0$ but $\omega \wedge \dd\omega \equiv 0$, admitting a local integrating factor and continuous-time Lyapunov function), and \lvltwo{} (Frobenius non-integrable, $\omega \wedge \dd\omega \neq 0$, ruling out both a local $C^2$ potential and any differentiable nonzero integrating factor).
 
@@ -141,7 +141,7 @@ Submersion pullback $\phi^*\omega$ & Any $C^2$ surj.\ $D\phi$ / softmax & $\phi^
 BF16-RTN LOO REINFORCE & Binary $R$, any $G$ & $0$ & $0$ & \lvlzero{} (Bernstein pot.) & \leanref{W4_1a_GeneralBinaryLOOQuantExact} \\
 BF16-RTN LOO REINFORCE & $R=(0,1,3)$, $G=4$ & $+1/256$ & $0$ (2D) & Non-Exact ($+1/6912$) & \leanref{W4_1b_rn8_GradedCurlObstruction} \\
 BF16-RTN LOO REINFORCE & $R=(0,1,3,7)$, $G=4$ & $\neq 0$ & $+503{,}637/2^{24}$ & \lvltwo{} (Quant.\ Curl) & \leanref{W4_1c_rn8_FrobeniusNonIntegrable} \\
-Keyed SR (\texttt{THM-H10}) LOO & Any $R, G \ge 2$ & $0$ & $0$ & \lvlzero{} (Restored!) & \leanref{W4_1d_KeyedSRZeroCurl} \\
+Keyed SR (\texttt{THM-H10}) LOO & Any $R, G \ge 2$ & $0$ & $0$ & \lvlzero{} (Restored) & \leanref{W4_1d_KeyedSRZeroCurl} \\
 ExGRPO literal mixed IS~\citep{zhan2026exgrpo} & $R=(0,1,10)$, exact $p/q$ & rev. & --- & $-15{,}261/156{,}250{,}000 < 0$ & \leanref{M4_2_MixedGroupExactISSignReversalWitness} \\
 ExGRPO decoupled baseline & Any $p, q>0, R$ & $0$ & $0$ & \lvlzero{} ($E=\grad J$) & \leanref{M4_5_DecoupledBaselineExactUnbiased} \\
 AR3PO Opt.~II~\citep{zhang2026ar3po} & Binary vs.\ Graded $R$ & $0$ / rev. & $0$ / rev. & \lvlzero{} vs.\ $-354/1.22\times 10^9$ & \leanref{Q2_GatedReweightingPotential} \\
@@ -153,7 +153,7 @@ Split-dependent tree $k$ & $G=3$ binary tree & biased & --- & Exact $-1/54$ leak
 \end{table}
 
 \paragraph{Why This Remained Invisible.}
-Early RLVR breakthroughs focused on \emph{binary} math verifiers ($R \in \{0,1\}$) evaluated prompt by prompt.
+Early RLVR work focused on \emph{binary} math verifiers ($R \in \{0,1\}$) evaluated prompt by prompt.
 As Table~\ref{tab:hierarchy} reveals, binary single-context rewards sit inside an exceptional \emph{binary-reward exactness} subspace under which GRPO std-normalization (for every $G \ge 2$, both population and Bessel std), DAPO filtering, AR3PO Option~II reuse, and even deterministic BF16 rounding of LOO advantages all remain \lvlzero{} conservative.
 The moment RLVR expands to \emph{graded rewards} (e.g., GPU kernel speedups in KernelForge, partial test-suite credit, or length-coupled rewards) or \emph{shared-parameter multi-prompt batches}, that protective degeneracy collapses: estimators jump directly from \lvlzero{} to \lvltwo{} Frobenius non-integrability or reverse gradient ascent entirely---and by our Submersion Pullback Theorem (\S\ref{sec:pullback}), those simplex obstructions transfer verbatim to neural softmax parameter spaces.
 
@@ -235,12 +235,12 @@ Let $b : \mathrm{Fin}\,m \to \mathrm{Bool}$ be any binary reward on a single pro
 Dynamic Sampling in DAPO~\citep{yu2025dapo} discards zero-variance groups (probability $1 - D(p)$, where $D(p) = 1 - \sum_{r} \mathbb{P}(R=r)^G$).
 Paired with Dr.~GRPO advantages, the expected update is $\omega_{\mathrm{DAPO}} = D(p)^{-1}\dd J$.
 For binary rewards on a single context, $D(p) = 1 - J^G - (1-J)^G$ is a function of $J$ alone, so $\omega_{\mathrm{DAPO}} = \dd\int \frac{\dd s}{1-s^G-(1-s)^G}$ is \lvlzero{} exact.
-For graded rewards ($m \ge 3$), $D(p)$ depends on individual action probabilities beyond $J$, giving $\dd\omega_{\mathrm{DAPO}} = -D(p)^{-2}\dd D \wedge \dd J \neq 0$ (numeric norm $0.972$ on $m=3$), yet $\omega_{\mathrm{DAPO}} \wedge \dd\omega_{\mathrm{DAPO}} \equiv 0$ identically: graded single-context DAPO + Dr.~GRPO is strictly \lvlone{} conformally exact, preserving $J$ as a global Lyapunov function!
+For graded rewards ($m \ge 3$), $D(p)$ depends on individual action probabilities beyond $J$, giving $\dd\omega_{\mathrm{DAPO}} = -D(p)^{-2}\dd D \wedge \dd J \neq 0$ (numeric norm $0.972$ on $m=3$), yet $\omega_{\mathrm{DAPO}} \wedge \dd\omega_{\mathrm{DAPO}} \equiv 0$ identically: graded single-context DAPO + Dr.~GRPO is strictly \lvlone{} conformally exact, preserving $J$ as a global Lyapunov function.
 \end{remark}
 
 \subsection{Graded GRPO Contact Forms ($G=2$ Universal Pfaffian and $G=3,4$ Bessel-\texttt{std} Frobenius)}
 
-In stark contrast to Dr.~GRPO (\lvlzero{}) and graded DAPO (\lvlone{}), dividing by the group standard deviation on graded rewards immediately triggers \lvltwo{} Frobenius non-integrability.
+Unlike Dr.~GRPO (\lvlzero{}) and graded DAPO (\lvlone{}), dividing by the group standard deviation on graded rewards triggers \lvltwo{} Frobenius non-integrability.
 We establish this first universally at $G = 2$ across every strictly ordered $4$-level reward and every stabilizer $\varepsilon \ge 0$, and then directly at practical Bessel-corrected (\texttt{torch.std}, $\mathrm{ddof}=1$) group sizes $G = 3$ and $G = 4$.
 
 \begin{lemma}[Universal $4\times 4$ Skew-Matrix Pfaffian Contact Identity ($G=2$); \leanref{skew4_frobenius_eq_neg_two_pfaffian}]
@@ -478,7 +478,7 @@ Conversely, our code-to-math audit caught a live latent curl bug in \texttt{r3\_
 \section{Quantization-Induced Curl and Keyed Stochastic Rounding Restoration}
 \label{sec:quant-curl}
 
-A surprising cross-domain discovery emerges when low-precision hardware arithmetic meets exact policy gradients: \emph{even plain, exact LOO REINFORCE---with no length penalty, no std-normalization, and no clipping---becomes non-conservative and Frobenius non-integrable under deterministic BF16 rounding.}
+Low-precision hardware arithmetic introduces the same geometric obstruction: \emph{even plain, exact LOO REINFORCE---with no length penalty, no std-normalization, and no clipping---becomes non-conservative and Frobenius non-integrable under deterministic BF16 rounding.}
 
 \subsection{The Quantized Exterior-Derivative Law and BF16 RTN Obstruction}
 
@@ -519,7 +519,7 @@ For (2) and (3), every realized advantage on $R=(0,1,3)$ or $R=(0,1,3,7)$ at $G=
 \subsection{Keyed Stochastic Rounding (\texttt{THM-H10}) as a Cohomological Restorer}
 
 Recent empirical works advocate stochastic rounding (SR) in RLVR to prevent BF16 weight sticking on on-grid master weights~\citep{gao2026faircast,nazemi2026srrl}.
-Our next theorem uncovers a fundamentally different, geometric role for SR: \emph{$k$-bit keyed stochastic rounding annihilates quantization-induced curl identically, restoring \lvlzero{} exactness across arbitrary graded rewards.}
+Theorem~\ref{thm:sr-restore} identifies a geometric role for SR: \emph{$k$-bit keyed stochastic rounding eliminates quantization-induced curl identically, restoring \lvlzero{} exactness across arbitrary graded rewards.}
 
 \begin{theorem}[Cohomological Restoration via Keyed SR; \leanref{onSubgrid_fp32_to_bf16}, \leanref{W4_1d_THM_H10_SRUnbiased}, \leanref{W4_1d_KeyedSRRestoresExactGradient}, \leanref{W4_1d_KeyedSRZeroCurl}]
 \label{thm:sr-restore}
@@ -691,7 +691,7 @@ The exact sharp frontier was originally proved over nonnegative support in dual 
   \item \textbf{Universal Log-Variance \& Finite-Sample Guard Impossibility:} For \emph{every} log-variance threshold $\sigma^2_{\max} > 0$, clip $c > 1$, target tail loss $\eta \in (0,1)$, sample budget $N \in \N$, and confidence $\delta \in (0,1)$, there exists a two-point positive law $X > 0$ with $\E[X] = 1$ satisfying simultaneously:
   (i)~$\Var(\log X) \le \sigma^2_{\max}$,
   (ii)~$\mathbb{P}(X_1,\dots,X_N \text{ all evade a threshold}) \ge 1 - \delta$, and
-  (iii)~catastrophic truncation mass loss $\E[(X - c)^+] \ge \eta$.
+  (iii)~truncation mass loss $\E[(X - c)^+] \ge \eta$.
 \end{enumerate}
 \end{theorem}
 
@@ -801,7 +801,7 @@ Two transparent scope boundaries accompany Theorem~\ref{thm:tree-imposs}:
 (a)~In Lean, \texttt{Q3.1--Q3.2} establish the exact ground-truth $64$-tuple MSE bridge at $G=3$ while proving the universal $G \ge 3$ theorem on the closed-form node-local tabular risk functional \texttt{stratumRisk}.
 (b)~The future-branch leakage mechanism of part~(3) illustrates the exact implementation drift when adaptive tree-forking rules such as BPO~\citep{he2026bpo} select top-$M$ backbone entropy forks retrospectively from a completed rollout that also serves as sibling~\#1 (whereas BPO Thm.~4.1 \emph{does} hold as stated for $K$ i.i.d.\ siblings at a fixed or prefix-predictable fork state; in vault tests retrospective backbone forking empirically degrades alignment to $\cos = -0.23$, and Wave~7 \leanref{M5_2_BinaryTwoOutcomeAccidentalProportional}--\leanref{M5_3_ThreeOutcomeRetrospectiveSignReversal} prove exact $2$-action accidental proportionality vs.\ $3$-action sign reversal $+1 \to -7/4$).
 Similarly, RTMC~\citep{wang2026rtmc}~\S3 Eq.~(11) defines self-inclusive $n_{\mathrm{prior}} = 2$ smoothing without a formal theorem, and even after repairing self-inclusion to exclusive LOO $\BLUP(k=2)$ it still incurs $+5.20\%$ gradient-MSE regression at $G=3$ by part~(2).
-In practice, our \textbf{\texttt{E14} energy guard} ($K_0=1.5, C=0.5$) slashes the \texttt{KILL-E11} opposite-target adversary excess by \textbf{90--92\%} ($1.2985\times \to 1.0294\times$ at $G=8$; $1.629\times \to 1.050\times$ at $G=16$) while keeping $92.8\text{--}98.8\%$ of flat early-plan variance gains---yet honestly retains only $69.4\text{--}69.7\%$ on LLM-peaked policies (\texttt{KILL-E14}), and batch cross-fit $k$-selection (\texttt{F2}) degrades to $1.0865\times$ (worse than every fixed $k$) on heterogeneous loud-context mixes.
+In practice, our \textbf{\texttt{E14} energy guard} ($K_0=1.5, C=0.5$) reduces the \texttt{KILL-E11} opposite-target adversary excess by \textbf{90--92\%} ($1.2985\times \to 1.0294\times$ at $G=8$; $1.629\times \to 1.050\times$ at $G=16$) while keeping $92.8\text{--}98.8\%$ of flat early-plan variance gains---yet retains only $69.4\text{--}69.7\%$ on LLM-peaked policies (\texttt{KILL-E14}), and batch cross-fit $k$-selection (\texttt{F2}) degrades to $1.0865\times$ (worse than every fixed $k$) on heterogeneous loud-context mixes.
 No universal free-lunch shrinkage rule exists; exact unbiasedness plus calibrated risk guards is the sharpest achievable boundary.
 \end{remark}
 
@@ -850,11 +850,11 @@ Evaluating the exact expected neural $1$-form $\omega(\alpha) \in \R^3$ and its 
 \parbox{\textwidth}{\scriptsize \textsuperscript{$\dagger$}Ratio $\|\curl(\omega)\|/\|\omega\| = 1.4\times 10^{-7}$ ($0.000014\%$). In the raw automated classifier, $|\omega\cdot\curl| = 4.48\times 10^{-6} > 10^{-7}$ logs \texttt{LEVEL\_2\_FROBENIUS}; this residual sits at the Theorem~\ref{thm:sr-restore} $O(g/2^{16})$ FP32 subgrid floor on non-dyadic $0.49/3$ advantages, cutting BF16-RTN neural curl by $87{,}230\times$ and Frobenius helicity by $33{,}489\times$.}
 \end{table}
 
-Every single theoretical prediction transfers verbatim to real 4B Transformer weights:
+Each theoretical prediction transfers to 4B Transformer weights:
 (i)~binary Bessel-\texttt{std} GRPO (\texttt{grpo\_std\_binary\_G2}, \texttt{G4}), graded Exact LOO, and multi-context \texttt{THM-E9 Theorem LP} all exhibit exact $0.0000$ neural curl and $0.0000$ Frobenius helicity;
-(ii)~switching from binary to graded rewards immediately drives Bessel-\texttt{std} GRPO into massive \lvltwo{} Frobenius non-integrability across every group size $G \in \{2, 3, 4\}$, with relative neural curl growing from $165.51\%$ to $215.17\%$ and Frobenius helicity $+3.8488 / +2.6006 / +1.1985$;
-(iii)~shared-parameter $B=2$ naive ALP jumps to \lvltwo{} ($29.88\%$ relative curl, helicity $+0.1366$), whereas \texttt{THM-E9 Theorem LP} annihilates both identically to $0.0000$; and
-(iv)~plain graded LOO quantized with deterministic BF16-RTN exhibits $1.19\%$ relative neural curl and $-0.1500$ helicity, which $16$-bit \texttt{THM-H10} Keyed-SR slashes by $\mathbf{87{,}230\times}$ down to the FP32 subgrid floor ($1.4\times 10^{-7}$ relative).
+(ii)~switching from binary to graded rewards drives Bessel-\texttt{std} GRPO into \lvltwo{} Frobenius non-integrability across every group size $G \in \{2, 3, 4\}$, with relative neural curl growing from $165.51\%$ to $215.17\%$ and Frobenius helicity $+3.8488 / +2.6006 / +1.1985$;
+(iii)~shared-parameter $B=2$ naive ALP jumps to \lvltwo{} ($29.88\%$ relative curl, helicity $+0.1366$), whereas \texttt{THM-E9 Theorem LP} reduces both identically to $0.0000$; and
+(iv)~plain graded LOO quantized with deterministic BF16-RTN exhibits $1.19\%$ relative neural curl and $-0.1500$ helicity, which $16$-bit \texttt{THM-H10} Keyed-SR reduces by $\mathbf{87{,}230\times}$ down to the FP32 subgrid floor ($1.4\times 10^{-7}$ relative).
 
 \subsection{Frozen Multi-Layer Neural Gradient Oracle ($590.8\text{M}$ Exact Autograd Parameters)}
 \label{sec:open-weight-oracle}
@@ -899,7 +899,7 @@ Caching the bottom frozen hidden states once, we run exact FP32 PyTorch autograd
 
 Table~\ref{tab:qwen-oracle} simultaneously validates our zero-overhead fixes at $590.8\text{M}$-parameter scale and sharpens three calibrated positive/negative empirical findings:
 \begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
-  \item \textbf{Large Real-Neural Gains for Zero-Overhead Fixes:} On adaptive length penalties ($\beta=0.5$), \texttt{THM-E9 Theorem LP} cuts gradient MSE by $\mathbf{-47.2\%}$ vs.\ Naive ALP ($1.8944\times \to 1.0000\times$) while lifting mean cosine by $\mathbf{+0.114}$ ($0.5114 \to 0.6252$) and min cosine by $\mathbf{+0.205}$ ($0.3008 \to 0.5058$). On graded rewards, \texttt{THM-E13 budget\_gate} ($\rho=0.10$) cuts MSE by $\mathbf{-35.4\%}$ vs.\ Clip-Cov ($5\%$) ($1.4054\times \to 0.9078\times$, beating plain Exact LOO at $0.908\times$!) while raising mean cosine from $0.8445$ to $0.8817$ and min cosine from $0.8197$ to $0.8652$. Meanwhile, Bessel-\texttt{std} GRPO inflates graded MSE by $+79.4\%$ ($1.7941\times$), drops min cosine from $0.8404$ to $0.7660$, and collapses gradient norm from $476.65$ to $113.68$ (oracle $417.59$).
+  \item \textbf{Real-Neural Gains for Zero-Overhead Fixes:} On adaptive length penalties ($\beta=0.5$), \texttt{THM-E9 Theorem LP} cuts gradient MSE by $\mathbf{-47.2\%}$ vs.\ Naive ALP ($1.8944\times \to 1.0000\times$) while lifting mean cosine by $\mathbf{+0.114}$ ($0.5114 \to 0.6252$) and min cosine by $\mathbf{+0.205}$ ($0.3008 \to 0.5058$). On graded rewards, \texttt{THM-E13 budget\_gate} ($\rho=0.10$) cuts MSE by $\mathbf{-35.4\%}$ vs.\ Clip-Cov ($5\%$) ($1.4054\times \to 0.9078\times$, below plain Exact LOO at $0.908\times$) while raising mean cosine from $0.8445$ to $0.8817$ and min cosine from $0.8197$ to $0.8652$. Meanwhile, Bessel-\texttt{std} GRPO inflates graded MSE by $+79.4\%$ ($1.7941\times$), drops min cosine from $0.8404$ to $0.7660$, and collapses gradient norm from $476.65$ to $113.68$ (oracle $417.59$).
   \item \textbf{Calibrated Positive Finding for Shrinkage on Outlier-Free Homogeneous Batches (\texttt{W6\_1}/\texttt{Q3} Scope):} On this outlier-free, single-domain GSM8K batch, EBPO ($0.654\times$ MSE, mean cos $0.8910$) and Zeng JS ($0.818\times$ MSE, mean cos $0.8891$) genuinely outperform plain LOO (while EWS v2.2 sits at $1.022\times$). This directly confirms our calibrated \texttt{W6\_1}/\texttt{Q3} scope boundary (\S\ref{sec:tree-shrink}): cross-prompt shrinkage improves variance on homogeneous batches and breaks specifically under high-energy outliers or heterogeneous score-norm mixes.
   \item \textbf{Calibrated Negative/Mixed Finding for Raw Unclipped ExGRPO Decoupling \& High-Accuracy Regimes:} Replacing literal mixed-group ExGRPO ($W(o^*) = \exp(\log\pi_\theta - \log\pi_{\mathrm{stale}})$, $T_{\mathrm{stale}}=1.25$) with our Decoupled-Baseline estimator (\texttt{W10\_4}) strictly improves directional alignment across $590.8\text{M}$ parameters---lifting mean cosine from $\mathbf{0.5803 \to 0.6284}$ and min cosine by $\mathbf{+0.1147}$ ($0.4597 \to 0.5744$)---yet applying raw unclipped $W(o^*)$ without variance/staleness gating inflates gradient norm ($7{,}670.03$) and MSE ($920.95\times$), confirming that decoupling removes directional bias while off-policy importance weights still require variance gating (Theorem~\ref{thm:scarf}). Likewise, because \texttt{Qwen3-4B-Base} achieves $80.25\%$ binary accuracy, all-fail groups are rare so AR3PO closely tracks LOO ($1.0003\times$, matching Theorem~\ref{thm:replay}'s $P_0^{G-1}$ rate), and the small binary oracle norm ($12.60$ vs.\ $27.76$ $G=4$ sampling norm) keeps both binary LOO and binary GRPO-std at identical $50\%$ sign-reversal rates with near-identical cosines ($0.0204$ vs.\ $0.0191$).
 \end{enumerate}
@@ -907,7 +907,7 @@ Table~\ref{tab:qwen-oracle} simultaneously validates our zero-overhead fixes at 
 \subsection{Real \texttt{layers[35].mlp.down\_proj} BF16-RTN Update Washout vs.\ \texttt{THM-H10} Keyed-SR}
 \label{sec:open-weight-washout}
 
-While single-step advantage quantization (\texttt{graded\_bf16\_rtn\_loo} in Table~\ref{tab:qwen-oracle}, $0.9996\times$ MSE) is small relative to single-step $G=4$ Monte Carlo noise (despite injecting $1.19\%$ relative neural curl in Table~\ref{tab:qwen-curl}), applying deterministic BF16-RTN directly to the real parameter update $-\eta g$ on the top MLP down-projection \texttt{model.layers[35].mlp.down\_proj.weight} ($262{,}140$ real nonzero oracle gradient entries) exposes extreme update washout across realistic RLVR learning rates (Table~\ref{tab:qwen-washout}).
+While single-step advantage quantization (\texttt{graded\_bf16\_rtn\_loo} in Table~\ref{tab:qwen-oracle}, $0.9996\times$ MSE) is small relative to single-step $G=4$ Monte Carlo noise (despite injecting $1.19\%$ relative neural curl in Table~\ref{tab:qwen-curl}), applying deterministic BF16-RTN directly to the real parameter update $-\eta g$ on the top MLP down-projection \texttt{model.layers[35].mlp.down\_proj.weight} ($262{,}140$ real nonzero oracle gradient entries) produces substantial update washout across standard RLVR learning rates (Table~\ref{tab:qwen-washout}).
 
 \begin{table}[t]
 \centering
@@ -926,7 +926,7 @@ $\eta = 10^{-4}$ & $\mathbf{99.4095\%}$ & $0.9733$ & $\mathbf{0.8827}$ & $\mathb
 \end{tabular}
 \end{table}
 
-At standard RLVR learning rate $\eta = 10^{-6}$, deterministic BF16-RTN silently zeroes out $\mathbf{99.9924\%}$ of all $262{,}140$ nonzero weight updates, retaining only $4.01\%$ of update norm and collapsing directional cosine to $\mathbf{0.0416}$; even at $\eta = 10^{-5}$ and $\eta = 10^{-4}$, BF16-RTN still discards $99.9344\%$ and $99.4095\%$ of nonzero coordinates.
+At standard RLVR learning rate $\eta = 10^{-6}$, deterministic BF16-RTN zeroes out $\mathbf{99.9924\%}$ of all $262{,}140$ nonzero weight updates, retaining only $4.01\%$ of update norm and collapsing directional cosine to $\mathbf{0.0416}$; even at $\eta = 10^{-5}$ and $\eta = 10^{-4}$, BF16-RTN still discards $99.9344\%$ and $99.4095\%$ of nonzero coordinates.
 Averaging just $16$ independent \texttt{THM-H10} Keyed-SR draws immediately lifts cosine from $0.0416 \to 0.1736$ ($\eta=10^{-6}$), $0.4884 \to 0.5604$ ($\eta=10^{-5}$), and $0.8827 \to 0.9145$ ($\eta=10^{-4}$), with its $4.91\times$ finite-draw norm ratio at $\eta=10^{-6}$ reflecting zero-mean ULP dither variance that averages out across steps rather than permanently erasing small parameter updates.
 
 % ==============================================================================
@@ -987,7 +987,7 @@ Formalization was not post-hoc rubber-stamping; across the unified 432-theorem v
 
 Group-relative RLVR estimators are differential $1$-forms on policy space, not automatically gradients of scalar objectives.
 Because binary single-prompt verifiers sit inside an exceptional \lvlzero{} exact subspace ($\forall G \ge 2$, both population and Bessel std), non-integrable distortions---contact-form curl in graded GRPO ($G=2, 3, 4$), multi-prompt \lvltwo{} Frobenius obstructions and Hopf limit cycles in adaptive length penalties, quantization-induced curl from BF16 round-to-nearest-even, and downhill sign reversals in literal mixed-group ExGRPO, graded AR3PO, and covariance detachment---remain hidden until training scales to graded rewards, multi-prompt batches, or spectral optimizers, and transfer verbatim to neural softmax parameter spaces under any $C^2$ submersion.
-The three-level cohomological hierarchy exposes every obstruction cleanly and delivers zero-overhead exact remedies---\texttt{Theorem LP} and polynomial U-statistics, \texttt{THM-H10} keyed stochastic rounding, decoupled-baseline replay and \texttt{THM-E13 budget\_gate}, and unbiased LOO/guarded prefix-tree baselines---backed by 229 machine-checked RL/RLVR Lean~4.36 theorems inside our 432-theorem unified verification corpus and directly corroborated on open-weight \texttt{Qwen/Qwen3-4B-Base} ($590.8\text{M}$ exact autograd parameters and direct \texttt{lm\_head.weight} curl/helicity probes on \texttt{openai/gsm8k}).
+The three-level cohomological hierarchy classifies each obstruction and yields zero-overhead exact remedies---\texttt{Theorem LP} and polynomial U-statistics, \texttt{THM-H10} keyed stochastic rounding, decoupled-baseline replay and \texttt{THM-E13 budget\_gate}, and unbiased LOO/guarded prefix-tree baselines---backed by 229 machine-checked RL/RLVR Lean~4.36 theorems inside our 432-theorem unified verification corpus and directly corroborated on open-weight \texttt{Qwen/Qwen3-4B-Base} ($590.8\text{M}$ exact autograd parameters and direct \texttt{lm\_head.weight} curl/helicity probes on \texttt{openai/gsm8k}).
 
 \paragraph{Verification Methodology and Acknowledgements.}
 All 229 RL/RLVR theorems (and all 432 declarations in the unified verification library) were machine-checked by the Lean~4.36 kernel and verified via Lean's standalone external C++ kernel checker (\texttt{leanchecker}) strictly under the standard three-axiom foundation \texttt{\{propext, Classical.choice, Quot.sound\}} with zero \texttt{sorry} and zero \texttt{native\_decide}.
@@ -1237,7 +1237,7 @@ Table~\ref{tab:tree-bench} reports exact closed-form MSE/LOO ratios across six s
 
 \begin{table}[t]
 \centering
-\caption{Exact closed-form MSE/LOO ratios across six prefix-tree regimes ($G \in \{4, 8, 16\}$). \texttt{E14} slashes adversarial excess by $90\text{--}92\%$ while retaining $92.8\text{--}98.8\%$ of flat early gains ($69.4\text{--}69.7\%$ on LLM-peaked policies).}
+\caption{Exact closed-form MSE/LOO ratios across six prefix-tree regimes ($G \in \{4, 8, 16\}$). \texttt{E14} reduces adversarial excess by $90\text{--}92\%$ while retaining $92.8\text{--}98.8\%$ of flat early gains ($69.4\text{--}69.7\%$ on LLM-peaked policies).}
 \label{tab:tree-bench}
 \scriptsize
 \begin{tabular}{@{}lccccc@{}}
@@ -1269,7 +1269,7 @@ All 229 Paper~P6 declarations (inside our 432-theorem unified Lean~4.36 verifica
   \leanref{expectedGroupGrad_quantLOO}, \leanref{expectedGroupGrad_loo_exact}, \leanref{schwarz_nonexact_obstruction}, \leanref{pullback_2d_curl}, \leanref{frobenius_no_integrating_factor}, \leanref{W4_1a_GeneralBinaryLOOQuantExact}, \leanref{W4_1a_Fin2LOOQuantExact}, \leanref{W4_1a_BinaryLOOQuantExact}, \leanref{W4_1b_BF16RTNGradedCurlObstruction}, \leanref{W4_1b_rn8_GradedCurlObstruction}, \leanref{W4_1c_BF16RTNFrobeniusNonIntegrable}, \leanref{W4_1c_rn8_FrobeniusNonIntegrable}, \leanref{W4_1d_KeyedSRRestoresExactGradient}, \leanref{W4_1d_KeyedSRZeroCurl} (with supporting rounding lemmas \leanref{rn8_spec}, \leanref{rn8_zero}, \leanref{rn8_neg}, \leanref{isRNE8_third}, \leanref{q3Num_isRNE8}, \leanref{q4Num_isRNE8}, \leanref{onSubgrid_fp32_to_bf16}, \leanref{W4_1d_THM_H10_SRUnbiased}).
   \item \textbf{\texttt{HaloUnified.Wave4.GRPOContact} (19 certificates):}
   \leanref{zero_curl_of_exact}, \leanref{nonExact_of_nonzero_curl}, \leanref{no_integrating_factor_of_nonzero_frobenius}, \leanref{skew4_frobenius_eq_neg_two_pfaffian}, \leanref{W4_2a_GradedGRPOContactFormTheorem}, \leanref{W4_2a_PositiveEpsWitness}, \leanref{W4_2a_UniversalRegularizedGRPOContactTheorem}, \leanref{W4_2b_BinaryGRPO2ExactMiracle}, \leanref{W4_2b_BinaryGRPO2ExactMiracle_epsZero}, \leanref{W4_2b_BinaryGRPO3ExactMiracle}, \leanref{W4_2b_BinaryGRPO2ZeroCurlOnSimplex}, \leanref{W4_2c_UniversalGroupPotentialExactness}, \leanref{W4_2c_UniversalSymmetricRLVRExactness}, \leanref{W4_2c_G2_ExactEquivalence}, \leanref{W4_2c_G2_LocalToGlobalEquivalence}, \leanref{W4_3_PolynomialLengthPrice_general}, \leanref{W4_3_PolynomialLengthPrice_GAPL1}, \leanref{W4_3_PolynomialLengthPrice_LOO_Corollary}, \leanref{W4_3_deg1_recovers_THM_E9}.
-  \item \textbf{\texttt{HaloUnified.Wave10} (\texttt{PureMathWave10.M1--M4}, 22 flagship certificates):}
+  \item \textbf{\texttt{HaloUnified.Wave10} (\texttt{PureMathWave10.M1--M4}, 22 core certificates):}
   \begin{itemize}[leftmargin=1.2em,itemsep=1pt]
     \item \texttt{W10\_1\_SubmersionPullbackObstruction} (6): \leanref{M1_1_PullbackExteriorDerivEq}, \leanref{M1_2_PullbackFrobeniusEq}, \leanref{M1_3_SubmersionTransfersNoC2Potential}, \leanref{M1_4_SubmersionTransfersNoIntegratingFactor}, \leanref{M1_5_ExpSimplexMapSurjective}, \leanref{M1_6_ExpSimplexTransfersFrobeniusObstruction}.
     \item \texttt{W10\_2\_GeneralGroupBesselStdFrobenius} (7, plus helper \leanref{coeff_bin_eq_iid_expectation}): \leanref{M2_1_UniversalBinaryExactPotential}, \leanref{M2_1_StdNormalizedBinaryExact}, \leanref{M2_2_SampleStd3ExactFrobeniusValue}, \leanref{M2_3_SampleStd3FrobeniusStrictlyNegative}, \leanref{M2_4_SampleStd3NoPotentialOrIntegratingFactor}, \leanref{M2_5_SampleStd4FrobeniusStrictlyNegative}, \leanref{M2_6_SampleStd4NoPotentialOrIntegratingFactor}.

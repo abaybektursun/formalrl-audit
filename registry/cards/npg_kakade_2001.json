@@ -25,7 +25,7 @@
     "formal_claim_exists": true
   },
   "valid_scope": "EXPLICITLY CERTIFIED IN LEAN 4.36: PureMathWave9.M2.M2_1_SPD2x2CauchySchwarz proves the exact SPD Fisher-metric Cauchy-Schwarz inequality certifying F^{-1} g as the unique steepest ascent direction, and M2_2_MetricStepLinearReparamInvariance proves exact coordinate invariance A * (A^T F A)^{-1} (A^T g) = F^{-1} g for EVERY invertible linear reparameterization A.",
-  "obstruction_summary": "Two landmark scope boundaries machine-checked in Wave 9 (W9_2_MetricSteepestAscentAndDiscountBias): (1) Undiscounted-visitation Natural Actor-Critic bias (Thomas, ICML 2014, arXiv:1404.2956): M2_3 proves the exact gap (1-gamma)*r2*p between undiscounted and discounted gradients on a 2-state shared-parameter chain, and M2_4 certifies an exact rational sign-reversal witness (gamma=1/2, p=1/2, r2=4, r0=5/2) where exact discounted J'_gamma = -1/2 < 0 while the undiscounted natural step g_undisc / F = (+1/2)/6 = +1/12 > 0 points strictly uphill in the wrong direction! (2) Boundary Fisher singularity (M2_5): for Bernoulli Fisher F(p) = p(1-p), F(p)^{-1} blows up without bound near deterministic policies p -> 0 or 1, explaining why practical NPG/TRPO requires Tikhonov damping F + lam*I.",
+  "obstruction_summary": "Two scope boundaries machine-checked in Wave 9 (W9_2_MetricSteepestAscentAndDiscountBias): (1) Undiscounted-visitation Natural Actor-Critic bias (Thomas, ICML 2014, arXiv:1404.2956): M2_3 proves the exact gap (1-gamma)*r2*p between undiscounted and discounted gradients on a 2-state shared-parameter chain, and M2_4 certifies an exact rational sign-reversal witness (gamma=1/2, p=1/2, r2=4, r0=5/2) where exact discounted J'_gamma = -1/2 < 0 while the undiscounted natural step g_undisc / F = (+1/2)/6 = +1/12 > 0 points strictly uphill in the wrong direction. (2) Boundary Fisher singularity (M2_5): for Bernoulli Fisher F(p) = p(1-p), F(p)^{-1} diverges without bound near deterministic policies p -> 0 or 1, explaining why practical NPG/TRPO requires Tikhonov damping F + lam*I.",
   "zero_overhead_fix": {
     "name": "Exact gamma^t-Weighted Fisher & Gradient + Tikhonov Damping (F + lam*I)",
     "description": "Include outer gamma^t weighting in both gradient and Fisher visitation expectations for discounted objectives (Thomas 2014), and apply Tikhonov damping F + lam*I (or conjugate-gradient trust-region line search) near deterministic policy boundaries.",
@@ -61,7 +61,7 @@
       "declaration": "PureMathWave9.M2.M2_5_BoundaryInformationSingularity",
       "module": "HaloUnified.Wave9.W9_2_MetricSteepestAscentAndDiscountBias",
       "status": "PROVEN_LEAN",
-      "summary": "Inverse Fisher information (p(1-p))^-1 blows up unboundedly near deterministic policy boundaries."
+      "summary": "Inverse Fisher information (p(1-p))^-1 diverges unboundedly near deterministic policy boundaries."
     }
   ],
   "reproducer": {

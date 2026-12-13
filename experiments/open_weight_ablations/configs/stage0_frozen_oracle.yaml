@@ -1,5 +1,5 @@
 # Stage 0b: 10-Minute ($0.75) Frozen-Checkpoint Neural Gradient-MSE & Sign-Reversal Oracle
-# ZERO RL training steps! Evaluates M=16 MC G=4 replicates against G=64 exact LOO oracle
+# Zero RL training steps. Evaluates M=16 MC G=4 replicates against G=64 exact LOO oracle
 # on 60 regular graded + 4 long-dead outlier prompts to decide whether Priority #4 (Exp A4) runs.
 experiment_id: stage0b_frozen_oracle
 stage: stage0b

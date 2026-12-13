@@ -1,6 +1,6 @@
-# Clean Ready-to-Apply Patch Kits (`evidence/patch_kits/`)
+# Verified Patch Kits (`evidence/patch_kits/`)
 
-**DO NOT apply these patches while live GPU jobs or `tests/cpu/conventions/` are actively running on target `halo-wt-*` worktrees.** Wait until live training / verification jobs complete, then inspect and apply each patch kit cleanly using the verified one-liners below.
+**DO NOT apply these patches while live GPU jobs or `tests/cpu/conventions/` are actively running on target `halo-wt-*` worktrees.** Wait until live training / verification jobs complete, then inspect and apply each patch kit using the verified commands below.
 
 All three patch kits were verified **read-only** on 2026-12-10 with `git apply --check --verbose` (0 errors, 0 fuzz, 0 offset) and previously verified end-to-end on scratch copies in `repro_all_live_bugs.py`.
 
@@ -21,7 +21,7 @@ All three patch kits were verified **read-only** on 2026-12-10 with `git apply -
 Fixes:
 - **BUG-1 (`spectral_polar.py`):** Replaces unreorthogonalized Lanczos upper bound (96.6× undershoot → `Inf`/`NaN`) with deterministic `THM-B5` Theorem L power-of-2 Schatten-16 squaring ladder + Collatz–Wielandt / `THM-B9` inflation, and ensures `sr_chain_rect` scales `x_bf16.float() / nu`.
 - **BUG-2 (`spectral_polar.py`):** Restores `THM-B2` Thm P1 Gram-consistency ($\omega_X = 0$) in `thin_polar_eigh` (`504×` sharper FP32 orthogonality).
-- **BUG-3 (`distillation_divergences.py`):** Adds `@triton.jit _triton_phi_bregman` (`THM-D1` Thm 5a) to `_jsd_fwd_kernel` and 2-pass `_rkl_fwd_kernel`, eliminating $p \approx q$ catastrophic cancellation and negative rows.
+- **BUG-3 (`distillation_divergences.py`):** Adds `@triton.jit _triton_phi_bregman` (`THM-D1` Thm 5a) to `_jsd_fwd_kernel` and 2-pass `_rkl_fwd_kernel`, eliminating $p \approx q$ subtractive cancellation and negative rows.
 - **BUG-4 (`r3_sspo_switcher.py`):** Defaults `compute_loo_advantages(..., normalize_std=False)` with `THM-E9` Cor 6 exclusive prefix/suffix sums (zero curl).
 
 ```bash
@@ -68,7 +68,7 @@ Fixes:
 # Inspect stat + dry-run check (read-only):
 git -C "${CLAUDE_MATH_VAULT_DIR}" apply --stat --check evidence/patch_kits/03_claude_math_vault_optional.diff
 
-# Option A: Apply ONLY vault_daemon.py (keeps snapshot/ 100% immutable!):
+# Option A: Apply ONLY vault_daemon.py (keeps snapshot/ 100% immutable):
 git -C "${CLAUDE_MATH_VAULT_DIR}" apply --include=vault_daemon.py evidence/patch_kits/03_claude_math_vault_optional.diff
 
 # Option B: Apply full patch (only when unfreezing snapshot/ or on a branch):

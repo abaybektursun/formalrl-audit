@@ -1,6 +1,6 @@
 # Priority #3 — Exp A3-Fast: BF16-RTN Quantization Curl & Weight Sticking vs THM-H10 Keyed SR
 # Pilot (1 seed): ~3.0 GPU-hrs (~$11 on H200) -> 3-Seed Lock: ~9.0 GPU-hrs (~$32 on H200)
-# Non-dyadic graded rewards {0.0, 0.37, 1.13, 3.71} cleanly separating W4.1 advantage curl
+# Non-dyadic graded rewards {0.0, 0.37, 1.13, 3.71} separating W4.1 advantage curl
 # (A3.2 - A3.1) from Fair Cast weight sticking (A3.3 - A3.2) and certifying THM-H10 splitmix1 SR.
 experiment_id: exp_a3_bf16_vs_keyed_sr
 stage: priority_3

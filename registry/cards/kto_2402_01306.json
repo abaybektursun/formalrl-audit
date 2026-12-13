@@ -21,7 +21,7 @@
     "binary": "NON_EXACT_CURL",
     "graded": "NOT_APPLICABLE",
     "bf16": "NOT_APPLICABLE",
-    "details": "CRITICAL CALIBRATION: In KTO's actual implementation, detaching (stop-gradient on) the batch KL reference z_ref(x, y) produces a NON-EXACT semi-gradient field with strictly nonzero curl and NO local C^2 scalar potential (W8_2.M2_3, M2_4)! Conversely, full backpropagation through z_ref restores Level-0 exactness (zero curl), at the cost of injecting explicit cross-sample KL coupling bias proportional to (lamD*sig'(x-z) - lamU*sig'(z-y))*dz (W8_2.M2_5)."
+    "details": "CRITICAL CALIBRATION: In KTO's actual implementation, detaching (stop-gradient on) the batch KL reference z_ref(x, y) produces a NON-EXACT semi-gradient field with strictly nonzero curl and NO local C^2 scalar potential (W8_2.M2_3, M2_4). Conversely, full backpropagation through z_ref restores Level-0 exactness (zero curl), at the cost of injecting explicit cross-sample KL coupling bias proportional to (lamD*sig'(x-z) - lamU*sig'(z-y))*dz (W8_2.M2_5)."
   },
   "claimed_result": {
     "summary": "Kahneman-Tversky Optimization (KTO) proves Theorems 1-3 for aligning language models from unpaired binary desirable/undesirable feedback using reflected sigmoid prospect utility with a fixed reference point z_ref = KL(pi || pi_ref) (estimated and detached per batch in practice) and class weights lambda_D, lambda_U.",

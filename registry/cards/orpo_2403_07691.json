@@ -20,7 +20,7 @@
     "binary": "L0_EXACT",
     "graded": "NOT_APPLICABLE",
     "bf16": "NOT_APPLICABLE",
-    "details": "ORPO minimizes a smooth monolithic scalar loss L_SFT + lam*L_OR (Level-0 exact). CRITICAL CALIBRATION: As chosen probability P+ -> 1^- at fixed P-, the (1 - P+) pole CANCELS IDENTICALLY to a finite strictly negative limit -odds(P-) (W8_4.M4_2, refuting folklore claims of P+ -> 1^- blowup!). True +infinity gradient singularities occur at P- -> 1^- (fixed P+, M4_4) and high-probability near-ties P+ = P- = P -> 1^- at exact rate 1/(2(1-P)) (M4_5)."
+    "details": "ORPO minimizes a smooth monolithic scalar loss L_SFT + lam*L_OR (Level-0 exact). CRITICAL CALIBRATION: As chosen probability P+ -> 1^- at fixed P-, the (1 - P+) pole CANCELS IDENTICALLY to a finite strictly negative limit -odds(P-) (W8_4.M4_2, refuting folklore claims of P+ -> 1^- divergence). True +infinity gradient singularities occur at P- -> 1^- (fixed P+, M4_4) and high-probability near-ties P+ = P- = P -> 1^- at exact rate 1/(2(1-P)) (M4_5)."
   },
   "claimed_result": {
     "summary": "A monolithic objective L_ORPO = L_SFT + lambda * L_OR using log-odds ratio L_OR = -log sigmoid(log(odds(P+)/odds(P-))) jointly performs SFT and preference alignment without a reference model.",
@@ -28,7 +28,7 @@
     "formal_claim_exists": false
   },
   "valid_scope": "EXACT ALGEBRAIC CANCELLATION AT P+ -> 1^-: PureMathWave8.M4.M4_2_PairLossDerivU1 certifies that despite the 1/(1 - P+) inner log-odds sensitivity (M4_1), the factor (1 - P+) cancels algebraically in dL_OR/d(log P+) = -P-/((1-P+)P- + P+(1-P-)), keeping the chosen-side gradient strictly finite (approaching -P-/(1-P-) < 0) whenever P- is bounded away from 1.",
-  "obstruction_summary": "Three sharply calibrated boundary obstructions machine-checked in Wave 8 (W8_4_LogOddsBoundarySingularity): (1) Rejected-side boundary singularity (M4_3, M4_4): at fixed P+ in (0, 1), dL_OR/d(log P-) = P-*(1-P+)/((1-P-)*((1-P+)P- + P+(1-P-))) diverges to +infinity as P- -> 1^- (e.g., = 9999 at P+ = 1/2, P- = 0.9999). (2) Near-tie high-probability blowup (M4_5): along P+ = P- = P -> 1^-, BOTH chosen and rejected gradients blow up identically as |dL_OR/d(log P+-)| = 1/(2*(1-P)) -> +infinity (e.g., = 50 at P = 0.99). (3) Absence of interior KL-Gibbs stationary point (M4_6): because d/d(log P+)(-log P+ + lam*L_OR) < -1 for every lam > 0 and all P+, P- in (0, 1), the monolithic loss pushes P+ -> 1 relentlessly with no interior Gibbs equilibrium.",
+  "obstruction_summary": "Three sharply calibrated boundary obstructions machine-checked in Wave 8 (W8_4_LogOddsBoundarySingularity): (1) Rejected-side boundary singularity (M4_3, M4_4): at fixed P+ in (0, 1), dL_OR/d(log P-) = P-*(1-P+)/((1-P-)*((1-P+)P- + P+(1-P-))) diverges to +infinity as P- -> 1^- (e.g., = 9999 at P+ = 1/2, P- = 0.9999). (2) Near-tie high-probability divergence (M4_5): along P+ = P- = P -> 1^-, BOTH chosen and rejected gradients diverge identically as |dL_OR/d(log P+-)| = 1/(2*(1-P)) -> +infinity (e.g., = 50 at P = 0.99). (3) Absence of interior KL-Gibbs stationary point (M4_6): because d/d(log P+)(-log P+ + lam*L_OR) < -1 for every lam > 0 and all P+, P- in (0, 1), the monolithic loss pushes P+ -> 1 monotonically with no interior Gibbs equilibrium.",
   "zero_overhead_fix": {
     "name": "Clamped Log-Odds Epsilon + Reference KL / Label Smoothing",
     "description": "Evaluate log-odds with probability upper clamp P <= 1 - eps (bounding both rejected-side and near-tie poles by 1/(2*eps)) and pair with explicit reference-KL regularization or early stopping when interior stochastic calibration is required.",
@@ -46,7 +46,7 @@
       "declaration": "PureMathWave8.M4.M4_2_PairLossDerivU1",
       "module": "HaloUnified.Wave8.W8_4_LogOddsBoundarySingularity",
       "status": "PROVEN_LEAN",
-      "summary": "Exact ORPO chosen log-prob derivative: (1 - P1) cancels cleanly to finite -P2/((1-P1)P2 + P1(1-P2))."
+      "summary": "Exact ORPO chosen log-prob derivative: (1 - P1) cancels identically to finite -P2/((1-P1)P2 + P1(1-P2))."
     },
     {
       "declaration": "PureMathWave8.M4.M4_3_PairLossDerivU2",
@@ -58,7 +58,7 @@
       "declaration": "PureMathWave8.M4.M4_4_NegativeBoundaryBlowup",
       "module": "HaloUnified.Wave8.W8_4_LogOddsBoundarySingularity",
       "status": "PROVEN_LEAN",
-      "summary": "ORPO rejected gradient blows up unboundedly as P2 -> 1^- at fixed P1."
+      "summary": "ORPO rejected gradient diverges unboundedly as P2 -> 1^- at fixed P1."
     },
     {
       "declaration": "PureMathWave8.M4.M4_5_NearTieSymmetricBlowup",
@@ -89,5 +89,5 @@
   ],
   "priority_verdict": "GENUINELY_FIRST",
   "author_disclosure_status": "CLASSIC_NO_EMBARGO",
-  "prior_art_notes": "First machine-checked Lean 4 derivation of ORPO's exact chosen-vs-rejected gradient asymmetry, correcting the naive P+ -> 1^- blowup misconception via exact (1 - P+) cancellation while proving exact rejected-boundary and near-tie 1/(2(1-P)) singularities."
+  "prior_art_notes": "First machine-checked Lean 4 derivation of ORPO's exact chosen-vs-rejected gradient asymmetry, correcting the naive P+ -> 1^- divergence misconception via exact (1 - P+) cancellation while proving exact rejected-boundary and near-tie 1/(2(1-P)) singularities."
 }

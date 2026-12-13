@@ -920,7 +920,7 @@ export function mountHopfWidget(container, helpers) {
     }
     sctx.stroke();
 
-    // THM-E9 U trace (monotone climb!)
+    // THM-E9 U trace (monotone ascent)
     sctx.strokeStyle = COLORS.emerald;
     sctx.lineWidth = 2.4;
     sctx.beginPath();
@@ -1082,7 +1082,7 @@ export function mountHopfWidget(container, helpers) {
     sctx.fillText("Lyapunov Potential Ψ(p₀) = (1/β) ln J − E[L]", sp.l + 8, sp.t + 16);
     sctx.fillStyle = COLORS.muted;
     sctx.font = "11px Inter, system-ui, sans-serif";
-    sctx.fillText("Maximizing Ψ drives Naive ALP to wrong equilibrium!", sp.l + 8, sp.t + 32);
+    sctx.fillText("Maximizing Ψ drives Naive ALP to wrong equilibrium.", sp.l + 8, sp.t + 32);
 
     calloutEl.innerHTML = `
       <strong>Exact Lean 4 Single-Context Witness (<code>β = 4/25 = 0.16</code>):</strong>
@@ -1106,11 +1106,11 @@ export function mountHopfWidget(container, helpers) {
       </div>
       <div class="hud-item">
         <span class="hud-k">Closed Form β(2β+1)/972</span>
-        <span class="hud-v mono">${res.formula.toString()} ✓</span>
+        <span class="hud-v mono">${res.formula.toString()} (match)</span>
       </div>
       <div class="hud-item">
         <span class="hud-k">THM-E9 Theorem LP ω ∧ dω</span>
-        <span class="hud-v mono txt-emerald">${res.thmLp.helicity.toString()} (Exact 0!)</span>
+        <span class="hud-v mono txt-emerald">${res.thmLp.helicity.toString()} (Exact 0)</span>
       </div>
     `;
 
@@ -1178,10 +1178,10 @@ export function mountHopfWidget(container, helpers) {
       ["Context 2", "logits (θ₁, θ₂, 0), L₂ = (3, 1, 2)"],
       ["Naive ω", `[${res.naive.omega.map((x) => x.toString()).join(", ")}]`],
       ["Naive ∇×ω", `[${res.naive.curl.map((x) => x.toString()).join(", ")}]`],
-      ["Naive ω·(∇×ω)", `${res.naive.helicity.toString()}  ≠ 0  (Level 2!)`],
+      ["Naive ω·(∇×ω)", `${res.naive.helicity.toString()}  ≠ 0  (Level 2)`],
       ["THM-E9 ω", `[${res.thmLp.omega.map((x) => x.toString()).join(", ")}]`],
       ["THM-E9 ∇×ω", `[${res.thmLp.curl.map((x) => x.toString()).join(", ")}]`],
-      ["THM-E9 ω·(∇×ω)", `0  (Exact Level 0!)`],
+      ["THM-E9 ω·(∇×ω)", `0  (Exact Level 0)`],
     ];
     let yPos = 66;
     for (const [k, v] of lines) {
@@ -1279,7 +1279,7 @@ export function mountHopfWidget(container, helpers) {
   container.querySelector('[data-action="copy-repro"]').addEventListener("click", () => {
     helpers.copyText(
       `python3 reproducers/01_alp_ddca_hopf_cycle.py`,
-      "Copied Reproducer 01 command (<1s exact check)!"
+      "Copied Reproducer 01 command (<1s exact check)."
     );
   });
 

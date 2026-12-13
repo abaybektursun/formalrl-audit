@@ -1,6 +1,6 @@
-# Cooperative Empirical Verification — Tier-2 Flagship Evidence Report (`FormalRL-Audit v0.8.0`)
+# Empirical Verification — Tier-2 Benchmarks Report (`FormalRL-Audit v0.8.0`)
 
-> **Ethos & Verification Standard:** This report consolidates all **Tier-2 Flagship empirical receipts** (`F1`–`F5`) and all **8/8 6-kernel Lean 4 `ComparatorChallenges` proofs** for **FormalRL-Audit `v0.8.0`**. Every single number, confidence interval, p-value, runtime, and NaN count below is extracted verbatim from committed JSON receipts and primary run logs in [`results/tier2_flagships/`](results/tier2_flagships/). Where an experiment experienced a calibration/sync nuance (`F3 Part 2`, `F4 Part B`) or a SPOT wall-clock cap on a secondary arm (`F2 LLM ToolMath mc_100` at step `16/32`), we state it explicitly rather than smoothing it over.
+> **Scope & Verification Standard:** This report consolidates all Tier-2 benchmark receipts (`F1`–`F5`) and all `8/8` 6-kernel Lean 4 `ComparatorChallenges` proofs for `FormalRL-Audit v0.8.0`. Every number, confidence interval, p-value, runtime, and NaN count below is extracted verbatim from committed JSON receipts and primary run logs in [`results/tier2_flagships/`](results/tier2_flagships/). Calibration/sync nuances (`F3 Part 2`, `F4 Part B`) and the SPOT wall-clock cap on a secondary arm (`F2 LLM ToolMath mc_100` at step `16/32`) are recorded explicitly.
 >
 > **AI Tooling Disclosure:** The Lean 4 formalizations, Python experiment harnesses, and report prose were developed with AI assistance (Gemini & Claude) and independently verified via 6 Lean kernels (`lake comparator --paranoid`) plus live GPU execution on NVIDIA H100/H200 SPOT instances. All claims and artifacts are owned by the project maintainer.
 
@@ -8,16 +8,16 @@
 
 ## 1. Executive Summary & Confound-Elimination Ledger
 
-### 1.1 Tier-2 Flagship Scorecard (`v0.8.0`)
+### 1.1 Tier-2 Benchmark Scorecard (`v0.8.0`)
 
-| Flagship | Stack / Target | Scale & Hardware | Primary Verified Result (Verbatim from Receipt) | Lean 4 `ComparatorChallenges` Backing | Status / Receipt |
+| Benchmark | Stack / Target | Scale & Hardware | Primary Result (Verbatim from Receipt) | Lean 4 `ComparatorChallenges` Backing | Status / Receipt |
 | :-: | :--- | :--- | :--- | :--- | :--- |
-| **F1** | `google-deepmind/mctx` `v_monotone_interior` | 4 official pretrained `Pgx 2.6.0` AlphaZero nets (`go_9x9_v0`, `othello_v0`, `gardner_chess_v0`, `hex_v0`), `119,808` unique games (`0` fake draws), `1× H100` | **`+35.41` Elo `[+14.0, +56.8]`** on `hex_v0` (`n=64`), **`+12.90`** deep-interior `go_9x9_v0`, **`+9.16`** CRN `gardner_chess_v0`; `go_9x9_v0` real-game PUCT-128 starvation **`11.33% → 0.00%`**, **`13.0×`** lower isolated starvation (`0` vs `4,248` violations); candid Othello high-bias calibration motivates opt-in `default=False` | [`GumbelMuZero`](../../lean/ComparatorChallenges/GumbelMuZero/Challenge.lean) (`91L`/`153L`, 3 thms) | **Complete** — [`f1_mctx_pretrained_pgx_results.json`](results/tier2_flagships/f1_mctx_pretrained_pgx_results.json) |
-| **F2 (Deep RL)** | **`U-Stein RL v2`** (damped `P^{-2}` horizon-stratified James-Stein, `0.0 MiB` extra VRAM) | 5 seeds × 6 arms × 4 vector-PPO envs (`batch=256`, `K=8`), `1× H100` (`2,266.9 s`) | Matches `MC` on `DelayedChain` (`4.83` vs GAE `0.74`, `MC 4.85`) & `CartPole-Delayed` (`58.30` vs GAE `39.58`, 1-stratum `46.13`); tracks `GAE` on `HighVarDense` (`29.53` vs `MC 26.03`, GAE `30.13`); beats Euclidean U-Stein on `Anisotropic` (**`6.98` vs `4.15`, `p = 0.0264`**; GAE `3.23`) | [`USteinRL`](../../lean/ComparatorChallenges/USteinRL/Challenge.lean) (`126L`/`327L`, 3 thms) + [`TRPO`](../../lean/ComparatorChallenges/TRPO/Challenge.lean) | **Complete** — [`f2_ustein_v2_deeprl_results.json`](results/tier2_flagships/f2_ustein_v2_deeprl_results.json) |
-| **F2 (LLM)** | **`U-Stein RL v2`** & `VAPO` Causal-LOO | Dual-LoRA Actor-Critic `Qwen2.5-1.5B-Instruct` (`gsm8k_clean_ac` `6/6` arms `1× H200`; `toolmath_flaky_repl_v2` `3/4` full + `mc_100` `16/32` `1× H100`) | **GSM8K:** `causal_loo_lambda` ties #1 final **`0.6875`** (`+8.59 pp`), #1 mean AUC **`0.6797`**, **`10.3×`** lower signed cov bias (`-0.00004` vs `+0.00041`); `ustein_v2_p2_2str` hits #1 peak **`0.7109`** (`+10.94 pp`, `0.0 MiB` extra VRAM). **ToolMath (`p_env=0.45`, `L_fail/L_ok=4.93`):** `causal_loo_lambda` beats `vapo_total_len` `4/4` checkpoints (#1 final **`0.8984`**, **`100%`** vs `25%→75%` tool rate, **`-41.6%`** final KL, `0` negative cov); `ustein_v2_p2_2str` wins #1 AUC **`0.8379`** (`+6.25 pp` vs VAPO, `+19.53 pp` by step 8, live `w_e: 0.90→0.44→1.00→0.33`) | [`USteinRL`](../../lean/ComparatorChallenges/USteinRL/Challenge.lean) | **Complete** — [`f2_ustein_v2_llm_results.json`](results/tier2_flagships/f2_ustein_v2_llm_results.json) |
-| **F3** | `huggingface/trl` `E1.1 v2` 7-arm orthogonal Overlong Masking ladder | Full-weight **1.54B BF16** `Qwen2.5-1.5B-Instruct` + FP32 master AdamW, GSM8K, `1× H200` | Published TRL `paper_index.md` recipe `A5` (`KEEP+SOP+active`) crashes **`61.72% → 0.00%`** (`89.06%` step-24 trunc); `A2` (`KEEP` only) crashes to **`0.78%`** (`81.25%` trunc); `A6` (`mask=False+SOP`) climbs to **`67.97%`** (`2.34%` trunc; `68.75%` matched step-12, `nan=0`); `A7` (LOO) hits **`0.00%` trunc** (`nan=0`) | [`OverlongMasking`](../../lean/ComparatorChallenges/OverlongMasking/Challenge.lean) (`59L`/`114L`, 4 thms) | **Complete** — [`f3_e11_v2_gsm8k_s42.json`](results/tier2_flagships/f3_e11_v2_gsm8k_s42.json) |
-| **F4** | **`ExactRLVR`** (`Part A`), **`THM-H10` Keyed SR** (`Part B`), & **Contact Opt Split** (`Part C`) | Full-weight **1.54B BF16** `Qwen2.5-1.5B-Instruct`, 4-tier graded GSM8K, `1× H200` | **Part A (`0` NaNs):** `B5_exact_rlvr_core` ranks **#1 overall** (`0.7656` graded, `0.7188` pass@1, `0.7344` `2×L_max`). **Part B (`0` NaNs):** zero-byte `B7b` lifts survival **`0.009 → 1.000`** & graded **`+16.80 pp`** vs `+4.22 pp` BF16-RTN. **Part C:** **`132.3×`** wider real-1.54B `J_spread` under `1/L` (`0.0476` vs `0.00036`) & **`3/3` online wins** for `ExactRLVR` | `Wave10` (`ExactRLVR`), `THM-H10`, `Wave6/7` | **Complete** — [`f4_part_a_exactrlvr.json`](results/tier2_flagships/f4_part_a_exactrlvr.json), [`f4-h10 log`](results/tier2_flagships/remote_formalrl-t2-f4-h10-092724.log), [`f4_part_c_contact_opt.json`](results/tier2_flagships/f4_part_c_contact_opt.json) |
-| **F5** | `huggingface/trl` `KTOTrainer` `Clamp-after-EMA` | Full-weight **1.54B BF16** `Qwen2.5-1.5B-Instruct`, `bs=4×ga=16=64`, `β∈{0.1,0.5}`, `1× H100` | Spotless **`0/384` NaNs** (`869.12 s`): cuts micro-batch `z_0` jitter **`51.1×`** (`β=0.1`) / **`14.6×`** (`β=0.5`), cuts Jensen bias vs global clamped oracle **`125×`** / **`12.8×`**, cuts `β=0.5` KL drift **`-31.2%`** (`16.42 → 11.30`) at **`100.0%`** pref accuracy | [`KTO`](../../lean/ComparatorChallenges/KTO/Challenge.lean) (`64L`/`383L`, 5 thms) | **Complete** — [`f5_trl_kto_clamp_after_ema.json`](results/tier2_flagships/f5_trl_kto_clamp_after_ema.json) |
+| **F1** | `google-deepmind/mctx` `v_monotone_interior` | 4 official pretrained `Pgx 2.6.0` AlphaZero nets (`go_9x9_v0`, `othello_v0`, `gardner_chess_v0`, `hex_v0`), `119,808` unique games (`0` fake draws), `1× H100` | `+35.41` Elo `[+14.0, +56.8]` on `hex_v0` (`n=64`), `+12.90` deep-interior `go_9x9_v0`, `+9.16` CRN `gardner_chess_v0`; `go_9x9_v0` real-game PUCT-128 starvation reduced from `11.33%` to `0.00%`, `13.0×` lower isolated starvation (`0` vs `4,248` violations); Othello high-bias dip motivates opt-in `default=False` | [`GumbelMuZero`](../../lean/ComparatorChallenges/GumbelMuZero/Challenge.lean) (`91L`/`153L`, 3 thms) | **Complete** — [`f1_mctx_pretrained_pgx_results.json`](results/tier2_flagships/f1_mctx_pretrained_pgx_results.json) |
+| **F2 (Deep RL)** | `U-Stein RL v2` (damped `P^{-2}` horizon-stratified James-Stein, `0.0 MiB` extra VRAM) | 5 seeds × 6 arms × 4 vector-PPO envs (`batch=256`, `K=8`), `1× H100` (`2,266.9 s`) | Matches `MC` on `DelayedChain` (`4.83` vs GAE `0.74`, `MC 4.85`) & `CartPole-Delayed` (`58.30` vs GAE `39.58`, 1-stratum `46.13`); tracks `GAE` on `HighVarDense` (`29.53` vs `MC 26.03`, GAE `30.13`); beats Euclidean U-Stein on `Anisotropic` (`6.98` vs `4.15`, `p = 0.0264`; GAE `3.23`) | [`USteinRL`](../../lean/ComparatorChallenges/USteinRL/Challenge.lean) (`126L`/`327L`, 3 thms) + [`TRPO`](../../lean/ComparatorChallenges/TRPO/Challenge.lean) | **Complete** — [`f2_ustein_v2_deeprl_results.json`](results/tier2_flagships/f2_ustein_v2_deeprl_results.json) |
+| **F2 (LLM)** | `U-Stein RL v2` & `VAPO` Causal-LOO | Dual-LoRA Actor-Critic `Qwen2.5-1.5B-Instruct` (`gsm8k_clean_ac` `6/6` arms `1× H200`; `toolmath_flaky_repl_v2` `3/4` full + `mc_100` `16/32` `1× H100`) | **GSM8K:** `causal_loo_lambda` ties #1 final `0.6875` (`+8.59 pp`), #1 mean AUC `0.6797`, `10.3×` lower signed cov bias (`-0.00004` vs `+0.00041`); `ustein_v2_p2_2str` hits #1 peak `0.7109` (`+10.94 pp`, `0.0 MiB` extra VRAM). **ToolMath (`p_env=0.45`, `L_fail/L_ok=4.93`):** `causal_loo_lambda` beats `vapo_total_len` `4/4` checkpoints (#1 final `0.8984`, `100%` vs `25%→75%` tool rate, `-41.6%` final KL, `0` negative cov); `ustein_v2_p2_2str` achieves #1 AUC `0.8379` (`+6.25 pp` vs VAPO, `+19.53 pp` by step 8, live `w_e: 0.90→0.44→1.00→0.33`) | [`USteinRL`](../../lean/ComparatorChallenges/USteinRL/Challenge.lean) | **Complete** — [`f2_ustein_v2_llm_results.json`](results/tier2_flagships/f2_ustein_v2_llm_results.json) |
+| **F3** | `huggingface/trl` `E1.1 v2` 7-arm orthogonal Overlong Masking ladder | Full-weight `1.54B` BF16 `Qwen2.5-1.5B-Instruct` + FP32 master AdamW, GSM8K, `1× H200` | Published TRL `paper_index.md` recipe `A5` (`KEEP+SOP+active`) drops from `61.72%` to `0.00%` (`89.06%` step-24 trunc); `A2` (`KEEP` only) degrades to `0.78%` (`81.25%` trunc); `A6` (`mask=False+SOP`) reaches `67.97%` (`2.34%` trunc; `68.75%` matched step-12, `nan=0`); `A7` (LOO) reaches `0.00%` trunc (`nan=0`) | [`OverlongMasking`](../../lean/ComparatorChallenges/OverlongMasking/Challenge.lean) (`59L`/`114L`, 4 thms) | **Complete** — [`f3_e11_v2_gsm8k_s42.json`](results/tier2_flagships/f3_e11_v2_gsm8k_s42.json) |
+| **F4** | `ExactRLVR` (`Part A`), `THM-H10` Keyed SR (`Part B`), & Contact Opt Split (`Part C`) | Full-weight `1.54B` BF16 `Qwen2.5-1.5B-Instruct`, 4-tier graded GSM8K, `1× H200` | **Part A (`0` NaNs):** `B5_exact_rlvr_core` ranks #1 overall (`0.7656` graded, `0.7188` pass@1, `0.7344` `2×L_max`). **Part B (`0` NaNs):** zero-byte `B7b` lifts survival `0.009 → 1.000` & graded `+16.80 pp` vs `+4.22 pp` BF16-RTN. **Part C:** `132.3×` wider real-1.54B `J_spread` under `1/L` (`0.0476` vs `0.00036`) & `3/3` online wins for `ExactRLVR` | `Wave10` (`ExactRLVR`), `THM-H10`, `Wave6/7` | **Complete** — [`f4_part_a_exactrlvr.json`](results/tier2_flagships/f4_part_a_exactrlvr.json), [`f4-h10 log`](results/tier2_flagships/remote_formalrl-t2-f4-h10-092724.log), [`f4_part_c_contact_opt.json`](results/tier2_flagships/f4_part_c_contact_opt.json) |
+| **F5** | `huggingface/trl` `KTOTrainer` `Clamp-after-EMA` | Full-weight `1.54B` BF16 `Qwen2.5-1.5B-Instruct`, `bs=4×ga=16=64`, `β∈{0.1,0.5}`, `1× H100` | `0/384` NaNs (`869.12 s`): reduces micro-batch `z_0` jitter by `51.1×` (`β=0.1`) / `14.6×` (`β=0.5`), reduces Jensen bias vs global clamped oracle by `125×` / `12.8×`, and reduces `β=0.5` KL drift by `-31.2%` (`16.42 → 11.30`) at `100.0%` pref accuracy | [`KTO`](../../lean/ComparatorChallenges/KTO/Challenge.lean) (`64L`/`383L`, 5 thms) | **Complete** — [`f5_trl_kto_clamp_after_ema.json`](results/tier2_flagships/f5_trl_kto_clamp_after_ema.json) |
 
 ### 1.2 Confound-Elimination Ledger (Retiring Every Tier-1 [`ERRATA.md`](../../ERRATA.md) Confound)
 
@@ -27,16 +27,16 @@ Before launching Tier-2 GPUs, we retired every empirical confound audited in [`E
 | :--- | :--- | :--- |
 | **E1.1:** 3-way denominator/scale confound + overly tight `L_cache = L_max/4` (`112` tok) | Single-factor orthogonal 7-arm ladder (`A1..A7`) flipping **one factor per edge**, frozen Step-0 constants (`L_0`, `c_0_sop`), CoT-calibrated `L_max` (`p75`) with gentle `L_cache = 48` (`0%` median CoT penalized), full-weight `1.54B` BF16 (zero LoRA) | [`f3_e11_v2_gsm8k_s42.json`](results/tier2_flagships/f3_e11_v2_gsm8k_s42.json) (`orthogonal_single_factor_verified = true`, residuals `≤ 5.55e-17`) |
 | **E1.2:** Step-9 left-pad SDPA NaNs + GSPO `93%` dead-clipping + `209×` `SGD_Mom` clamp + `2.5×` `β_KL` mismatch | Mandatory **right-repacked** training tensors (`left` pad strictly inside `generate()` only), disjoint `μ=4` mini-batches (`seqs/mb = 64`), matched `β_KL = 0.08`, modern optimizer triad (`AdamW`, `RMSProp`, `Muon`) calibrated on exact 1.54B LLM field + online `2×3` factorial | [`f4_part_a_exactrlvr.json`](results/tier2_flagships/f4_part_a_exactrlvr.json) (`total_nan_steps = 0`), [`f4_part_c_contact_opt.json`](results/tier2_flagships/f4_part_c_contact_opt.json) |
-| **E1.3:** `α = 0.05` collapsed GAE horizon to `11` tokens + cold-start `R² = 0.039` critic | Dedicated Dual-LoRA critic backbone (`0.0 MiB` extra base-model VRAM), 40-step critic warm-start (`train R² = 0.5150` on GSM8K), calibrated `vapo_alpha = 0.25`, fixed Turn-1/Turn-2 `stop_strings` + AST REPL v2 (`p_env = 0.45`, `L_fail/L_ok = 4.93`) | [`f2_ustein_v2_llm_results.json`](results/tier2_flagships/f2_ustein_v2_llm_results.json) (`0` NaN skips across all `10` arms; `6/6` GSM8K arms cleanly beat Step-0) |
+| **E1.3:** `α = 0.05` collapsed GAE horizon to `11` tokens + cold-start `R² = 0.039` critic | Dedicated Dual-LoRA critic backbone (`0.0 MiB` extra base-model VRAM), 40-step critic warm-start (`train R² = 0.5150` on GSM8K), calibrated `vapo_alpha = 0.25`, fixed Turn-1/Turn-2 `stop_strings` + AST REPL v2 (`p_env = 0.45`, `L_fail/L_ok = 4.93`) | [`f2_ustein_v2_llm_results.json`](results/tier2_flagships/f2_ustein_v2_llm_results.json) (`0` NaN skips across all `10` arms; `6/6` GSM8K arms exceed Step-0) |
 | **E2.3:** `EMA-after-clamp` ordering preserved Jensen bias + frozen `z_0` drifted | Full-weight `1.54B` BF16 head-to-head contrasting `trl_microbatch_clamp`, `ema_after_clamp`, **`clamp_after_ema`**, and `global_batch_oracle` across `β ∈ {0.1, 0.5}` | [`f5_trl_kto_clamp_after_ema.json`](results/tier2_flagships/f5_trl_kto_clamp_after_ema.json) (`total_nan_steps = 0`) |
 | **E3.1:** Untrained `50`-step Go nets + `max_steps = 100` creating `52.3%` fake truncation draws | **4 official pretrained `Pgx` AlphaZero checkpoints**, full game `max_steps` (`0` fake draws across `119,808` unique games), `N = 1,024`/cell color-swapped 6-ply openings, plus 256-pos real-game PUCT-128 tactical probe | [`f1_mctx_pretrained_pgx_results.json`](results/tier2_flagships/f1_mctx_pretrained_pgx_results.json) (`fake_truncation_draws = 0` everywhere) |
 | **E3.4:** `u_gae` scale-mismatch ratchet locking `5/5` `DenseControl` seeds at `λ = 1` | Exact cross-shard James-Stein shrinkage on **unnormalized** `A_MC / A_GAE` in damped `P^{-2}` AdamW metric, 2-stratum horizon split (`[0, 0.15T)` vs `[0.15T, T)`), streaming Welford U-stats, post-EMA clamp + `z`-gate | [`f2_ustein_v2_deeprl_results.json`](results/tier2_flagships/f2_ustein_v2_deeprl_results.json) (`zero_ratchet_recovery = [0.0, 0.9347, 0.9722]`) |
 
-### 1.3 Forensic Infrastructure Catch: Upstream PyTorch 2.11 / cuDNN SDPA Backward Bug (`pytorch/pytorch#196678`)
+### 1.3 Infrastructure Catch: Upstream PyTorch 2.11 / cuDNN SDPA Backward Bug (`pytorch/pytorch#196678`)
 
-Even after stripping all left-padding via right-repacking (`tier2_common.py`), early full-weight BF16 runs on NVIDIA Hopper (`H100`/`H200`, container `PyTorch 2.11.0a0+a6c236b`, CUDA 13.0) exhibited deterministic, arm-identical `NaN` gradient steps (`F5` initial run: `8` NaNs per arm; `F3 Part 1`: `2` NaNs on `A2..A5`; `F4 Part C`: `3` NaNs). Forensic isolation traced every single occurrence to an upstream **PyTorch 2.11 / cuDNN `≤ 9.25.1` Hopper SDPA backward bug (`pytorch/pytorch#196678`)** triggered whenever a 4D boolean attention mask has `seq_len % 128 == 64`.
+Even after stripping left-padding via right-repacking (`tier2_common.py`), early full-weight BF16 runs on NVIDIA Hopper (`H100`/`H200`, container `PyTorch 2.11.0a0+a6c236b`, CUDA 13.0) exhibited deterministic, arm-identical `NaN` gradient steps (`F5` initial run: `8` NaNs per arm; `F3 Part 1`: `2` NaNs on `A2..A5`; `F4 Part C`: `3` NaNs). Isolation traced each occurrence to an upstream PyTorch 2.11 / cuDNN `≤ 9.25.1` Hopper SDPA backward bug (`pytorch/pytorch#196678`) triggered whenever a 4D boolean attention mask has `seq_len % 128 == 64`.
 
-Adding a 2-line runtime guard in [`tier2_common.py`](tier2_flagships/tier2_common.py#L39-L42) (`torch.backends.cuda.enable_cudnn_sdp(False)`) immediately eliminated **100%** of residual NaNs across every subsequent full-weight BF16 run:
+Adding a 2-line runtime guard in [`tier2_common.py`](tier2_flagships/tier2_common.py#L39-L42) (`torch.backends.cuda.enable_cudnn_sdp(False)`) eliminated `100%` of residual NaNs across all subsequent full-weight BF16 runs:
 - **F5 (`f5-kto-z0`):** `8 → 0` NaNs across `384/384` full-weight BF16 updates.
 - **F3 Part 2 (`A6`, `A7`):** `0` NaNs across `96/96` steps.
 - **F4 Part A (`ExactRLVR` 6 arms):** `0` NaNs across `768/768` mini-batch updates (`4,494.31 s`).
@@ -44,7 +44,7 @@ Adding a 2-line runtime guard in [`tier2_common.py`](tier2_flagships/tier2_commo
 
 ---
 
-## 2. Flagship 1 (`F1`): `mctx` `v_monotone_interior` on Official Pretrained `Pgx` AlphaZero Checkpoints
+## 2. Benchmark 1 (`F1`): `mctx` `v_monotone_interior` on Official Pretrained `Pgx` AlphaZero Checkpoints
 
 - **Receipt:** [`results/tier2_flagships/f1_mctx_pretrained_pgx_results.json`](results/tier2_flagships/f1_mctx_pretrained_pgx_results.json) (merged from [`f1_part1_go_othello_gardner.json`](results/tier2_flagships/f1_part1_go_othello_gardner.json) & [`f1_part2_hex.json`](results/tier2_flagships/f1_part2_hex.json)).
 - **Lean 4 Proof:** [`../../lean/ComparatorChallenges/GumbelMuZero/Challenge.lean`](../../lean/ComparatorChallenges/GumbelMuZero/Challenge.lean) (`91L` spec / `153L` proof; 6-kernel verified via `lake comparator --paranoid`).
@@ -81,7 +81,7 @@ Adding a 2-line runtime guard in [`tier2_common.py`](tier2_flagships/tier2_commo
 | | CRN `gs=1.0` (`m=16` / `m=8`) | `-2.04` / `+8.82` | `-2.04` / `+0.68` | `-2.71` / `+1.36` | `25.4% / 23.8%` |
 | | Bias stress (`+0.02 / +0.05 / +0.10 / +0.20`) | `-2.04 / -4.75 / -1.36 / -4.07` | `-2.04 / -4.75 / -1.36 / -4.07` | **`-25.83 / -19.02 / -21.74 / -12.22`** | `24.7%–27.0%` |
 
-> ¹ *Candid scope calibration (`othello_v0`):* Under strong synthetic optimistic bias (`+0.05..+0.20`), `v_monotone_interior` dips `-27.88` to `-39.87` Elo vs `v_mix` (still avoiding `v_exact`'s `-90.91` collapse at `+0.10`, and winning `+14.26 [+1.6, +26.9]` at `+0.02`). This directly justifies exposing `use_monotone_interior_backup: bool = False` as a strictly opt-in flag in [`PR_03`](outreach_and_prs/PR_03_google_deepmind_mctx_monotone_interior.md).
+> ¹ *Scope calibration (`othello_v0`):* Under strong synthetic optimistic bias (`+0.05..+0.20`), `v_monotone_interior` dips `-27.88` to `-39.87` Elo vs `v_mix` (avoiding `v_exact`'s `-90.91` drop at `+0.10`, and achieving `+14.26 [+1.6, +26.9]` at `+0.02`). This motivates exposing `use_monotone_interior_backup: bool = False` as an opt-in flag in [`PR_03`](outreach_and_prs/PR_03_google_deepmind_mctx_monotone_interior.md).
 > ² `hex_v0` `n=64, m=16` (`564-0-460`): Wilson 95% CI `[+14.03, +56.79]`, paired 95% CI `[+20.56, +50.38]`.
 
 ### 2.2 Real-Game `go_9x9_v0` Tactical Blunder Probe (`256` Triggered Positions)
@@ -96,7 +96,7 @@ Scanning `512` real `go_9x9_v0` self-play states triggered interior `v_mix < v_n
 
 ---
 
-## 3. Flagship 2 (`F2`): `U-Stein RL v2` (Cross-Shard Damped `P^{-2}` Horizon-Stratified James-Stein RL)
+## 3. Benchmark 2 (`F2`): `U-Stein RL v2` (Cross-Shard Damped `P^{-2}` Horizon-Stratified James-Stein RL)
 
 - **Deep RL Receipt:** [`results/tier2_flagships/f2_ustein_v2_deeprl_results.json`](results/tier2_flagships/f2_ustein_v2_deeprl_results.json) (`1× H100`, `5` seeds `[42..46]`, `batch_size = 256`, `K_shards = 8`, `2,266.9 s`, `status = completed`, `0.0 MiB` extra VRAM beyond AdamW's `exp_avg_sq`).
 - **Lean 4 Proof:** [`../../lean/ComparatorChallenges/USteinRL/Challenge.lean`](../../lean/ComparatorChallenges/USteinRL/Challenge.lean) (`126L` spec / `327L` proof; 3 theorems verified across 6 kernels via `lake comparator --paranoid`).
@@ -106,10 +106,10 @@ Scanning `512` real `go_9x9_v0` self-play states triggered interior `v_mix < v_n
 | Verification Check | Measured Value | Significance |
 | :--- | --: | :--- |
 | Streaming Welford FP64 max relative error (`fp32_buffer_sets = 3`) | **`8.43e-16`** *(FP32: `3.019e-7`)* | Exact streaming cross-shard U-statistic with `0.0 MiB` extra optimizer VRAM |
-| BF16 direct `Δ` gradient vs naive `g_MC - g_GAE` subtraction rel err | **`0.00229`** vs **`11.01787`** | **`4,811×`** elimination of BF16 catastrophic cancellation |
-| Anti-confound unnormalized vs separate-z-scored `b²` mean | **`-0.41779`** vs **`+4.64899`** | Separate advantage z-scoring fabricates spurious positive bias; raw unnormalized stays honest |
-| Anisotropic `U12` separation (`damped P^{-2}` vs `P^{-1}` vs `Euclidean`) | **`-3,256.80`** vs `+324.72` vs **`+720.74`** | Damped `P^{-2}` detects true preconditioned reversal where Euclidean sees positive alignment |
-| Zero-ratchet recovery (`w` under `POMDP → Dense → Dense`) | **`[0.0, 0.9347, 0.9722]`** | Retires Tier-1 `u_gae` ratchet completely (`DelayedChain` step 1–2: `[0.0, 0.0]`; `HighVarDense` tail: `0.9678`) |
+| BF16 direct `Δ` gradient vs naive `g_MC - g_GAE` subtraction rel err | **`0.00229`** vs **`11.01787`** | `4,811×` reduction in BF16 subtractive cancellation |
+| Anti-confound unnormalized vs separate-z-scored `b²` mean | **`-0.41779`** vs **`+4.64899`** | Separate advantage z-scoring introduces positive bias; raw unnormalized stays unbiased |
+| Anisotropic `U12` separation (`damped P^{-2}` vs `P^{-1}` vs `Euclidean`) | **`-3,256.80`** vs `+324.72` vs **`+720.74`** | Damped `P^{-2}` detects preconditioned reversal where Euclidean sees positive alignment |
+| Zero-ratchet recovery (`w` under `POMDP → Dense → Dense`) | **`[0.0, 0.9347, 0.9722]`** | Retires Tier-1 `u_gae` ratchet (`DelayedChain` step 1–2: `[0.0, 0.0]`; `HighVarDense` tail: `0.9678`) |
 
 ### 3.2 Complete 5-Seed × 6-Arm × 4-Environment Deep RL Benchmark
 
@@ -120,11 +120,11 @@ Scanning `512` real `go_9x9_v0` self-play states triggered interior `v_mix < v_n
 | | `mc_lam1` | **`4.8485 ± 0.0011`** | `4.4666` | `0.00 / 0.00` | `-0.0200`, `t = -8.10`, `p = 0.0013` *(parity within `0.4%`; `U-Stein` leads AUC)* |
 | | **`ustein_v2_p2_2str`** | **`4.8285 ± 0.0032`** | **`4.4858`** | `0.94 / 0.91` | *(step 1–2 `w_early = [0.054, 0.000]`)* |
 | | `ustein_v2_euc_2str` | `4.8323 ± 0.0042` | `4.4796` | `0.93 / 0.92` | `-0.0039`, `p = 0.418` |
-| | `ustein_v2_global_1str` | `4.0041 ± 0.8170` | `3.5643` | `0.84 / 0.84` | `+0.8244`, `p = 0.370` *(1-stratum seed variance collapse)* |
+| | `ustein_v2_global_1str` | `4.0041 ± 0.8170` | `3.5643` | `0.84 / 0.84` | `+0.8244`, `p = 0.370` *(1-stratum seed variance degradation)* |
 | **`HighVarDense-T128`** (`T=128`, `160` iters) | `coupled_gae_095` | **`30.1329 ± 0.1015`** | `26.0621` | `1.00 / 1.00` | `-0.6074`, `p = 0.0294` *(tracks within `2.0%`)* |
 | | `vc_ppo_100_095` | `30.1113 ± 0.1047` | **`26.1088`** | `1.00 / 1.00` | `-0.5858`, `p = 0.0051` |
 | | `mc_lam1` | `26.0298 ± 0.2138` | `22.2065` | `0.00 / 0.00` | **`+3.4957`**, `t = 22.42`, **`p = 2.3e-5`** |
-| | **`ustein_v2_p2_2str`** | **`29.5255 ± 0.0870`** | `25.6251` | `0.91 / 0.90` | *(lowest SE across all 6 arms; beats `MC` cleanly)* |
+| | **`ustein_v2_p2_2str`** | **`29.5255 ± 0.0870`** | `25.6251` | `0.91 / 0.90` | *(lowest SE across all 6 arms; exceeds `MC`)* |
 | | `ustein_v2_euc_2str` | `29.5160 ± 0.1569` | `25.6638` | `0.82 / 0.74` | `+0.0095`, `p = 0.951` |
 | | `ustein_v2_global_1str` | `29.8584 ± 0.1415` | `25.8805` | `0.86 / 0.86` | `-0.3329`, `p = 0.0480` |
 | **`VelocityMasked-CartPole-Delayed`** (`T=96`, `160` iters) | `coupled_gae_095` | `39.5844 ± 1.2658` | `39.3273` | `1.00 / 1.00` | **`+18.7165`**, `t = 19.27`, **`p = 4.3e-5`** |
@@ -147,7 +147,7 @@ Scanning `512` real `go_9x9_v0` self-play states triggered interior `v_mix < v_n
 
 #### (a) `gsm8k_clean_ac` — Clean Single-Turn Math (`6/6` Arms Completed `32/32`, `1× H200`)
 
-Warm-start: `40` steps, `train R² = 0.5150` (`val R² = 0.2514`, `R² ≥ 0.35` gate `True`). Step-0 greedy eval (`n = 128`): **`pass@1 = 0.6016`**, `mean_len = 277.9` tok. All `6/6` arms beat Step-0 across the entire trajectory, fully retiring the Tier-1 `E1.3` cold-start confound.
+Warm-start: `40` steps, `train R² = 0.5150` (`val R² = 0.2514`, `R² ≥ 0.35` gate `True`). Step-0 greedy eval (`n = 128`): `pass@1 = 0.6016`, `mean_len = 277.9` tok. All `6/6` arms exceed Step-0 across all evaluation checkpoints, retiring the Tier-1 `E1.3` cold-start confound.
 
 | Arm | Step 8 | Step 16 | Step 24 | Final Step 32 (`Δ` vs Step-0) | Peak (`Step`) | Mean Eval AUC (`8..32`) | Mean / Final KL | Mean `cov_bias` (`Mean \|cov\|`) | Tail `R²` | NaNs |
 | :--- | --: | --: | --: | --: | --: | --: | --: | --: | --: | :-: |
@@ -160,7 +160,7 @@ Warm-start: `40` steps, `train R² = 0.5150` (`val R² = 0.2514`, `R² ≥ 0.35`
 
 > ¹ *Bit-for-bit merge provenance:* `ustein_v2_p2_2str` reached step `16/32` before timeout in [`f2_ustein_v2_llm_gsm8k_arms1_5.json`](results/tier2_flagships/f2_ustein_v2_llm_gsm8k_arms1_5.json) and completed `32/32` in [`f2_ustein_v2_llm_gsm8k.json`](results/tier2_flagships/f2_ustein_v2_llm_gsm8k.json) (`mean_w_early = 0.8916`, `mean_w_late = 0.8840`), verified **bit-for-bit identical** across all `step_logs[0..15]` and eval checkpoints `0, 8, 16`.
 >
-> *Takeaway (`gsm8k_clean_ac`):* **`causal_loo_lambda`** ranks **#1 in mean eval AUC (`0.6797`)** and ties **#1 final pass@1 (`0.6875`, `+8.59 pp`)** at `-27.8%` lower mean KL (`0.0153` vs `0.0212`) and **`10.3×`** lower signed mean leakage covariance (`-0.00004` vs `+0.00041`; `8.5×` lower 32-step `mean |cov|`, `29.7×` lower at step 8: `+0.00003` vs `-0.00089`). **`ustein_v2_p2_2str`** hits the **#1 single-checkpoint peak (`0.7109`, `+10.94 pp`)** at step 8 before trailing off slightly (`0.6328`) as high-KL GAE weights (`w_early = 0.86 → 0.99`) dominate late in single-turn GSM8K (mirroring `gae_095`'s `0.6953 → 0.6484` late-step drift).
+> *Summary (`gsm8k_clean_ac`):* `causal_loo_lambda` ranks #1 in mean eval AUC (`0.6797`) and ties #1 final pass@1 (`0.6875`, `+8.59 pp`) at `-27.8%` lower mean KL (`0.0153` vs `0.0212`) and `10.3×` lower signed mean leakage covariance (`-0.00004` vs `+0.00041`; `8.5×` lower 32-step `mean |cov|`, `29.7×` lower at step 8: `+0.00003` vs `-0.00089`). `ustein_v2_p2_2str` reaches the #1 single-checkpoint peak (`0.7109`, `+10.94 pp`) at step 8 before declining (`0.6328`) as high-KL GAE weights (`w_early = 0.86 → 0.99`) increase late in single-turn GSM8K (mirroring `gae_095`'s `0.6953 → 0.6484` late-step drift).
 
 #### (b) `toolmath_flaky_repl_v2` — Stochastic Flaky-REPL Multi-Turn Tool-Use (`p_env = 0.45`, `1× H100`)
 
@@ -173,16 +173,16 @@ Environment calibration: `40`-step warm-start (`train R² = 0.2618`, `val R² = 
 | **`ustein_v2_p2_2str`** (`32/32`) | **`0.8281`** (`75.0%`) | `0.7969` (`75.0%`) | `0.8359` (`100.0%`) | `0.8906` (`+25.78 pp` / `75.0%`) | **`0.8379`** | **`0.0501`** / `0.0931` | **`0.00000`** (`0.0000..0.0000`) | `171.8` | **`0`** |
 | `mc_100` (`16/32`, timeout²) | `0.8594` (`75.0%`) | `0.8125` (`75.0%`) | — | — *(partial `16/32`)* | *(`0.8359` @ `8,16`)* | `0.0092 / 0.0236` | `0.00000` (`0.0000..0.0000`) | `160.4` | `0` |
 
-> ² *Transparent timeout note (`mc_100`):* `vapo_total_len`, `causal_loo_lambda`, and `ustein_v2_p2_2str` all completed `32/32` steps cleanly; `mc_100` completed `16/32` steps (eval checkpoints `0, 8, 16`) before hitting the 80-minute hard SPOT timeout (`exit_code = 124` on `formalrl-f2-llm-toolmath-20261213-113935`) and is recorded verbatim as `status = "partial_timeout", steps_completed = 16`.
+> ² *Timeout note (`mc_100`):* `vapo_total_len`, `causal_loo_lambda`, and `ustein_v2_p2_2str` completed `32/32` steps; `mc_100` completed `16/32` steps (eval checkpoints `0, 8, 16`) before hitting the 80-minute hard SPOT timeout (`exit_code = 124` on `formalrl-f2-llm-toolmath-20261213-113935`) and is recorded verbatim as `status = "partial_timeout", steps_completed = 16`.
 >
-> *Takeaway (`toolmath_flaky_repl_v2`):*
-> - **VAPO future-length leakage reproduced live:** Because failed tool calls are `4.93×` longer than successful ones, `vapo_total_len` suffers persistent **negative** future-length covariance bias (`-0.01386` mean, dipping to `-0.03008`), causing tool adoption to **crash `75.8% → 25.0%`** at step 8 and oscillate (`69.5% → 56.2% → 75.0%`).
-> - **`causal_loo_lambda` dominates VAPO at every single checkpoint (`4/4`):** `+3.12 / +7.03 / +6.25 / +0.78 pp` ahead at steps `8 / 16 / 24 / 32`, achieving **#1 final pass@1 (`0.8984`, `+26.56 pp`)**, **`100.0%` tool adoption** (`+24.22 pp` vs Step-0, never dipping below `93.0%`), **`-41.6%` lower final-step KL** (`0.0622` vs `0.1066`; `-11.5%` mean KL), shortest final generations (`148.4` tok), and **zero negative leakage** (`min cov = +0.00105`).
-> - **`ustein_v2_p2_2str` wins #1 overall eval AUC (`0.8379`, `+6.25 pp` over VAPO):** Jumps **`+19.53 pp` by step 8** (`0.8281` vs VAPO `0.6484`), holds the lowest mean KL (`0.0501`, `-25.5%` vs VAPO) among all 32-step arms with `0.00000` leakage, and actively adapts its horizon-stratified shrinkage live (`w_early` at steps `8 / 16 / 24 / 32`: **`0.90 → 0.44 → 1.00 → 0.33`**, `w_late: 1.00 → 0.80 → 1.00 → 0.79`, detecting `same_batch_cos = -0.42` / `U12_z = -1.9` at step 32) at **`0.0 MiB` extra VRAM**.
+> *Summary (`toolmath_flaky_repl_v2`):*
+> - **VAPO future-length leakage:** Because failed tool calls are `4.93×` longer than successful ones, `vapo_total_len` incurs persistent negative future-length covariance bias (`-0.01386` mean, dipping to `-0.03008`), reducing tool adoption from `75.8%` to `25.0%` at step 8 with subsequent oscillation (`69.5% → 56.2% → 75.0%`).
+> - **`causal_loo_lambda` vs VAPO (`4/4` checkpoints):** Ahead by `+3.12 / +7.03 / +6.25 / +0.78 pp` at steps `8 / 16 / 24 / 32`, reaching #1 final pass@1 (`0.8984`, `+26.56 pp`), `100.0%` tool adoption (`+24.22 pp` vs Step-0, never below `93.0%`), `-41.6%` lower final-step KL (`0.0622` vs `0.1066`; `-11.5%` mean KL), shortest final generations (`148.4` tok), and zero negative leakage (`min cov = +0.00105`).
+> - **`ustein_v2_p2_2str` #1 overall eval AUC (`0.8379`, `+6.25 pp` over VAPO):** Increases `+19.53 pp` by step 8 (`0.8281` vs VAPO `0.6484`), holds the lowest mean KL (`0.0501`, `-25.5%` vs VAPO) among all 32-step arms with `0.00000` leakage, and adapts its horizon-stratified shrinkage live (`w_early` at steps `8 / 16 / 24 / 32`: `0.90 → 0.44 → 1.00 → 0.33`, `w_late: 1.00 → 0.80 → 1.00 → 0.79`, detecting `same_batch_cos = -0.42` / `U12_z = -1.9` at step 32) at `0.0 MiB` extra VRAM.
 
 ---
 
-## 4. Flagship 3 (`F3`): Confound-Free Full-Weight 1.54B BF16 `E1.1 v2` TRL Overlong Masking
+## 4. Benchmark 3 (`F3`): Confound-Free Full-Weight 1.54B BF16 `E1.1 v2` TRL Overlong Masking
 
 - **Canonical Merged Receipt:** [`results/tier2_flagships/f3_e11_v2_gsm8k_s42.json`](results/tier2_flagships/f3_e11_v2_gsm8k_s42.json) (preserving source parts untouched: [`f3_e11_v2_gsm8k_s42_part1_A1_A5.json`](results/tier2_flagships/f3_e11_v2_gsm8k_s42_part1_A1_A5.json) & [`f3_e11_v2_gsm8k_s42_part2_A6_A7.json`](results/tier2_flagships/f3_e11_v2_gsm8k_s42_part2_A6_A7.json)).
 - **Lean 4 Proof:** [`../../lean/ComparatorChallenges/OverlongMasking/Challenge.lean`](../../lean/ComparatorChallenges/OverlongMasking/Challenge.lean) (`59L` spec / `114L` proof; 4 theorems verified across 6 kernels).
@@ -199,13 +199,13 @@ Environment calibration: `40`-step warm-start (`train R² = 0.2618`, `val R² = 
 | **`A6_unmasked_sop_std_const`** *(full 48 steps)* | `368`³ | `0.5938` (`21.09%`) | **`0.6797`** (`+8.59 pp`) | **`0.0234`** | `0.6960` | `210.6` | `0.6719` | **`0.7904`** | **`0`** |
 | **`A7_unmasked_sop_loo_const`** *(`std → LOO`)* | `368`³ | `0.5938` (`21.09%`) | **`0.6406`** (`+4.69 pp`) | **`0.0000`** | `0.6406` | `141.4` | `0.6719` | `0.7513` | **`0`** |
 
-> ¹ *Collapse dynamics (`A4`/`A5`):* Both arms hit `0.0000` Pass@1 with **`89.06%` eval truncation** at step 24 (`len = 384.0` / `387.4`) before collapsing into short degenerate outputs by step 48 (`KL = 2.43` / `3.09`).
-> ² *Matched `L_max = 400` step-12 checkpoint:* `A6` (`0.6875`, `4.69%` trunc, `nan = 0`) beats matched `A4` (`0.3359`) by **`+35.16 pp`** and `A5` (`0.1719`) by **`+51.56 pp`** at identical `L_max = 400`.
-> ³ *Transparent `part2_calibration_note`:* Part 2 (`A6`, `A7`) ran under the cuDNN SDPA `#196678` guard (`total_nan_steps = 0`), slightly tightening the 24-prompt CoT p75 calibration (`L_max: 400 → 368`, `sop_threshold: 352 → 320`, `L_cache = 48` unchanged) so Step-0 was strictly harder (`P_trunc: 21.09%` vs `13.28%`, `Pass@1: 0.5938` vs `0.6172`). Even from this harder start, `A6` reached **`67.97%`** (`+8.59 pp`, `train_tail_J = 0.7904`) and `A7` drove eval truncation to exact **`0.00%`** from step 24 through step 48.
+> ¹ *Degradation dynamics (`A4`/`A5`):* Both arms reach `0.0000` Pass@1 with `89.06%` eval truncation at step 24 (`len = 384.0` / `387.4`) before degenerating into short outputs by step 48 (`KL = 2.43` / `3.09`).
+> ² *Matched `L_max = 400` step-12 checkpoint:* `A6` (`0.6875`, `4.69%` trunc, `nan = 0`) exceeds matched `A4` (`0.3359`) by `+35.16 pp` and `A5` (`0.1719`) by `+51.56 pp` at identical `L_max = 400`.
+> ³ *`part2_calibration_note`:* Part 2 (`A6`, `A7`) ran under the cuDNN SDPA `#196678` guard (`total_nan_steps = 0`), tightening the 24-prompt CoT p75 calibration (`L_max: 400 → 368`, `sop_threshold: 352 → 320`, `L_cache = 48` unchanged) so Step-0 was harder (`P_trunc: 21.09%` vs `13.28%`, `Pass@1: 0.5938` vs `0.6172`). From this start, `A6` reached `67.97%` (`+8.59 pp`, `train_tail_J = 0.7904`) and `A7` reduced eval truncation to `0.00%` from step 24 through step 48.
 
 ---
 
-## 5. Flagship 4 (`F4`): Full-Weight 1.54B BF16 `ExactRLVR`, `THM-H10` Keyed SR, & Contact Optimizer Split
+## 5. Benchmark 4 (`F4`): Full-Weight 1.54B BF16 `ExactRLVR`, `THM-H10` Keyed SR, & Contact Optimizer Split
 
 All three F4 sub-studies trained full-weight **`1,543,714,304`-parameter BF16 `Qwen/Qwen2.5-1.5B-Instruct`** (zero LoRA) on 4-tier graded GSM8K on `1× H200`. Unit assertions verified `on_policy_max_diff(GSPO, GRPO) = 7.45e-9`, `on_policy_max_diff(LUSPO-Const, 1/L_0) = 7.45e-9`, `contact_vs_exact_max_diff = 0.042184`, `rtn_tiny_step_survival = 0.0`, and `keyed_sr_128seed_survival = 0.9898`.
 
@@ -222,7 +222,7 @@ All three F4 sub-studies trained full-weight **`1,543,714,304`-parameter BF16 `Q
 | **`B5_exact_rlvr_core`** | **`B4` with `std → c_0·LOO` (`ExactRLVR`)** | **`0.7656` (`+20.31 pp`)** | **`0.7188` (`+8.59 pp`)** | **`0.7344`** | `219.2` (`+56.5`) | `0.0533` | `45.43%` | **`0`** |
 | `B6_exact_rlvr_thm_e9_lp` | `B5` + `THM-E9` exact length price (`β_lp=0.05`) | `0.7469` (`+18.44 pp`) | `0.7109` (`+7.81 pp`) | `0.7031` | `223.6` (`+41.2`) | `0.0610` | `47.25%` | `0` |
 
-**Takeaway:** **`B5_exact_rlvr_core` ranks #1 across all three headline quality metrics** (`0.7656` graded, `0.7188` pass@1, `0.7344` `2×L_max` pass@1, **`+7.19 pp` graded & `+7.03 pp` pass@1 over `B0_grpo_tok_std`**) with **`0` NaNs**, while `B6` trims the wrong-minus-correct length gap among sequence-clipped arms (`41.2` vs `56.5` tok).
+**Summary:** `B5_exact_rlvr_core` ranks #1 across all three headline quality metrics (`0.7656` graded, `0.7188` pass@1, `0.7344` `2×L_max` pass@1, `+7.19 pp` graded and `+7.03 pp` pass@1 over `B0_grpo_tok_std`) with `0` NaNs, while `B6` reduces the wrong-minus-correct length gap among sequence-clipped arms (`41.2` vs `56.5` tok).
 
 ### 5.2 Part B: `THM-H10` Stateless Keyed SR 4-Arm Precision Sub-Ladder (`total_nan_steps = 0`, `2,542.31 s`)
 
@@ -236,7 +236,7 @@ All three F4 sub-studies trained full-weight **`1,543,714,304`-parameter BF16 `Q
 | `B7c_thm_h10_sr_fp32_down` *(hybrid)* | `FP32 down_proj` | `0.7145` | **`0.7316`** | `0.6922` (`+14.96 pp`) | `0.6094` | `0.13690` | `0.816 / 0.354` | `292.4 ms` | `0` |
 | `B7d_fp32_master_oracle` *(full master)* | `+6.17 GB` | `0.5863` | `0.7102` | `0.7395` (`+19.69 pp`) | `0.6953` | `0.08172` | `0.366 / 0.380` | `0.0 ms` | `0` |
 
-**Takeaway:** Pure BF16-RTN loses **`99.1%`** of tiny `lr = 1.5e-6` updates (`surv = 0.009`, stalling at `+4.22 pp`). **`THM-H10` Stateless Keyed SR (`B7b`) restores `1.000` update survival (`dp_surv = 1.000`) at zero extra master-weight memory**, jumping **`+16.80 pp`** graded (`4.0×` larger gain than BF16-RTN, recovering `85.3%` of the `+6.17 GB` FP32-master oracle gain) with **`0` NaNs**.
+**Summary:** Pure BF16-RTN loses `99.1%` of `lr = 1.5e-6` updates (`surv = 0.009`, `+4.22 pp`). `THM-H10` Stateless Keyed SR (`B7b`) restores `1.000` update survival (`dp_surv = 1.000`) at zero extra master-weight memory, reaching `+16.80 pp` graded (`4.0×` larger gain than BF16-RTN, recovering `85.3%` of the `+6.17 GB` FP32-master oracle gain) with `0` NaNs.
 
 ### 5.3 Part C: `AdamW / RMSProp / Muon` Contact Optimizer Split (`3,101.36 s`)
 
@@ -254,11 +254,11 @@ All three F4 sub-studies trained full-weight **`1,543,714,304`-parameter BF16 `Q
 | **`RMSProp`** | **`0.6344`** / `0.6016` / **`0.6077`** | `0.6289` / `0.6016` / `0.5123` | **`+0.55 pp`** / **`+9.53 pp`** | `0.0162` / `0.0144` |
 | **`Muon`** | **`0.5254`** / `0.5000` / **`0.4338`** | `0.5242` / `0.5000` / `0.4134` | **`+0.12 pp`** / **`+2.03 pp`** | `0.0026` / `0.0017` |
 
-**Takeaway:** `ExactRLVR` wins **`3/3` optimizers** on both eval graded reward and train-tail graded reward (up to `+9.53 pp` train-tail). *(Candid note: at un-retuned `lr = 2e-6`, `Muon` barely moved — `eval_kl = 0.0017–0.0026` — so raw online dispersion `0.123` vs `0.105` reflects Muon's smaller step size, whereas C(i)'s LR-calibrated exact field isolates the true **`132.3×`** contact equilibrium split cleanly.)*
+**Summary:** `ExactRLVR` exceeds `ContactGRPO` across `3/3` optimizers on both eval graded reward and train-tail graded reward (up to `+9.53 pp` train-tail). *(Note: at un-retuned `lr = 2e-6`, `Muon` moved minimally — `eval_kl = 0.0017–0.0026` — so raw online dispersion `0.123` vs `0.105` reflects Muon's smaller step size, whereas C(i)'s LR-calibrated exact field isolates the `132.3×` contact equilibrium split.)*
 
 ---
 
-## 6. Flagship 5 (`F5`): Spotless `0`-NaN `TRL KTOTrainer` `Clamp-after-EMA`
+## 6. Benchmark 5 (`F5`): `0`-NaN `TRL KTOTrainer` `Clamp-after-EMA`
 
 - **Receipt:** [`results/tier2_flagships/f5_trl_kto_clamp_after_ema.json`](results/tier2_flagships/f5_trl_kto_clamp_after_ema.json) (`1× H100 80GB HBM3`, `1,543,714,304` full-weight BF16 params + FP32 master weights, `bs = 4 × grad_accum = 16 = 64`, `48` steps × `4` arms × `2 β` = `384/384` updates, **`total_nan_steps = 0`**, `869.12 s`).
 - **Lean 4 Proof:** [`../../lean/ComparatorChallenges/KTO/Challenge.lean`](../../lean/ComparatorChallenges/KTO/Challenge.lean) (`64L` spec / `383L` proof; 5 theorems verified across 6 kernels).
@@ -296,9 +296,9 @@ All **8/8** minimal, self-contained `import Mathlib` challenge/solution pairs (`
 
 ## 8. SPOT GPU Session & Cost Ledger (`results/tier2_flagships/`)
 
-Every Tier-2 GPU session ran under our strictly **SPOT-only, zero-waste** protocol (`$0.00` local CPU smoke pre-flight, periodic preemption-safe `rsync`, hard wall-clock timeout, and `EXIT`-trap `nb down --force`). Upper-bound cap spend below multiplies elapsed hours by each VM's hard `max_price_usd_hr` ceiling (`$2.20/hr` H100, `$2.50/hr` H200); actual SPOT billing is strictly at or below this ceiling.
+Every Tier-2 GPU session ran under the SPOT-only protocol (`$0.00` local CPU smoke pre-flight, periodic preemption-safe `rsync`, hard wall-clock timeout, and `EXIT`-trap `nb down --force`). Upper-bound cap spend below multiplies elapsed hours by each VM's hard `max_price_usd_hr` ceiling (`$2.20/hr` H100, `$2.50/hr` H200); actual SPOT billing is strictly at or below this ceiling.
 
-| VM ID | Flagship / Target | GPU & Region | Elapsed (`hr`) | Exit | Cap (`USD/hr`) | Max Cap Spend (`USD`) | Receipt |
+| VM ID | Benchmark / Target | GPU & Region | Elapsed (`hr`) | Exit | Cap (`USD/hr`) | Max Cap Spend (`USD`) | Receipt |
 | :--- | :--- | :--- | --: | :-: | --: | --: | :--- |
 | `formalrl-f1-mctx-20261213-091802` | F1 `mctx` (initial attempt) | `1× H100`, `eu-north1` | `1,066 s` (`0.296`) | `1` | `$2.20` | `$0.65` | [`receipt`](results/tier2_flagships/vm_session_receipt_formalrl-f1-mctx-20261213-091802.json) |
 | `formalrl-f1-mctx-20261213-093730` | F1 `mctx` Part 1 (`go_9x9`, `othello`, `gardner_chess`) | `1× H100`, `eu-north1` | `3,735 s` (`1.038`) | `124` | `$2.20` | `$2.28` | [`receipt`](results/tier2_flagships/vm_session_receipt_formalrl-f1-mctx-20261213-093730.json) |
@@ -315,9 +315,9 @@ Every Tier-2 GPU session ran under our strictly **SPOT-only, zero-waste** protoc
 | `formalrl-t2-f4-opt-094435` | F4 Part C Contact Opt Split (exact + `2×3` online) | `1× H200`, `eu-west1` | `3,269 s` (`0.908`) | `0` | `$2.50` | `$2.27` | [`receipt`](results/tier2_flagships/vm_session_receipt_formalrl-t2-f4-opt-094435.json) |
 | `formalrl-t2-f5-kto-092400` | F5 `KTO` pre-flight retry | `1× H200`, `eu-west1` | `188 s` (`0.052`) | `1` | `$2.50` | `$0.13` | [`receipt`](results/tier2_flagships/vm_session_receipt_formalrl-t2-f5-kto-092400.json) |
 | `formalrl-t2-f5-kto-092724` | F5 `KTO` initial run (caught `#196678`) | `1× H200`, `eu-west1` | `1,005 s` (`0.279`) | `0` | `$2.50` | `$0.70` | [`receipt`](results/tier2_flagships/vm_session_receipt_formalrl-t2-f5-kto-092724.json) |
-| `formalrl-t2-f5-kto-z0-103052` | F5 `KTO` spotless `0`-NaN verification (`384/384`) | `1× H100`, `eu-north1` | `1,028 s` (`0.286`) | `0` | `$2.20` | `$0.63` | [`receipt`](results/tier2_flagships/vm_session_receipt_formalrl-t2-f5-kto-z0-103052.json) |
+| `formalrl-t2-f5-kto-z0-103052` | F5 `KTO` `0`-NaN verification (`384/384`) | `1× H100`, `eu-north1` | `1,028 s` (`0.286`) | `0` | `$2.20` | `$0.63` | [`receipt`](results/tier2_flagships/vm_session_receipt_formalrl-t2-f5-kto-z0-103052.json) |
 | `formalrl-f2-llm-all-20261213-104109` | F2 LLM `gsm8k_clean_ac` (arms 1–5 `32/32` + arm 6 step `16`) | `1× H200`, `eu-west1` | `5,553 s` (`1.542`) | `124` | `$2.50` | `$3.86` | [`receipt`](results/tier2_flagships/vm_session_receipt_formalrl-f2-llm-all-20261213-104109.json) |
 | `formalrl-f2-gsm-ustein-20261213-121355` | F2 LLM `gsm8k_clean_ac` arm 6 `ustein_v2_p2_2str` (`32/32`) | `1× H200`, `eu-west1` | `1,677 s` (`0.466`) | `0` | `$2.50` | `$1.16` | [`receipt`](results/tier2_flagships/vm_session_receipt_formalrl-f2-gsm-ustein-20261213-121355.json) |
 | `formalrl-f2-llm-toolmath-20261213-113103` | F2 LLM `toolmath_flaky_repl_v2` SPOT/SSH drop retry | `1× H200`, `eu-west1` | `501 s` (`0.139`) | `255` | `$2.50` | `$0.35` | [`receipt`](results/tier2_flagships/vm_session_receipt_formalrl-f2-llm-toolmath-20261213-113103.json) |
 | `formalrl-f2-llm-toolmath-20261213-113935` | F2 LLM `toolmath_flaky_repl_v2` (3 arms `32/32` + `mc_100` `16/32`) | `1× H100`, `eu-north1` | `4,939 s` (`1.372`) | `124` | `$2.20` | `$3.02` | [`receipt`](results/tier2_flagships/vm_session_receipt_formalrl-f2-llm-toolmath-20261213-113935.json) |
-| **Grand Total (`20` receipts, `100%` complete)** | **All Tier-2 Flagships (`F1`, `F2 Deep RL + LLM`, `F3`, `F4 A/B/C`, `F5`)** | **`3.955 hr` H100 + `7.474 hr` H200** | **`41,146 s` (`11.429 hr`)** | — | **Cap Ceiling** | **`$27.36`** | **20 committed JSON receipts (`0` VMs left running)** |
+| **Grand Total (`20` receipts, `100%` complete)** | **All Tier-2 Benchmarks (`F1`, `F2 Deep RL + LLM`, `F3`, `F4 A/B/C`, `F5`)** | **`3.955 hr` H100 + `7.474 hr` H200** | **`41,146 s` (`11.429 hr`)** | — | **Cap Ceiling** | **`$27.36`** | **20 committed JSON receipts (`0` VMs left running)** |

@@ -11,7 +11,7 @@
 
 ### Summary
 
-This PR adds a small, strictly opt-in `use_monotone_interior_backup: bool = False` keyword argument to `qtransform_completed_by_mix_value`.
+This PR adds an opt-in `use_monotone_interior_backup: bool = False` keyword argument to `qtransform_completed_by_mix_value`.
 
 When `use_monotone_interior_backup=False` (default), behavior is **100% unchanged**. When enabled alongside `use_mixed_value=True`, interior (non-root) nodes use:
 
@@ -28,7 +28,7 @@ as the completion value for unvisited actions, while the root node (`node_index 
 
 ### Motivation
 
-1. **What `mixed_value` already protects (positive companion):** Standard `mixed_value` plays an important protective role when the value network is optimistically biased or at low simulation budgets, where `use_mixed_value=False` (`raw_value`) suffers severe Elo drops (up to `-60` to `-69` Elo on Go 9×9 and `-36` to `-51` Elo on Connect4 under optimistic value bias).
+1. **Baseline protection from `mixed_value`:** Standard `mixed_value` stabilizes search under optimistic value bias and low simulation budgets, where `use_mixed_value=False` (`raw_value`) drops `-60` to `-69` Elo on Go 9×9 and `-36` to `-51` Elo on Connect4 under optimistic value bias.
 2. **Interior backup drop under `mixed_value`:** At interior nodes, `_compute_mixed_value` weights visited child Q-values by their normalized *prior* probabilities (`prior_probs`), rather than visit counts. When a high-prior action turns out to be a tactical blunder with a low Q-value and search redirects visits to a low-prior rescuing action, `mixed_value` can drop strictly below the node's own backed-up search value `tree.node_values[node_index]` (and below the true policy value $v_\pi$). In our diagnostics, this occurs on `5.3%–8.9%` of random Dirichlet interior nodes and `44%–50%` of interior checks in Go 9×9 search, suppressing exploration of rescuing actions.
 3. **Why `jnp.maximum(mixed_value, tree.node_values[node_index])` at interior nodes only (machine-checked in Lean 4):** Formalized and verified across 6 independent kernels via Lean 4.36 `lake comparator --paranoid` in [`ComparatorChallenges.GumbelMuZero`](https://github.com/abaybektursun/formalrl-audit/blob/main/lean/ComparatorChallenges/GumbelMuZero/Challenge.lean) (`vmix_violates_interior_monotonicity`, `v_monotone_interior_dominates_both`, `v_monotone_interior_preserves_policy_improvement_lower_bound`):
    - proves an exact 2-action witness (`v_π = 0`, `π = (9/10, 1/10)`, `N = (1, 9)`, `q = (0, 1)`) where `v_mix = 1/11 < 9/11 = v_backup` (gap `8/11`),
@@ -43,10 +43,10 @@ as the completion value for unvisited actions, while the root node (`node_index 
 Receipts: [`e3_1_mctx_cpu_ab_results.json`](https://github.com/abaybektursun/formalrl-audit/blob/main/experiments/cooperative_empirical/results/e3_deeprl/e3_1_mctx_cpu_ab_results.json), [`e3_1_mctx_connect4_results.json`](https://github.com/abaybektursun/formalrl-audit/blob/main/experiments/cooperative_empirical/results/e3_deeprl/e3_1_mctx_connect4_results.json), [`e3_1_mctx_go_9x9_results.json`](https://github.com/abaybektursun/formalrl-audit/blob/main/experiments/cooperative_empirical/results/e3_deeprl/e3_1_mctx_go_9x9_results.json)
 
 - **10,000 random Dirichlet interior nodes (`n = 60` / `200`, `mctx` scaling):** Reduces `< v_π` violations from `5.30%` / `5.18%` to **`0.00%`**, lowers best-arm-unvisited rate from `75.64%` to **`42.54%` / `39.37%`**, and lifts mean backup value from `0.6959 / 0.7030` to **`0.7566 / 0.7889`**.
-- **Go-scale (`k=361`) tactical blunder rescue & optimistic bias stress:** Rescues the blunder position with **`49/60` visits** (`v = 0.8269` clean, `0.8228` at `+0.05` bias) vs **`0/60` visits** (`v = 0.2941`) for `mixed_value`, while matching `mixed_value` bit-for-bit under root optimistic bias where `use_mixed_value=False` collapses (`41/50` → `1/50` visits).
-- **Neural `mctx 0.0.71` + `Pgx 2.6.0` (384 duplicate games/cell, 3 seeds):** Zero significant regressions across clean & optimistically biased Connect4 (`n=2..32`, bias `+0.00..+0.10`) and Go 9×9 (`n=2..32`), completely avoiding `use_mixed_value=False`'s `-60.3` to `-68.7` Elo Go 9×9 collapse (`+9.0` to `+4.5` Elo parity with `mixed_value`).
+- **Go-scale (`k=361`) tactical blunder rescue & optimistic bias stress:** Rescues the blunder position with **`49/60` visits** (`v = 0.8269` clean, `0.8228` at `+0.05` bias) vs **`0/60` visits** (`v = 0.2941`) for `mixed_value`, while matching `mixed_value` bit-for-bit under root optimistic bias where `use_mixed_value=False` drops (`41/50` → `1/50` visits).
+- **Neural `mctx 0.0.71` + `Pgx 2.6.0` (384 duplicate games/cell, 3 seeds):** Zero significant regressions across clean & optimistically biased Connect4 (`n=2..32`, bias `+0.00..+0.10`) and Go 9×9 (`n=2..32`), avoiding `use_mixed_value=False`'s `-60.3` to `-68.7` Elo Go 9×9 drop (`+9.0` to `+4.5` Elo parity with `mixed_value`).
 
-#### 2. Tier-2 Flagship (`F1`: 4-Game Official Pretrained `Pgx` AlphaZero Arena + Real-Game Tactical Blunder Probe)
+#### 2. Tier-2 Arena (`F1`: 4-Game Official Pretrained `Pgx` AlphaZero Arena + Real-Game Tactical Blunder Probe)
 
 Receipt: [`results/tier2_flagships/f1_mctx_pretrained_pgx_results.json`](https://github.com/abaybektursun/formalrl-audit/blob/main/experiments/cooperative_empirical/results/tier2_flagships/f1_mctx_pretrained_pgx_results.json) (`mctx 0.0.71`, `Pgx 2.6.0`, live `mctx` parity `max_diff = 9.54e-8`, `N = 1,024` color-swapped duplicate games/cell from 6-ply randomized openings, **`0` fake truncation draws** across all `117` distinct head-to-head matchups / `119,808` unique games [`129` reported cells including `bias=+0.00` alias]):
 
@@ -57,7 +57,7 @@ Receipt: [`results/tier2_flagships/f1_mctx_pretrained_pgx_results.json`](https:/
 | `gardner_chess_v0` (`98.44%` uniq) | `-1.02 / +2.71 / +0.68 / +2.04` | `-9.50` / `-20.72` | **`+9.16`** `[+1.1,+17.3]` / `+6.11` | `-2.04 / +6.79 / +3.73` *(to `+0.10`)* | `28.7%–36.1%` |
 | `hex_v0` (`89.45%` uniq) | `+0.00 / -3.39 / `**`+35.41`** `[+14.0,+56.8]`² / `+8.14` | `+8.82` / `-14.94` | `-2.04` / `+8.82` | `-2.04 / -4.75 / -1.36 / -4.07` *(vs `v_exact` `-25.83` at `+0.02`)* | `22.7%–27.0%` |
 
-> ¹ *Candid Othello high-bias calibration:* Under strong synthetic optimistic bias (`+0.05` to `+0.20`) on `othello_v0`, interior flooring gives `-27.9` to `-39.9` Elo vs `v_mix` (still far better than `v_exact`'s `-90.91` Elo at `+0.10`, and `+14.26` `[+1.6, +26.9]` at `+0.02`), reinforcing why keeping `use_monotone_interior_backup=False` as the default and offering it opt-in is the right API design.
+> ¹ *Othello high-bias stress test:* Under strong synthetic optimistic bias (`+0.05` to `+0.20`) on `othello_v0`, interior flooring gives `-27.9` to `-39.9` Elo vs `v_mix` (compared to `v_exact`'s `-90.91` Elo at `+0.10`, and `+14.26` `[+1.6, +26.9]` at `+0.02`), motivating `use_monotone_interior_backup=False` as the default.
 > ² `hex_v0` `n=64, m=16`: `564-0-460`, `+35.41` Elo (Wilson 95% CI `[+14.03, +56.79]`, paired 95% CI `[+20.56, +50.38]`).
 
 **Real-Game `go_9x9_v0` Tactical Blunder Probe** (`512` game states scanned → `389` triggered [`75.98%`], `256` evaluated vs `128`-sim PUCT reference, `32`-sim / `m=8` tree):
@@ -76,7 +76,7 @@ Receipt: [`results/tier2_flagships/f1_mctx_pretrained_pgx_results.json`](https:/
 ### Verification
 
 - `pytest -v mctx/_src/tests/` (full `mctx` JAX test suite passed on CPU)
-- `git apply --check` verified cleanly against `google-deepmind/mctx@428bfb7e1c931715cd3d74f9c65e9991afd86df8`.
+- `git apply --check` passed against `google-deepmind/mctx@428bfb7e1c931715cd3d74f9c65e9991afd86df8`.
 
 ### Disclosure
 

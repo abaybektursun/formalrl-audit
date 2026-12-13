@@ -5,7 +5,7 @@
  * `reproducers/02_graded_grpo_contact_form.py`:
  *   - Pairwise G = 2 kernel `M_ε[i,j] = ((R_i - R_j)/2) / (|R_i - R_j|/2 + ε)`
  *   - Universal Contact 3-Form identity: `ω_ε ∧ dω_ε = -2 · Pf(M_ε) dp₀ ∧ dp₁ ∧ dp₂`
- *     (`-2` at ε=0, `-143/210` at ε=1/2 for `R=(0,1,3,7)`, identically `0` on binary `{0,1}`!)
+ *     (`-2` at ε=0, `-143/210` at ε=1/2 for `R=(0,1,3,7)`, identically `0` on binary `{0,1}`)
  *   - Exact `3^G` Safe-vs-Jackpot bandit enumeration (`-137.8981×` GRPO std-norm vs `+1.0000×` Dr. GRPO/LOO)
  *   - Live Cohomological Level Badge (`L0 EXACT` / `L1 CONFORMAL` / `L2 CONTACT FORM`).
  */
@@ -169,7 +169,7 @@ export function evaluateSafeVsJackpot(rSafe = 0.49, rJackpot = 10.0, pJackpot = 
 
 const PRESETS = {
   canonical: { label: "Graded Canonical (0, 1, 3, 7)", R: [0, 1, 3, 7], eps: 0.5 },
-  binary: { label: "Binary Miracle (0, 0, 1, 1)", R: [0, 0, 1, 1], eps: 0.5 },
+  binary: { label: "Binary Exact (0, 0, 1, 1)", R: [0, 0, 1, 1], eps: 0.5 },
   threeLevel: { label: "3-Level Graded (0, 0.5, 1, 1)", R: [0, 0.5, 1, 1], eps: 0.5 },
   unitRubric: { label: "Unit Rubric (0, 0.1, 0.5, 1)", R: [0, 0.1, 0.5, 1], eps: 0.1 },
   mixedSign: { label: "Mixed Sign (-3, 0, 2, 10)", R: [-3, 0, 2, 10], eps: 0.5 },
@@ -193,8 +193,8 @@ export function mountContactWidget(container, helpers) {
           <div class="eyebrow">WIDGET 2 · LEAN 4.36 <code>Wave4GRPOContact.{W4_2a, W4_2b, W4_2c}</code></div>
           <h2 class="widget-title">Binary-vs-Graded GRPO Contact Cliff &amp; Safe-vs-Jackpot Explorer</h2>
           <p class="widget-subtitle">
-            Binary GRPO (<code>R ∈ {0,1}</code>) is <code>L0</code> exact by a freak symmetry miracle.
-            Move any reward slider off binary and watch <code>ω<sub>ε</sub> ∧ dω<sub>ε</sub> = −2·Pf(M<sub>ε</sub>)</code> drop off a cohomological cliff for <em>every</em> stabilizer <code>ε ≥ 0</code>.
+            Binary GRPO (<code>R ∈ {0,1}</code>) is <code>L0</code> exact due to binary reward symmetry.
+            Move any reward slider off binary to observe <code>ω<sub>ε</sub> ∧ dω<sub>ε</sub> = −2·Pf(M<sub>ε</sub>)</code> become nonzero for <em>every</em> stabilizer <code>ε ≥ 0</code>.
           </p>
         </div>
         <div class="widget-actions">
@@ -489,7 +489,7 @@ export function mountContactWidget(container, helpers) {
       On <code>R = (${state.R.join(", ")})</code> at <code>ε = ${epsRat.toString()}</code>,
       <code>ω<sub>ε</sub> ∧ dω<sub>ε</sub> = −2·Pf(M<sub>ε</sub>) = ${res.frobenius.toString()}</code> identically everywhere on <code>Δ₃°</code>.
       ${res.level === "L0"
-        ? "<strong>Certified Valid Scope:</strong> Zero curl (<code>dω = 0</code>) — scalar potential exists!"
+        ? "<strong>Certified Valid Scope:</strong> Zero curl (<code>dω = 0</code>) — scalar potential exists."
         : "<strong>No Utility &amp; No Lyapunov Function Exists:</strong> Drop <code>std</code> division (<code>normalize_std=False</code>, Dr. GRPO / Exact LOO) to restore exact <code>+1.00×</code> ascent at zero extra rollouts."}
     `;
   }
@@ -555,7 +555,7 @@ export function mountContactWidget(container, helpers) {
   container.querySelector('[data-action="copy-repro"]').addEventListener("click", () => {
     helpers.copyText(
       `python3 reproducers/02_graded_grpo_contact_form.py`,
-      "Copied Reproducer 02 command (<0.5s exact check)!"
+      "Copied Reproducer 02 command (<0.5s exact check)."
     );
   });
 

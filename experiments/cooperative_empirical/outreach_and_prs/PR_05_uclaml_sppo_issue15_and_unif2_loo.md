@@ -17,12 +17,12 @@ All existing defaults (`--scoring_mode scalar`, `--prob_mode auto`, `--selection
 
 ### Motivation
 
-1. **Positive companion (what SPPO's theory already guarantees):** SPPO's Theorem 4.1 holds as stated for Eq. (4.4), finite-$K$ self-comparison in All-$K$ SPPO merely rescales $\eta$ by exact $(K-1)/K$ ($4/5$ for $K = 5$) without shifting fixed points, and Eq. (4.6)'s practical $\eta/2$-baseline satisfies certified $O(1/\sqrt{T})$ regret (`0.0170 ≤ 0.0274` at $T = 2{,}000$).
+1. **Verified baseline guarantees:** SPPO's Theorem 4.1 holds as stated for Eq. (4.4), finite-$K$ self-comparison in All-$K$ SPPO merely rescales $\eta$ by exact $(K-1)/K$ ($4/5$ for $K = 5$) without shifting fixed points, and Eq. (4.6)'s practical $\eta/2$-baseline satisfies certified $O(1/\sqrt{T})$ regret (`0.0170 ≤ 0.0274` at $T = 2{,}000$).
 2. **Three implementation gaps in `scripts/rank.py` & `scripts/compute_prob.py` (Issue #15):**
    - **Bradley-Terry scalar projection:** `scripts/rank.py` currently calls `blender.rank(..., return_scores=True)` to produce $K$ scalar scores, and `scripts/compute_prob.py` reconstructs `prb[i][j] = 1 / (1 + exp(score[j] - score[i]))`. That enforces transitivity, erasing cyclic/in-transitive preferences even though SPPO's theoretical advantage is converging to the von Neumann winner under general preferences.
    - **Self-play `0.5` diagonal inclusion:** `metrics_prob[i][k] / K` averages over all $K$ entries including the diagonal `prb[k][k] = 0.5`, shrinking centered win-rate targets $(\hat{p} - 0.5)$ by $(K - 1)/K$. Excluding the diagonal gives the exact LOO estimator $\hat{p}_{\text{LOO}}(y_i) = \frac{1}{K - 1} \sum_{j \ne i} P(y_i \succ y_j)$.
    - **Order-statistic selection bias from `argmax`/`argmin` (`maxmin`):** Conditioning pair selection on the same $K$ responses used to estimate win rates introduces selection bias on non-transitive preferences (leaving a `0.1261` exact / `0.1933` neural cyclic duality gap even with a true pairwise matrix).
-3. **Cooperative opt-in fix — `Unif-2 Full-K LOO` (`--scoring_mode unif2_loo` + `--selection_mode unif2_loo`):**
+3. **Opt-in fix — `Unif-2 Full-K LOO` (`--scoring_mode unif2_loo` + `--selection_mode unif2_loo`):**
    - Because the two training responses $(y_{i_0}, y_{i_1})$ are chosen independently of PairRM scores (e.g., indices `(0, 1)` for i.i.d. generations) **before** PairRM inference, the $\binom{K-2}{2}$ comparisons strictly among unselected opponents are never needed.
    - At $K = 5$, only $2K - 3 = 7$ unordered pairs (instead of $\binom{5}{2} = 10$) are scored in **one single parallel `blender.compare(..., return_logits=True)` batch** (**`-30%` PairRM inference calls**), while yielding the **exact** full-$K$ LOO win rates for both selected responses and bit-for-bit All-$K$ LOO population loss at the exact same `2` responses/prompt (`0.4×` All-$K$) policy training cost.
    - An optional `--selection_mode split32_maxmin` cross-fit mode (disjoint selection pool $S = \{0,1,2\}$ and opponent evaluation pool $E = \{3,4\}$) is also included for users who want contrast-filtered pairs with exact unbiasedness.
@@ -61,7 +61,7 @@ python scripts/compute_prob.py --output_dir $OUT --prompts $PROMPTS --pairs 5 \
 ### Verification
 
 - `pytest -v tests/test_sppo_prob.py` (4 passed in 1.93s)
-- `git apply --check` verified cleanly against `uclaml/SPPO@5e61c4e90822fe526d8bbe1a50a6e85a85c30911`.
+- `git apply --check` passed against `uclaml/SPPO@5e61c4e90822fe526d8bbe1a50a6e85a85c30911`.
 
 ### Disclosure
 

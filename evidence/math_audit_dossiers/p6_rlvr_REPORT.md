@@ -10,9 +10,9 @@
 
 | Pillar | Lean 4.36 Certification | Independent Exact Symbolic/Rational Verification | Empirical / Realistic RLVR Stress-Test | Overall Epistemic Verdict |
 | :--- | :---: | :---: | :---: | :--- |
-| **Claim A:** Adaptive Length Penalties (`THM-E9` / `Wave1/E9`) | **4/4 PROVEN_LEAN** (standard axioms only) | **100% CONFIRMED** (`dJ ∧ dEL = -1/27`, Stokes work `diff = 2.08e-17`); **NEW BONUS:** GRPO `std`-norm has curl `-2√2/27 ≠ 0` on graded rewards (`-137.9×` reversal) | **CONFIRMED WITH CRUCIAL REFEREE NUANCE:** Single-context naive LOO-ALP has an integrating factor (Lyapunov $\Psi$, cannot cycle, yet descends $U$); multi-context ($B \ge 2$) is Frobenius non-integrable ($\omega \wedge d\omega = \frac{\beta(2\beta+1)}{972} \ne 0$) and produces a true **Hopf limit cycle** (`5.99` full orbits in $G=4$ SGD!) | **ROCK-SOLID** — tighten prose to distinguish single-context exactness vs multi-context cycling |
-| **Claim B:** Stale Replay & Covariance Gates (`THM-E3` / `Wave3/Q2` / `THM-E13`) | **3/3 PROVEN_LEAN** (standard axioms only) | **100% EXACT RATIONAL MATCH:** AR3PO graded = **`-708/125 = -5.664`**; Clip-Cov (`batchcov`) = **`-4183306709/400000000 = -10.4582667725`** (`E[U]_0 = -37649760381/2000000000000`); flat drift `±6381/320000`; `nat` = `-17.3236` | **HONEST REALISTIC KERNELFORGE PICTURE:** Generic 8-arm speedup prompts rarely reverse under AR3PO (`0%`) or Clip-Cov at $r=2\times 10^{-3}$ (`0%`, min cos `0.538`), **BUT** structured Safe-vs-Fused kernel dilemmas reverse AR3PO (`-1.00` to `-16.38` at $G=4$, `-2.80` at $G=8$), ExGRPO naive-IS blows up MSE `1.62–4.80×`, and Clip-Cov at $r \ge 0.05$ reverses `2.5–22.5%` of generic prompts. `E13 budget_gate` (`ρ=0.1`) achieves `0%` reversals (`min cos = 0.9935`) | **ROCK-SOLID** — scope `-10.46` (`r=0.25`) & `-5.66` (`gap=0.001`) honestly alongside scaling laws |
-| **Claim C:** Prefix-Tree BLUP Shrinkage (`THM-E11` / `Wave3/Q3` / `E14`) | **3/3 PROVEN_LEAN** (standard axioms only) | **100% EXACT MATCH:** Exact symbolic excess `(4k+5)/(192(2k+1)²)` at $G=3$ (`+50%` at $k=0$, `+5.2%` at $k=2$), verified for $G=3,4,5,8$; future-branch leakage bias = **`-1/54`** (`16.67%` relative) | **CONFIRMED:** `impl/e9,e11,e14` unbiased to `1.39e-16`; `BLUP(k=2)` slashes late loss `4–6×` (still `+4.9–6.4%` on realistic late batches); `E14` cuts `KILL-E11` adversary `1.2985× -> 1.0294×` (and `1.629× -> 1.050×` at $G=16$) but drops early-gain retention to `69.4%` on LLM-peaked policies (`KILL-E14`); cross-fit `F2` fails loud-context mixes (`1.0865×`, worse than every fixed $k$) | **ROCK-SOLID** — note tabular/node-local scope of `Q3.1–Q3.2` and `KILL-E14` peaked-policy trade-off |
+| **Claim A:** Adaptive Length Penalties (`THM-E9` / `Wave1/E9`) | **4/4 PROVEN_LEAN** (standard axioms only) | **100% CONFIRMED** (`dJ ∧ dEL = -1/27`, Stokes work `diff = 2.08e-17`); **ADDITIONAL RESULT:** GRPO `std`-norm has curl `-2√2/27 ≠ 0` on graded rewards (`-137.9×` reversal) | **CONFIRMED WITH REFEREE NUANCE:** Single-context naive LOO-ALP has an integrating factor (Lyapunov $\Psi$, cannot cycle, yet descends $U$); multi-context ($B \ge 2$) is Frobenius non-integrable ($\omega \wedge d\omega = \frac{\beta(2\beta+1)}{972} \ne 0$) and produces a **Hopf limit cycle** (`5.99` full orbits in $G=4$ SGD) | **VERIFIED** — tighten prose to distinguish single-context exactness vs multi-context cycling |
+| **Claim B:** Stale Replay & Covariance Gates (`THM-E3` / `Wave3/Q2` / `THM-E13`) | **3/3 PROVEN_LEAN** (standard axioms only) | **100% EXACT RATIONAL MATCH:** AR3PO graded = **`-708/125 = -5.664`**; Clip-Cov (`batchcov`) = **`-4183306709/400000000 = -10.4582667725`** (`E[U]_0 = -37649760381/2000000000000`); flat drift `±6381/320000`; `nat` = `-17.3236` | **EMPIRICAL KERNELFORGE PROFILE:** Generic 8-arm speedup prompts rarely reverse under AR3PO (`0%`) or Clip-Cov at $r=2\times 10^{-3}$ (`0%`, min cos `0.538`), **BUT** structured Safe-vs-Fused kernel dilemmas reverse AR3PO (`-1.00` to `-16.38` at $G=4$, `-2.80` at $G=8$), ExGRPO naive-IS inflates MSE `1.62–4.80×`, and Clip-Cov at $r \ge 0.05$ reverses `2.5–22.5%` of generic prompts. `E13 budget_gate` (`ρ=0.1`) achieves `0%` reversals (`min cos = 0.9935`) | **VERIFIED** — scope `-10.46` (`r=0.25`) & `-5.66` (`gap=0.001`) explicitly alongside scaling laws |
+| **Claim C:** Prefix-Tree BLUP Shrinkage (`THM-E11` / `Wave3/Q3` / `E14`) | **3/3 PROVEN_LEAN** (standard axioms only) | **100% EXACT MATCH:** Exact symbolic excess `(4k+5)/(192(2k+1)²)` at $G=3$ (`+50%` at $k=0$, `+5.2%` at $k=2$), verified for $G=3,4,5,8$; future-branch leakage bias = **`-1/54`** (`16.67%` relative) | **CONFIRMED:** `impl/e9,e11,e14` unbiased to `1.39e-16`; `BLUP(k=2)` reduces late loss `4–6×` (still `+4.9–6.4%` on realistic late batches); `E14` cuts `KILL-E11` adversary `1.2985× -> 1.0294×` (and `1.629× -> 1.050×` at $G=16$) but drops early-gain retention to `69.4%` on LLM-peaked policies (`KILL-E14`); cross-fit `F2` fails loud-context mixes (`1.0865×`, worse than every fixed $k$) | **VERIFIED** — note tabular/node-local scope of `Q3.1–Q3.2` and `KILL-E14` peaked-policy trade-off |
 | **Vault Code & Metadata Audit** | **10/10 SPEC+AUDIT PASS** | **2 Concrete Defects Caught:** (1) `test_thm_e9_estimator_toolkit.py::test_ews_v2_matches_independent_oracle` **FAILS** (`393/394` pass; stale v2 oracle vs v2.2 impl default); (2) `certificates.json` has broken `vault_source_file` path for all 4 `THM-E9` rows (`THM-E9-length-penalised-policy-gradient.md` does not exist; real file is `THM-E9-estimator-toolkit.md`) | E14 scratch test suite (`51/51` pass in `3.73s`). All core `THM-E1, E2, E3, E5, E11, E13` test suites pass `100%` (`344/344`). | **2 MINOR HYGIENE BUGS TO FIX** before camera-ready artifact release |
 
 ---
@@ -76,18 +76,18 @@ Executed `python3 -m pytest -v` (with `PYTHONPATH` supplying `impl/`, `verify/`,
 - **Exact Vanishing Conditions:** $d\omega \equiv 0$ if and only if **(i)** $\beta = 0$, **(ii)** $\ell_1 = 0$ (non-adaptive constant length penalty), or **(iii)** $dJ \wedge d\mathbb{E}[L] \equiv 0$ (local functional dependence between $J(\theta)$ and $\mathbb{E}[L](\theta)$, e.g., 1D policy or 2-trajectory space where $L$ is affine in $R$).
 - **Independent SymPy Check of Lean Witness (`softmax3`, $R=(1,0,0), L=(1,2,3)$):**
   - $dJ(0,0) = (\frac{2}{9}, -\frac{1}{9})$, $d\mathbb{E}[L](0,0) = (-\frac{1}{3}, 0)$, so $(dJ \wedge d\mathbb{E}[L])(0,0) = -\frac{1}{27}$ and $\operatorname{curl}(\omega)(0,0) = +\frac{\beta \ell_1}{27}$.
-  - Globally: $(dJ \wedge d\mathbb{E}[L])(\theta_1, \theta_2) = -\frac{e^{\theta_1 + \theta_2}}{(e^{\theta_1} + e^{\theta_2} + 1)^3} < 0$ **everywhere on $\mathbb{R}^2$**!
+  - Globally: $(dJ \wedge d\mathbb{E}[L])(\theta_1, \theta_2) = -\frac{e^{\theta_1 + \theta_2}}{(e^{\theta_1} + e^{\theta_2} + 1)^3} < 0$ **everywhere on $\mathbb{R}^2$**.
   - **Stokes' Theorem Closed-Loop Work** on circle $\|\theta\| = 1.5$ ($\beta = 0.25, \ell_0 = 0, \ell_1 = 1$):
     $$\oint_{\|\theta\|=1.5} \omega_{\text{naive}} = +4.708041846830 \times 10^{-2}, \qquad \iint_{\|\theta\|\le 1.5} d\omega_{\text{naive}} = +4.708041846830 \times 10^{-2} \quad (\text{diff} = 2.08 \times 10^{-17}),$$
     whereas $\oint_{\|\theta\|=1.5} dU_{\text{LP}} = 0.000000000000$.
 
 ### 2.2 CRITICAL REFEREE FINDING: Single-Context Integrating Factor vs Multi-Context Non-Integrability & True Hopf Limit Cycles
 
-> [!IMPORTANT]
-> **A sharp differential-geometry referee can attack any sloppy claim that "$d\omega \ne 0$ immediately causes single-prompt cycling":**
+> **Important — Differential-Geometry Scope Constraint:**
+> An unqualified claim that "$d\omega \ne 0$ immediately causes single-prompt cycling" is mathematically invalid.
 > For a **single context** ($B = 1$) with $\Lambda(J) := \beta(\ell_0 + \ell_1 J) > 0$, $\omega = dJ - \Lambda(J)\,d\mathbb{E}[L]$ satisfies **Frobenius integrability** identically ($\omega \wedge d\omega \equiv 0$) and admits the exact positive integrating factor $1/\Lambda(J)$:
 > $$\omega(\theta) = \Lambda(J(\theta)) \cdot d\Psi(\theta), \qquad \Psi(\theta) := \frac{1}{\beta\ell_1}\ln(\ell_0 + \ell_1 J(\theta)) - \mathbb{E}[L](\theta).$$
-> Consequently, single-context continuous-time ascent $\dot\theta = \omega(\theta)$ has $\frac{d}{dt}\Psi(\theta(t)) = \Lambda(J)\|\nabla\Psi\|^2 \ge 0$, so **single-context continuous flow CANNOT cycle!**
+> Consequently, single-context continuous-time ascent $\dot\theta = \omega(\theta)$ has $\frac{d}{dt}\Psi(\theta(t)) = \Lambda(J)\|\nabla\Psi\|^2 \ge 0$, so **single-context continuous flow cannot cycle.**
 
 What **DOES** break — verified rigorously by our simulations:
 1. **Even on a SINGLE context ($B=1$) with $\beta L_{\max} < 1$ ($\partial U / \partial J > 0$ everywhere), naive ALP descends the target $U$ and converges to the wrong policy:**
@@ -101,7 +101,7 @@ What **DOES** break — verified rigorously by our simulations:
    - Minimal system: $B = 3$ rotationally symmetric 3-action softmax contexts sharing $\theta \in \mathbb{R}^2$, $R=(1,0,0), L=(0.2, 1.0, 0.0), \beta = 0.90$ ($\beta L_{\max} = 0.90 < 1 \implies \partial U_q/\partial J_q \ge 0.10 > 0$ **everywhere**), $c = (-0.8, 0, 0)$, with standard conservative KL-to-reference penalty $\beta_{\text{KL}} = 0.23568$.
    - At $\theta = 0$: $D\omega_{\text{naive}}(0)$ has unstable spiral eigenvalues **`+0.025066 ± 0.086003 i`** (`curl = -0.172007`), whereas $D(\nabla U_{\text{LP}})(0)$ is real, symmetric, negative-definite (`-0.009755, -0.009755`, `curl = 0`).
    - **Continuous ODE (`t ∈ [0, 600]`):** Starting from INSIDE ($r_0 = 0.15$) OR OUTSIDE ($r_0 = 0.85, 1.20$), naive ALP converges onto the **exact same stable periodic limit cycle** $r \in [0.47592, 0.61043]$ (`2.93` full revolutions per $\Delta t = 300$, period $T \approx 102.4$), doing strictly positive closed-loop work **`∮ ω_naive · dθ = +0.12528272`** per orbit (`U_KL` mean `0.107211`). Theorem LP converges monotonically (`min dU = +3.20e-10 > 0`) to $\theta = 0$ with `U_KL = 0.109984` and zero closed-loop work.
-   - **Discrete $G = 4$ LOO Stochastic Policy-Gradient SGD (`lr = 0.08`, 10,000 steps):** Across steps `2000..10000`, naive ALP completes **`5.99` full orbital revolutions** (`mean r = 0.5548`, `mean U_KL = 0.106464`) and NEVER converges, whereas Theorem LP converges cleanly around the maximum (`0.69` random-walk angle drift, `mean U_KL = 0.109406`).
+   - **Discrete $G = 4$ LOO Stochastic Policy-Gradient SGD (`lr = 0.08`, 10,000 steps):** Across steps `2000..10000`, naive ALP completes **`5.99` full orbital revolutions** (`mean r = 0.5548`, `mean U_KL = 0.106464`) and NEVER converges, whereas Theorem LP converges around the maximum (`0.69` random-walk angle drift, `mean U_KL = 0.109406`).
 
 ### 2.3 Published Adaptive Length Penalties (Exact Enumeration at $G = 3, \beta = 0.2$)
 
@@ -114,15 +114,15 @@ What **DOES** break — verified rigorously by our simulations:
 | Kimi k1.5 (min/max group length scaling) | **`-6.9178e-03`** | **`-2.0093e-02`** | **NO** |
 | LASER-D (solve-rate-switched length threshold) | **`+8.6121e-03`** | **`+2.0093e-02`** | **NO** |
 
-### 2.4 GRPO `std`-Normalization (`normalize_std=True`): Exact Binary-vs-Graded Dichotomy (Bonus Discovery!)
+### 2.4 GRPO `std`-Normalization (`normalize_std=True`): Exact Binary-vs-Graded Dichotomy
 
 `THM-E9` §5 benchmarked GRPO mean/std empirically (reporting `2.8–7.9×` raw MSE vs LOO, scale-free $\Phi / \Phi_{\text{LOO}} = 0.932–0.999$ on binary rewards) without formalizing its differential 1-form. Our exact SymPy calculation reveals a sharp dichotomy:
-- **Binary rewards ($R \in \{0,1\}$):** GRPO `std`-normalization IS **strictly conservative (`curl ≡ 0`)**! At $G = 3, \epsilon = 0$, $F_{\text{std}} = \sqrt{2}\,\nabla J$ identically; at $G = 4, \epsilon = 0$, $F_{\text{std}} = c_4(J)\,\nabla J$ (with $c_4(1/3) = \frac{2}{3} + \frac{5\sqrt{3}}{9} \approx 1.6289$), which is the exact gradient of a difficulty-reweighted arcsine-like potential $\Phi_G(J) = \int c_G(J)\,dJ$. Its `2.8–7.9×` raw MSE in `THM-E9` comes from scale inflation $c_G(J) \gg 1$ near $J \in \{0, 1\}$, NOT curl!
-- **Graded rewards ($R = (1, \frac{1}{2}, 0)$, $G = 3, \epsilon = 0$):** GRPO `std`-normalization **BREAKS EXACTNESS AND DIRECTION!**
-  - Exact SymPy curl at $\theta = (0,0)$: **`curl(F_std) = -2√2 / 27 = -0.104757 ≠ 0`**!
-  - Closed-loop work on circle $r = 1.5$: **`∮ F_std · dθ = -0.533770 ≠ 0`**!
+- **Binary rewards ($R \in \{0,1\}$):** GRPO `std`-normalization IS **strictly conservative (`curl ≡ 0`)**. At $G = 3, \epsilon = 0$, $F_{\text{std}} = \sqrt{2}\,\nabla J$ identically; at $G = 4, \epsilon = 0$, $F_{\text{std}} = c_4(J)\,\nabla J$ (with $c_4(1/3) = \frac{2}{3} + \frac{5\sqrt{3}}{9} \approx 1.6289$), which is the exact gradient of a difficulty-reweighted arcsine-like potential $\Phi_G(J) = \int c_G(J)\,dJ$. Its `2.8–7.9×` raw MSE in `THM-E9` comes from scale inflation $c_G(J) \gg 1$ near $J \in \{0, 1\}$, NOT curl.
+- **Graded rewards ($R = (1, \frac{1}{2}, 0)$, $G = 3, \epsilon = 0$):** GRPO `std`-normalization **breaks exactness and direction.**
+  - Exact SymPy curl at $\theta = (0,0)$: **`curl(F_std) = -2√2 / 27 = -0.104757 ≠ 0`**.
+  - Closed-loop work on circle $r = 1.5$: **`∮ F_std · dθ = -0.533770 ≠ 0`**.
   - Direction bias at $(0.5, -0.3)$: $\cos(F_{\text{std}}, \nabla J) = 0.997848 < 1$.
-  - **Catastrophic Sign Reversal on Graded Jackpot Bandit** (Safe $R = 0.49$ deterministic vs Jackpot $R = 10$ w.p. $0.05$, $R = 0$ w.p. $0.95$, mean $0.50 > 0.49$, $G = 4$): **`<E[U_grpo_std], ∇J> / ||∇J||² = -137.8981`** — actively descends true expected reward!
+  - **Sign Reversal on Graded Jackpot Bandit** (Safe $R = 0.49$ deterministic vs Jackpot $R = 10$ w.p. $0.05$, $R = 0$ w.p. $0.95$, mean $0.50 > 0.49$, $G = 4$): **`<E[U_grpo_std], ∇J> / ||∇J||² = -137.8981`** — actively descends true expected reward.
 
 ---
 
@@ -145,14 +145,14 @@ Every number below was independently recomputed from scratch via exhaustive enum
 2. **Q2.2(2–3) — Clip-Cov (`batchcov`) & `nat` Sign Reversal and Flat-Payoff Drift ($4^4 = 256$ tuples):**
    - Setup: $p_0 = \frac{9}{10}$, $q = (\frac{51}{100}, \frac{49}{100})$, $G = 4$, top-1 detachment ($r = 0.25$).
    - $\nabla J = (\frac{9}{5000}, -\frac{9}{5000})$.
-   - **Exact rational expectation:** $\mathbb{E}[U_{\text{cov}}] = \bigl(-\frac{37649760381}{2000000000000},\; +\frac{37649760381}{2000000000000}\bigr)$ — **100% bit-exact match to Lean `covA0`/`covA1`!**
+   - **Exact rational expectation:** $\mathbb{E}[U_{\text{cov}}] = \bigl(-\frac{37649760381}{2000000000000},\; +\frac{37649760381}{2000000000000}\bigr)$ — **100% bit-exact match to Lean `covA0`/`covA1`.**
    - **Exact reduced rational projection:**
      $$\frac{\langle \mathbb{E}[U_{\text{cov}}], \nabla J \rangle}{\|\nabla J\|^2} = -\frac{4183306709}{400000000} = -10.4582667725 \qquad (\text{exact match to } \texttt{-10.46} \text{ headline and Lean } < -10).$$
    - **Float64 Non-Exchangeable Tie-Breaking Discovery:** Exactly **`78 / 256`** 4-tuples have exact mathematical cross-action ties in `batchcov`. Consequently, binary64 rounding breaks ties differently depending on how $1 - p_0$ is represented:
      - Exact rational ties (Lean `Q2.2` / `cx3`): **`-10.458267`**
-     - `float64` with `pi = [0.9, 0.1]`: **`-11.263871`** (matches `THM-E3 G7` `-11.26`!)
-     - `float64` with `pi = [0.9, 1.0 - 0.9]`: **`-9.699499`** (matches `KILL-E3` `-9.70`!)
-     - Natural statistic $C_g = A_g(\log p_g + H)$ (`nat`): **`-17.323585`** (matches `THM-E3 G7` `-17.32`!)
+     - `float64` with `pi = [0.9, 0.1]`: **`-11.263871`** (matches `THM-E3 G7` `-11.26`)
+     - `float64` with `pi = [0.9, 1.0 - 0.9]`: **`-9.699499`** (matches `KILL-E3` `-9.70`)
+     - Natural statistic $C_g = A_g(\log p_g + H)$ (`nat`): **`-17.323585`** (matches `THM-E3 G7` `-17.32`)
    - **Flat-payoff drift ($q = (\frac{1}{2}, \frac{1}{2})$):** $\nabla J = (0, 0)$, yet exact $\mathbb{E}[U_{\text{cov}}] = (-\frac{6381}{320000}, +\frac{6381}{320000})$ (**exact match to Lean `covB0`/`covB1`**), giving entropy-raising drift $\mathbb{E}[U]_1 - \mathbb{E}[U]_0 = +\frac{6381}{160000} = +0.03988125 > 0$.
 
 3. **Q2.3 — Scarf/Lo Truncation Frontier & Log-Variance Guard Impossibility:**
@@ -168,12 +168,12 @@ Safe baseline Triton kernel (high pass rate $q_s$, modest speedup $r_s$) vs aggr
 | Scenario | $q_s, r_s$ ($\text{EV}_s$) | $q_f, r_f$ ($\text{EV}_f$) | $P_0$ | $G = 4$ AR3PO proj | $G = 8$ AR3PO proj | $G = 16$ AR3PO proj |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
 | `K1_classic_close` | `0.90, 0.90` (`0.810`) | `0.45, 1.90` (`0.855`) | `0.415` | `+0.5888` | `+0.9932` | `+1.0000` |
-| `K2_hard_close` | `0.70, 0.80` (`0.560`) | `0.30, 1.95` (`0.585`) | `0.600` | **`-1.0002` (REV!)** | `+0.8560` | `+0.9987` |
-| `K3_very_hard` | `0.40, 0.75` (`0.300`) | `0.18, 1.80` (`0.324`) | `0.765` | **`-1.2213` (REV!)** | `+0.5773` | `+0.9738` |
-| `K3b_hard_tightEV` | `0.40, 0.75` (`0.300`) | `0.16, 1.90` (`0.304`) | `0.792` | **`-16.3801` (REV!)** | **`-2.7991` (REV!)** | `+0.6886` |
+| `K2_hard_close` | `0.70, 0.80` (`0.560`) | `0.30, 1.95` (`0.585`) | `0.600` | **`-1.0002` (REV)** | `+0.8560` | `+0.9987` |
+| `K3_very_hard` | `0.40, 0.75` (`0.300`) | `0.18, 1.80` (`0.324`) | `0.765` | **`-1.2213` (REV)** | `+0.5773` | `+0.9738` |
+| `K3b_hard_tightEV` | `0.40, 0.75` (`0.300`) | `0.16, 1.90` (`0.304`) | `0.792` | **`-16.3801` (REV)** | **`-2.7991` (REV)** | `+0.6886` |
 | `K4_clear_fused` | `0.80, 0.80` (`0.640`) | `0.45, 2.00` (`0.900`) | `0.462` | `+0.9172` | `+0.9979` | `+1.0000` |
 
-**Takeaway:** AR3PO reversal is **NOT merely a toy artifact** — on hard KernelForge prompts ($P_0 \in [0.60, 0.79]$) where aggressive fused kernels beat safe fallback kernels by realistic margins (`+4–8%` EV), AR3PO at $G = 4$ (and even $G = 8$) actively reverses the gradient toward the slower safe fallback! Increasing $G \to 16$ suppresses the bias exponentially via $P_0^{G-1}$.
+**Takeaway:** AR3PO reversal is **NOT merely a toy artifact** — on hard KernelForge prompts ($P_0 \in [0.60, 0.79]$) where aggressive fused kernels beat safe fallback kernels by realistic margins (`+4–8%` EV), AR3PO at $G = 4$ (and even $G = 8$) actively reverses the gradient toward the slower safe fallback. Increasing $G \to 16$ suppresses the bias exponentially via $P_0^{G-1}$.
 
 #### B. 120-Prompt Generic KernelForge Ensemble ($K = 8$ Kernel Strategies, $R \in \{0\} \cup [0.5, 2.5]$, $M = 1200$ MC Replicates)
 
@@ -188,8 +188,8 @@ Safe baseline Triton kernel (high pass rate $q_s$, modest speedup $r_s$) vs aggr
 | **`THM-E13 budget_gate` ($\rho = 0.1$)** | 4 / 8 / 16 | **`0.0 / 0.0 / 0.0%`** | **`0.0 / 0.0 / 0.0%`** | **`+1.000 / +1.000 / +0.994`** | **`1.000 / 1.000 / 1.000`** | **`+0.974 / +0.955 / +0.921`** | **`1.000 / 1.000 / 1.003`** | **`1.000 / 1.000 / 1.000`** |
 
 **Sharp Empirical Summary for Paper P6:**
-1. **ExGRPO naive-IS** suffers massive practical variance degradation **even at zero staleness ($k=0$)** (`3.59–4.80×` MSE, $\Phi$ cut to `0.62×` at $G=8$) purely from the unscaled $1/J_{\text{old}}$ tilt — directly fixed by `THM-E3 T1.4`'s scaled weight $\omega = \hat{J}\rho$.
-2. **Clip-Cov** at Cui et al.'s conservative $r = 2 \times 10^{-3}$ rarely reverses on mid-training high-signal prompts (`0%` here, though min cosine drops to `0.538` at $G=16$), **but** reverses catastrophically whenever either **(a)** the policy approaches convergence ($\|\nabla J\| = O(r)$, reproducing `KILL-E3`'s `-7.69` at $r=2\times 10^{-3}$) or **(b)** the detachment fraction is increased ($r = 0.05$ reverses `3%` of generic prompts; $r = 0.25$ reverses `8–22%`).
+1. **ExGRPO naive-IS** suffers substantial practical variance degradation **even at zero staleness ($k=0$)** (`3.59–4.80×` MSE, $\Phi$ cut to `0.62×` at $G=8$) purely from the unscaled $1/J_{\text{old}}$ tilt — directly fixed by `THM-E3 T1.4`'s scaled weight $\omega = \hat{J}\rho$.
+2. **Clip-Cov** at Cui et al.'s conservative $r = 2 \times 10^{-3}$ rarely reverses on mid-training high-signal prompts (`0%` here, though min cosine drops to `0.538` at $G=16$), **but** reverses sharply whenever either **(a)** the policy approaches convergence ($\|\nabla J\| = O(r)$, reproducing `KILL-E3`'s `-7.69` at $r=2\times 10^{-3}$) or **(b)** the detachment fraction is increased ($r = 0.05$ reverses `3%` of generic prompts; $r = 0.25$ reverses `8–22%`).
 3. **Fixes verified directly on `impl/e3` and `impl/e13`:**
    - `impl/e3` binary-only guard returns the bit-identical input object on graded batches (`A_out is A_base == True`) when graded rewards appear, **with one subtle API caveat:** if a graded task's cache happens to contain only `1.0` entries during an all-zero fresh group, auto-detection cannot see the gradedness — the caller **must** pass `graded=True` (verified: fires without `graded=True`, no-op with `graded=True`).
    - `impl/e13 budget_gate` ($\rho = 0.10$) enforces $\|U_{\text{gate}} - \hat{g}\| \le \rho \|\hat{g}\|$ on 100% of realizations, achieves `0.0%` reversals and `min cos = 0.9935` across all 360 KernelForge prompt×$G$ pairs, and rescues `cx3`'s `-17.32` instance to `+0.2341` (while honestly obeying `THM-E13 B2'` that fixed $\rho = 0.20, 0.50$ still reverse to `-0.0189, -0.8092`).
@@ -211,14 +211,14 @@ Safe baseline Triton kernel (high pass rate $q_s$, modest speedup $r_s$) vs aggr
    - **$G = 4$:** $\Delta_{\text{tot}}(k) = \dfrac{3(k+2)}{64(3k+2)^2} > 0$.
    - **$G = 5$:** $\Delta_{\text{tot}}(k) = \dfrac{3(64k^3 + 284k^2 + 354k + 137)}{2560(k+1)^2(4k+3)^2} > 0$.
    - **$G = 8$:** $\Delta_{\text{tot}}(k) = \dfrac{3(33614k^5 + 319333k^4 + 1055754k^3 + 1607935k^2 + 1157940k + 321660)}{256(7k+6)^2(7k+10)^2(7k+12)^2} > 0$.
-   Every numerator has strictly positive coefficients and every denominator is strictly positive for $k \ge 0$!
+   Every numerator has strictly positive coefficients and every denominator is strictly positive for $k \ge 0$.
 
 2. **Q3.3 — Exact `-1/54` Future-Branch Leakage Bias (64-Tuple Exact `Fraction` Enumeration):**
    - Setup: $p_0 = (\frac{1}{2}, \frac{1}{2})$, $p_1(0) = (\frac{1}{3}, \frac{2}{3})$, $p_1(1) = (\frac{1}{2}, \frac{1}{2})$, $R(z_0, z_1) = \mathbf{1}[(z_0, z_1) = (0,1)]$, $G = 3$.
    - Exact target derivative at $(h=0, a=0)$: **`-1/9`**.
    - Plain LOO (`bLOO`): **`-1/9`** (exact bias `0`).
    - Count-only sibling mean (`bSib`): **`-1/9`** (exact bias `0`).
-   - Realized split-indicator baseline (`bStruct`): **`-7/54`** $\implies$ **exact bias = `-1/54` (`16.67%` relative error!)** (and `+1/54` at action $a=1$, summing to `0`).
+   - Realized split-indicator baseline (`bStruct`): **`-7/54`** $\implies$ **exact bias = `-1/54` (`16.67%` relative error)** (and `+1/54` at action $a=1$, summing to `0`).
    - **Mechanism:** Knowing whether the realized group contains *both* $(0,0)$ and $(0,1)$ leaks sample $g$'s own step-1 action $z_{g,1}$, violating `THM-E2 Lemma 0` measurability w.r.t. $\sigma(z_{g,<t}, \tau_{-g})$.
 
 ### 4.2 Empirical Prefix-Tree Benchmark (`impl/e9`, `impl/e11`, `impl/e14`, Cross-Fit `F2`)
@@ -228,29 +228,29 @@ First, exhaustive 3-tuple enumeration verified that `impl/e9 tree_td`, `impl/e11
 | Regime | Mean top-1 | $G$ | `tree_td` ($k=0$) | `BLUP` ($k=2$) | `BLUP` ($k=4$) | `E14` Guard ($K_0=1.5, C=0.5$) | `E14` Early Gain Kept |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Early plan (flat, $K=2, L=4$)** | `0.60` | 4 / 8 / 16 | `0.905 / 0.776 / 0.673` | `0.940 / 0.831 / 0.720` | `0.963 / 0.883 / 0.782` | `0.941 / 0.839 / 0.740` | **`98.8 / 95.1 / 92.8%`** |
-| **Early plan (LLM-peaked, $K=4, L=3$)** | **`0.78`** | 4 / 8 / 16 | `0.885 / 0.784 / 0.735` | `0.937 / 0.841 / 0.761` | `0.961 / 0.889 / 0.808` | `0.956 / 0.890 / 0.833` | **`69.6 / 69.4 / 69.7%`** (`KILL-E14`!) |
+| **Early plan (LLM-peaked, $K=4, L=3$)** | **`0.78`** | 4 / 8 / 16 | `0.885 / 0.784 / 0.735` | `0.937 / 0.841 / 0.761` | `0.961 / 0.889 / 0.808` | `0.956 / 0.890 / 0.833` | **`69.6 / 69.4 / 69.7%`** (`KILL-E14`) |
 | **Mid-depth decision ($K=2, L=4$)** | `0.65` | 4 / 8 / 16 | `1.002 / 0.866 / 0.733` | `0.965 / 0.876 / 0.775` | `0.977 / 0.913 / 0.825` | `0.972 / 0.898 / 0.812` | `80.3 / 82.7 / 83.7%` |
 | **Late answer ($K=2, L=3$)** | `0.57` | 4 / 8 / 16 | **`1.228 / 1.299 / 1.234`** | `1.023 / 1.049 / 1.064` | `1.011 / 1.022 / 1.033` | `1.025 / 1.048 / 1.056` | n/a |
 | **Graded speedup (early+late, $K=2, L=4$)** | `0.67` | 4 / 8 / 16 | `1.124 / 1.155 / 1.124` | `1.000 / 0.995 / 0.989` | `0.998 / 0.989 / 0.978` | `0.999 / 0.989 / 0.976` | `207.2%` at $G=16$ |
-| **`KILL-E11` adversary (opp. $b^*$ vs $V$)** | `0.87` | 4 / 8 / 16 | **`1.544 / 1.982 / 2.200`** | **`1.084 / 1.2985 / 1.629`** | `1.044 / 1.171 / 1.418` | **`1.011 / 1.029 / 1.050`** | **Slashes excess 90–92%!** |
+| **`KILL-E11` adversary (opp. $b^*$ vs $V$)** | `0.87` | 4 / 8 / 16 | **`1.544 / 1.982 / 2.200`** | **`1.084 / 1.2985 / 1.629`** | `1.044 / 1.171 / 1.418` | **`1.011 / 1.029 / 1.050`** | **Reduces excess 90–92%** |
 
 **Cross-Fit Batch-$k$ Switch (`F2`, $B = 32, G = 8$):**
-- **Homogeneous late-answer batch:** Fixed grid `{k=1: 1.0941, k=2: 1.0493, k=4: 1.0225, LOO: 1.0000}` $\to$ **`F2 = 1.0051`** (eliminates the `+4.9%` late loss!).
-- **Heterogeneous loud-context mix (`KILL-E11-K4`: 31 quiet solved early prompts + 1 loud late prompt):** Fixed grid `{k=1: 1.0769, k=2: 1.0475, k=4: 1.0262, LOO: 1.0000}` $\to$ **`F2 = 1.0865`** (**strictly WORSE than every single fixed $k$ in its grid!**), confirming why `F2` was rightly rejected from deployment.
+- **Homogeneous late-answer batch:** Fixed grid `{k=1: 1.0941, k=2: 1.0493, k=4: 1.0225, LOO: 1.0000}` $\to$ **`F2 = 1.0051`** (eliminates the `+4.9%` late loss).
+- **Heterogeneous loud-context mix (`KILL-E11-K4`: 31 quiet solved early prompts + 1 loud late prompt):** Fixed grid `{k=1: 1.0769, k=2: 1.0475, k=4: 1.0262, LOO: 1.0000}` $\to$ **`F2 = 1.0865`** (**strictly worse than every fixed $k$ in its grid**), confirming why `F2` was rejected from deployment.
 
 ---
 
-## 5. Comprehensive Referee-Exploitation Checklist (Subtle Caveats to Pre-Empt in Paper P6)
+## 5. Scope Calibration Checklist (Caveats to State Explicitly in Paper P6)
 
-1. **Claim A — Single-Context Integrating Factor vs Multi-Context Non-Integrability:** Explicitly note that on a *single* context ($B=1$), $\omega = dJ - \beta(\ell_0 + \ell_1 J) d\mathbb{E}[L]$ has $d\omega \ne 0$ (no potential $U$, nonzero closed-loop work $\oint \omega \ne 0$, can descend $U$ and invert optima) **yet** admits a positive integrating factor $1/\Lambda(J)$ (Lyapunov $\Psi$, hence no single-context continuous limit cycle). Persistent cycling and strict Frobenius non-integrability ($\omega \wedge d\omega \ne 0$) arise in **multi-context shared-parameter batches ($B \ge 2$)** — which is precisely RLVR mini-batch training!
+1. **Claim A — Single-Context Integrating Factor vs Multi-Context Non-Integrability:** Explicitly note that on a *single* context ($B=1$), $\omega = dJ - \beta(\ell_0 + \ell_1 J) d\mathbb{E}[L]$ has $d\omega \ne 0$ (no potential $U$, nonzero closed-loop work $\oint \omega \ne 0$, can descend $U$ and invert optima) **yet** admits a positive integrating factor $1/\Lambda(J)$ (Lyapunov $\Psi$, hence no single-context continuous limit cycle). Persistent cycling and strict Frobenius non-integrability ($\omega \wedge d\omega \ne 0$) arise in **multi-context shared-parameter batches ($B \ge 2$)** — which is precisely RLVR mini-batch training.
 2. **Claim A — Affine vs Non-Affine / Self-Inclusive Length Prices (`GAP-L1`):** Lean `E9_TheoremLP` covers *affine* prices $\beta(\ell_0 + \ell_1 J)$ and `E9_NaiveFieldExpectation` uses *LOO* naive means. Published ALP ($\max(\hat{p}_{\text{incl}}, 1/G)$), Kimi k1.5, and LASER-D add extra self-inclusive / nonlinear terms (all still non-conservative with nonzero curl, verified in §2.3). Polynomial solve-rate prices require higher-order $U$-statistics ($\deg \le G-2$).
-3. **Claim A — GRPO `std`-Normalization Dichotomy:** State cleanly that `std`-normalization is *conservative* (`curl = 0`, arcsine-like difficulty weighting) on **binary** rewards, yet becomes **non-conservative (`curl = -2√2/27 ≠ 0`)** and can **reverse the gradient (`-137.9×`)** on **graded** rewards!
+3. **Claim A — GRPO `std`-Normalization Dichotomy:** State explicitly that `std`-normalization is *conservative* (`curl = 0`, arcsine-like difficulty weighting) on **binary** rewards, yet becomes **non-conservative (`curl = -2√2/27 ≠ 0`)** and can **reverse the gradient (`-137.9×`)** on **graded** rewards.
 4. **Claim B — Operating-Point Calibration of `-10.46` and `-5.66`:** Both Lean witnesses are sharp mathematical proofs of structural failure, not average-case failure rates:
    - Clip-Cov `-10.458` (`Q2.2`) detaches $r = 1/4 = 25\%$ of tokens (vs Cui et al.'s $r = 2 \times 10^{-4}$ / $2 \times 10^{-3}$), and depends on exact rational tie-breaking (`-11.26` vs `-9.70` in float64). Emphasize the universal scaling law: $|\text{bias}| = \Theta(r \max|A|)$, so **every** $r > 0$ reverses once $\|\nabla J\| = o(r)$ (late-stage convergence) and already reverses `2.5–22.5%` of realistic KernelForge prompts for $r \in [0.05, 0.25]$.
    - AR3PO `-5.664` (`Q2.1`) occurs at gap `0.001` with frozen $b$; emphasize that it persists on realistic hard KernelForge Safe-vs-Fused dilemmas (`-1.00` to `-16.38` at $G=4$, `-2.80` at $G=8$), while shrinking as $P_0^{G-1}$ at $G \ge 16$, and note `impl/e3` requires explicit `graded=True` when a graded cache temporarily contains only `{0, 1}` entries.
-   - Verify primary citations for **Scarf (1958) / Lo (1987)** before naming the `scarfBound` frontier in Paper P6 (`THM-E3` flags the attribution as unverified from memory, though the math is 100% Lean-proven!).
+   - Verify primary citations for **Scarf (1958) / Lo (1987)** before naming the `scarfBound` frontier in Paper P6 (`THM-E3` flags the attribution as unverified from memory, though the math is 100% Lean-proven).
 5. **Claim C — Scope of `Q3` Closed Form & E14/E5 Honest Limitations:**
-   - `Q3.1–Q3.2` closed-form `stratumRisk` assumes **node-local** rules (`n = 0 -> LOO`) and **disjoint per-history tabular blocks** (`GAP-E11-1`, `GAP-E11-2`; though at depth 1 on a 2-level tree, node-local and ancestor-fallback coincide!).
+   - `Q3.1–Q3.2` closed-form `stratumRisk` assumes **node-local** rules (`n = 0 -> LOO`) and **disjoint per-history tabular blocks** (`GAP-E11-1`, `GAP-E11-2`; though at depth 1 on a 2-level tree, node-local and ancestor-fallback coincide).
    - Neither `BLUP(k)`, nor `EWS v2.2` (`KILL-E5`, up to `2.26×`), nor `E14` energy guard (own worst case `1.18–1.22×`, drops early-gain retention to `69.4%` on LLM-peaked policies per `KILL-E14`), nor cross-fit `F2` (`KILL-E11-K4`, `1.087–1.145×` on loud-context mixes) is a universal no-regression rule. Paper P6's strongest framing is **honest impossibility + provable unbiasedness + calibrated risk trade-offs**.
 6. **Artifact Release Hygiene Fixes (2 Items):**
    - Fix the 4 broken `vault_source_file` strings for `THM-E9` in [`certificates.json`](../../lean/certificates.json#L73-L140) (`THM-E9-length-penalised-policy-gradient.md` $\to$ `THM-E9-estimator-toolkit.md`).

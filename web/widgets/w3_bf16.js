@@ -40,21 +40,21 @@ const REWARD_PRESETS = {
     dim: 3,
     G: 4,
     R: [Rat.ZERO, Rat.ONE, new Rat(3n)],
-    note: "BF16-RTN injects exact simplex curl +1/256 and softmax3(0,0) pullback curl +1/6912!",
+    note: "BF16-RTN injects exact simplex curl +1/256 and softmax3(0,0) pullback curl +1/6912.",
   },
   graded4: {
     label: "Graded Fin4 (0, 1, 3, 7) [W4_1c]",
     dim: 4,
     G: 4,
     R: [Rat.ZERO, Rat.ONE, new Rat(3n), new Rat(7n)],
-    note: "BF16-RTN injects exact Level-2 Frobenius obstruction ω ∧ dω = +503637/16777216!",
+    note: "BF16-RTN injects exact Level-2 Frobenius obstruction ω ∧ dω = +503637/16777216.",
   },
   subgrid4: {
     label: "FP32 Subgrid (0, 171/256, 341/128, 1365/256) [W4_1d]",
     dim: 4,
     G: 3,
     R: [Rat.ZERO, new Rat(171n, 256n), new Rat(341n, 128n), new Rat(1365n, 256n)],
-    note: "BF16-RTN has ω ∧ dω = -147315/1048576 ≠ 0; discrete 16-bit THM-H10 SR restores EXACT 0!",
+    note: "BF16-RTN has ω ∧ dω = -147315/1048576 ≠ 0; discrete 16-bit THM-H10 SR restores exact 0.",
   },
 };
 
@@ -67,7 +67,7 @@ export function mountBf16Widget(container, helpers) {
     scaleFmt: "bf16_8bit", // "bf16_8bit" | "nvfp4_6bit"
     arithPath: "exact", // "exact" | "fp32_hw"
     probeMode: "tie_387", // "tie_387" | "fair_cast_k128"
-    deltaUlp32: -0.5, // in units of ulp32 = 2^-23 (-0.5 => -2^-24!)
+    deltaUlp32: -0.5, // in units of ulp32 = 2^-23 (-0.5 => -2^-24)
     hoverK: 174,
   };
 
@@ -101,7 +101,7 @@ export function mountBf16Widget(container, helpers) {
           <label class="control-label">Block Scale Format (128-Significand Strip)</label>
           <div class="seg-control" data-role="scale-toggle">
             <button class="seg-btn active" data-val="bf16_8bit">BF16 8-bit Scales (42/128 Ties)</button>
-            <button class="seg-btn" data-val="nvfp4_6bit">NVFP4 E4M3 6-bit (0/32 Immune!)</button>
+            <button class="seg-btn" data-val="nvfp4_6bit">NVFP4 E4M3 6-bit (0/32 Ties)</button>
           </div>
         </div>
       </div>
@@ -137,8 +137,8 @@ export function mountBf16Widget(container, helpers) {
             <input type="range" min="-4" max="4" step="0.25" value="-0.5" data-role="delta-slider">
             <div class="snap-ticks">
               <button class="tick-btn" data-pin="zero">δ = 0</button>
-              <button class="tick-btn active" data-pin="m24">δ = −2⁻²⁴ (Double-Round!)</button>
-              <button class="tick-btn" data-pin="m23">δ = −2⁻²³ (65,536× Flip!)</button>
+              <button class="tick-btn active" data-pin="m24">δ = −2⁻²⁴ (Double-Round)</button>
+              <button class="tick-btn" data-pin="m23">δ = −2⁻²³ (65,536× Flip)</button>
               <button class="tick-btn" data-pin="k128">Fair Cast k=128 Edge (h₋=u/4)</button>
             </div>
           </div>
@@ -287,7 +287,7 @@ export function mountBf16Widget(container, helpers) {
       const toX = (d) => pad.l + ((d + dMax) / (2 * dMax)) * pw;
       const toY = (y) => pad.t + ((yMax - y) / (yMax - yMin)) * ph;
 
-      // Shade danger zone (-u/2, -h_-) where Fair Cast's |Δ| < u/2 fails!
+      // Shade interval (-u/2, -h_-) where Fair Cast's |Δ| < u/2 fails
       ctx.fillStyle = "rgba(220, 38, 38, 0.11)";
       ctx.fillRect(toX(-1 / 256), pad.t, toX(-1 / 512) - toX(-1 / 256), ph);
       ctx.fillStyle = "rgba(5, 150, 105, 0.08)";
@@ -325,7 +325,7 @@ export function mountBf16Widget(container, helpers) {
       ctx.fillStyle = COLORS.slate;
       ctx.font = "600 10.5px ui-monospace, monospace";
       ctx.textAlign = "left";
-      ctx.fillText("δ=-3/1024 → 255/256 ≠ 1!", toX(dWit) + 8, toY(yWit) + 4);
+      ctx.fillText("δ=-3/1024 → 255/256 ≠ 1", toX(dWit) + 8, toY(yWit) + 4);
       ctx.fillStyle = COLORS.emerald;
       ctx.fillText("Absorbed [-u/4, +u/2]", toX(-1 / 512) + 4, pad.t + 16);
 
@@ -373,7 +373,7 @@ export function mountBf16Widget(container, helpers) {
     ctx.lineTo(toX(xLim), toY(388 / 256));
     ctx.stroke();
 
-    // THM-H10 SR unbiased expectation line y = w ≈ 387/256 (flat at this 10^-7 zoom!)
+    // THM-H10 SR unbiased expectation line y = w ≈ 387/256 (flat at this 10^-7 zoom)
     ctx.strokeStyle = COLORS.emerald;
     ctx.lineWidth = 2.4;
     ctx.beginPath();
@@ -445,7 +445,7 @@ export function mountBf16Widget(container, helpers) {
       { label: "BF16-RTN Fin3 |dω|", val: Math.abs(refR3Rtn.curl.toNumber()), exact: "+1/256", col: "#EF4444" },
       { label: "BF16-RTN Subgrid |ω∧dω|", val: Math.abs(refSubRtn.frobenius.toNumber()), exact: "-147315/2²⁰", col: COLORS.amber },
       { label: "THM-H10 SR Fin4 |ω∧dω|", val: Math.max(1e-11, Math.abs(refR4Sr16.frobenius.toNumber())), exact: "FP32 floor (98k×↓)", col: COLORS.emerald },
-      { label: "THM-H10 SR Subgrid |ω∧dω|", val: 1e-11, exact: "EXACT 0!", col: "#047857" },
+      { label: "THM-H10 SR Subgrid |ω∧dω|", val: 1e-11, exact: "EXACT 0", col: "#047857" },
     ];
 
     const pad = { l: 162, r: 108, t: 24, b: 42 };
@@ -527,7 +527,7 @@ export function mountBf16Widget(container, helpers) {
       </div>
       <div class="hud-item">
         <span class="hud-k">E2M1×Scale Ties</span>
-        <span class="hud-v mono">${state.scaleFmt === "bf16_8bit" ? "42/128 Ties (max err 1/261 @ k=174)" : "0/32 Ties (NVFP4 100% Immune!)"}</span>
+        <span class="hud-v mono">${state.scaleFmt === "bf16_8bit" ? "42/128 Ties (max err 1/261 @ k=174)" : "0/32 Ties (NVFP4 0% Ties)"}</span>
       </div>
     `;
 
@@ -539,7 +539,7 @@ export function mountBf16Widget(container, helpers) {
       <strong>${preset.label}:</strong> ${preset.note}
       <br><strong>Double-Rounding Discovery (<code>Q1.2</code>):</strong> At <code>w = 387/256 (0x3FC18000, even LSB)</code>,
       <code>δ = −2⁻²⁴</code> flips in exact real arithmetic (<code>388/256 → 386/256</code>) yet double-rounds <em>back</em> to <code>387/256</code> in IEEE-754 <code>float32</code>,
-      whereas <code>δ = −2⁻²³ (−1 ulp32)</code> flips <strong>both</strong> paths by a full BF16 ULP (<code>65,536×</code> amplification)!
+      whereas <code>δ = −2⁻²³ (−1 ulp32)</code> flips <strong>both</strong> paths by a full BF16 ULP (<code>65,536×</code> amplification).
     `;
   }
 
@@ -618,7 +618,7 @@ export function mountBf16Widget(container, helpers) {
   container.querySelector('[data-action="copy-repro"]').addEventListener("click", () => {
     helpers.copyText(
       `python3 reproducers/03_bf16_quant_curl_and_sr.py && python3 reproducers/06_fp4_lora_42tie_faircast.py`,
-      "Copied Reproducers 03 & 06 command (<0.6s exact check)!"
+      "Copied Reproducers 03 & 06 command (<0.6s exact check)."
     );
   });
 

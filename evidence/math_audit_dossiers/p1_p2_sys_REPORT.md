@@ -1,6 +1,6 @@
 # Deep Mathematical & Systems Audit Report — Papers P1 & P2 (Vault Families G & D)
 
-**Auditor:** Papers P1 & P2 Obsessive Investigator  
+**Auditor:** Papers P1 & P2 Technical Auditor  
 **Scope:**
 - **Paper P1** (*Combinatorial Sequence Packing & Weight-Sync Pipeline Scheduling*): `THM-G2`, `THM-G3`, `THM-G4` (certified in Lean 4.36) + Vault Family G (`THM-G1`, `THM-G6`, `THM-G8`, `G9`, `G10`) + all 33 `KILL-G*` files.
 - **Paper P2** (*Streaming Exponential-Family Divergence Monoids & Sharded Loss Protocols*): `THM-D1`, `THM-D3` (certified in Lean 4.36) + Vault Family D (`THM-D2`, `THM-D7`, `THM-D8`, `THM-D9`) + all 9 `KILL-D*` files (+ `KILL-A9-A11-D8-wave3-corrections.md`).
@@ -80,7 +80,7 @@ Our independent script `stress_p1_g3_ring.py` reconstructed the discrete max-plu
 
 2. **Non-FIFO Wire Refutation (`G3_Claim1` / `KILL-G3-K3`) — New Forensic Observation:**
    - On `shards = [2, 1, 1, 1]` (×8 integer scaled: `(5, 8, 0, 4, 40)`, `M = 3, k = 3`): every feasible FIFO partition has makespan **`≥ 78` (`9.75`)**, while the explicit non-FIFO schedule (`σ=[0,21,44,57], G=[21,34,57,70], ws=[44,40,57,70], W=[52,44,61,74]`) sends short chunk 1 (`size = 1`, wire `4`) *before* large chunk 0 (`size = 2`, wire `8`) at barrier `θ = 40`, freeing 1 byte at `t = 44` to admit chunk 2 (`size = 1`) 4 ticks earlier → **`74` (`9.25`)**.
-   - **New observation from our exhaustive time-instant audit:** At every integer instant `t ∈ [0, 74]`, the non-FIFO witness has **`max_alive_slots = 2 ≤ 3`** (never even uses a 3rd slot!) and `max_alive_bytes = 3 ≤ 3`. Therefore, **FIFO wire suboptimality already strikes standard double-buffering (`k = 2`)**, driven by the interaction of a binding byte cap `M` and barrier `θ > 0`!
+   - **New observation from our exhaustive time-instant audit:** At every integer instant `t ∈ [0, 74]`, the non-FIFO witness has **`max_alive_slots = 2 ≤ 3`** (never uses a 3rd slot) and `max_alive_bytes = 3 ≤ 3`. Therefore, **FIFO wire suboptimality already holds for standard double-buffering (`k = 2`)**, driven by the interaction of a binding byte cap `M` and barrier `θ > 0`.
 
 3. **Unimodality Refutation (`G3_Claim7`):**
    - Without an arena (`k = ∞`), bubble-sorting adjacent chunks around the fixed point `B* = α_w/(b_g - β_w)` proves a unimodal optimal chunk sequence always exists.
@@ -95,9 +95,9 @@ Our independent script `stress_p1_g3_ring.py` reconstructed the discrete max-plu
    - Reproduced exact `t_q*` discontinuity: on `s = (1, 1)`, `(0.25, 1.5, 1.5, 2, 2)`, raising `β_g` by `ε = 1e-12` leaves `C* = 9.0` unchanged to 12 digits while **collapsing `t_q*` discontinuously from `1.5` to `0.0`** — proving why real schedulers must compute the tolerant barrier `t_q*(η)` rather than exact `t_q*`.
 
 6. **Systems Impact on Online RL Weight-Sync Engines (vLLM / SGLang ↔ FSDP / Megatron Trainer):**
-   - Real RL trainers synchronize heterogeneous parameter shards (huge 1–2 GiB embedding / LM-head tensors mixed with 64–256 MiB dense/MoE layers and 1–4 MiB norms/biases) through a finite GPU staging ring (`M = 2 GiB`) while inference engines hit a quiescence barrier `τ` (draining in-flight KV decode steps).
+   - Real RL trainers synchronize heterogeneous parameter shards (large 1–2 GiB embedding / LM-head tensors mixed with 64–256 MiB dense/MoE layers and 1–4 MiB norms/biases) through a finite GPU staging ring (`M = 2 GiB`) while inference engines hit a quiescence barrier `τ` (draining in-flight KV decode steps).
    - In our independent 256-shard (`43.26 GiB`, `max_shard = 1.45 GiB`, `M = 2.0 GiB`) simulation:
-     - **Fixed-slot double buffering (Variant F, `slot = M/2 = 1 GiB`) and greedy `M/2`, `M/3` chunking are literally INFEASIBLE** (cannot stage the `1.45 GiB` embedding/head tensor without tensor splitting!).
+     - **Fixed-slot double buffering (Variant F, `slot = M/2 = 1 GiB`) and greedy `M/2`, `M/3` chunking are INFEASIBLE** (cannot stage the `1.45 GiB` embedding/head tensor without tensor splitting).
      - **1-shard-per-chunk** suffers **`+35.08%` excess makespan** (`2.585 s` vs exact DP `1.913 s`, solved in `19.4 ms`).
      - On Workload 2 (all shards `≤ 0.65 GiB`, `31.21 GiB` total): exact `k = 2` Variant V DP achieves **`1.366 s`** (within `2.55%` of the no-arena lower bound `1.332 s`), beating Variant F (`+0.44%`), greedy `M/2` (`+0.62%`), greedy `M/3` (`+3.07%`), and 1-shard/chunk (`+42.75%`).
    - Takeaway for RL weight-sync architectures: **use a Variable-Size Ring (Variant V) with `k = 2` exact DP (or `k = 3` only when small-chunk chains dominate)**, exploit `G3_Claim3` to delay consumer quiescence `t_q*(η)` so inference continues serving rollouts while early trainer shards gather, and recognize that out-of-order (non-FIFO) wire scheduling can shave another ~5% under tight byte caps + late barriers.
@@ -112,17 +112,17 @@ Our independent script `stress_p1_g2_g4_bfd.py` re-implemented `refRun`, `isRunA
    - Tested heavy-tailed Zipf (`α ∈ {1.05, 1.3, 1.8}`), extreme bimodal (`{1..40} ∪ {C-40..C}`), `1/3 + 1/2` bimodal traps, exact-boundary weights (`{1, C/4, C/3, C/2±1, C-1, C}`), power-of-2 halving chains (`C = 2^m - 1`), and `KILL-G2-K6` worst-case `Θ(D log C)` families.
    - **21 / 21 suites:** exact record-for-record equality (`is_recs == ps_recs`) AND exact bin-for-bin equality across all 5 engines (`REF-BFD == IS-BFD == PS-BFD == C++ G4 == C++ G8`).
 
-2. **All 11 BFD / Staging / Concurrency Kills Independently Reproduced:**
+2. **All 11 BFD / Staging / Concurrency Counterexamples Independently Reproduced:**
    - `KILL-G2-K1` (`C=9, [6,4,4,2,1]`): out-of-order bucket arrival requires `lo` ordering for bit-exact `bin[]` (though bin count & residual multiset are invariant).
    - `KILL-G2-K2` & `KILL-G8-5`: BFD ≠ FFD in assignment AND bin count in **both directions** (`2 vs 3` at `C=13`, `3 vs 2` at `C=16`, and `10 vs 11` rows on `LogNormal(C=32768, N=32)` — wasting 10% rows if FFD is substituted for BFD).
-   - `KILL-G2-K3`: parallel run sweeps on one snapshot overfill bins (`11 > 10`) — consistent with P-completeness of BFD.
-   - `KILL-G2-K4`: increasing one weight by `+1` (`9 → 10` at `C=27`, `25 → 26` at `C=39`) **decreases** BFD bin count `4 → 3` (non-monotone!).
-   - `KILL-G2-K5`: sharp `binary32` residual horizon verified to the exact integer — on `C = 2^24 + 256` with `(1,8,7)` weights `[255]*65793 + [129, 128]`: **`N = 65,794` (`H = ⌊2^24/255⌋ + 1`) stays exact (1 bin, drifted residual `127` vs true `128`), while `N = 65,795` opens a spurious 2nd bin!**
+   - `KILL-G2-K3`: parallel run-sweep passes on one snapshot overfill bins (`11 > 10`) — consistent with P-completeness of BFD.
+   - `KILL-G2-K4`: increasing one weight by `+1` (`9 → 10` at `C=27`, `25 → 26` at `C=39`) **decreases** BFD bin count `4 → 3` (non-monotone).
+   - `KILL-G2-K5`: sharp `binary32` residual horizon verified to the exact integer — on `C = 2^24 + 256` with `(1,8,7)` weights `[255]*65793 + [129, 128]`: **`N = 65,794` (`H = ⌊2^24/255⌋ + 1`) stays exact (1 bin, drifted residual `127` vs true `128`), while `N = 65,795` opens a spurious 2nd bin.**
    - `KILL-G2-K6` (High-Multiplicity Tightness up to `C = 2^60`): with the halving tail appended to the creation band, `IS-BFD == PS-BFD` attains:
      - `C = 2^20, J = 128, D = 147, T = 4,029`: `T/(D log₂(C+1)) = 1.3704` (`66.85%` of `D(2Λ+1)`),
      - `C = 2^30, J = 256, D = 285, T = 12,916`: `T/(D log₂(C+1)) = 1.5106` (`74.29%` of `D(2Λ+1)`),
      - `C = 2^40, J = 512, D = 551, T = 35,565`: `T/(D log₂(C+1)) = 1.6137` (`79.69%` of `D(2Λ+1)`),
-     - `C = 2^60, J = 1024, D = 1083, T = 111,066`: **`T/(D log₂(C+1)) = 1.7092` (`84.76%` of `D(2Λ+1)`)** — proving the leading factor `2` in `T ≤ D(2Λ + 1)` is tight within 15%!
+     - `C = 2^60, J = 1024, D = 1083, T = 111,066`: **`T/(D log₂(C+1)) = 1.7092` (`84.76%` of `D(2Λ+1)`)** — proving the leading factor `2` in `T ≤ D(2Λ + 1)` is tight within 15%.
    - `KILL-G4-1` (`C=27, [23,22,18,6,4,2,2,2,1]`) & `KILL-G4-2` (`C=22, [18,15,5,2,2,1]`): single-run arrivals are unsorted and bucket pop keys decrease (`1, 0`), proving why THM-G4's fill-then-drain phase split + once-per-bucket adaptive sort is strictly necessary (no monotone Dial/radix queue suffices).
    - `KILL-G8-3`: Over `10^6` `N(0,1)/√128` draws, double rounding (`fp64 → fp32 → bf16`) disagrees with single rounding (`fp64 → bf16`) at rate `4.0e-6` (`4/10^6`), and `fp32`-product rounding at `2.0e-6`; exact subnormal witness `2^{-134} + 2^{-160}` rounds to `0.0` (double) vs `2^{-133}` (single).
    - `KILL-G8-4` & `KILL-G10-3`: `int32` CSR offsets wrap at `65,536 × 32,768`; relaxed atomic publish of `done` causes GCC/Clang `-O2` to hoist the load of `R` even on x86 TSO (must use `release`/`acquire`).
@@ -140,7 +140,7 @@ Our independent script `stress_p1_g2_g4_bfd.py` re-implemented `refRun`, `isRunA
 | `1,000,000` | `bimodal_seq` | 236,276 | 50,424 | 178.53 ms | 3.50 ms | **51.0×** | 1.80 ms | **98.9×** | 1.155 / 1.164 (1.01×) |
 | `1,000,000` | `lognormal_seq` | 121,784 | 86,554 | 155.48 ms | 4.95 ms | **31.4×** | 2.55 ms | **61.0×** | 1.679 / 1.752 (1.04×) |
 
-*(At `N = 10^6`, `C = 32,768`, every single run achieved bit-exact parity `np.array_equal(out_base, b_g8_1)` and `np.array_equal(out_base, b_g8_4)` with **31×–51×** single-thread and **51×–99×** 4-thread wall-clock speedups!)*
+*(At `N = 10^6`, `C = 32,768`, every run achieved bit-exact parity `np.array_equal(out_base, b_g8_1)` and `np.array_equal(out_base, b_g8_4)` with **31×–51×** single-thread and **51×–99×** 4-thread wall-clock speedups.)*
 
 ---
 
@@ -151,9 +151,9 @@ Our independent script `stress_p1_g2_g4_bfd.py` re-implemented `refRun`, `isRunA
 Our independent script `stress_p2_d1_d3_monoids.py` tested all algebraic, analytic, and numerical guarantees of `THM-D1`:
 
 1. **Monoid Associativity, Commutativity, Identity & Homomorphism (Including Fisher / Logit-Variance):**
-   - Across **50 random binary merge trees and permutations** over ragged tiles `[1, 7, 13, 0, 128, 333, 0, 512, 1024, 2078]` (including empty tiles!) with logits in `[-80, +80]`:
+   - Across **50 random binary merge trees and permutations** over ragged tiles `[1, 7, 13, 0, 128, 333, 0, 512, 1024, 2078]` (including empty tiles) with logits in `[-80, +80]`:
      - Single-law stabilized excess-mass centered-moment monoid `Option(m, s', t₁, t₂)` (for CE/LSE, Shannon Entropy `H`, Mean `E_p[z]`, and Fisher/temperature-sensitivity Variance `Var_p(z) = E_p[(z - E_p z)²]`): **`max rel err = 1.04e-15`**.
-     - Under a huge constant logit shift `z ~ 10^6`, the centered `(t₁, t₂)` monoid achieves **`0.00` error** on `Var_p(z) = 0.313706878338`, whereas naive raw moments `E[z²] - (E[z])²` suffer **`1.38e-5`** catastrophic cancellation!
+     - Under a large constant logit shift `z ~ 10^6`, the centered `(t₁, t₂)` monoid achieves **`0.00` error** on `Var_p(z) = 0.313706878338`, whereas naive raw moments `E[z²] - (E[z])²` suffer **`1.38e-5`** subtractive cancellation.
      - Paired stabilized monoid for KL, Reverse KL, Jeffreys, `α`-affinity / Rényi / Tsallis, Geometric-mean JS, and Entropy-weighted KL: **`max rel err = 8.16e-15`** across all 50 random trees.
 
 2. **Exact Shift Stationarity & Pilot Identity (`P2_JSDShiftStationarity`, `P2_PilotIdentity`):**
@@ -169,7 +169,7 @@ Our independent script `stress_p2_d1_d3_monoids.py` tested all algebraic, analyt
 
 ---
 
-### 4.2 `THM-D3` & `THM-D7`: Extreme-Vocab (`V = 200,058`), Extreme-Range (`[-100, +100]`), Multi-Shard (`TP = 2, 4, 8`) Stress Test & Catastrophic Cancellation
+### 4.2 `THM-D3` & `THM-D7`: Extreme-Vocab (`V = 200,058`), Extreme-Range (`[-100, +100]`), Multi-Shard (`TP = 2, 4, 8`) Stress Test & Subtractive Cancellation
 
 1. **Overflow Immunity & Multi-Shard TP Exactness (`V = 200,058`, logits `[-100, +100]`, ragged `TP ∈ {2, 4, 8}` + all-`-∞` masked shard):**
    - **Naive single-pass unshifted LSE:** immediately overflows to **`+inf`** in both `FP32` (`e^{99.75} > 3.4×10^{38}`) and `FP16` (`> 65504`).
@@ -185,13 +185,13 @@ Our independent script `stress_p2_d1_d3_monoids.py` tested all algebraic, analyt
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | Softcap close (`shift=0.35, ε=0.015`) | `6.410e-4` | `3.99e-2` | `9.43e-2` | **`6.26e-4`** | **64×** |
 | Softcap very close (`shift=0.35, ε=0.003`) | `5.815e-4` | `6.19e-2` | `1.00e-1` | **`1.75e-3`** | **35×** |
-| Post-cap logit shift (`y = x + 4.0 + 0.01n`) | `5.438e-4` | `1.34e-2` | **`1.67e+1` (1,670%!)** | **`7.29e-4`** | **18×** (and **22,900×** vs `c=0`!) |
+| Post-cap logit shift (`y = x + 4.0 + 0.01n`) | `5.438e-4` | `1.34e-2` | **`1.67e+1` (1,670%)** | **`7.29e-4`** | **18×** (and **22,900×** vs `c=0`) |
 
-3. **Shannon Entropy Catastrophic Cancellation (`KILL-D7-4`, `V = 200,058`, `FP32`, `TP = 8` Ragged Shards):**
+3. **Shannon Entropy Subtractive Cancellation (`KILL-D7-4`, `V = 200,058`, `FP32`, `TP = 8` Ragged Shards):**
 
 | Logit Gap `z_max - z_tail` | Exact `H_true` | Naive `LSE - ∑ p_i z_i` (FP32) | Naive Rel Err | `THM-D7` Excess-Mass Monoid (`TP = 8`) | `D7` Rel Err | Gain |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `29.0` | `1.526717e-6` | **`0.000000e+0`** | **`1.00e+0` (100% lost!)** | `1.526717e-6` | **`2.79e-7`** | **3,580,000×** |
+| `29.0` | `1.526717e-6` | **`0.000000e+0`** | **`1.00e+0` (100% lost)** | `1.526717e-6` | **`2.79e-7`** | **3,580,000×** |
 | `25.0` | `7.224114e-5` | `7.057190e-5` | `2.31e-2` | `7.224113e-5` | **`2.26e-7`** | **102,000×** |
 | `20.0` | `8.656289e-3` | `8.655548e-3` | `8.56e-5` | `8.656289e-3` | **`7.80e-8`** | **1,100×** |
 | `18.0` | `5.772194e-2` | `5.772209e-2` | `2.68e-6` | `5.772193e-2` | **`9.53e-8`** | **28×** |
@@ -199,8 +199,8 @@ Our independent script `stress_p2_d1_d3_monoids.py` tested all algebraic, analyt
 
 4. **Confident Softcapped CE & Softcap Derivative Saturation (`KILL-D3-4` & `KILL-D7-3`, `τ = 30`, `V = 200,058`):**
    - Confident row (`x_0 = 150`, `x_{j≠0} = 7`, `CE_true = 1.817874e-5`):
-     - Naive BF16 stored `(m, s)` gives `CE = 2.723872e-3` → **`rel_err = 149` (`38,100 u`)**!
-     - Excess-mass `log1p(s')` in BF16 gives `CE = 1.811965e-5` → **`rel_err = 3.25e-3` (`0.83 u`)** (**45,800× more accurate!**).
+     - Naive BF16 stored `(m, s)` gives `CE = 2.723872e-3` → **`rel_err = 149` (`38,100 u`)**.
+     - Excess-mass `log1p(s')` in BF16 gives `CE = 1.811965e-5` → **`rel_err = 3.25e-3` (`0.83 u`)** (**45,800× lower error**).
    - Softcap derivative `dz/du = sech²(u/τ)`:
      - Computing `1 - (z/τ)²` from stored `z` collapses to exact **`0.0`** at `x = 150` in BF16 (vs true `1.8158e-4`) and at `x = 300` in FP32 (vs true `8.2446e-9`), proving why `THM-D7` stages **pre-cap** logits `u` and computes `4 e^{-2|u/τ|}/(1 + e^{-2|u/τ|})²`.
 
@@ -219,7 +219,7 @@ Line-by-line cross-referencing of Lean, Vault, `certificates.json`, and tests su
 1. **Broken `vault_source_file` path in `certificates.json` for `THM-G3` (metadata fix):**
    Lines 271, 292, 314, 335 of `lean/certificates.json` list `THM-G3-weight-sync-arena-makespan.md`, which does not exist; the actual vault file is `THM-G3-arena-ring-schedule.md`.
 2. **Missing middle bridge in `Wave2/Statements/P1_BinPacking.lean`:**
-   `P1_BinPacking.lean` defines `expandRecord` / `expandRecords` (lines 64–68) but never references them in any of the 4 specs! Currently `P1_RunSweepEquiv` proves `refRun = sweepRun` (item-level) and `P1_PhaseSplitEquiv` proves `psRunAll = isRunAll` (record-level), leaving the ~80-line bridge `expandRecords (isRunAll C runs 0 ⟨0,[]⟩).1 = refRunAll C runs []` formalized on paper (Vault Lemma 2) and fuzz-tested (`500k+` cases) but not yet linked in Lean.
+   `P1_BinPacking.lean` defines `expandRecord` / `expandRecords` (lines 64–68) but never references them in any of the 4 specs. Currently `P1_RunSweepEquiv` proves `refRun = sweepRun` (item-level) and `P1_PhaseSplitEquiv` proves `psRunAll = isRunAll` (record-level), leaving the ~80-line bridge `expandRecords (isRunAll C runs 0 ⟨0,[]⟩).1 = refRunAll C runs []` formalized on paper (Vault Lemma 2) and fuzz-tested (`500k+` cases) but not yet linked in Lean.
 3. **Minor constant difference in `P1_RecordBound` (Lean vs Vault):**
    Vault `THM-G2` proves `T ≤ D(2 log₂(C+1) + 1)` over `ℝ`; Lean proves `T ≤ D(2 · Nat.log 2 (C+1) + 2)` over `ℕ`. Because `Nat.log 2` is floor, Lean's bound is tighter than Vault's whenever `{log₂(C+1)} > 0.5` and looser by at most `+D` when `C + 1 = 2^m`; applying `log_halve` to `sp1` inside `PF_pot` could tighten Lean's `+2` to `+1` (`D(2⌊log₂(C+1)⌋ + 1)`).
 4. **Hardcoded `/workspace/claude-work/verify` paths in kill snippets:**
@@ -235,14 +235,14 @@ Line-by-line cross-referencing of Lean, Vault, `certificates.json`, and tests su
 
 ## 6. `THM-G1` Deep Analysis & Prioritized Wave 4 Lean Formalization Roadmap
 
-### Is `THM-G1` (Prefix-Constrained Remat DP) a Prime Wave 4 Lean Target? — **YES: UNEQUIVOCAL PRIORITY #1**
+### Is `THM-G1` (Prefix-Constrained Remat DP) a Prime Wave 4 Lean Target? — **YES: PRIORITY #1**
 
-1. **Flagship Production Impact (`opt-inkling`):**
-   - `THM-G1` directly powers `HALO_INKLING2_SELECTIVE_GC` in `opt-inkling` (`1.7858×` official H200 speedup), saving **`-12.8 to -28.3 GiB` peak HBM** on max-batch configurations (`4k×5`: `136.6 → 108.3 GiB`, `8k×2`: `119.2 → 106.4 GiB`) and **unlocking `32k×1` (`103.4 GiB`) where baseline OOMs (`> 140.4 GiB`)**.
-   - Certifying `THM-G1` in Lean closes the most prominent gap between Halo's production wins and `halo_lean_unified`.
+1. **Production Impact (`opt-inkling`):**
+   - `THM-G1` directly powers `HALO_INKLING2_SELECTIVE_GC` in `opt-inkling` (`1.7858×` official H200 speedup), saving **`-12.8 to -28.3 GiB` peak HBM** on max-batch configurations (`4k×5`: `136.6 → 108.3 GiB`, `8k×2`: `119.2 → 106.4 GiB`) and **enabling `32k×1` (`103.4 GiB`) where baseline OOMs (`> 140.4 GiB`)**.
+   - Certifying `THM-G1` in Lean closes the primary gap between Halo's production systems results and `halo_lean_unified`.
 
-2. **Exceptionally Clean Formalization Structure (High Proof-to-Effort Ratio):**
-   Claims 1–5 are 100% pure discrete order theory, `List`/`Finset` combinatorics, and elementary arithmetic (zero brittle IEEE rounding proofs required!):
+2. **Formalization Structure (High Proof-to-Effort Ratio):**
+   Claims 1–5 are 100% pure discrete order theory, `List`/`Finset` combinatorics, and elementary arithmetic (no IEEE rounding proofs required):
    - **`G1_TimelineLemma` (Claim 1 + `KILL-G1-K8`):** Under `(A0)` (`a_i(y) ≥ m_i(y)` and phase-independent `U_i`), prove `eventPeak(y) = max_i (U_i + P_{i-1}(y) + a_i(y_i))` by `List` induction, plus constructive kernel-decidable refutations showing necessity of both clauses (`m=[1,5], a=[1,3]` gives formula `4` vs true peak `6`; phase-dependent `U` gives `20` vs `10`).
    - **`G1_ParetoDPOptimality` (Claim 2 + Claim 3):** Exact principle of optimality for componentwise-dominance-pruned `(P, E, c)` Pareto sets `S_i`, plus exact cardinality bound `|S_i| ≤ ∏_k Nat.choose (n_k + 2) 2` for fixed class count `K`.
    - **`G1_MonotoneThresholdAndNecessity` (Claim 4 + Claim 5 + `KILL-G1-K1..K7`):** Adjacent same-class inversion swap proof establishing optimal `R…R Q…Q X…X` threshold form under `(H1, H2, H3)` AND under `(H1, H2', H3)` + closed-form `n* = min(N, (M - a(X))/s + 1)`, paired with constructive `decide` refutations proving necessity of every hypothesis (`K1` without `H3`, `K2` without `H2`, `K3` without `H1`) and optimality refutations of density greedy (`K4`), largest-recompute-first (`K5`), non-nested optimal sets (`K6`), and LP rounding (`K7`, integrality gap `4/3`).
@@ -252,8 +252,8 @@ Line-by-line cross-referencing of Lean, Vault, `certificates.json`, and tests su
 
 | Priority | Target Module | Vault IDs | Core Specs to Formalize | Est. Effort | Impact |
 | :---: | :--- | :---: | :--- | :---: | :--- |
-| **1** | `Wave4/R1_RematDP.lean` | `THM-G1`, `THM-G6` | Timeline Lemma + `K8`, Pareto DP optimality + `∏ C(n_k+2,2)` bound, Monotone Threshold `R…Q…X` + `K1..K7` constructive refutations, `G6` Lagrangian weak duality `L(μ) ≤ OPT` + tight certificate `T - L(μ*) = μ*(E_max - E)` + `KILL-G6-1` gap (`3 > 8/3`) & `KILL-G9-1/G9-3`. | Medium (~650 LOC) | Certifies `opt-inkling`'s `-28.3 GiB` / `32k×1` flagship engine & completes Paper P1 combinatorial pillar. |
-| **2** | `Wave2/P1_BinPacking.lean` *(extension)* | `THM-G2`, `THM-G4` | Close the `expandRecords (isRunAll C runs 0 ⟨0,[]⟩).1 = refRunAll C runs []` bridge theorem + tighten `P1_RecordBound` `+2 → +1` + fix `certificates.json` `THM-G3` path. | Small (~120 LOC) | Makes Paper P1's `REF-BFD = PS-BFD` equivalence 100% end-to-end unbroken in Lean! |
+| **1** | `Wave4/R1_RematDP.lean` | `THM-G1`, `THM-G6` | Timeline Lemma + `K8`, Pareto DP optimality + `∏ C(n_k+2,2)` bound, Monotone Threshold `R…Q…X` + `K1..K7` constructive refutations, `G6` Lagrangian weak duality `L(μ) ≤ OPT` + tight certificate `T - L(μ*) = μ*(E_max - E)` + `KILL-G6-1` gap (`3 > 8/3`) & `KILL-G9-1/G9-3`. | Medium (~650 LOC) | Certifies `opt-inkling`'s `-28.3 GiB` / `32k×1` rematerialization engine & completes Paper P1 combinatorial pillar. |
+| **2** | `Wave2/P1_BinPacking.lean` *(extension)* | `THM-G2`, `THM-G4` | Close the `expandRecords (isRunAll C runs 0 ⟨0,[]⟩).1 = refRunAll C runs []` bridge theorem + tighten `P1_RecordBound` `+2 → +1` + fix `certificates.json` `THM-G3` path. | Small (~120 LOC) | Completes Paper P1's `REF-BFD = PS-BFD` equivalence end-to-end in Lean. |
 | **3** | `Wave4/R2_FusedEntropyAndTopK.lean` | `THM-D7`, `THM-D2` | Excess-mass centered entropy monoid `(m, s', t)` associativity/commutativity/non-negativity (`H = log1p(s') - t/(1+s')`) + Grönwall relative bound `H(ẑ)/H(z) ∈ [e^{-2Δ}, e^{2Δ}]`; `THM-D2` `(K+1)`-bucket DPI lower bound, universal `f`-independent water-filling `clip(λp, ℓ, c)` KKT optimality, uniform minimax theorem, and anti-sorted vertex max via submodularity. | Medium (~550 LOC) | Completes Paper P2's fused-head & top-K distillation formal spine (`THM-D1, D2, D3, D7`). |
 | **4** | `Wave4/R3_Float32BFDHorizon.lean` | `THM-G2` Claim 7(b) | Formalize Lemma C1 + Floor Lemma proving sharp `N ≤ ⌊2^p/(2^s - 1)⌋ + 1` (`65,794`) exactness horizon for `binary32` residuals on `(1,8,7)` weights + `N = 65,795` counterexample (`KILL-G2-K5`). | Medium (~450 LOC) | Unique cross-bridge between Paper P1 (bin packing) and Paper P3/P5 (IEEE rounding). |
 

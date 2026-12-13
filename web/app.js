@@ -35,7 +35,7 @@ function showToast(msg) {
   toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
 }
 
-async function copyText(text, message = "Copied to clipboard!") {
+async function copyText(text, message = "Copied to clipboard.") {
   try {
     await navigator.clipboard.writeText(text);
     showToast(message);
@@ -147,7 +147,7 @@ function init() {
   });
 
   document.querySelector('[data-action="copy-pip"]')?.addEventListener("click", () => {
-    copyText("pip install rl-audit && rl-audit presets", "Copied quickstart CLI command!");
+    copyText("pip install rl-audit && rl-audit presets", "Copied quickstart CLI command.");
   });
 
   document.querySelectorAll(".tab-btn").forEach((btn) => {

@@ -11,7 +11,7 @@
 
 ### Summary
 
-This small, backwards-compatible PR updates the DAPO and 80/20 Rule recipes in `docs/source/paper_index.md`, clarifies the `mask_truncated_completions` documentation in `GRPOConfig` and `get_soft_overlong_punishment`, and adds a non-breaking `UserWarning` in `GRPOTrainer.__init__` when `mask_truncated_completions=True` is combined with `get_soft_overlong_punishment`.
+This backwards-compatible PR updates the DAPO and 80/20 Rule recipes in `docs/source/paper_index.md`, clarifies the `mask_truncated_completions` documentation in `GRPOConfig` and `get_soft_overlong_punishment`, and adds a non-breaking `UserWarning` in `GRPOTrainer.__init__` when `mask_truncated_completions=True` is combined with `get_soft_overlong_punishment`.
 
 No default training behavior is changed.
 
@@ -23,7 +23,7 @@ As also noted in `verl`'s DAPO documentation (`verl/docs/algo/dapo.md`), overlon
 
 1. **Mechanism:** In `GRPOTrainer`, `mask_truncated_completions=True` zeroes `completion_mask` for truncated rollouts (removing their policy gradient), while their rewards—including the `-1.0` penalty from `get_soft_overlong_punishment`—still enter `mean_grouped_rewards` and `std_rewards`.
 2. **Formal analysis:** Under zero-sum group advantages $J a_1 + (1 - J) a_0 = 0$, masking truncated rollouts from the policy gradient while keeping them in the group baseline (`KEEP` masking) shifts the expected policy-gradient direction from $Q \nabla J$ to $Q J \nabla(\log J + P_{\text{trunc}})$ (machine-checked in Lean 4: [`ComparatorChallenges.OverlongMasking`](https://github.com/abaybektursun/formalrl-audit/blob/main/lean/ComparatorChallenges/OverlongMasking/Challenge.lean), pairing exact potential identities with the unmasked $\rho = 0$ restoration and `DROP` identity). Adding `-1.0` soft-overlong penalties to truncated rollouts lowers the group mean further while zeroing those rollouts' own gradients, amplifying advantage distortion and length/accuracy drift.
-3. **Positive companion:** Standard unmasked RLVR (`mask_truncated_completions=False`, optionally paired with `get_soft_overlong_punishment` when smooth length shaping is desired) preserves exact alignment with unconditioned accuracy $J$ and drives truncation to zero cleanly.
+3. **Unmasked baseline:** Standard unmasked RLVR (`mask_truncated_completions=False`, optionally paired with `get_soft_overlong_punishment` when smooth length shaping is desired) preserves exact alignment with unconditioned accuracy $J$ and drives truncation to zero.
 
 ### Empirical Summary
 
@@ -41,7 +41,7 @@ Receipt: [`results/e1_rlvr/e1_1_overlong_masking.json`](https://github.com/abayb
 
 Setting `mask_truncated_completions=False` when using `get_soft_overlong_punishment` (`unmasked_sop`) recovers `+31.25 pp` eval Pass@1 and `+46.41 pp` train-tail `J` over `trl_keep_sop` while maintaining `0.0%` truncation.
 
-#### Tier-2 Flagship (`F3`: 7-Arm Confound-Free Full-Weight BF16 `Qwen/Qwen2.5-1.5B-Instruct`, GSM8K)
+#### Tier-2 Full-Weight Validation (`F3`: 7-Arm Confound-Free Full-Weight BF16 `Qwen/Qwen2.5-1.5B-Instruct`, GSM8K)
 
 Receipt: [`results/tier2_flagships/f3_e11_v2_gsm8k_s42.json`](https://github.com/abaybektursun/formalrl-audit/blob/main/experiments/cooperative_empirical/results/tier2_flagships/f3_e11_v2_gsm8k_s42.json) (canonical merge of [`f3_e11_v2_gsm8k_s42_part1_A1_A5.json`](https://github.com/abaybektursun/formalrl-audit/blob/main/experiments/cooperative_empirical/results/tier2_flagships/f3_e11_v2_gsm8k_s42_part1_A1_A5.json) & [`f3_e11_v2_gsm8k_s42_part2_A6_A7.json`](https://github.com/abaybektursun/formalrl-audit/blob/main/experiments/cooperative_empirical/results/tier2_flagships/f3_e11_v2_gsm8k_s42_part2_A6_A7.json); `1,543,714,304` full-weight BF16 params with FP32 master AdamW, `1× H200`, `G=8`, `batch_prompts=16`, `μ=2` disjoint mini-batches, `L_cache=48`, `N_eval=128` greedy `temp=0.0`, `seed=42`, single-factor orthogonal design eliminating Tier-1 denominator/scale and tight-`L_cache` confounds):
 
@@ -56,9 +56,9 @@ Receipt: [`results/tier2_flagships/f3_e11_v2_gsm8k_s42.json`](https://github.com
 | **`A6_unmasked_sop_std_const`** *(full 48 steps, `mask=False` + SOP)* | `368`³ | `0.5938` (`21.09%`) | **`0.6797`** (`+8.59 pp`) | **`0.0234`** | `210.6` | `0.6719` | **`0.7904`** | **`0`** |
 | **`A7_unmasked_sop_loo_const`** *(Δ vs `A6`: ONLY `std → c₀·LOO`)* | `368`³ | `0.5938` (`21.09%`) | **`0.6406`** (`+4.69 pp`) | **`0.0000`** | `141.4` | `0.6719` | `0.7513` | **`0`** |
 
-> ¹ *Collapse trajectory for `A4` & `A5`:* Both `KEEP + SOP` arms crash completely by step 24 to `0.0000` Pass@1 with **`89.06%` (`0.8906`) eval truncation** (`len = 384.0` / `387.4`) before collapsing into short degenerate outputs by step 48 (`A5`: `0.0000` Pass@1, `117.0` tok, `KL = 3.090`).
-> ² *Matched `L_max = 400` step-12 checkpoint:* At step 12 under identical `L_max = 400`, `A6` already reaches **`0.6875`** (`4.69%` trunc, `nan = 0`), outperforming matched `A4` (`0.3359`, `+35.16 pp`) and `A5` (`0.1719`, `+51.56 pp`).
-> ³ *Transparent Part-2 calibration note:* Part 2 (`A6`, `A7`) ran under `torch.backends.cuda.enable_cudnn_sdp(False)` to eliminate the upstream PyTorch 2.11 / cuDNN SDPA backward bug (`pytorch/pytorch#196678`), achieving **`total_nan_steps = 0`**. Disabling that kernel slightly tightened the 24-prompt CoT p75 calibration (`L_max: 400 → 368`, `L_cache = 48` unchanged), making Step-0 strictly harder (`P_trunc: 21.09%` vs `13.28%`, `Pass@1: 0.5938` vs `0.6172`). Even from this harder start, flipping only `mask_truncated_completions=False` (`A6`) climbs to **`67.97%`** (`2.34%` trunc, `train_tail_J = 0.7904`), and replacing `group_std` with zero-curl LOO (`A7`) drives eval truncation to exact **`0.00%`** from step 24 through step 48 (`nan = 0`). Meanwhile, `A3` (`DROP`) confirms its exact $J/(1-P_{\text{trunc}})$ objective: highest conditional accuracy (`q_drop = 0.8261`) and highest `2×L_max` Pass@1 (`0.7656`), at the cost of `28.12%` truncation at `L_max`.
+> ¹ *Collapse trajectory for `A4` & `A5`:* Both `KEEP + SOP` arms drop to `0.0000` Pass@1 by step 24 with **`89.06%` (`0.8906`) eval truncation** (`len = 384.0` / `387.4`) before degenerating into short outputs by step 48 (`A5`: `0.0000` Pass@1, `117.0` tok, `KL = 3.090`).
+> ² *Matched `L_max = 400` step-12 checkpoint:* At step 12 under identical `L_max = 400`, `A6` reaches **`0.6875`** (`4.69%` trunc, `nan = 0`), outperforming matched `A4` (`0.3359`, `+35.16 pp`) and `A5` (`0.1719`, `+51.56 pp`).
+> ³ *Part-2 calibration note:* Part 2 (`A6`, `A7`) ran under `torch.backends.cuda.enable_cudnn_sdp(False)` to avoid the upstream PyTorch 2.11 / cuDNN SDPA backward bug (`pytorch/pytorch#196678`), achieving **`total_nan_steps = 0`**. Disabling that kernel slightly tightened the 24-prompt CoT p75 calibration (`L_max: 400 → 368`, `L_cache = 48` unchanged), making Step-0 harder (`P_trunc: 21.09%` vs `13.28%`, `Pass@1: 0.5938` vs `0.6172`). Even from this harder start, flipping only `mask_truncated_completions=False` (`A6`) reaches **`67.97%`** (`2.34%` trunc, `train_tail_J = 0.7904`), and replacing `group_std` with zero-curl LOO (`A7`) drives eval truncation to exact **`0.00%`** from step 24 through step 48 (`nan = 0`). Meanwhile, `A3` (`DROP`) confirms its exact $J/(1-P_{\text{trunc}})$ objective: highest conditional accuracy (`q_drop = 0.8261`) and highest `2×L_max` Pass@1 (`0.7656`), at the cost of `28.12%` truncation at `L_max`.
 
 ### Changes Included
 
@@ -71,7 +71,7 @@ Receipt: [`results/tier2_flagships/f3_e11_v2_gsm8k_s42.json`](https://github.com
 
 - `pytest -v tests/test_grpo_trainer.py -k "mask_truncated_completions"` (3 passed)
 - `pytest -q tests/test_rewards.py -k "soft_overlong"` (3 passed)
-- `git apply --check` verified cleanly against `huggingface/trl@0ddb8f9d162c18faf0ac8de3960bccd916e7c758`.
+- `git apply --check` passed against `huggingface/trl@0ddb8f9d162c18faf0ac8de3960bccd916e7c758`.
 
 ### Disclosure
 

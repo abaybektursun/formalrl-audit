@@ -1,8 +1,8 @@
 # Open-Weight GPU Ablation Harness (`FormalRL-Audit` & Paper `P6` §7)
 
-Zero-waste, 100% CPU-verified, stage-gated ablation suite for controlled open-weight RLVR experiments on **`Qwen/Qwen3-4B-Base`** (`verl` FSDP2 + `vLLM v1`).
+Stage-gated, CPU-preflight-verified ablation suite for open-weight RLVR experiments on `Qwen/Qwen3-4B-Base` (`verl` FSDP2 + `vLLM v1`).
 
-> **Zero-Waste Rule:** Never allocate a GPU until `scripts/preflight_cpu_gate.py` exits `0`. Always execute shortest and highest-leverage experiments first (**Stage 0a `$0.90` → Stage 0b `$0.75` → Stage 1 Pilots → Stage 2 3-Seed Lock**), with `EXIT/ERR` log-sync and `--auto-shutdown` armed so an idle VM can never burn budget.
+> **Pre-Flight Gate:** Do not allocate a GPU until `scripts/preflight_cpu_gate.py` exits `0`. Execute shortest stages first (Stage 0a `$0.90` → Stage 0b `$0.75` → Stage 1 Pilots → Stage 2 3-Seed Lock), with `EXIT/ERR` log-sync and `--auto-shutdown` enabled.
 
 ---
 
@@ -10,7 +10,7 @@ Zero-waste, 100% CPU-verified, stage-gated ablation suite for controlled open-we
 
 ```text
 experiments/open_weight_ablations/
-├── README.md                              # Operator's manual & zero-waste quickstart
+├── README.md                              # Execution manual & pre-flight quickstart
 ├── PREREGISTRATION.md                     # Locked hypotheses, shortest-first ladder & stop gates
 ├── configs/
 │   ├── smoke_15step.yaml                  # Stage 0a: 15-min ($0.90) throughput + teardown check
@@ -33,7 +33,7 @@ experiments/open_weight_ablations/
 
 ---
 
-## Step-by-Step Zero-Waste Execution Protocol
+## Stage-Gated Execution Protocol
 
 ### 1. Mandatory CPU Pre-Flight Gate (`$0.00`, `< 10 s`)
 
@@ -63,7 +63,7 @@ python3 -m pytest tests/test_ablation_scaffold.py -v
 
 ### 3. Cloud GPU Launch Ladder (Only After Steps 1–2 Exit `0`)
 
-All cloud runs should enable `--auto-shutdown` and `--sync-uri` so logs upload and the VM powers off immediately on normal completion **or** any crash (`EXIT/ERR/INT/TERM` trap):
+All cloud runs should enable `--auto-shutdown` and `--sync-uri` so logs upload and the VM powers off on normal exit or failure (`EXIT/ERR/INT/TERM` trap):
 
 ```bash
 # Stage 0a (~15 min, ~$0.90): 15-step smoke & teardown verification
@@ -101,4 +101,4 @@ PYTHONPATH=. python3 \
   --output-dir results/p6_section7
 ```
 
-Outputs `p6_section7_summary.json` plus camera-ready `booktabs` tables (`tab_a1_contact.tex`, `tab_a2_length.tex`, `tab_a3_quant.tex`, `tab_a4_gates.tex`) with 95% BCa CIs, exact permutation/McNemar/CMH p-values, Green's-theorem loop areas, and Holm–Bonferroni family-wise error control.
+Outputs `p6_section7_summary.json` and LaTeX `booktabs` tables (`tab_a1_contact.tex`, `tab_a2_length.tex`, `tab_a3_quant.tex`, `tab_a4_gates.tex`) with 95% BCa CIs, exact permutation/McNemar/CMH p-values, Green's-theorem loop areas, and Holm–Bonferroni family-wise error control.

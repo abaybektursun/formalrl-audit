@@ -11,7 +11,7 @@
 
 ### Summary
 
-This PR adds a small, strictly opt-in `kl_ema_decay: float | None = None` option to `KTOConfig` and `KTOTrainer`.
+This PR adds an opt-in `kl_ema_decay: float | None = None` option to `KTOConfig` and `KTOTrainer`.
 
 When `kl_ema_decay` is `None` (default), behavior is **100% unchanged**. When enabled (e.g., `kl_ema_decay=0.9`), `KTOTrainer` smooths the detached, all-gathered **unclamped** micro-batch KL estimate with a bias-corrected exponential moving average before clamping at zero:
 
@@ -33,7 +33,7 @@ kl = (KL_logps - ref_KL_logps).mean().detach()
 kl = self.accelerator.gather_for_metrics(kl).mean().clamp(min=0)
 ```
 
-First, keeping `.detach()` on $z_0$ is an important protective design choice: our formal and empirical checks confirm that stop-gradient KTO avoids probability leakage onto unlabeled outputs where literal un-detached Eq. (7) collapses (`100%` vs `4.2%` majority mass; see [`ComparatorChallenges.KTO`](https://github.com/abaybektursun/formalrl-audit/blob/main/lean/ComparatorChallenges/KTO/Challenge.lean) and [`e2_3_kto_stage0_results.json`](https://github.com/abaybektursun/formalrl-audit/blob/main/experiments/cooperative_empirical/results/e2_pref_replay/e2_3_kto_stage0_results.json)).
+Note that `.detach()` on $z_0$ is required: formal and empirical checks confirm that stop-gradient KTO avoids probability leakage onto unlabeled outputs where un-detached Eq. (7) degenerates (`100%` vs `4.2%` majority mass; see [`ComparatorChallenges.KTO`](https://github.com/abaybektursun/formalrl-audit/blob/main/lean/ComparatorChallenges/KTO/Challenge.lean) and [`e2_3_kto_stage0_results.json`](https://github.com/abaybektursun/formalrl-audit/blob/main/experiments/cooperative_empirical/results/e2_pref_replay/e2_3_kto_stage0_results.json)).
 
 However, under small per-device micro-batches (`per_device_train_batch_size` = 2–8 with gradient accumulation), the raw micro-batch KL estimator $\hat{z}_{\text{raw}}$ has high variance and frequently takes negative values. Clamping *each micro-batch* at zero introduces a strict positive **Jensen bias** ($\mathbb{E}[\max(0, \hat{z}_{\text{raw}})] > \max(0, \mathbb{E}[\hat{z}_{\text{raw}}])$) alongside high micro-batch-to-micro-batch innovation variance.
 
@@ -77,7 +77,7 @@ Receipt: [`f5_trl_kto_clamp_after_ema.json`](https://github.com/abaybektursun/fo
 ### Verification
 
 - `pytest -v tests/test_kto_trainer.py -k "TestKTOTrainer and (kl_ema_decay or kl_clamp_after_ema or test_pad_token_id_synced_with_model_config)"` (7 passed)
-- `git apply --check` verified cleanly against `huggingface/trl@0ddb8f9d162c18faf0ac8de3960bccd916e7c758`.
+- `git apply --check` passed against `huggingface/trl@0ddb8f9d162c18faf0ac8de3960bccd916e7c758`.
 
 ### Disclosure
 

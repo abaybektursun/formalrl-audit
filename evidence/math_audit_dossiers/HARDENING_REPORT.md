@@ -25,7 +25,7 @@ Backup integrity verified: `4/4 OK` via `sha256sum -c` against `BACKUP_SHA256.tx
 
 ---
 
-## 2. Surgical Refinements Beyond `proposed_patches.diff` (Critical Catches!)
+## 2. Targeted Refinements Beyond `proposed_patches.diff`
 
 During pre-apply verification, we caught **two subtle regressions** that would have broken existing tests or host-side verification if `proposed_patches.diff` had been applied verbatim:
 
@@ -69,10 +69,10 @@ Receipts saved to `probe_contracts_after.json` and `probe_z3_after.json` (compar
 
 | Probe | Before Hardening | After Hardening | Status |
 | :--- | :--- | :--- | :---: |
-| **`C3`: `THM-I1` SM120 `Rb=8 < 16`** | `valid: true` (missed!) | `valid: false` (`P1-4`: `Rb=8 < 16`) | **FIXED** |
-| **`C3`: SM90 `requires_wgmma=True` `BQ=32 < 64`** | `valid: true` (missed!) | `valid: false` (`P1-4`: `BQ=32 < 64`) | **FIXED** |
+| **`C3`: `THM-I1` SM120 `Rb=8 < 16`** | `valid: true` (missed) | `valid: false` (`P1-4`: `Rb=8 < 16`) | **FIXED** |
+| **`C3`: SM90 `requires_wgmma=True` `BQ=32 < 64`** | `valid: true` (missed) | `valid: false` (`P1-4`: `BQ=32 < 64`) | **FIXED** |
 | **`C4a`: 3-node fused 135 KiB on 99 KiB SM120** | `peak: 90.0 KiB, valid: true` | `peak: 135.0 KiB, valid: false` (`P1-1`) | **FIXED** |
-| **`C4b`: 2-node fused 98,304 CTA regs (> 65,536)** | `valid: true` (missed!) | `valid: false` (`P1-2`) | **FIXED** |
+| **`C4b`: 2-node fused 98,304 CTA regs (> 65,536)** | `valid: true` (missed) | `valid: false` (`P1-2`) | **FIXED** |
 | **`C6`: Unbiased quadrature (`L_g = 10`)** | `0.005524` ($\sqrt{2}\,u$, 85.9% low) | **`0.039257326645003476`** (exact $\sqrt{101}\,u$) | **FIXED** |
 | **Extra: Unbiased quadrature (`L_g = 4.26`)** | 67.68% underestimate | **`0.0`** relative error | **FIXED** |
 | **Extra: Reverse node-order `C, B, A` (`A(10u)->B(1u)->C(1u)`)** | `2.0 u` (dropped `10 u`) | **`12.0 u`** exact (topological order) | **FIXED** |
@@ -81,9 +81,9 @@ Receipts saved to `probe_contracts_after.json` and `probe_z3_after.json` (compar
 
 | Probe | Before Hardening | After Hardening | Status |
 | :--- | :--- | :--- | :---: |
-| **`Z1`: Bottom-of-loop `out_ptrs += 1000000` OOB store** | `PASS` (silent FN!) | **`REJECT` (`1A_OOB`, concrete `offset=1008191 outside [0, 8192)`)** | **FIXED** |
-| **`Z2`: `tl.atomic_add` OOB (+10,000 past buffer)** | `PASS` (silent FN!) | **`REJECT` (`1A_OOB`, concrete `offset=10000 outside [0, 1024)`)** | **FIXED** |
-| **`Z3`: Unmodeled `tl.make_block_ptr` OOB store** | `PASS` (silent FN!) | **`UNKNOWN`** (`1A_unmodeled_block_ptr:x_ptr@L10`, `out_ptr@L11`, fail-closed) | **FIXED** |
+| **`Z1`: Bottom-of-loop `out_ptrs += 1000000` OOB store** | `PASS` (silent FN) | **`REJECT` (`1A_OOB`, concrete `offset=1008191 outside [0, 8192)`)** | **FIXED** |
+| **`Z2`: `tl.atomic_add` OOB (+10,000 past buffer)** | `PASS` (silent FN) | **`REJECT` (`1A_OOB`, concrete `offset=10000 outside [0, 1024)`)** | **FIXED** |
+| **`Z3`: Unmodeled `tl.make_block_ptr` OOB store** | `PASS` (silent FN) | **`UNKNOWN`** (`1A_unmodeled_block_ptr:x_ptr@L10`, `out_ptr@L11`, fail-closed) | **FIXED** |
 | **`Z8`: `assert a.shape == b.shape` inside `@triton.jit`** | **CRASH (`NameError: name 't_env' is not defined`)** | **No crash** (`1B/1C/1D: PASS`, `1A: UNKNOWN` — no host launch in `cand_z8`) | **FIXED** |
 | **Extra: Host `assert a.shape == b.shape` + JIT `assert` + clean `+= 64` loop** | Crash on JIT assert | **`PASS`** (host shape propagation preserved, 0 FP) | **VERIFIED** |
 

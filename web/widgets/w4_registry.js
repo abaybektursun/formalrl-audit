@@ -2,7 +2,7 @@
  * Widget 4: Interactive `FormalRL-Audit-35` Registry Explorer.
  *
  * Loads `./data/registry_bundle.json` (auto-built by `web/scripts/build_bundle.py`)
- * with seamless fallback to `../registry/index.json` + lazy `../registry/cards/*.json`.
+ * with automatic fallback to `../registry/index.json` + lazy `../registry/cards/*.json`.
  * Every expanded Audit Card highlights valid scope, obstruction, and exact fix.
  * **Certified Valid Scope** in emerald FIRST before presenting the exact obstruction,
  * zero-overhead fix, Lean 4.36 SHA-256 certificates, code-bridge table, and copyable
@@ -237,7 +237,7 @@ export async function mountRegistryWidget(container, helpers) {
     return `
       <div class="card-drawer">
         <div class="drawer-panel panel-emerald">
-          <h4>✓ Certified Valid Scope (Governance Rule 1 — Always Shown First)</h4>
+          <h4>Certified Valid Scope (Governance Rule 1 — Always Shown First)</h4>
           <p>${esc(c.valid_scope)}</p>
         </div>
 
@@ -258,7 +258,7 @@ export async function mountRegistryWidget(container, helpers) {
         <div class="drawer-panel panel-fix">
           <div class="fix-head">
             <h4>Zero-Overhead Exact Fix: ${esc(c.zero_overhead_fix?.name)}</h4>
-            <span class="badge badge-l0">${c.zero_overhead_fix?.lean_certified ? "Lean 4.36 Certified ✓" : "Verified"} · ${esc(c.zero_overhead_fix?.overhead)}</span>
+            <span class="badge badge-l0">${c.zero_overhead_fix?.lean_certified ? "Lean 4.36 Certified" : "Verified"} · ${esc(c.zero_overhead_fix?.overhead)}</span>
           </div>
           <p>${esc(c.zero_overhead_fix?.description)}</p>
         </div>
@@ -356,7 +356,7 @@ export async function mountRegistryWidget(container, helpers) {
     listEl.querySelectorAll("[data-copy-cmd]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        helpers.copyText(btn.dataset.copyCmd, "Copied reproducer command!");
+        helpers.copyText(btn.dataset.copyCmd, "Copied reproducer command.");
       });
     });
 
@@ -404,7 +404,7 @@ export async function mountRegistryWidget(container, helpers) {
   container.querySelector('[data-action="copy-validate"]').addEventListener("click", () => {
     helpers.copyText(
       `python3 registry/validate_registry.py --require-reproducers`,
-      "Copied registry validation CLI command!"
+      "Copied registry validation CLI command."
     );
   });
 

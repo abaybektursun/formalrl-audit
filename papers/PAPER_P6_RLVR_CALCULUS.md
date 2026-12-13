@@ -8,7 +8,7 @@
 
 ## Abstract
 
-Reinforcement Learning with Verifiable Rewards (RLVR) has transformed post-training for reasoning language models through critic-free, group-relative policy updates—including GRPO, Dr. GRPO, DAPO, solve-rate-adaptive length penalties (ALP, DDCA), batch-covariance token detachment (Clip-Cov), off-policy response replay (ExGRPO, AR3PO), and prefix-tree advantage shrinkage (TEMPO, TreePO, BPO, RTMC). In practice, these updates are routinely treated as stochastic gradients of an underlying scalar objective. We show that this assumption breaks systematically—and that the obstruction is governed by a sharp **three-level cohomological hierarchy** for the expected update $1$-form $\omega(\theta)$ on policy space:
+Reinforcement Learning with Verifiable Rewards (RLVR) is widely used in post-training for reasoning language models through critic-free, group-relative policy updates—including GRPO, Dr. GRPO, DAPO, solve-rate-adaptive length penalties (ALP, DDCA), batch-covariance token detachment (Clip-Cov), off-policy response replay (ExGRPO, AR3PO), and prefix-tree advantage shrinkage (TEMPO, TreePO, BPO, RTMC). In practice, these updates are routinely treated as stochastic gradients of an underlying scalar objective. We show that this assumption breaks systematically—and that the obstruction is governed by a sharp **three-level cohomological hierarchy** for the expected update $1$-form $\omega(\theta)$ on policy space:
 
 - **Level 0 (Exact / Conservative):** $d\omega \equiv 0 \iff \omega = dU$ for a global scalar objective $U(\theta)$.
 - **Level 1 (Conformally Exact / Integrable):** $d\omega \neq 0$ (no $C^2$ potential $U$, nonzero loop work $\oint \omega \neq 0$), *yet* $\omega \wedge d\omega \equiv 0$ (admits a positive local integrating factor $\mu\omega = d\Phi$, preserving a continuous-time Lyapunov function $\Phi$—cannot cycle continuously, though it can strictly descend the target objective $U$ and invert optima).
@@ -21,7 +21,7 @@ flowchart TD
     A["RLVR Expected Update 1-Form: ω(θ) = ∑ R̃(τ; θ) dp_θ(τ)<br/>(Submersion Pullback W10.1: d(φ*ω)=φ*(dω), (φ*ω)∧d(φ*ω)=φ*(ω∧dω))"] --> B{"Exterior Derivative dω = 0?"}
     B -- "YES: dω ≡ 0" --> L0["LEVEL 0: EXACT (ω = dU)<br/>• LOO REINFORCE & Dr. GRPO<br/>• Binary GRPO (∀G ≥ 2, pop & Bessel std, ∀ε ≥ 0 — W10.2)<br/>• Binary BF16-RTN LOO (∀G ≥ 2)<br/>• THM-E9 Theorem LP (global B=2 exact — W10.3) & Poly GAP-L1<br/>• THM-H10 Keyed-SR LOO & Decoupled-Baseline Replay (W10.4)"]
     B -- "NO: dω ≠ 0" --> C{"Frobenius 3-Form ω ∧ dω = 0?"}
-    C -- "YES: ω ∧ dω ≡ 0" --> L1["LEVEL 1: CONFORMALLY EXACT (μω = dΦ)<br/>• Graded DAPO + Dr. GRPO (1 ctx, J Lyapunov)<br/>• Single-Prompt ALP / DDCA (1/Λ(J) factor; 2D Δ₂ automatically 0)<br/>  ↳ Cannot cycle continuously, yet descends U!"]
+    C -- "YES: ω ∧ dω ≡ 0" --> L1["LEVEL 1: CONFORMALLY EXACT (μω = dΦ)<br/>• Graded DAPO + Dr. GRPO (1 ctx, J Lyapunov)<br/>• Single-Prompt ALP / DDCA (1/Λ(J) factor; 2D Δ₂ automatically 0)<br/>  ↳ Cannot cycle continuously, yet descends U"]
     C -- "NO: ω ∧ dω ≠ 0" --> L2["LEVEL 2: FROBENIUS NON-INTEGRABLE / CONTACT<br/>• Graded GRPO G=2 (∀R₀<R₁<R₂<R₃, ∀ε≥0): ω∧dω ≡ -2 Pf(M_ε) < 0<br/>• Graded Bessel-std GRPO G=3 (<-9/14) & G=4 (<-1) on R=(0,1,2,3) (W10.2)<br/>• Multi-Prompt B=2 ALP (∀β>0): ω∧dω = β(2β+1)/972 > 0 (W10.3)<br/>• Graded BF16-RTN Plain LOO (Fin 4): ω∧dω = +503,637 / 16,777,216"]
 ```
 
@@ -51,7 +51,7 @@ where $\widetilde{R}(\tau;\theta) := \frac{1}{G}\sum_{g=1}^G \mathbb{E}_{\tau_{-
 | **BF16-RTN Plain LOO REINFORCE** | Binary $R$, any $G$ | `0` | `0` | **Level 0** (Bernstein potential) | `W4_1a_GeneralBinaryLOOQuantExact` |
 | **BF16-RTN Plain LOO REINFORCE** | $R=(0,1,3)$, $G=4$ | `+1/256` | `0` (2D) | **Non-Exact** (`+1/6912` on `softmax3`) | `W4_1b_rn8_GradedCurlObstruction` |
 | **BF16-RTN Plain LOO REINFORCE** | $R=(0,1,3,7)$, $G=4$ | `≠ 0` | `+503637/16777216` | **Level 2** (Quantization Curl) | `W4_1c_rn8_FrobeniusNonIntegrable` |
-| **Keyed SR (`THM-H10`) LOO** | Any $R, G \ge 2$ | `0` | `0` | **Level 0** (Exactness Restored!) | `W4_1d_KeyedSRRestoresExactGradient`, `W4_1d_KeyedSRZeroCurl` |
+| **Keyed SR (`THM-H10`) LOO** | Any $R, G \ge 2$ | `0` | `0` | **Level 0** (Exactness Restored) | `W4_1d_KeyedSRRestoresExactGradient`, `W4_1d_KeyedSRZeroCurl` |
 | **ExGRPO literal mixed IS** (Zhan et al. 2026) | $R=(0,1,10)$, exact $W(o^*)=p/q$ | rev. | — | **`+8061/12500000` vs `-15261/156250000`** | `M4_2_MixedGroupExactISSignReversalWitness` |
 | **ExGRPO decoupled baseline** | Any normalized $p$, $q>0$, $R$ | `0` | `0` | **Level 0** ($E_{\mathrm{decoupled}}=\nabla J$) | `M4_5_DecoupledBaselineExactUnbiased` |
 | **AR3PO Opt. II** (Zhang et al. 2026) | Binary vs. Graded $R$ | `0` / rev. | `0` / rev. | **Level 0** vs. `-354/1,220,703,125` (`-708/125 ‖∇J‖²`) | `Q2_GatedReweightingPotential` |
@@ -127,7 +127,7 @@ Even stripping self-inclusion and clipping to pure LOO $A_g^{\mathrm{naive}} = (
     $$\mathrm{frob}_3(\omega_{\mathrm{naive}}(\beta), 0) \;=\; \frac{\beta(2\beta + 1)}{972}.$$
   - `M3_3_TwoContextNaiveUniversalNoPotentialOrIntegratingFactor` (+ `M3_3_corollary_noLocalPotential`): For **every** $\beta > 0$, $\mathrm{frob}_3(\omega_{\mathrm{naive}}(\beta), 0) > 0$, ruling out **both** any local $C^2$ scalar potential and any local nonvanishing differentiable ($C^1$) integrating factor near $\theta = 0$.
   - `M3_4_TwoContextExactPotentialGlobal`: Product-rule `Theorem LP` (`U_exact`) satisfies exact `HasFDerivAt`, `curl3 = 0`, and `frob3 = 0` **globally** for all $\beta \in \mathbb{R}$ and all $\theta \in \mathbb{R}^3$.
-- **Python/SymPy Numerical Dynamical Demonstration (Not a Lean Theorem):** On a $B=3$ KL-regularized shared-parameter system ($\beta L_{\max} = 0.90 < 1$), $D\omega_{\mathrm{naive}}(0)$ has unstable spiral eigenvalues **`+0.0251 ± 0.0860i`**, converging from both inside ($r_0=0.15$) and outside ($r_0=0.85, 1.20$) onto the same stable Hopf limit cycle ($r \in [0.4759, 0.6104]$, work $\oint \omega \cdot d\theta = +0.1253$) and executing **`5.99` full orbital revolutions** in discrete $G=4$ LOO SGD—while `Theorem LP` ascends monotonically (`min dU = +3.20e-10`) to the exact optimum!
+- **Python/SymPy Numerical Dynamical Demonstration (Not a Lean Theorem):** On a $B=3$ KL-regularized shared-parameter system ($\beta L_{\max} = 0.90 < 1$), $D\omega_{\mathrm{naive}}(0)$ has unstable spiral eigenvalues **`+0.0251 ± 0.0860i`**, converging from both inside ($r_0=0.15$) and outside ($r_0=0.85, 1.20$) onto the same stable Hopf limit cycle ($r \in [0.4759, 0.6104]$, work $\oint \omega \cdot d\theta = +0.1253$) and executing **`5.99` full orbital revolutions** in discrete $G=4$ LOO SGD—while `Theorem LP` ascends monotonically (`min dU = +3.20e-10`) to the exact optimum.
 
 ### Theorem 3.3 (Zero-Curl Polynomial Solve-Rate Length Price — `E9_TheoremLP`, `W4_3_PolynomialLengthPrice_GAPL1`)
 For any degree $d \in \mathbb{N}$, $G \ge d+1$, polynomial $P(J) = \sum_{k=0}^d c_k J^k$, and $\tau_{-g}$-measurable baselines $b_{R,g}, b_{L,g}$, the disjoint-peer U-statistic advantage
@@ -169,7 +169,7 @@ For $k$-bit uniform stochastic rounding (`srGrid k g x ξ`, rounding up iff $2^k
 ## 5. Literal ExGRPO Refutation, Covariance Detachment & Staleness-Guard Impossibility (`THM-E3`, `Q2`, `W10.4`)
 
 ### Theorem 5.1 (Literal ExGRPO Mixed-Group IS Bias, Reversal & Decoupled Fix — `W10_4`, `PureMathWave10.M4`)
-ExGRPO App. D Theorem 1 (`arXiv:2510.02245`, ICLR 2026) asserts unbiasedness of mixed-group experiential updates under exact $W(o^*) = \pi_\theta/\pi_{\mathrm{old}}$. Wave 10 (`W10_4`) refutes this **literally** in Lean 4.36 even with exact $W(o^*) = p/q$ and **zero buffer selection**:
+ExGRPO App. D Theorem 1 (`arXiv:2510.02245`, ICLR 2026) asserts unbiasedness of mixed-group experiential updates under exact $W(o^*) = \pi_\theta/\pi_{\mathrm{old}}$. Wave 10 (`W10_4`) refutes this directly in Lean 4.36 even with exact $W(o^*) = p/q$ and **zero buffer selection**:
 1. **Exact Mixed-Group Bias Identity (`M4_1_MixedGroupExactBiasIdentity`):** Even with exact $W(o^*) = p/q$ and full-support $q > 0$,
    $$E_{\mathrm{mixed}}(A, p, q, R)_k - E_{\mathrm{pure}}(A, p, R)_k = \frac{1}{2}\sum_{a,b} (q_b - p_b)\,p_a\,A(R_a, R_b)\,s_p(a)_k.$$
 2. **Exact Rational Downhill Reversal (`M4_2_MixedGroupExactISSignReversalWitness`):** On $R=(0,1,10)$ with $p=(1/50, 97/100, 1/100)$ and stale $q=(49/50, 1/100, 1/100)$ ($\|\nabla J\|^2 = 652143/50000000 \approx 0.01304$), pure on-policy GRPO strictly ascends (**`+8061/12500000 > 0`**) while literal mixed-group exact-$W(o^*)$ ExGRPO strictly reverses downhill (**`-15261/156250000 < 0`**).
@@ -192,7 +192,7 @@ $$\sup \mathbb{E}[(X-c)^+] = B(c,V) := \begin{cases} \frac{1}{2}\bigl(\sqrt{V+(c
 
 ### Realistic KernelForge Benchmarks & `THM-E13 budget_gate`
 - **Safe-vs-Fused Triton Kernel Dilemmas:** On hard prompts ($P_0 \in [0.60, 0.79]$), AR3PO reverses at $G=4$ (**`-1.00, -1.22, -16.38`**) and $G=8$ (**`-2.80`**), recovering at $G=16$ via $P_0^{G-1}$.
-- **120-Prompt KernelForge Ensemble ($R \in \{0\}\cup[0.5,2.5]$):** ExGRPO naive-IS inflates median MSE/LOO by **`4.80× / 3.59× / 1.62×`** ($G=4/8/16$) even at $k=0$; Clip-Cov reverses `0%` mid-training at $r=2\times 10^{-3}$ (reversing late-stage when $\|\nabla J\|=O(r)$), `2.5–3.3%` at $r=0.05$, and `8.3–21.7%` at $r=0.25$. **`THM-E13 budget_gate` ($\rho=0.10$)** achieves **`0.0%` reversals, `min cos = +0.9935`, median MSE/LOO `1.000`** across all 360 prompt×$G$ pairs!
+- **120-Prompt KernelForge Ensemble ($R \in \{0\}\cup[0.5,2.5]$):** ExGRPO naive-IS inflates median MSE/LOO by **`4.80× / 3.59× / 1.62×`** ($G=4/8/16$) even at $k=0$; Clip-Cov reverses `0%` mid-training at $r=2\times 10^{-3}$ (reversing late-stage when $\|\nabla J\|=O(r)$), `2.5–3.3%` at $r=0.05$, and `8.3–21.7%` at $r=0.25$. **`THM-E13 budget_gate` ($\rho=0.10$)** achieves **`0.0%` reversals, `min cos = +0.9935`, median MSE/LOO `1.000`** across all 360 prompt×$G$ pairs.
 
 ---
 
@@ -208,7 +208,7 @@ $$w_{\mathrm{in}}(G,n,k) = \frac{1}{n+k} + \frac{\bar{z}^2}{D}, \qquad w_{\mathr
 Theorems `Q3_BLUPExactUnbiasednessAndRiskDecomposition`, `Q3_UniformShrinkageImpossibility`, and `Q3_RadixFutureLeakageBias` prove:
 1. **Universal Impossibility ($\forall G \ge 3, \forall k \ge 0$):** On the symmetric 2-level binary tree, every finite $k \ge 0$ strictly increases gradient MSE over LOO: at $G=3$ (matched identically to 64-tuple ground truth), $\mathrm{MSE}(\mathrm{BLUP}(k)) - \mathrm{MSE}(\mathrm{LOO}) = \frac{4k+5}{192(2k+1)^2} > 0$ (**`+50.0%`** at pure Tree-TD $k=0$, **`+5.2%`** at $k=2$); exact SymPy closed forms confirm strict positivity at $G=4, 5, 8$.
 2. **Exact `-1/54` Future-Branch Leakage Bias:** Conditioning $k$ on whether the realized group splits at prefix $h=0$ leaks sample $g$'s step-1 action $z_{g,1}$, shifting the expected derivative from `-1/9` to `-7/54` (exact **`-1/54`**, `16.67%` relative error).
-3. **`E14` Energy Guard Trade-Off:** Slashes `KILL-E11` adversarial excess by **`90–92%`** (`1.299× → 1.029×` at $G=8$, `1.629× → 1.050×` at $G=16$) while retaining `92.8–98.8%` of flat early gains (`69.4–69.7%` on LLM-peaked policies per `KILL-E14`); cross-fit `F2` fails loud-context mixes (`1.0865×`).
+3. **`E14` Energy Guard Trade-Off:** Reduces `KILL-E11` adversarial excess by **`90–92%`** (`1.299× → 1.029×` at $G=8$, `1.629× → 1.050×` at $G=16$) while retaining `92.8–98.8%` of flat early gains (`69.4–69.7%` on LLM-peaked policies per `KILL-E14`); cross-fit `F2` fails loud-context mixes (`1.0865×`).
 
 ---
 
@@ -259,13 +259,13 @@ Sampling `48` stochastic CoT rollouts per prompt (`temperature=0.8, top_p=0.95, 
 | ALP ($\beta=0.5$) | **`THM-E9 Theorem LP` (`alp_thm_e9_lp_fix`)** | **`1.0000×`** | **`+0.6252`** | **`+0.5058`** | `28.61` |
 
 **Calibrated Positive & Negative Empirical Findings:**
-- **Zero-Overhead Fixes Deliver Large Real-Neural Gains:** `THM-E9 Theorem LP` cuts ALP gradient MSE by **`-47.2%`** (`1.8944× → 1.0000×`) while raising mean cosine by **`+0.114`** (`0.5114 → 0.6252`) and min cosine by **`+0.205`** (`0.3008 → 0.5058`). `THM-E13 budget_gate` ($\rho=0.10$) cuts graded MSE by **`-35.4%`** vs. Clip-Cov (`1.4054× → 0.9078×`, i.e., `0.908×` LOO) while raising mean cosine (`0.8445 → 0.8817`) and min cosine (`0.8197 → 0.8652`). Graded Bessel-`std` GRPO inflates MSE by `+79.4%` (`1.7941×`), drops min cosine (`0.8404 → 0.7660`), and collapses norm (`476.65 → 113.68`).
+- **Zero-Overhead Fixes on Real Neural Gradients:** `THM-E9 Theorem LP` cuts ALP gradient MSE by **`-47.2%`** (`1.8944× → 1.0000×`) while raising mean cosine by **`+0.114`** (`0.5114 → 0.6252`) and min cosine by **`+0.205`** (`0.3008 → 0.5058`). `THM-E13 budget_gate` ($\rho=0.10$) cuts graded MSE by **`-35.4%`** vs. Clip-Cov (`1.4054× → 0.9078×`, i.e., `0.908×` LOO) while raising mean cosine (`0.8445 → 0.8817`) and min cosine (`0.8197 → 0.8652`). Graded Bessel-`std` GRPO inflates MSE by `+79.4%` (`1.7941×`), drops min cosine (`0.8404 → 0.7660`), and collapses norm (`476.65 → 113.68`).
 - **Calibrated Positive Finding on Homogeneous GSM8K (`W6_1` / `Q3` Scope Boundary):** On this outlier-free, single-domain GSM8K batch, **`EBPO` (`0.654×` MSE, mean cos `0.8910`)** and **`Zeng JS` (`0.818×` MSE, mean cos `0.8891`)** genuinely improve gradient MSE and cosine over plain LOO (while `EWS v2.2` tracks near LOO at `1.022×`). This directly confirms our calibrated `W6_1`/`Q3` scope boundary (§6): cross-prompt shrinkage helps on well-conditioned homogeneous batches and regresses specifically under high-energy outliers or heterogeneous score-norm mixes.
 - **Calibrated Mixed Finding on Decoupled ExGRPO & High-Accuracy Regimes:** Replacing literal mixed-group ExGRPO (`52.65×` MSE, mean cos `0.5803`, min cos `0.4597`) with our Decoupled-Baseline estimator (`W10_4`) strictly improves directional alignment across `590.8M` parameters—lifting mean cosine **`0.5803 → 0.6284`** and min cosine **`+0.1147`** (`0.4597 → 0.5744`)—while raw unclipped $W(o^*)$ still inflates gradient norm (`7,670.03`) and MSE (`920.95×`), confirming that decoupling eliminates directional bias while off-policy IS ratios still require variance gating (Theorem 5.4). Likewise, because `Qwen3-4B-Base` reaches `80.25%` binary accuracy, all-fail groups are rare so AR3PO closely tracks LOO (`1.0003×`, consistent with Theorem 5.2's $P_0^{G-1}$ rate), and small binary oracle norm (`12.60` vs. `27.76` $G=4$ sampling norm) keeps binary LOO and binary GRPO-std at identical `50%` sign-reversal rates with near-identical cosines (`0.0204` vs. `0.0191`).
 
 ### 7.3 Real `layers[35].mlp.down_proj` BF16-RTN Update Washout vs. `THM-H10` Keyed-SR (`262,140` Nonzero Entries)
 
-Applying deterministic BF16-RTN directly to the real graded-oracle parameter update $-\eta g$ on `model.layers[35].mlp.down_proj.weight` (`262,140` real nonzero entries) exposes catastrophic update washout across standard RLVR learning rates:
+Applying deterministic BF16-RTN directly to the real graded-oracle parameter update $-\eta g$ on `model.layers[35].mlp.down_proj.weight` (`262,140` real nonzero entries) produces substantial update washout across standard RLVR learning rates:
 
 | Learning Rate $\eta$ | BF16-RTN Zeroed | BF16-RTN Norm Ret. | BF16-RTN Cosine | 16-Draw Keyed-SR Cosine | 16-Draw SR Norm Ret. |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -273,7 +273,7 @@ Applying deterministic BF16-RTN directly to the real graded-oracle parameter upd
 | `lr = 1e-5` | **`99.9344%`** | `0.6489` | **`0.4884`** | **`0.5604`** | `1.7446` |
 | `lr = 1e-4` | **`99.4095%`** | `0.9733` | **`0.8827`** | **`0.9145`** | `1.0790` |
 
-At `lr = 1e-6`, BF16-RTN silently zeroes out **`99.9924%`** of all nonzero updates (collapsing cosine to `0.0416`), whereas averaging 16 independent `THM-H10` Keyed-SR draws immediately lifts cosine to `0.1736` (`4.18×`)—and from `0.4884 → 0.5604` at `lr = 1e-5` and `0.8827 → 0.9145` at `lr = 1e-4`—replacing permanent dead-zone erasure with unbiased zero-mean ULP dither that averages out across steps.
+At `lr = 1e-6`, BF16-RTN zeroes out **`99.9924%`** of all nonzero updates (collapsing cosine to `0.0416`), whereas averaging 16 independent `THM-H10` Keyed-SR draws immediately lifts cosine to `0.1736` (`4.18×`)—and from `0.4884 → 0.5604` at `lr = 1e-5` and `0.8827 → 0.9145` at `lr = 1e-4`—replacing permanent dead-zone erasure with unbiased zero-mean ULP dither that averages out across steps.
 
 ---
 
