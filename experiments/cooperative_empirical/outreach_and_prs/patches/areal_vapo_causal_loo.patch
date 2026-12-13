@@ -1,0 +1,261 @@
+diff --git a/areal/trainer/ppo/advantage.py b/areal/trainer/ppo/advantage.py
+index 6b0cc45..2979213 100644
+--- a/areal/trainer/ppo/advantage.py
++++ b/areal/trainer/ppo/advantage.py
+@@ -514,6 +514,7 @@ class AdvantagePipeline:
+             if self._gae_lambda_is_custom
+             else self.gae_lambda,
+             gae_lambda_kwargs=self.gae_lambda_kwargs,
++            group_sizes=group_sizes,
+         )
+         estimated = self.estimator(temporal_inputs)
+         if not isinstance(estimated, TemporalResult):
+diff --git a/areal/trainer/ppo/advantage_algorithms.py b/areal/trainer/ppo/advantage_algorithms.py
+index 880140d..2adf62f 100644
+--- a/areal/trainer/ppo/advantage_algorithms.py
++++ b/areal/trainer/ppo/advantage_algorithms.py
+@@ -3,7 +3,7 @@
+ """Temporal estimators and local process shaping for PPO advantages."""
+ 
+ import math
+-from collections.abc import Callable, Mapping
++from collections.abc import Callable, Mapping, Sequence
+ from dataclasses import dataclass
+ from typing import Any
+ 
+@@ -36,6 +36,7 @@ class TemporalInputs:
+     discount: float
+     gae_lambda: float | torch.Tensor | Callable
+     gae_lambda_kwargs: Mapping[str, Any] | None = None
++    group_sizes: Sequence[int] | None = None
+     turn_ids: torch.Tensor | None = None
+     kl_rewards: torch.Tensor | None = None
+     process_rewards: torch.Tensor | None = None
+@@ -68,6 +69,7 @@ def token_gae(inputs: TemporalInputs) -> TemporalResult:
+             inputs.turn_ids,
+             timestep_unit="token",
+             kwargs=inputs.gae_lambda_kwargs,
++            group_sizes=inputs.group_sizes,
+         ),
+     )
+     return TemporalResult(advantages=advantages, returns=returns, total_rewards=rewards)
+@@ -94,6 +96,7 @@ def turn_gae(inputs: TemporalInputs) -> TemporalResult:
+             inputs.turn_ids,
+             timestep_unit="turn",
+             kwargs=inputs.gae_lambda_kwargs,
++            group_sizes=inputs.group_sizes,
+         ),
+     )
+     if inputs.kl_rewards is not None:
+diff --git a/areal/trainer/ppo/gae.py b/areal/trainer/ppo/gae.py
+index 71fa2d8..7e4cf31 100644
+--- a/areal/trainer/ppo/gae.py
++++ b/areal/trainer/ppo/gae.py
+@@ -3,7 +3,7 @@
+ """Generalized advantage estimation kernels and turn metadata helpers."""
+ 
+ import math
+-from collections.abc import Callable, Mapping
++from collections.abc import Callable, Mapping, Sequence
+ from typing import Any
+ 
+ import torch
+@@ -142,6 +142,7 @@ def _build_gae_lambda_context(
+     turn_ids: torch.Tensor | None,
+     *,
+     gae_timestep_unit: str,
++    group_sizes: Sequence[int] | None = None,
+ ) -> GAELambdaContext:
+     """Build stable per-sample lengths from the canonical GAE eligibility mask.
+ 
+@@ -165,11 +166,14 @@ def _build_gae_lambda_context(
+     timestep_lengths = (
+         effective_token_lengths if gae_timestep_unit == "token" else turn_counts
+     )
+-    return {
++    context: GAELambdaContext = {
+         "effective_token_lengths": effective_token_lengths,
+         "turn_counts": turn_counts,
+         "timestep_lengths": timestep_lengths,
+     }
++    if group_sizes is not None:
++        context["group_sizes"] = group_sizes
++    return context
+ 
+ 
+ def compute_gae_lambda(
+@@ -179,6 +183,7 @@ def compute_gae_lambda(
+     *,
+     timestep_unit: str,
+     kwargs: Mapping[str, Any] | None = None,
++    group_sizes: Sequence[int] | None = None,
+ ) -> float | torch.Tensor:
+     """Resolve lambda using the estimator's actual timestep unit."""
+     if isinstance(gae_lambda, (int, float)) and not isinstance(gae_lambda, bool):
+@@ -192,6 +197,7 @@ def compute_gae_lambda(
+             loss_mask,
+             turn_ids,
+             gae_timestep_unit=timestep_unit,
++            group_sizes=group_sizes,
+         )
+         gae_lambda = gae_lambda(context, **(kwargs or {}))
+     if not isinstance(gae_lambda, torch.Tensor):
+diff --git a/areal/trainer/ppo/lambda_fn.py b/areal/trainer/ppo/lambda_fn.py
+index 27434f7..5695419 100644
+--- a/areal/trainer/ppo/lambda_fn.py
++++ b/areal/trainer/ppo/lambda_fn.py
+@@ -6,8 +6,8 @@ from __future__ import annotations
+ 
+ import functools
+ import math
+-from collections.abc import Callable
+-from typing import TypedDict
++from collections.abc import Callable, Sequence
++from typing import NotRequired, TypedDict
+ 
+ import torch
+ 
+@@ -30,6 +30,7 @@ class GAELambdaContext(TypedDict):
+     effective_token_lengths: torch.Tensor
+     turn_counts: torch.Tensor
+     timestep_lengths: torch.Tensor
++    group_sizes: NotRequired[Sequence[int] | None]
+ 
+ 
+ # Alias for advantage plugins; retain the original public context name.
+@@ -50,22 +51,72 @@ def constant_gae_lambda(
+     )
+ 
+ 
++def _leave_one_out_group_mean(
++    values: torch.Tensor,
++    group_sizes: Sequence[int],
++) -> torch.Tensor:
++    """Compute per-sample leave-one-out mean within contiguous prompt groups.
++
++    Singleton groups (`g == 1`) fall back to the sample's own value.
++    """
++    if sum(group_sizes) != values.shape[0]:
++        raise ValueError(
++            f"sum(group_sizes)={sum(group_sizes)} does not match batch size {values.shape[0]}"
++        )
++    out = values.clone()
++    offset = 0
++    for g in group_sizes:
++        if g < 0:
++            raise ValueError(f"group_sizes entries must be non-negative, got {g}")
++        if g >= 2:
++            seg = values[offset : offset + g]
++            out[offset : offset + g] = (seg.sum() - seg) / float(g - 1)
++        offset += g
++    return out
++
++
+ def vapo_length_adaptive_gae(
+     context: GAELambdaContext,
+     *,
+     alpha: float,
++    causal_loo_length: bool = False,
++    group_size: int | None = None,
+ ) -> torch.Tensor:
+     r"""Compute VAPO's length-adaptive ``lambda = 1 - 1 / (alpha * length)``.
+ 
+     ``length`` is selected by ``gae_timestep_unit`` before this function is called:
+     effective generated-token count in token mode and effective turn count in turn
+     mode. Empty and sufficiently short trajectories receive lambda zero.
++
++    When ``causal_loo_length=True``, replaces each trajectory's own length ``l_i``
++    with its prompt-group leave-one-out sibling mean length ``\bar{l}_{-i}``
++    (using ``context["group_sizes"]`` when available or a fixed ``group_size``),
++    eliminating own-trajectory future-length leakage while falling back to ``l_i``
++    for singleton groups.
+     """
+     if isinstance(alpha, bool) or not isinstance(alpha, int | float) or alpha <= 0:
+         raise ValueError(f"alpha must be a positive number, got {alpha!r}")
+ 
+     lengths = context["timestep_lengths"]
+     lengths_float = lengths.to(dtype=torch.float32)
++    if causal_loo_length:
++        ctx_group_sizes = context.get("group_sizes")
++        if ctx_group_sizes is not None:
++            resolved_groups: Sequence[int] = ctx_group_sizes
++        elif group_size is not None:
++            if isinstance(group_size, bool) or group_size < 1:
++                raise ValueError(f"group_size must be a positive int, got {group_size!r}")
++            if lengths_float.shape[0] % group_size != 0:
++                raise ValueError(
++                    f"Batch size {lengths_float.shape[0]} is not divisible by group_size={group_size}"
++                )
++            resolved_groups = [group_size] * (lengths_float.shape[0] // group_size)
++        else:
++            raise ValueError(
++                "causal_loo_length=True requires `group_sizes` in GAELambdaContext "
++                "or an explicit `group_size` keyword argument."
++            )
++        lengths_float = _leave_one_out_group_mean(lengths_float, resolved_groups)
+     safe_lengths = lengths_float.clamp_min(1.0)
+     adaptive_lambda = 1.0 - 1.0 / (float(alpha) * safe_lengths)
+     adaptive_lambda = adaptive_lambda.clamp_min(0.0)
+diff --git a/tests/test_ppo_gae.py b/tests/test_ppo_gae.py
+index 4122597..72ab6d5 100644
+--- a/tests/test_ppo_gae.py
++++ b/tests/test_ppo_gae.py
+@@ -395,6 +395,58 @@ def test_vapo_gae_lambda_uses_selected_turn_counts_per_sample():
+     )
+ 
+ 
++def test_vapo_gae_lambda_causal_loo_uses_sibling_mean_and_blocks_leakage():
++    """causal_loo_length replaces own length with prompt-group LOO mean length."""
++    alpha = 0.05
++    lengths = torch.tensor([20, 40, 100, 50])
++    context = {
++        "effective_token_lengths": lengths,
++        "turn_counts": lengths,
++        "timestep_lengths": lengths,
++        "group_sizes": [3, 1],
++    }
++
++    lam = vapo_length_adaptive_gae(context, alpha=alpha, causal_loo_length=True)
++    # Group 0 LOO sibling means: [70, 60, 30]; singleton group 1 falls back to 50.
++    expected_lens = torch.tensor([70.0, 60.0, 30.0, 50.0])
++    expected = (1.0 - 1.0 / (alpha * expected_lens).clamp_min(1.0)).clamp_min(0.0)
++    torch.testing.assert_close(lam, expected, rtol=1e-6, atol=1e-6)
++
++    # Zero own-future-length leakage: mutating rollout 0's length leaves lam[0] unchanged.
++    perturbed_lengths = torch.tensor([200, 40, 100, 50])
++    perturbed_context = {
++        "effective_token_lengths": perturbed_lengths,
++        "turn_counts": perturbed_lengths,
++        "timestep_lengths": perturbed_lengths,
++        "group_sizes": [3, 1],
++    }
++    lam_perturbed = vapo_length_adaptive_gae(
++        perturbed_context, alpha=alpha, causal_loo_length=True
++    )
++    torch.testing.assert_close(lam_perturbed[0], lam[0], rtol=0.0, atol=0.0)
++    assert lam_perturbed[1] > lam[1]
++    assert lam_perturbed[2] > lam[2]
++    torch.testing.assert_close(lam_perturbed[3], lam[3], rtol=0.0, atol=0.0)
++
++    # Fixed group_size fallback when context lacks group_sizes.
++    fixed_ctx = {
++        "effective_token_lengths": torch.tensor([20, 100, 40, 80]),
++        "turn_counts": torch.tensor([20, 100, 40, 80]),
++        "timestep_lengths": torch.tensor([20, 100, 40, 80]),
++    }
++    lam_fixed = vapo_length_adaptive_gae(
++        fixed_ctx, alpha=alpha, causal_loo_length=True, group_size=2
++    )
++    expected_fixed = (
++        1.0 - 1.0 / (alpha * torch.tensor([100.0, 20.0, 80.0, 40.0])).clamp_min(1.0)
++    ).clamp_min(0.0)
++    torch.testing.assert_close(lam_fixed, expected_fixed, rtol=1e-6, atol=1e-6)
++
++    # Explicit ValueError if neither group_sizes nor group_size is supplied.
++    with pytest.raises(ValueError, match="causal_loo_length=True requires"):
++        vapo_length_adaptive_gae(fixed_ctx, alpha=alpha, causal_loo_length=True)
++
++
+ def test_relative_position_gae_lambda_preserves_endpoints_and_relative_positions():
+     """Different lengths share decay at equal endpoint-normalized positions."""
+     q = 0.3

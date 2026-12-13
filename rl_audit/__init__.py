@@ -35,7 +35,7 @@ from rl_audit.recipe_contracts import (
     validate_recipe,
 )
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 __all__ = [
     "__version__",

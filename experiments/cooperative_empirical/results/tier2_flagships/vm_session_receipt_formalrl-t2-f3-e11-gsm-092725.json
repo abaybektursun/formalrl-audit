@@ -1,0 +1,14 @@
+{
+  "vm_id": "formalrl-t2-f3-e11-gsm-092725",
+  "target": "f3_e11",
+  "run_tag": "f3-e11-gsm",
+  "gpu": "H200",
+  "requested_region": "auto",
+  "actual_region": "eu-west1",
+  "spot_only": true,
+  "max_price_usd_hr": 2.50,
+  "hard_timeout_seconds": 4800,
+  "elapsed_seconds": 4955,
+  "exit_code": 124,
+  "finished_utc": "2026-12-13T10:50:00Z"
+}

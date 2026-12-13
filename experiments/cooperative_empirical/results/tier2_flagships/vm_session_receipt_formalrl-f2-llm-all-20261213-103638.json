@@ -1,0 +1,15 @@
+{
+  "suite": "tier2_flagship_f2_ustein_v2",
+  "vm_id": "formalrl-f2-llm-all-20261213-103638",
+  "target": "llm_all",
+  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+  "gpu": "H100",
+  "requested_region": "eu-north1",
+  "actual_region": "eu-north1",
+  "spot_only": true,
+  "max_price_usd_hr": 2.20,
+  "hard_timeout_seconds": 6000,
+  "elapsed_seconds": 257,
+  "exit_code": 1,
+  "finished_utc": "2026-12-13T10:40:55Z"
+}

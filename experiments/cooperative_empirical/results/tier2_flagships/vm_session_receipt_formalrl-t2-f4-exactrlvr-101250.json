@@ -1,0 +1,14 @@
+{
+  "vm_id": "formalrl-t2-f4-exactrlvr-101250",
+  "target": "f4_part_a",
+  "run_tag": "f4-exactrlvr",
+  "gpu": "H200",
+  "requested_region": "auto",
+  "actual_region": "eu-west1",
+  "spot_only": true,
+  "max_price_usd_hr": 2.50,
+  "hard_timeout_seconds": 6000,
+  "elapsed_seconds": 4662,
+  "exit_code": 0,
+  "finished_utc": "2026-12-13T11:30:32Z"
+}

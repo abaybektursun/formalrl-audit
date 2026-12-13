@@ -1,0 +1,15 @@
+{
+  "suite": "tier2_flagship_f2_ustein_v2",
+  "vm_id": "formalrl-f2-llm-toolmath-20261213-113103",
+  "target": "llm_toolmath",
+  "model_name": "Qwen/Qwen2.5-1.5B-Instruct",
+  "gpu": "H200",
+  "requested_region": "eu-west1",
+  "actual_region": "eu-west1",
+  "spot_only": true,
+  "max_price_usd_hr": 2.50,
+  "hard_timeout_seconds": 4200,
+  "elapsed_seconds": 501,
+  "exit_code": 255,
+  "finished_utc": "2026-12-13T11:39:24Z"
+}

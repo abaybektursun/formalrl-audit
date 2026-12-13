@@ -4,6 +4,7 @@
   "theorem_names": [
     "ComparatorChallenges.Retrace.retrace_polygon_bound",
     "ComparatorChallenges.Retrace.retrace_polygon_invariant_and_filippov",
+    "ComparatorChallenges.Retrace.retrace_trajectory_bounded_away_from_Qstar",
     "ComparatorChallenges.Retrace.retrace_common_step_commutes"
   ],
   "definition_names": [],

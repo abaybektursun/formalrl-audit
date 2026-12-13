@@ -72,7 +72,7 @@ For $m = 3$, $R = (0, 1, 10)$, $p = (\frac{1}{50}, \frac{97}{100}, \frac{1}{100}
   \qquad
   \langle E_{\mathrm{mixed}}(A_{\mathrm{norm}}), \nabla J(p)\rangle = -\frac{15{,}261}{156{,}250{,}000} < 0.
 \]
-(Bessel normalization scales both inner products by $1/\sqrt{2}$, and this $K=2$ reversal persists for $\varepsilon < 0.0356$ under population std or $\varepsilon < 0.0503$ under Bessel std. On this same witness, larger groups dilute the single-replayed-peer coupling: $K = 3$ flips back to positive ascent ($+2.23\times 10^{-4}$), and $K = 8$ retains $94\%$ of on-policy ascent.)
+(Bessel normalization scales both inner products by $1/\sqrt{2}$, and this $K=2$ reversal persists for $\varepsilon < 0.0356$ under population std or $\varepsilon < 0.0503$ under Bessel std. On this same witness, larger groups dilute the single-replayed-peer coupling: $K = 3$ flips back to positive ascent, $+2.23\times 10^{-4}$ (population std), and $K = 8$ retains $94\%$ of on-policy ascent.)
 \end{theorem}
 
 \begin{proof}
@@ -98,7 +98,7 @@ For variance-free mean centering $A_{\mathrm{mean}}(r_1, r_2) = (r_1 - r_2)/2 = 
 \[
   g := \frac{1}{4 Q_+}\sum_{R_a > 0} p_a\bigl(R_a - \E_p[R]\bigr)\, s(a) + \frac{1}{4}\nabla J(p).
 \]
-In particular: (i) on binary $R = (0, 1)$ with $p = (1 - p_1, p_1)$ and $q = (1 - q_1, q_1)$, $g = (\frac{1 - p_1}{4 q_1} + \frac{1}{4})\nabla J(p) = \nabla\Phi(p_1)$ for the strictly increasing potential $\Phi(p_1) = \frac{p_1}{4} + \frac{2p_1 - p_1^2}{8 q_1}$ (preserving exact ascent and the same maximizer $p_1 = 1$, while diverging as $q_1 \to 0$ without policy shaping); (ii) on graded rewards, filtering breaks collinearity---on $R = (0, 1, 2)$ at $p = (\frac{1}{2}, \frac{2}{5}, \frac{1}{10})$ and $q = (\frac{1}{2}, \frac{1}{10}, \frac{2}{5})$, $g = (-\frac{3}{20}, \frac{3}{50}, \frac{9}{100})$ satisfies $g_0\nabla_1 J(p) - g_1\nabla_0 J(p) = -\frac{3}{500} \neq 0$ against $\nabla J(p) = (-\frac{3}{10}, \frac{4}{25}, \frac{7}{50})$---and can still reverse ascent at $K=2$: on $R = (0, 203, 309)$ at the $(p, q)$ of Theorem~\ref{thm:sign}, $\langle g, \nabla J(p)\rangle = -\frac{211{,}269}{20{,}000} < 0$ whereas on-policy $\langle \frac{1}{2}\nabla J(p), \nabla J(p)\rangle = +\frac{128{,}281}{10{,}000} > 0$.
+In particular: (i) on binary $R = (0, 1)$ with $p = (1 - p_1, p_1)$ and $q = (1 - q_1, q_1)$, $g = (\frac{1 - p_1}{4 q_1} + \frac{1}{4})\nabla J(p) = \nabla\Phi(p_1)$ for the strictly increasing potential $\Phi(p_1) = \frac{p_1}{4} + \frac{2p_1 - p_1^2}{8 q_1}$ (preserving exact ascent and the same maximizer $p_1 = 1$, while diverging as $q_1 \to 0$ for fixed $p_1 \in (0,1)$ without policy shaping); (ii) on graded rewards, filtering breaks collinearity---on $R = (0, 1, 2)$ at $p = (\frac{1}{2}, \frac{2}{5}, \frac{1}{10})$ and $q = (\frac{1}{2}, \frac{1}{10}, \frac{2}{5})$, $g = (-\frac{3}{20}, \frac{3}{50}, \frac{9}{100})$ satisfies $g_0\nabla_1 J(p) - g_1\nabla_0 J(p) = -\frac{3}{500} \neq 0$ against $\nabla J(p) = (-\frac{3}{10}, \frac{4}{25}, \frac{7}{50})$---and can still reverse ascent at $K=2$: on $R = (0, 203, 309)$ at the $(p, q)$ of Theorem~\ref{thm:sign}, $\langle g, \nabla J(p)\rangle = -\frac{211{,}269}{20{,}000} < 0$ whereas on-policy $\langle \frac{1}{2}\nabla J(p), \nabla J(p)\rangle = +\frac{128{,}281}{10{,}000} > 0$.
 \end{proposition}
 
 \begin{proof}

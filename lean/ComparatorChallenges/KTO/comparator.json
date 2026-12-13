@@ -3,8 +3,10 @@
   "solution_module": "ComparatorChallenges.KTO.Solution",
   "theorem_names": [
     "ComparatorChallenges.KTO.kto_thm43_counterexample",
+    "ComparatorChallenges.KTO.kto_tendsto_at_one",
     "ComparatorChallenges.KTO.kto_strictly_prefers_mirror",
-    "ComparatorChallenges.KTO.kto_midpoint_not_optimal"
+    "ComparatorChallenges.KTO.kto_midpoint_not_optimal",
+    "ComparatorChallenges.KTO.kto_boundary_zero_dominated"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]

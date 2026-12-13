@@ -4,7 +4,7 @@ namespace ComparatorChallenges.Retrace
 
 /-! ### Witness: 1-state, 2-action MDP (`γ = 9/10`, `r = (1, 0)`, `Q* = (10, 9)`)
     Exact Retrace(λ=1) drift under ε-greedy behaviour (`ε = 1/3`, `μ(greedy) = 5/6`)
-    with per-pair step sizes `α_k(a) = (7/32) α_k` when `a` is greedy and `α_k` otherwise. -/
+    with per-pair step `(7/32 · α, α)` when `Q.1 ≥ Q.2` and `(α, α)` when `Q.1 < Q.2`. -/
 
 /-- Exact Retrace(λ=1) drift `R Q - Q` on the 1-state 2-action MDP (`γ = 9/10, μ_g = 5/6`). -/
 noncomputable def retraceDrift (Q : ℝ × ℝ) : ℝ × ℝ :=
@@ -13,7 +13,7 @@ noncomputable def retraceDrift (Q : ℝ × ℝ) : ℝ × ℝ :=
   else
     (1 + (3 / 5) * Q.2 - Q.1, -(2 / 5) * Q.2)
 
-/-- One asynchronous Retrace step with per-pair step sizes (`7/32 · α` on greedy `a`, `α` else). -/
+/-- One asynchronous Retrace step: step `(7/32 · α, α)` when `Q.1 ≥ Q.2` and `(α, α)` when `Q.1 < Q.2`. -/
 noncomputable def asyncStep (α : ℝ) (Q : ℝ × ℝ) : ℝ × ℝ :=
   let F := retraceDrift Q
   if Q.1 ≥ Q.2 then
@@ -77,6 +77,22 @@ theorem retrace_polygon_invariant_and_filippov {Q : ℝ × ℝ} {α : ℝ}
     dsimp only [inPolygon]
     norm_num
   refine ⟨hstep, h44, by norm_num, by norm_num⟩
+
+/-- Asynchronous Retrace iterates starting at `(4, 4)` under step-size schedule `α : ℕ → ℝ`. -/
+noncomputable def asyncIter (α : ℕ → ℝ) : ℕ → ℝ × ℝ
+  | 0 => (4, 4)
+  | k + 1 => asyncStep (α k) (asyncIter α k)
+
+/-- 1c. Trajectory non-convergence: starting at `(4, 4)` under any `α : ℕ → ℝ` with `α k ∈ [0, 1/10]`,
+    every iterate remains inside `P` at distance `≥ 783/160` from `Q* = (10, 9)`. -/
+theorem retrace_trajectory_bounded_away_from_Qstar (α : ℕ → ℝ)
+    (hα : ∀ k, 0 ≤ α k ∧ α k ≤ 1 / 10) :
+    ∀ k, inPolygon (asyncIter α k) ∧ (asyncIter α k).1 ≤ 817 / 160 ∧
+      (783 / 160 : ℝ) ≤ 10 - (asyncIter α k).1 := by
+  have hinv : ∀ k, inPolygon (asyncIter α k) := fun k =>
+    Nat.rec (by dsimp [asyncIter, inPolygon]; norm_num)
+      (fun n hn => (retrace_polygon_invariant_and_filippov hn (hα n).1 (hα n).2).1) k
+  exact fun k => ⟨hinv k, retrace_polygon_bound (hinv k)⟩
 
 /-! ### Positive companion: Common-effective-step affine commutation restores App. D step `(u.k+1)` -/
 

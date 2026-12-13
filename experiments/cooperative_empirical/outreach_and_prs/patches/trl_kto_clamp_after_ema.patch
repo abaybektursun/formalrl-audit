@@ -1,0 +1,174 @@
+diff --git a/tests/test_kto_trainer.py b/tests/test_kto_trainer.py
+index e8a1422..7387615 100644
+--- a/tests/test_kto_trainer.py
++++ b/tests/test_kto_trainer.py
+@@ -1789,6 +1789,78 @@ class TestKTOTrainer(TrlTestCase):
+         assert trainer.model.config.pad_token_id == pad_token_id
+         assert trainer.model.generation_config.pad_token_id == pad_token_id
+ 
++    @pytest.mark.parametrize("invalid_decay", [-0.1, 0.0, 1.0, 1.5])
++    def test_kl_ema_decay_invalid_raises(self, invalid_decay):
++        with pytest.raises(ValueError, match="kl_ema_decay"):
++            KTOConfig(output_dir=self.tmp_dir, kl_ema_decay=invalid_decay, report_to="none")
++
++    def test_kl_clamp_after_ema_reduces_jensen_bias_and_variance(self):
++        """Clamp-after-EMA eliminates small-batch Jensen bias (>10x reduction) and cuts z_0 innovation variance."""
++        trainer = KTOTrainer.__new__(KTOTrainer)
++        trainer.kl_ema_decay = 0.9
++        trainer._kl_ema_state = 0.0
++        trainer._kl_ema_steps = 0
++
++        gen = torch.Generator().manual_seed(42)
++        true_kl = 0.2
++        raw_stream = true_kl + 1.0 * torch.randn(4000, generator=gen)
++
++        mb_clamped = []
++        ema_after_clamp = []
++        clamp_after_ema = []
++        ema_post = 0.0
++        for t, raw in enumerate(raw_stream, start=1):
++            clamped = raw.clamp(min=0).item()
++            mb_clamped.append(clamped)
++            ema_post = 0.9 * ema_post + 0.1 * clamped
++            ema_after_clamp.append(ema_post / (1.0 - 0.9**t))
++            clamp_after_ema.append(trainer._estimate_kl(raw, mode="train").item())
++
++        # Discard initial burn-in before measuring stationary bias and innovation std
++        burn = 200
++        mb_t = torch.tensor(mb_clamped[burn:])
++        post_t = torch.tensor(ema_after_clamp[burn:])
++        pre_t = torch.tensor(clamp_after_ema[burn:])
++
++        bias_mb = abs(mb_t.mean().item() - true_kl)
++        bias_post = abs(post_t.mean().item() - true_kl)
++        bias_pre = abs(pre_t.mean().item() - true_kl)
++
++        assert bias_pre < bias_mb / 10.0, f"Expected >10x bias cut vs microbatch clamp: {bias_pre} vs {bias_mb}"
++        assert bias_pre < bias_post / 10.0, f"Expected >10x bias cut vs EMA-after-clamp: {bias_pre} vs {bias_post}"
++
++        innov_std_mb = mb_t.diff().std().item()
++        innov_std_pre = pre_t.diff().std().item()
++        assert innov_std_pre < innov_std_mb / 8.0, (
++            f"Expected >8x innovation std reduction: {innov_std_pre} vs {innov_std_mb}"
++        )
++
++        # Eval mode must not mutate EMA state
++        prev_state, prev_steps = trainer._kl_ema_state, trainer._kl_ema_steps
++        eval_val = trainer._estimate_kl(torch.tensor(-5.0), mode="eval")
++        assert eval_val.item() == 0.0
++        assert trainer._kl_ema_state == prev_state
++        assert trainer._kl_ema_steps == prev_steps
++
++    def test_train_with_kl_ema_decay(self):
++        """End-to-end smoke test for KTOTrainer with opt-in kl_ema_decay."""
++        dataset = load_dataset("trl-internal-testing/zen", "standard_unpaired_preference", split="train")
++        training_args = KTOConfig(
++            output_dir=self.tmp_dir,
++            per_device_train_batch_size=2,
++            kl_ema_decay=0.9,
++            report_to="none",
++        )
++        trainer = KTOTrainer(
++            model="trl-internal-testing/tiny-Qwen2ForCausalLM-2.5",
++            args=training_args,
++            train_dataset=dataset,
++        )
++        trainer.train()
++
++        assert trainer.state.log_history[-1]["train_loss"] is not None
++        assert trainer._kl_ema_steps > 0
++
+ 
+ @require_vision
+ class TestKTOTrainerVLM(TrlTestCase):
+diff --git a/trl/trainer/kto_config.py b/trl/trainer/kto_config.py
+index 980d357..c281a56 100644
+--- a/trl/trainer/kto_config.py
++++ b/trl/trainer/kto_config.py
+@@ -87,6 +87,13 @@ class KTOConfig(_BaseConfig):
+             Desirable losses are weighed by this factor to counter unequal number of desirable and undesirable pairs.
+         undesirable_weight (`float`, *optional*, defaults to `1.0`):
+             Undesirable losses are weighed by this factor to counter unequal number of desirable and undesirable pairs.
++        kl_ema_decay (`float`, *optional*, defaults to `None`):
++            Exponential moving average decay factor `γ ∈ (0, 1)` for the KTO reference-point KL estimate `z_0`. When
++            set (e.g., `0.9`), the trainer smooths the unclamped micro-batch KL estimate with a bias-corrected EMA
++            (`ema_t = γ * ema_{t-1} + (1 - γ) * raw_kl_t`, `z_0 = max(0, ema_t / (1 - γ^t))`) before clamping at zero
++            ("Clamp-after-EMA"). This reduces the positive Jensen bias (`E[max(0, X)] > max(0, E[X])`) and variance
++            introduced by clamping small micro-batch KL estimates. When `None` (default), each micro-batch KL is
++            clamped directly.
+         activation_offloading (`bool`, *optional*, defaults to `False`):
+             Whether to offload the activations to the CPU.
+         sync_ref_model (`bool`, *optional*, defaults to `False`):
+@@ -231,6 +238,14 @@ class KTOConfig(_BaseConfig):
+             "undesirable pairs.",
+         },
+     )
++    kl_ema_decay: float | None = field(
++        default=None,
++        metadata={
++            "help": "Optional EMA decay factor γ in (0, 1) for the KTO KL baseline z_0. When set, smooths the "
++            "unclamped micro-batch KL estimate with a bias-corrected EMA before clamping at zero (Clamp-after-EMA) "
++            "to reduce small-batch Jensen bias and variance. Disabled when `None`."
++        },
++    )
+     activation_offloading: bool = field(
+         default=False,
+         metadata={"help": "Whether to offload the activations to the CPU."},
+@@ -262,6 +277,10 @@ class KTOConfig(_BaseConfig):
+ 
+     def __post_init__(self):
+         super().__post_init__()
++        if self.kl_ema_decay is not None and not (0.0 < self.kl_ema_decay < 1.0):
++            raise ValueError(
++                f"`kl_ema_decay` must be strictly between 0 and 1 (or None to disable), got {self.kl_ema_decay}."
++            )
+         # The CLI passes the value as a string
+         if isinstance(self.pad_to_multiple_of, str) and self.pad_to_multiple_of != "auto":
+             self.pad_to_multiple_of = (
+diff --git a/trl/trainer/kto_trainer.py b/trl/trainer/kto_trainer.py
+index c8f2469..2426c2c 100644
+--- a/trl/trainer/kto_trainer.py
++++ b/trl/trainer/kto_trainer.py
+@@ -946,6 +946,9 @@ class KTOTrainer(_BaseTrainer):
+         self.loss_type = args.loss_type
+         self.desirable_weight = args.desirable_weight
+         self.undesirable_weight = args.undesirable_weight
++        self.kl_ema_decay = args.kl_ema_decay
++        self._kl_ema_state = 0.0
++        self._kl_ema_steps = 0
+         self.calculate_KL = calculate_kl
+         if self.calculate_KL and args.train_sampling_strategy != "sequential":
+             raise ValueError(
+@@ -1487,6 +1490,20 @@ class KTOTrainer(_BaseTrainer):
+             KL_logps = KL_per_token_logps[:, -(KL_labels.size(1) - 1) :].sum(-1)
+         return KL_logps
+ 
++    def _estimate_kl(self, raw_kl: torch.Tensor, mode: str) -> torch.Tensor:
++        """Estimate the KTO reference point `z_0 = KL(pi || pi_ref)`.
++
++        When `kl_ema_decay` is enabled during training, smooths the unclamped batch KL estimate with a
++        bias-corrected EMA before clamping at zero ("Clamp-after-EMA") to avoid accumulating small-batch Jensen bias.
++        """
++        if self.kl_ema_decay is not None and mode == "train":
++            gamma = self.kl_ema_decay
++            self._kl_ema_steps += 1
++            self._kl_ema_state = gamma * self._kl_ema_state + (1.0 - gamma) * raw_kl.item()
++            debiased = self._kl_ema_state / (1.0 - gamma**self._kl_ema_steps)
++            return raw_kl.new_tensor(max(0.0, debiased))
++        return raw_kl.clamp(min=0)
++
+     def _compute_loss(self, model, inputs, return_outputs):
+         """Compute the KTO loss and other metrics for the given batch of inputs for train or test."""
+         mode = "train" if self.model.training else "eval"
+@@ -1560,8 +1577,9 @@ class KTOTrainer(_BaseTrainer):
+             ref_rejected_logps = ref_completion_logps.index_select(0, rejected_idx)
+ 
+         if self.calculate_KL:
+-            kl = (KL_logps - ref_KL_logps).mean().detach()
+-            kl = self.accelerator.gather_for_metrics(kl).mean().clamp(min=0)
++            raw_kl = (KL_logps - ref_KL_logps).mean().detach()
++            raw_kl = self.accelerator.gather_for_metrics(raw_kl).mean()
++            kl = self._estimate_kl(raw_kl, mode)
+         else:
+             kl = torch.zeros(1).to(chosen_logps.device)
+         # Chosen losses

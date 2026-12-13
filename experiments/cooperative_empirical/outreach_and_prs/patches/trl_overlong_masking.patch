@@ -1,0 +1,188 @@
+diff --git a/docs/source/paper_index.md b/docs/source/paper_index.md
+index b609ad4..4b3cc9a 100644
+--- a/docs/source/paper_index.md
++++ b/docs/source/paper_index.md
+@@ -167,10 +167,12 @@ To reproduce the paper's setting, use this configuration:
+ 
+ ```python
+ from trl import GRPOConfig, GRPOTrainer
++from trl.rewards import get_soft_overlong_punishment
+ 
+ training_args = GRPOConfig(
+-    # Overlong Filtering
+-    mask_truncated_completions=True,
++    # Choose either Soft Overlong Punishment (below) or Overlong Filtering (`mask_truncated_completions=True`),
++    # not both simultaneously.
++    mask_truncated_completions=False,
+     # Token-level Loss
+     loss_type="dapo",
+     # Clip-Higher
+@@ -181,7 +183,6 @@ training_args = GRPOConfig(
+     num_generations=16, # number of sample responses in the paper, DAPO paper: section 4.1
+     max_completion_length=20480, #  maximum number of tokens for generation in the paper, DAPO paper: section 4.1
+     beta=0.0, # section 2.3, DAPO paper
+-
+ )
+ # Soft Overlong Punishment
+ sop_reward = get_soft_overlong_punishment(max_completion_len=20480, soft_punish_cache=4096) # DAPO paper: section 4.1
+@@ -192,6 +193,9 @@ trainer = GRPOTrainer(
+ )
+ ```
+ 
++> [!WARNING]
++> Avoid enabling both `mask_truncated_completions=True` and `get_soft_overlong_punishment` at the same time (as also noted in `verl`'s DAPO recipe). `mask_truncated_completions=True` zeroes out the policy-gradient mask for truncated completions while still including their rewards in the per-group baseline; combining it with `-1` soft-overlong penalties shifts the effective objective away from unconditioned accuracy (`log J`) toward `log J + P_trunc` and can degrade accuracy or collapse completion length. Use either `get_soft_overlong_punishment` with `mask_truncated_completions=False`, or `mask_truncated_completions=True` without soft overlong shaping.
++
+ ### Demystifying Long Chain-of-Thought Reasoning in LLMs
+ 
+ **📜 Paper**: https://huggingface.co/papers/2502.03373
+@@ -270,8 +274,9 @@ from trl.rewards import get_soft_overlong_punishment
+ 
+ training_args = GRPOConfig(
+     # --- vanilla DAPO parameters (80/20 rule: section 5.2) --- #
+-    # Overlong Filtering
+-    mask_truncated_completions=True,
++    # Choose either Soft Overlong Punishment (below) or Overlong Filtering (`mask_truncated_completions=True`),
++    # not both simultaneously (see the DAPO section above).
++    mask_truncated_completions=False,
+     # Token-level Loss
+     loss_type="dapo",
+     # Clip-Higher
+diff --git a/tests/test_grpo_trainer.py b/tests/test_grpo_trainer.py
+index 1d4cd39..f0cfd3a 100644
+--- a/tests/test_grpo_trainer.py
++++ b/tests/test_grpo_trainer.py
+@@ -15,6 +15,7 @@
+ import asyncio
+ import json
+ import os
++import warnings
+ from collections import defaultdict
+ from collections.abc import Callable
+ from types import SimpleNamespace
+@@ -51,6 +52,7 @@ from trl.chat_template_utils import (
+ )
+ from trl.generation.vllm_client import VLLMClient
+ from trl.import_utils import is_vllm_available
++from trl.rewards import get_soft_overlong_punishment
+ from trl.trainer.utils import shuffle_sequence_dict
+ 
+ from .testing_utils import (
+@@ -3301,6 +3303,48 @@ class TestGRPOTrainer(TrlTestCase):
+             new_param = trainer.model.get_parameter(n)
+             assert torch.equal(param, new_param), f"Parameter {n} has changed."
+ 
++    def test_mask_truncated_completions_warns_with_soft_overlong_punishment(self):
++        """Warn when mask_truncated_completions=True is combined with get_soft_overlong_punishment."""
++        dataset = load_dataset("trl-internal-testing/zen", "conversational_prompt_only", split="train")
++        sop_reward = get_soft_overlong_punishment(max_completion_len=8, soft_punish_cache=2)
++
++        training_args = GRPOConfig(
++            output_dir=self.tmp_dir,
++            per_device_train_batch_size=3,
++            num_generations=3,
++            max_completion_length=8,
++            mask_truncated_completions=True,
++            report_to="none",
++        )
++        with pytest.warns(UserWarning, match="mask_truncated_completions=True.*get_soft_overlong_punishment"):
++            GRPOTrainer(
++                model="trl-internal-testing/tiny-Qwen2ForCausalLM-2.5",
++                reward_funcs=[str_length_reward, sop_reward],
++                args=training_args,
++                train_dataset=dataset,
++            )
++
++        # No warning when mask_truncated_completions=False
++        safe_args = GRPOConfig(
++            output_dir=self.tmp_dir,
++            per_device_train_batch_size=3,
++            num_generations=3,
++            max_completion_length=8,
++            mask_truncated_completions=False,
++            report_to="none",
++        )
++        with warnings.catch_warnings(record=True) as recorded:
++            warnings.simplefilter("always")
++            GRPOTrainer(
++                model="trl-internal-testing/tiny-Qwen2ForCausalLM-2.5",
++                reward_funcs=[str_length_reward, sop_reward],
++                args=safe_args,
++                train_dataset=dataset,
++            )
++        assert not any(
++            "get_soft_overlong_punishment" in str(w.message) for w in recorded
++        ), "Unexpected warning when mask_truncated_completions=False"
++
+     def test_warning_raised_all_rewards_none(self, caplog):
+         """Test that a proper warning is raised when all rewards are None."""
+         dataset = load_dataset("trl-internal-testing/zen", "conversational_prompt_only", split="train")
+diff --git a/trl/rewards/other_rewards.py b/trl/rewards/other_rewards.py
+index 4848d10..c3575bb 100644
+--- a/trl/rewards/other_rewards.py
++++ b/trl/rewards/other_rewards.py
+@@ -84,7 +84,9 @@ def get_soft_overlong_punishment(max_completion_len: int, soft_punish_cache: int
+     # docstyle-ignore
+     r"""
+     Reward function that penalizes overlong completions. It is used to penalize overlong completions, but not to reward
+-    shorter completions. Reference: Eq. (13) from the DAPO paper (https://huggingface.co/papers/2503.14476)
++    shorter completions. Reference: Eq. (13) from the DAPO paper (https://huggingface.co/papers/2503.14476).
++    Avoid combining this reward with `mask_truncated_completions=True` in `GRPOConfig`; choose either soft overlong
++    shaping or truncation masking.
+ 
+     $$
+     R_{\text{length}}(y) = \begin{cases}
+diff --git a/trl/trainer/grpo_config.py b/trl/trainer/grpo_config.py
+index ecebf23..2a4f91e 100644
+--- a/trl/trainer/grpo_config.py
++++ b/trl/trainer/grpo_config.py
+@@ -272,9 +272,10 @@ class GRPOConfig(_BaseConfig):
+               asymmetric Gamma weighting function applied directly to sequence-level importance weights. Introduced in
+               the [VESPO paper](https://huggingface.co/papers/2602.10693).
+         mask_truncated_completions (`bool`, *optional*, defaults to `False`):
+-            When enabled, truncated completions are excluded from the loss calculation, preventing them from being
+-            incorrectly penalized and introducing noise during training. According to the
+-            [DAPO](https://huggingface.co/papers/2503.14476) paper, this is a good practice for training stability.
++            When enabled, truncated completions are excluded from the policy loss calculation while still contributing
++            to per-group reward normalization. Avoid combining `mask_truncated_completions=True` with
++            [`~rewards.get_soft_overlong_punishment`], as masking out penalized truncated completions while keeping
++            their rewards in the group baseline biases advantages and can degrade accuracy or collapse length.
+         sync_ref_model (`bool`, *optional*, defaults to `False`):
+             Whether to synchronize the reference model with the active model every `ref_model_sync_steps` steps, using
+             the `ref_model_mixup_alpha` parameter. This synchronization originates from the
+@@ -857,9 +858,10 @@ class GRPOConfig(_BaseConfig):
+     mask_truncated_completions: bool = field(
+         default=False,
+         metadata={
+-            "help": "When enabled, truncated completions are excluded from the loss calculation, preventing them from "
+-            "being incorrectly penalized and introducing noise during training. According to the DAPO paper, this is "
+-            "a good practice for training stability."
++            "help": "When enabled, truncated completions are excluded from the policy loss calculation while still "
++            "contributing to per-group reward normalization. Avoid combining `mask_truncated_completions=True` with "
++            "`get_soft_overlong_punishment`, as keeping penalized truncated rewards in the group baseline while "
++            "zeroing their policy gradient biases advantages."
+         },
+     )
+     sync_ref_model: bool = field(
+diff --git a/trl/trainer/grpo_trainer.py b/trl/trainer/grpo_trainer.py
+index 252f14b..664ef68 100644
+--- a/trl/trainer/grpo_trainer.py
++++ b/trl/trainer/grpo_trainer.py
+@@ -917,6 +917,18 @@ class GRPOTrainer(_BaseTrainer):
+                 "`target_modules`."
+             )
+         self.mask_truncated_completions = args.mask_truncated_completions
++        if self.mask_truncated_completions and any(
++            name == "soft_overlong_punishment_reward" or type(func).__name__ == "_SoftOverlongPunishment"
++            for func, name in zip(self.reward_funcs, self.reward_func_names, strict=True)
++        ):
++            warnings.warn(
++                "Combining `mask_truncated_completions=True` with `get_soft_overlong_punishment` is not recommended: "
++                "truncated completions still enter the per-group reward baseline while their policy gradients are "
++                "masked out, which biases advantages and can degrade accuracy or collapse completion length. "
++                "Consider setting `mask_truncated_completions=False` when using soft overlong punishment.",
++                UserWarning,
++                stacklevel=2,
++            )
+         self.top_entropy_quantile = args.top_entropy_quantile
+         self.entropy_coef = args.entropy_coef
+         self.use_adaptive_entropy = args.use_adaptive_entropy

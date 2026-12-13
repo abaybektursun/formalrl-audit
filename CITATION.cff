@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Bektursun
     given-names: Abay
-version: 0.7.0
+version: 0.8.0
 date-released: 2026-12-13
 license: Apache-2.0
 repository-code: "https://github.com/abaybektursun/formalrl-audit"

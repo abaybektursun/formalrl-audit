@@ -1,0 +1,18 @@
+{
+  "suite": "flagship_f1_mctx_pretrained_pgx",
+  "vm_id": "formalrl-f1-mctx-20261213-091802",
+  "gpu": "H100",
+  "count": 1,
+  "region": "eu-north1",
+  "spot_only": true,
+  "max_price_usd_hr": 2.20,
+  "games": "go_9x9 othello gardner_chess hex",
+  "n_pairs": 512,
+  "chunk_pairs": 256,
+  "probe_positions": 256,
+  "seed": 42,
+  "hard_timeout_seconds": 3600,
+  "elapsed_seconds": 1066,
+  "exit_code": 1,
+  "finished_utc": "2026-12-13T09:35:48Z"
+}

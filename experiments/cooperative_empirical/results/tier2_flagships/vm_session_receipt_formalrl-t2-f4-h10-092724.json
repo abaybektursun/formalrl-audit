@@ -1,0 +1,14 @@
+{
+  "vm_id": "formalrl-t2-f4-h10-092724",
+  "target": "f4_part_b_h10",
+  "run_tag": "f4-h10",
+  "gpu": "H200",
+  "requested_region": "auto",
+  "actual_region": "eu-west1",
+  "spot_only": true,
+  "max_price_usd_hr": 2.50,
+  "hard_timeout_seconds": 2700,
+  "elapsed_seconds": 2704,
+  "exit_code": 0,
+  "finished_utc": "2026-12-13T10:12:28Z"
+}

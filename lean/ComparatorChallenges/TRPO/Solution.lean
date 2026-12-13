@@ -129,18 +129,28 @@ theorem trpo_w2_exact_gap {γ α : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1)
     field_simp [h1γ, hden]
     ring
 
-/-- 2b. Positive companion: constant 4 in TRPO arXiv v5 Theorem 1 is sharp for every γ ∈ (0, 1). -/
+/-- 2b. Positive companion: constant 4 in TRPO arXiv v5 Theorem 1 is sharp for every γ ∈ (0, 1),
+    witnessed directly on the 4-state MDP family W2 (`L(π_new) - η(π_new) > C ε γ α^2 / (1 - γ)^2`). -/
 theorem trpo_v5_constant_four_sharp {C γ : ℝ} (hC : C < 4) (hγ0 : 0 < γ) (hγ1 : γ < 1) :
     ∃ α ∈ Set.Ioc (0 : ℝ) (1 / 2),
-      4 * γ ^ 2 * α ^ 2 / ((1 - γ) * (1 - γ + γ * α)) >
-        C * γ * γ * α ^ 2 / (1 - γ) ^ 2 := by
+      ∃ V_old V_new ρ_old : Fin 4 → ℝ,
+        IsValueFunction T2 r2 γ π2_old V_old ∧
+        IsValueFunction T2 r2 γ (π2_new α) V_new ∧
+        IsVisitation T2 ρ02 γ π2_old ρ_old ∧
+        (∀ s, (1 / 2 : ℝ) * ∑ a, |π2_new α s a - π2_old s a| = α) ∧
+        (∀ s a, |advantage T2 r2 γ V_old s a| = γ) ∧
+        surrogateL T2 r2 ρ02 γ V_old ρ_old (π2_new α) - (∑ s, ρ02 s * V_new s) >
+          C * γ * γ * α ^ 2 / (1 - γ) ^ 2 := by
   set α := min (1 / 2 : ℝ) ((4 - C) * (1 - γ) / (8 * γ))
   have h4C : 0 < 4 - C := by linarith
   have h1γ : 0 < 1 - γ := by linarith
   have hαpos : 0 < α := lt_min (by norm_num) (div_pos (mul_pos h4C h1γ) (by positivity))
   have hαle : α ≤ 1 / 2 := min_le_left _ _
   have hαbound : α ≤ (4 - C) * (1 - γ) / (8 * γ) := min_le_right _ _
-  refine ⟨α, ⟨hαpos, hαle⟩, ?_⟩
+  obtain ⟨V_old, V_new, ρ_old, hVold, hVnew, hρ, htv, hadv, hgap⟩ :=
+    trpo_w2_exact_gap hγ0 hγ1 hαpos hαle
+  refine ⟨α, ⟨hαpos, hαle⟩, V_old, V_new, ρ_old, hVold, hVnew, hρ, htv, hadv, ?_⟩
+  rw [hgap]
   have hden : 0 < 1 - γ + γ * α := by nlinarith
   have hmul : 8 * γ * α ≤ (4 - C) * (1 - γ) := by
     have := (le_div_iff₀ (by positivity : (0 : ℝ) < 8 * γ)).mp hαbound
@@ -163,7 +173,8 @@ theorem trpo_v5_constant_four_sharp {C γ : ℝ} (hC : C < 4) (hγ0 : 0 < γ) (h
   rw [hrewrite, hrewrite2]
   exact mul_lt_mul_of_pos_left hkey (mul_pos hpos_num h1γ)
 
-/-- 2c. Positive companion: TRPO Algorithm 1's KL penalty `2εγ/(1-γ)^2 · D_KL` survives via sharp Pinsker. -/
+/-- 2c. Positive companion (algebraic substitution): given v5 Theorem 1 (`4εγα^2/(1-γ)^2`) and
+    sharp Pinsker (`α^2 ≤ kl/2`), TRPO Algorithm 1's KL penalty `2εγ/(1-γ)^2 · D_KL` follows directly. -/
 theorem trpo_alg1_kl_bound_survives {L η ε γ α kl : ℝ}
     (hε : 0 ≤ ε) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
     (hv5 : L - η ≤ 4 * ε * γ * α ^ 2 / (1 - γ) ^ 2)

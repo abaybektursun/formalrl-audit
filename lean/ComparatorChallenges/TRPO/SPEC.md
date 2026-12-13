@@ -7,8 +7,8 @@
 ## Formalized Statements (`Challenge.lean`)
 1. `trpo_icml_thm1_counterexample`: Exact 3-state, 2-action rational MDP `W1` (`γ = 1/3`) showing `α = 1/2`, `ε = 1/7`, `L(π_new) - η(π_new) = 123/1666 > 3/56 = 2εγα^2/(1-γ)^2`, with certify-but-degrade `L - 3/56 = 423/392 > 15/14 = η(π_old) > 18/17 = η(π_new)`.
 2. `trpo_w2_exact_gap`: Symbolic 4-state, 3-action family `W2` attaining `L(π_new) - η(π_new) = 4γ^2α^2 / ((1-γ)(1-γ+γα))` identically for every `γ ∈ (0, 1)`, `α ∈ (0, 1/2]`.
-3. `trpo_v5_constant_four_sharp` *(Positive Companion)*: Proves constant `4` in arXiv v5 Theorem 1 cannot be improved to any `C < 4` for any `γ ∈ (0, 1)`.
-4. `trpo_alg1_kl_bound_survives` *(Positive Companion)*: Proves Algorithm 1's KL penalty `2εγ/(1-γ)^2 · D_KL` holds directly from v5 Theorem 1 + sharp Pinsker.
+3. `trpo_v5_constant_four_sharp` *(Positive Companion)*: Composes `trpo_w2_exact_gap` to prove directly on the 4-state MDP family `W2` that constant `4` in arXiv v5 Theorem 1 cannot be improved to any `C < 4` for any `γ ∈ (0, 1)`.
+4. `trpo_alg1_kl_bound_survives` *(Positive Companion)*: Algebraic substitution showing that arXiv v5 Theorem 1 (`4εγα^2/(1-γ)^2`) combined with sharp Pinsker (`α^2 ≤ D_KL / 2`) yields Algorithm 1's KL penalty `2εγ/(1-γ)^2 · D_KL`.
 
 ## Verification
 ```bash

@@ -22,7 +22,7 @@ def a2Val : Fin 2 → ℝ := ![0, 2]
 
 /-- 1a. Exact 2-point `W_2` witness refuting ICML 2017 Lemma 1: every coupling of `(U, V)`
     has squared cost `≥ 2` (`W_2(U, V) ≥ √2`), while valid couplings of `(A_1 U, A_1 V)` and
-    `(A_2 U, A_2 V)` achieve costs `1` and `0` (`√2 > 1 + 0`). -/
+    `(A_2 U, A_2 V)` achieve squared costs `1` and `0` (`√2 > 1 + 0`, and even in `W_2^2`, `2 > 1 + 0`). -/
 theorem c51_lemma1_w2_counterexample :
     (∀ γ, IsCoupling unif2 unif2 γ → 2 ≤ transportCost 2 uVal vVal γ) ∧
     (∃ γ1, IsCoupling unif2 unif2 γ1 ∧ transportCost 2 a1uVal a1vVal γ1 = 1) ∧
@@ -36,10 +36,12 @@ theorem c51_lemma7_w2_counterexample :
     Real.sqrt 2 > (1 / 2 : ℝ) * 0 + (1 / 2) * 2 := by
   sorry
 
-/-! ### Positive companion: `W_p^p` mixture-convexity repair (`∀ p ≥ 1`, recovering `p = 1` verbatim) -/
+/-! ### Positive companion: `W_p^p` mixture-convexity repair of Lemma 7 (`∀ p ≥ 1`; recovers Lemma 1 at `p = 1`) -/
 
-/-- 2. Positive companion (`W_p^p` mixture coupling): mixing per-cell couplings `γ_c` with weights `w_c ≥ 0`
-    produces a valid coupling of the mixture laws whose `p`-th power cost is the exact weighted average. -/
+/-- 2. Positive companion (`W_p^p` mixture coupling for Lemma 7): mixing per-cell couplings `γ_c` with
+    weights `w_c ≥ 0` produces a valid coupling of the conditional-law mixtures whose `p`-th power cost
+    is the exact weighted average (repairing Lemma 7 for all `p ≥ 1`, and recovering Lemma 1 verbatim at
+    `p = 1` via `W_1(A_i U, A_i V) = w_i W_1(P_i, Q_i)`). -/
 theorem c51_wpp_mixture_convexity_repair {k m n : ℕ}
     (p : ℝ) (w : Fin k → ℝ) (hw : ∀ c, 0 ≤ w c)
     (μ : Fin k → Fin m → ℝ) (ν : Fin k → Fin n → ℝ)
