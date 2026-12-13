@@ -95,6 +95,7 @@
         "enum": [
           "LITERAL_THEOREM_REFUTED",
           "REMARK_REFUTED",
+          "REMARK_OVERSCOPED",
           "IMPLICIT_GUARANTEE_BROKEN",
           "SCOPE_BOUNDARY_IDENTIFIED",
           "IMPLEMENTATION_DRIFT"
@@ -294,6 +295,7 @@
     "author_disclosure_status": {
       "type": "string",
       "enum": [
+        "COOPERATIVE_OUTREACH_QUEUED",
         "PENDING_AUTHOR_NOTIFICATION",
         "CVD_SCHEDULED",
         "CVD_NOTIFIED",

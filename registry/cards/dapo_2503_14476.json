@@ -96,6 +96,6 @@
     }
   ],
   "priority_verdict": "FIRST_FORMAL_PROOF_OF_NEW_OBSTRUCTION",
-  "author_disclosure_status": "PENDING_AUTHOR_NOTIFICATION",
+  "author_disclosure_status": "COOPERATIVE_OUTREACH_QUEUED",
   "prior_art_notes": "Bay & Yearick (2607.00152) analyze single-prompt binary std scaling across GRPO/Dr. GRPO/DAPO; VL Norm (2509.07558), Balanced Aggregation (2605.04077), and Ding et al. (2607.23364) analyze trajectory-length aggregation bias. Formalizing W6_2's cross-prompt Dynamic Sampling direction reversal and shared-denominator curl in Lean 4, distinguishing per-prompt closedness from literal joint Level-1 integrating factor Z, and establishing Level-2 Frobenius non-integrability of DAPO's finite-G token-level 1/sum|o_i| normalizer on binary rewards are genuinely first."
 }

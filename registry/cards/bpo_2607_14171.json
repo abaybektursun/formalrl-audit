@@ -95,6 +95,6 @@
     }
   ],
   "priority_verdict": "GENUINELY_FIRST",
-  "author_disclosure_status": "PENDING_AUTHOR_NOTIFICATION",
+  "author_disclosure_status": "COOPERATIVE_OUTREACH_QUEUED",
   "prior_art_notes": "Clearly distinguishes attribution: BLUP(k) is our own THM-E11 Bühlmann-GLS credibility family (based on Bühlmann 1967), and Q3.3 (-1/54) originally caught our own structural-k paraphrase before illuminating the exact future-branch leakage drift when BPO's backbone serves as sibling #1 under retrospective top-M entropy fork selection. BPO Thm 4.1 (for i.i.d. siblings at a fixed prefix) and BPO Thm 4.3 (for scalar advantage variance) are explicitly certified within their stated scopes."
 }

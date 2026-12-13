@@ -76,6 +76,6 @@
     }
   ],
   "priority_verdict": "SHARPENS_PARTIAL_PRIOR_ART",
-  "author_disclosure_status": "PENDING_AUTHOR_NOTIFICATION",
+  "author_disclosure_status": "COOPERATIVE_OUTREACH_QUEUED",
   "prior_art_notes": "Venue strictly verified as ICML 2026 (NOT ICLR 2026). Explicitly credits Efron & Morris (JASA 1971, 1972) for classical James-Stein unbounded component risk / linear-in-outlier breakdown; our genuinely new delta is the RLVR score-energy W_q risk identity, context-level impossibility against Zeng et al. (2511.03710) & EBPO (2602.05165), and Lean 4 formalization."
 }

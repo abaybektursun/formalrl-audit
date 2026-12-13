@@ -1,0 +1,11 @@
+{
+  "challenge_module": "ComparatorChallenges.KTO.Challenge",
+  "solution_module": "ComparatorChallenges.KTO.Solution",
+  "theorem_names": [
+    "ComparatorChallenges.KTO.kto_thm43_counterexample",
+    "ComparatorChallenges.KTO.kto_strictly_prefers_mirror",
+    "ComparatorChallenges.KTO.kto_midpoint_not_optimal"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

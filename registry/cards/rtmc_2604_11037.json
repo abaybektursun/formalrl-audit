@@ -75,6 +75,6 @@
     }
   ],
   "priority_verdict": "GENUINELY_FIRST",
-  "author_disclosure_status": "PENDING_AUTHOR_NOTIFICATION",
+  "author_disclosure_status": "COOPERATIVE_OUTREACH_QUEUED",
   "prior_art_notes": "Identifies RTMC Eq. (11) as the self-inclusive biased form of flat k=2 Bühlmann (1967) credibility shrinkage (an unnumbered estimator definition rather than a formal theorem), proving both the self-inclusion/leakage bias and the universal gradient-MSE impossibility for all finite k >= 0."
 }

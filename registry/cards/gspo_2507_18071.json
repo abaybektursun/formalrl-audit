@@ -97,6 +97,6 @@
     }
   ],
   "priority_verdict": "FIRST_FORMAL_PROOF_OF_NEW_OBSTRUCTION",
-  "author_disclosure_status": "PENDING_AUTHOR_NOTIFICATION",
+  "author_disclosure_status": "COOPERATIVE_OUTREACH_QUEUED",
   "prior_art_notes": "Strict concavity of x^{1/L} (Jensen's inequality / Rényi divergence) is classical; Schwab (2610.14670) proved Level-1 d(omega) != 0 and binary descent for length-normalized mean-centered updates; LUSPO (2602.05261) noted GSPO length collapse empirically. Formally proving GSPO's off-policy geometric-mean IS bias and length-exponential trust-region leak in Lean 4, and identifying on-policy GSPO's exact binary 1/|y_i| Level-2 Frobenius contact obstruction surviving G -> inf, are genuinely first."
 }

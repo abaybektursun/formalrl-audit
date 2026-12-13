@@ -1,0 +1,12 @@
+{
+  "challenge_module": "ComparatorChallenges.OverlongMasking.Challenge",
+  "solution_module": "ComparatorChallenges.OverlongMasking.Solution",
+  "theorem_names": [
+    "ComparatorChallenges.OverlongMasking.overlong_masking_exact_potential_algebra",
+    "ComparatorChallenges.OverlongMasking.overlong_keep_curve_potential",
+    "ComparatorChallenges.OverlongMasking.overlong_d1_ascent_reversal",
+    "ComparatorChallenges.OverlongMasking.overlong_unified_ordering_and_restoration"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

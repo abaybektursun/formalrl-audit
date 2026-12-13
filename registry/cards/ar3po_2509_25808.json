@@ -68,6 +68,6 @@
     }
   ],
   "priority_verdict": "GENUINELY_FIRST",
-  "author_disclosure_status": "PENDING_AUTHOR_NOTIFICATION",
+  "author_disclosure_status": "COOPERATIVE_OUTREACH_QUEUED",
   "prior_art_notes": "ARG (2610.11128, App. D Prop. D.2) derived fresh k=0 binary all-fail guidance; our Q2_GatedReweightingPotential generalizes that certification to arbitrary staleness k > 0 while proving the first graded-reward sign reversal (-708/125) for AR3PO Option II."
 }

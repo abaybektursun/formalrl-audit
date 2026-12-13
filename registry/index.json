@@ -377,8 +377,8 @@
       "tier": "tier3_rlvr",
       "audit_status": "PROVEN_LEAN",
       "badge": "CONDITIONALLY_VALID",
-      "finding_tags": ["REMARK_REFUTED", "IMPLICIT_GUARANTEE_BROKEN", "IMPLEMENTATION_DRIFT"],
-      "target_wave": "Wave 3 (Q2.1) & Wave 10 (W10_4)",
+      "finding_tags": ["SCOPE_BOUNDARY_IDENTIFIED", "REMARK_OVERSCOPED"],
+      "target_wave": "Wave 10 (W10_4)",
       "card_path": "registry/cards/exgrpo_2510_02245.json"
     },
     {

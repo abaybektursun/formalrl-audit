@@ -81,6 +81,6 @@
     }
   ],
   "priority_verdict": "GENUINELY_FIRST",
-  "author_disclosure_status": "PENDING_AUTHOR_NOTIFICATION",
+  "author_disclosure_status": "COOPERATIVE_OUTREACH_QUEUED",
   "prior_art_notes": "BPO (2607.14171) analyzes actively forked sibling snapshots rather than passive inclusive prefix trees over independent rollouts. Deriving the closed-form inclusive attenuation law w_G(pi), proving shared-parameter sign flip, and certifying the LOO-sibling repair in Lean 4 are genuinely first."
 }

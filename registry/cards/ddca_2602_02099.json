@@ -109,6 +109,6 @@
     }
   ],
   "priority_verdict": "GENUINELY_FIRST",
-  "author_disclosure_status": "PENDING_AUTHOR_NOTIFICATION",
+  "author_disclosure_status": "COOPERATIVE_OUTREACH_QUEUED",
   "prior_art_notes": "DDCA (Feb 2026) diagnosed incorrect-rollout baseline dilution in ALP (2506.05256) but preserved frozen solve-rate multiplication, leaving the core THM-E9 non-exact 1-form obstruction intact. Our Lean proof is the first to expose non-exactness and multi-prompt Hopf cycling in DDCA."
 }

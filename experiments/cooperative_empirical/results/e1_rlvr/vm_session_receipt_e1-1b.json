@@ -1,0 +1,14 @@
+{
+  "vm_id": "formalrl-e1-1b-051144",
+  "target": "e1_1",
+  "run_mode": "canary",
+  "gpu": "H200",
+  "requested_region": "eu-west1",
+  "actual_region": "eu-west1",
+  "spot_only": true,
+  "max_price_usd_hr": 2.50,
+  "hard_timeout_seconds": 3600,
+  "elapsed_seconds": 2630,
+  "exit_code": 0,
+  "finished_utc": "2026-12-13T05:55:34Z"
+}

@@ -158,10 +158,12 @@ def validate_card(
             f"{rel}: COUNTEREXAMPLE_REFUTED badge must include LITERAL_THEOREM_REFUTED tag"
         )
     if card["badge"] == "CERTIFIED_LEAN" and (
-        "LITERAL_THEOREM_REFUTED" in tags or "REMARK_REFUTED" in tags
+        "LITERAL_THEOREM_REFUTED" in tags
+        or "REMARK_REFUTED" in tags
+        or "REMARK_OVERSCOPED" in tags
     ):
         errors.append(
-            f"{rel}: CERTIFIED_LEAN badge cannot carry LITERAL_THEOREM_REFUTED or REMARK_REFUTED tag"
+            f"{rel}: CERTIFIED_LEAN badge cannot carry LITERAL_THEOREM_REFUTED, REMARK_REFUTED, or REMARK_OVERSCOPED tag"
         )
 
     # Lean theorem cross-check against lean/certificates.json

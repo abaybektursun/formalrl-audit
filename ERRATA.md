@@ -1,6 +1,27 @@
 # Errata & Scientific Changelog
 
-`FormalRL-Audit` maintains a transparent log of mathematical corrections, scoping refinements, and attribution updates applied to the living registry, manuscripts, and evidence documents.
+`FormalRL-Audit` maintains a transparent log of mathematical corrections, scoping refinements, and attribution updates applied to the verification index, manuscripts, and evidence documents.
+
+---
+
+## v0.7.0 (2026-12-13) — Cooperative Framing, Panel-Caught Precision Fixes & Paired Lean `lake comparator` Specs
+
+### 1. ExGRPO Card & Paper 2 (`papers/exgrpo_counterexample_note.tex`, `registry/cards/exgrpo_2510_02245.json`)
+- **Card scoping & de-conflation:** Replaced `REMARK_REFUTED` / `IMPLICIT_GUARANTEE_BROKEN` / `IMPLEMENTATION_DRIFT` with `SCOPE_BOUNDARY_IDENTIFIED` and `REMARK_OVERSCOPED`; updated `cohomological_level.binary` to `L0_EXACT` (noting that ExGRPO's filtered mean-centered binary update equals $\nabla \Phi(P)$ with $\Phi(P) = \frac{P}{4} + \frac{2P-P^2}{8Q_+}$, strictly increasing and preserving the exact optimum) and `bf16` to `NOT_APPLICABLE`; removed AR3PO's `Q2_GatedReweightingPotential` (`-708/125`), KernelForge, and Scarf/Lo conflations from ExGRPO's card.
+- **Paper 2 precision fixes:**
+  1. Corrected the inaccurate sentence *"mean-centered positive-reward filtering avoids that reversal"*: on **binary** rewards, filtered mean-centering preserves ascent ($g = \nabla \Phi(P)$ with the same maximizer), whereas on **graded** rewards even filtered mean-centering can reverse sign at $K = 2$ (witness $R = (0, 203, 309)$ at the same $p, q$: $\langle g, \nabla J(p) \rangle = -211{,}269/20{,}000 < 0$ vs. on-policy $+128{,}281/10{,}000 > 0$).
+  2. Added explicit $K$-dependence and $\varepsilon$-thresholds to Theorem 1: the $R = (0, 1, 10)$ reversal occurs at $K = 2$ (persisting for $\varepsilon < 0.0356$ population std / $0.0503$ Bessel std), flips back to positive ascent ($+2.23 \times 10^{-4}$) at $K = 3$, and retains $94\%$ of on-policy ascent at $K = 8$.
+  3. Scoped Proposition 3 explicitly to **unfiltered** replay in both the abstract and proposition statement, noting candidly that (a) under filtered mean-centering, naive peer decoupling is a no-op in expectation, and (b) unclipped trajectory-level IS increases gradient variance (motivating variance-controlled/clipped stratified replay such as `SQ-ExGRPO-Clip`).
+
+### 2. Paper 1 (`papers/graded_grpo_contact.tex`) Precision Refinements
+- Added the $O(1/G)$ large-$G$ helicity-decay caveat for length-free graded std-GRPO directly into the Abstract (contrasting with the non-decaying binary $1/|o_i|$ contact form).
+- Clarified Section 3 / Theorem 4 wording: replaced `"in practice"` with `"as displayed in DeepSeekMath Eq. (3) and GSPO Eq. (10)"`, renamed `"mean-centered Dr. GRPO, and RLOO"` under $1/|o_i|$ to `"mean-centered/RLOO advantages with 1/|o_i| aggregation"` (avoiding confusion with Dr. GRPO's constant-denominator method), and explicitly reported both population std ($Q_{64}(2/5) \approx 2.0244$) and Bessel std ($2.0085$).
+- Expanded Remark 4 (Parameterization/Preconditioner Invariance) with the diagonal-SPD optimizer-split and Hopf D-instability consequence separating contact fields from any integrable $\mu\,\omega = dU$.
+
+### 3. Cooperative Outreach Status & 6 Paired Lean 4.36 `lake comparator` Specs
+- Added `"COOPERATIVE_OUTREACH_QUEUED"` to `registry/schema.json` and replaced all 15 occurrences of `"PENDING_AUTHOR_NOTIFICATION"` across `registry/cards/*.json` and `web/data/registry_bundle.json`.
+- Softened `README.md` to cooperative co-builder framing (*"Verified Foundations, Exact Scope Boundaries, and Drop-In Improvements for Reinforcement Learning"*) with an explicit Private-First Author Policy.
+- Added `lean/ComparatorChallenges/` with 6 minimal, self-contained `import Mathlib` challenge/solution pairs (`TRPO`, `CQL`, `Retrace`, `C51`, `KTO`, `OverlongMasking`), each pairing an exact printed witness with its positive companion theorem and verified via Lean 4.36 `lake comparator --paranoid`.
 
 ---
 

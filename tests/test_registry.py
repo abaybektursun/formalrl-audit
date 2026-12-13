@@ -122,22 +122,35 @@ def test_non_negotiable_venues_and_arxiv_ids() -> None:
 
 
 def test_non_negotiable_attribution_calibrations() -> None:
-    # ExGRPO: App. D.2 Theorem 1 holds conditionally; the accompanying Remark is refuted under std norm
+    # ExGRPO: App. D.2 Theorem 1 holds literally; binary is L0_EXACT (Phi(P) potential);
+    # App. D.2 Remark is overscoped under std norm at K=2 on graded rewards.
     exgrpo = _load_card("exgrpo_2510_02245")
     assert exgrpo["badge"] == "CONDITIONALLY_VALID"
     assert set(exgrpo["finding_tags"]) == {
-        "REMARK_REFUTED",
-        "IMPLICIT_GUARANTEE_BROKEN",
-        "IMPLEMENTATION_DRIFT",
+        "SCOPE_BOUNDARY_IDENTIFIED",
+        "REMARK_OVERSCOPED",
     }
     assert "LITERAL_THEOREM_REFUTED" not in exgrpo["finding_tags"]
+    assert "REMARK_REFUTED" not in exgrpo["finding_tags"]
+    assert "IMPLEMENTATION_DRIFT" not in exgrpo["finding_tags"]
+    assert exgrpo["cohomological_level"]["binary"] == "L0_EXACT"
     assert exgrpo["claimed_result"]["formal_claim_exists"] is True
     assert "replay introduces no bias" in exgrpo["obstruction_summary"].lower()
+    assert "sq-exgrpo-clip" in exgrpo["zero_overhead_fix"]["name"].lower()
+    assert "no-op" in exgrpo["obstruction_summary"].lower()
+    # Ensure AR3PO / KernelForge / Scarf-Lo conflations are removed from ExGRPO's card
+    exgrpo_raw = json.dumps(exgrpo).lower()
+    assert "-708/125" not in exgrpo_raw
+    assert "kernelforge" not in exgrpo_raw
+    assert "scarf" not in exgrpo_raw
 
-    # No card uses stale CVD_SCHEDULED status or falsely claims LITERAL_THEOREM_REFUTED on ExGRPO
+    # No card uses stale CVD_SCHEDULED or PENDING_AUTHOR_NOTIFICATION status
     for slug in EXPECTED_36_SLUGS:
         card = _load_card(slug)
-        assert card["author_disclosure_status"] != "CVD_SCHEDULED", slug
+        assert card["author_disclosure_status"] not in (
+            "CVD_SCHEDULED",
+            "PENDING_AUTHOR_NOTIFICATION",
+        ), slug
 
     # Heuristics / prose definitions without formal proof claims (never over-tagged as LITERAL_THEOREM_REFUTED)
     for slug in ("alp_2506_05256", "ddca_2602_02099", "clip_cov_2505_22617", "reinforce_pp_vapo_2501_03262", "rtmc_2604_11037"):
@@ -273,13 +286,13 @@ def test_validator_rejects_broken_invariants(tmp_path: Path) -> None:
         _, errs3 = vr.validate_card(p3, schema, lean_decls, declared_mods, False, [])
         assert any("path traversal" in e for e in errs3)
 
-        # 4. CERTIFIED_LEAN cannot carry REMARK_REFUTED
+        # 4. CERTIFIED_LEAN cannot carry REMARK_REFUTED or REMARK_OVERSCOPED
         bad4 = copy.deepcopy(_load_card("rloo_2402_14740"))
-        bad4["finding_tags"] = ["REMARK_REFUTED"]
+        bad4["finding_tags"] = ["REMARK_OVERSCOPED"]
         p4 = tmp_path / "rloo_2402_14740.json"
         p4.write_text(json.dumps(bad4), encoding="utf-8")
         _, errs4 = vr.validate_card(p4, schema, lean_decls, declared_mods, False, [])
-        assert any("REMARK_REFUTED" in e for e in errs4)
+        assert any("REMARK_OVERSCOPED" in e for e in errs4)
     finally:
         vr.REPO_ROOT = orig_root
 

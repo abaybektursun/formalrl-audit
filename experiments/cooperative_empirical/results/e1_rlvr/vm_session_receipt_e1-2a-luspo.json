@@ -1,0 +1,14 @@
+{
+  "vm_id": "formalrl-e1-2a-luspo-063403",
+  "target": "e1_2",
+  "run_mode": "canary",
+  "gpu": "H200",
+  "requested_region": "auto",
+  "actual_region": "eu-west1",
+  "spot_only": true,
+  "max_price_usd_hr": 2.50,
+  "hard_timeout_seconds": 1500,
+  "elapsed_seconds": 1022,
+  "exit_code": 0,
+  "finished_utc": "2026-12-13T06:51:05Z"
+}
