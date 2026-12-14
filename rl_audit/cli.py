@@ -34,7 +34,7 @@ from rl_audit.recipe_contracts import RecipeContractReport, validate_recipe
 
 __all__ = ["main", "build_parser"]
 
-VERSION = "0.9.1"
+VERSION = "1.0.0"
 
 
 def _repo_root() -> Path:

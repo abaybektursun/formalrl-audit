@@ -434,7 +434,7 @@ Likewise, for binary $1/|o_i|$ length-normalized GRPO and GSPO, \eqref{eq:length
   Diagonal-SPD Hopf $D$-instability (flipping real negative SGD eigenvalues into an unstable complex conjugate pair) additionally requires an indefinite symmetric Jacobian part $S := \frac{1}{2}\bigl(D\tilde\omega(\theta^*) + D\tilde\omega(\theta^*)^\top\bigr)$ alongside this nonzero skew part, since a negative-definite symmetric part $S \prec 0$ forbids $D$-instability for every SPD preconditioner $P \succ 0$ (and indefiniteness of $S$ is not proved generically for KL-anchored GRPO).
 \end{remark}
 
-\section{Neural Pullback Illustration on \texorpdfstring{\texttt{Qwen3-4B-Base}}{Qwen3-4B-Base}}
+\section{Neural Pullback Illustrations on Pretrained \texorpdfstring{\texttt{Qwen}}{Qwen} Output Projections}
 
 To instantiate Theorem~\ref{thm:submersion-pullback} in a pretrained weight space, we construct an exact, tractable 4-outcome neural chart inside the output projection \texttt{lm\_head.weight} ($151{,}936 \times 2{,}560$) of \texttt{Qwen/Qwen3-4B-Base} \citep{yang2025qwen3}, with final-layer hidden states cached so that only the output projection is perturbed.
 On an \texttt{openai/gsm8k} \citep{cobbe2021gsm8k} prompt, we pair four fixed template candidate completions (one incorrect and three correct responses of increasing conciseness) with either binary rewards $(0,1,1,1)$ or conciseness-graded rewards $(0, 0.49, 2, 10)$.
@@ -465,6 +465,34 @@ Pulling back the length-free 1-form $\omega(\alpha) \in \mathbb{R}^3$ at $\alpha
 Table~\ref{tab:qwen-probe} mirrors Proposition~\ref{prop:binary-exact}, Remark~\ref{rem:exactness-fix}, and Theorems~\ref{thm:contact-g2}, \ref{thm:bessel-g3-g4}, and \ref{thm:submersion-pullback}: both curl and helicity vanish identically for LOO and binary GRPO, and become nonzero immediately on graded rewards.
 As $G$ increases from $2$ to $4$, curl grows ($3.17 \to 3.97 \to 4.84$) while normalized helicity decays ($+0.636 \to +0.310 \to +0.110$), matching both halves of Remark~\ref{rem:large-g} (persistent non-exactness paired with a decaying Frobenius obstruction).
 The positive helicity sign reflects the negative orientation determinant $\det(\partial p/\partial\alpha) < 0$ of the 3D chart.
+
+\paragraph*{True unaveraged sequence-sum pullback across four GSM8K prompts.}
+To verify that neither the binary-vs-graded nor the length-free-vs-$1/|o_i|$ transition is an artifact of per-token mean log-probability averaging, we directly evaluate the unaveraged autoregressive conditional sequence-sum pullback $s_i(\alpha) := \sum_{t=1}^{|y_i|} \log \pi_{W(\alpha)}(y_{i,t} \mid x, y_{i,<t})$ (zero $1/|y_i|$ token averaging) inside a 3D Frobenius-orthonormal \texttt{lm\_head.weight} ($151{,}936 \times 1{,}536$) subspace of \texttt{Qwen/Qwen2.5-1.5B-Instruct} across four \texttt{openai/gsm8k} test prompts (\texttt{test\_588}, \texttt{test\_1214}, \texttt{test\_57}, \texttt{test\_906}), with double-precision autograd Jacobians and curls cross-checked against 6th-order central finite differences (maximum relative error $3.65\times 10^{-10}$ across all prompts and charts).
+For each prompt we test two sets of four model-generated completions with binary rewards $(0,0,1,1)$ (two distinct lengths per class in the variable-length regime) and graded rewards $(0, 0.49, 2, 10)$ ($\mathrm{ddof}=0$, $\varepsilon = 10^{-6}$): (i)~\emph{length-matched} completions ($L = 48$) evaluated under the natural un-offset conditional softmax $p(\alpha) = \softmax(s(\alpha))$ ($\min_i p_i(0) \in [0.189, 0.212]$), and (ii)~\emph{variable-length} completions ($L_i \in [32, 192]$) evaluated under fixed $\alpha$-independent logit offsets centering $p(0) = (0.40, 0.25, 0.20, 0.15)$ while preserving the exact unaveraged sequence-sum Jacobian $\partial_\alpha s_i(\alpha)$ identically.
+
+\begin{table}[htb]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \caption{True unaveraged sequence-sum pullback ($\sum_t \log \pi_{W(\alpha)}(y_{i,t}\mid x, y_{i,<t})$) in 3D \texttt{lm\_head.weight} subspaces of \texttt{Qwen/Qwen2.5-1.5B-Instruct} across four GSM8K prompts (max 6th-order FD relative error $3.65\times 10^{-10}$). LOO ($1/L_{\max}$) and length-free binary GRPO curl norms are shown at $G=4$.}
+  \label{tab:qwen-seqsum}
+  \begin{tabular}{@{}lrrrrlr@{}}
+    \toprule
+    & \multicolumn{4}{c}{Length-matched ($L=48$, natural seq-sum)} & \multicolumn{2}{c}{Variable-length (offset seq-sum)} \\
+    \cmidrule(lr){2-5} \cmidrule(lr){6-7}
+    GSM8K prompt & $\min_i p_i$ & LOO $\|d\omega\|_2$ & Bin.\ LF $\|d\omega\|_2$ & Graded $\widehat{h}$ ($G{=}2$) & Lengths $(L_0,\dots,L_3)$ & Bin.\ $1/|o_i|$ $\widehat{h}$ ($G{=}32$) \\
+    \midrule
+    \texttt{test\_588}  & $0.200$ & $1.32\times 10^{-13}$ & $6.58\times 10^{-13}$ & $-0.0390$ & $(51, 167, 153, 192)$ & $+0.0125$ \\
+    \texttt{test\_1214} & $0.190$ & $1.09\times 10^{-14}$ & $1.59\times 10^{-13}$ & $+0.3889$ & $(88, 177, 108, 192)$ & $+0.0192$ \\
+    \texttt{test\_57}   & $0.212$ & $4.41\times 10^{-14}$ & $3.64\times 10^{-13}$ & $+0.1007$ & $(32, 160, 128, 192)$ & $-0.0017$ \\
+    \texttt{test\_906}  & $0.189$ & $1.91\times 10^{-14}$ & $2.81\times 10^{-13}$ & $-0.2587$ & $(76, 166, 121, 192)$ & $-0.0290$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:qwen-seqsum} confirms both phase transitions under exact unaveraged sequence-sum Jacobians.
+On length-matched completions under the natural un-offset softmax, exact LOO ($\|d\omega\|_2 \le 1.4\times 10^{-13}$ at $G=4$), length-free binary GRPO ($\|d\omega\|_2 \le 6.6\times 10^{-13}$ at $G=4$), and $1/|o_i|$ binary GRPO ($\|d\omega\|_2 \le 1.5\times 10^{-13}$ at $G=32$) all remain numerically exact across $4/4$ prompts, whereas graded std-GRPO ($G=2$) exhibits nonzero Frobenius helicity across $4/4$ prompts (decaying to $|\widehat{h}| < 10^{-3}$ at $G=32$ and machine zero at $G=\infty$ while retaining nonzero asymptotic curl, consistent with Remark~\ref{rem:large-g} and Proposition~\ref{prop:vandermonde-curl}).
+On variable-length completions ($L_i \in [32, 192]$), exact LOO and length-free binary GRPO stay numerically exact ($\|d\omega\|_2 \le 1.1\times 10^{-13}$ and $\le 3.4\times 10^{-12}$ at $G=4$), while per-sequence $1/|o_i|$ binary GRPO retains non-decaying Frobenius helicity at $G=32$ across $4/4$ prompts (matching its $G\to\infty$ contact limit $+0.0127, +0.0193, -0.0018, -0.0297$ from Theorem~\ref{thm:length-contact}).
 
 \paragraph*{Scope and Limitations.}
 Our analysis addresses the exact on-policy expected update field of a single-prompt bandit without PPO ratio clipping or KL regularization (since $\omega \wedge d\omega \neq 0$ is an open condition, small KL weights $\beta > 0$ preserve contact near any witness, and dynamic filtering of unanimous groups merely rescales $\omega$ by a positive scalar function of $p$).

@@ -716,4 +716,4 @@ def bad_grpo(rewards):
             check=False,
         )
         assert res_ver.returncode == 0, res_ver.stderr
-        assert "0.9.1" in res_ver.stdout
+        assert "1.0.0" in res_ver.stdout

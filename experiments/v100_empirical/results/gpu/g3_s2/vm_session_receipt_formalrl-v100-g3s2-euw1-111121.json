@@ -1,0 +1,17 @@
+{
+  "suite": "v100_empirical",
+  "vm_id": "formalrl-v100-g3s2-euw1-111121",
+  "target": "g3_s2",
+  "target_script": "run_g3_s2_math_hetero_rlvr.py",
+  "run_tag": "g3s2-euw1",
+  "seed": 42,
+  "gpu": "H200",
+  "requested_region": "eu-west1",
+  "actual_region": "eu-west1",
+  "spot_only": true,
+  "max_price_usd_hr": 2.50,
+  "hard_timeout_seconds": 9000,
+  "elapsed_seconds": 4561,
+  "exit_code": 0,
+  "finished_utc": "2026-12-14T12:27:22Z"
+}

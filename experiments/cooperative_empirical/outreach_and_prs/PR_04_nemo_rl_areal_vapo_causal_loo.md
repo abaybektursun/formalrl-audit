@@ -69,6 +69,8 @@ On clean GSM8K (single-seed `n = 128`), `causal_loo_lambda` matched `mc_100` (`8
 
 On this synthetic 4-template arithmetic flaky-REPL benchmark (single-seed `n = 128`), `causal_loo_lambda` exceeded `vapo_total_len` at all four checkpoints (`+3.12 / +7.03 / +6.25 / +0.78 pp`), avoided VAPO's step-8 tool-adoption drop (`100.0%` vs `25.0%`, ending at `100.0%` vs `75.0%`), reduced final-step KL by `-41.6%` (`0.0622` vs `0.1066`; `-11.5%` mean KL), and generated shorter completions (`148.4` vs `157.2` tok). Methodological caveats: (i) the final step-32 accuracy margin between `causal_loo_lambda` (`115/128 = 0.8984`) and `vapo_total_len` (`114/128 = 0.8906`) is `1/128` (single-seed Fisher exact `p = 1.00`); (ii) held-out critic warm-start `val R² = 0.2271` (`gate = False`); (iii) `mc_100` led all arms at step 8 (`0.8594`) and step 16 (`0.8125`) before hitting the 80-minute SPOT timeout; and (iv) the logged `compute_within_prompt_cov_bias` reading (`+0.00503`) is retracted due to the in-group centering bug noted above (now fixed in `run_f2_ustein_v2_llm.py`).
 
+**Scope note (`v1.0.0`, `G3-S2`):** In the subsequent `v1.0.0` heterogeneous `MATH L1–5` RLVR benchmark ([`g3_s2_math_hetero_rlvr_s42.json`](https://github.com/abaybektursun/formalrl-audit/blob/main/experiments/v100_empirical/results/gpu/g3_s2/g3_s2_math_hetero_rlvr_s42.json), `Qwen/Qwen2.5-3B-Instruct`, `n = 256`, `warm_val_R2 = 0.5838`), critic-free `mc_100` (`47.66%`) and `ebpo2026_criticfree_welford` (`45.31%`) outperformed all actor-critic PPO arms (`43.36%–44.14%`), so `PR_04` applies specifically when users run critic-based VAPO PPO.
+
 ---
 
 ### Changes Included — `NVIDIA-NeMo/RL` (`patches/nemo_rl_vapo_causal_loo.patch`)

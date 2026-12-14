@@ -61,7 +61,24 @@ Receipt: `unit_assertions` in [`f5_trl_kto_clamp_after_ema.json`](https://github
 | Naive EMA-after-clamp | `+0.30821` | — | Smooths noise but retains full Jensen bias |
 | **Clamp-after-EMA (`kl_ema_decay=0.9`)** | **`+0.02351`** (`13.1×` lower) | **`0.06376`** (`10.09×` lower) | Matches global-batch oracle (`+0.02907`) |
 
-#### 2. Full-Weight BF16 `Qwen/Qwen2.5-1.5B-Instruct` (`1.54B` params, `1× H100`, `bs=4 × grad_accum=16 = 64`, 48 steps, `0/384` NaNs, Single-Seed Directional Probe)
+#### 2. Real-Preference Multi-Seed Validation (`F5 v2`: `HuggingFaceH4/ultrafeedback_binarized`, `2` Seeds `s42, s43`, `N = 512`, Full-Weight BF16 `Qwen/Qwen2.5-1.5B-Instruct`)
+
+Receipt: [`f5_v2_kto_ultrafeedback_s42_43.json`](https://github.com/abaybektursun/formalrl-audit/blob/main/experiments/v100_empirical/results/gpu/f5_and_g4/f5_v2_kto_ultrafeedback_s42_43.json) (full report in [`RESULTS_V100_EMPIRICAL.md`](https://github.com/abaybektursun/formalrl-audit/blob/main/experiments/v100_empirical/RESULTS_V100_EMPIRICAL.md); `1,543,714,304` full-weight BF16 params with FP32 master AdamW, `1× H200`, `bs=4 × grad_accum=16 = 64`, `24` steps, `1,536` strictly disjoint unpaired train examples/arm, `256` paired `test_prefs` eval prompts/seed -> `N = 512` pooled, `0` train/eval prompt overlap, `0` NaN steps across all `16/16` arms, `775.09 s`; AST-verified zero `.item()` syncs and non-finite `nan`/`±inf` immunity).
+
+| `β` | Arm | Micro-batch `z_0` Innov. Std | Step `z_0` Innov. Std | Signed Bias vs Global Clamped `z_0` | Implicit Pref Acc (`N = 512`, `95% CI`) | Schulman `k3` Tok KL | Exact Forward Tok KL | NaN Steps |
+| :-: | :--- | --: | --: | --: | --: | --: | --: | :-: |
+| `0.1` | `trl_microbatch_clamp` | `0.085866` | `0.024254` | `+0.025556` | `61.33%` (`[57.03, 65.23]%`) | `0.012872` | `0.004710` | `0` |
+| `0.1` | `ema_after_clamp` | `0.006446` | `0.019235` | `+0.026402` | `62.11%` (`[58.00, 66.21]%`) | `0.013065` | `0.004851` | `0` |
+| `0.1` | **`clamp_after_ema` (`γ=0.9`)** | **`0.004978`** (`17.3×` vs TRL, `1.29×` vs EMA-after) | **`0.008016`** (`3.03×` vs TRL, `2.40×` vs EMA-after) | **`+0.000143`** (`178.7×` vs TRL, `184.6×` vs EMA-after) | `61.91%` (`[57.62, 65.82]%`) | **`0.012081`** | **`0.004614`** | `0` |
+| `0.1` | `global_batch_oracle` *(ref)* | `0.004249` | `0.017707` | `0.000000` | `61.72%` (`[57.42, 65.62]%`) | `0.012193` | `0.004733` | `0` |
+| `0.5` | `trl_microbatch_clamp` | `0.085289` | `0.029163` | `+0.027291` | `62.70%` (`[58.59, 66.60]%`) | `0.009208` | `0.003971` | `0` |
+| `0.5` | `ema_after_clamp` | `0.007157` | `0.020337` | `+0.027678` | `63.09%` (`[58.79, 67.19]%`) | `0.009560` | `0.004097` | `0` |
+| `0.5` | **`clamp_after_ema` (`γ=0.9`)** | **`0.006061`** (`14.1×` vs TRL, `1.18×` vs EMA-after) | **`0.013856`** (`2.10×` vs TRL, `1.47×` vs EMA-after) | **`+0.000007`** (`3,899×` vs TRL, `3,954×` vs EMA-after) | `62.11%` (`[57.81, 66.02]%`) | `0.010118` | `0.004119` | `0` |
+| `0.5` | `global_batch_oracle` *(ref)* | `0.003745` | `0.015606` | `0.000000` | `62.70%` (`[58.40, 66.60]%`) | `0.009639` | `0.003971` | `0` |
+
+> **Summary (`F5 v2`):** On non-saturated real preferences (`61.3%–63.1%` implicit accuracy; all pooled `N = 512` pairwise McNemar `p >= 0.5682`, `clamp_after_ema` vs TRL `p = 0.7754` at `β = 0.1` and `p = 0.7709` at `β = 0.5`), `clamp_after_ema` reduces signed `z_0` bias vs the global clamped oracle by `178.7×` (`β = 0.1`) and `3,899×` (`β = 0.5`) relative to stock TRL (`184.6×` / `3,954×` vs `ema_after_clamp`), achieves lower micro-batch and step innovation std than both TRL and `ema_after_clamp` at both betas, and yields lower strictly non-negative Schulman `k3` (`0.012081`) and exact full-vocab forward KL (`0.004614`) at `β = 0.1` while remaining neutral within seed SD at `β = 0.5` (`k3 0.010118 ± 0.001988` vs `0.009208 ± 0.001682`; forward KL `0.004119 ± 0.000216` vs `0.003971 ± 0.000127`).
+
+#### 3. Secondary Single-Seed Synthetic-Split Probe (`F5 v1`, Retained for Completeness: Full-Weight BF16 `Qwen/Qwen2.5-1.5B-Instruct`, `1× H100`, `48` steps, `0/384` NaNs)
 
 Receipt: [`f5_trl_kto_clamp_after_ema.json`](https://github.com/abaybektursun/formalrl-audit/blob/main/experiments/cooperative_empirical/results/tier2_flagships/f5_trl_kto_clamp_after_ema.json) (`total_nan_steps = 0` across all `384/384` full-weight BF16 updates with FP32 master weights, `869.12 s`)
 
@@ -76,7 +93,7 @@ Receipt: [`f5_trl_kto_clamp_after_ema.json`](https://github.com/abaybektursun/fo
 | `0.5` | **`clamp_after_ema` (`γ=0.9`)** | `0.561` (`14.6×` vs TRL) | `0.924` (`2.2×` vs TRL) | **`-0.143`** (`1.162 -> -0.143` vs EMA-after) | `+1.743` | `1.0000` | `11.30` | `0` |
 | `0.5` | `global_batch_oracle` *(ref)* | `0.424` | `1.726` | `0.000` | `+1.328` | `1.0000` | `9.32` | `0` |
 
-> **Scope & Caveat Disclosures (`F5`):**
+> **Scope & Caveat Disclosures (`F5 v1`):**
 > - **Targeted property verified:** `clamp_after_ema` eliminates positive global-oracle Jensen bias (`+2.956 -> +0.021` vs `ema_after_clamp` / `+2.671 -> +0.021` vs stock TRL at `β = 0.1`; `+1.162 -> -0.143` vs `ema_after_clamp` / `+1.839 -> -0.143` vs stock TRL at `β = 0.5`) and reduces micro-batch `z_0` jitter relative to stock TRL (`51.1×` at `β = 0.1`, `14.6×` at `β = 0.5`), with `0/384` NaNs (`torch.backends.cuda.enable_cudnn_sdp(False)` guarding `pytorch/pytorch#196678`).
 > - **Benchmark saturation and KL comparison:** The `F5` preference dataset used a synthetic 4-line boilerplate GSM8K corruption split (`_make_corrupted_math_solution`) that saturated at `100.0%` preference accuracy across all four arms and cannot separate downstream preference quality. Moreover, `ema_after_clamp` achieved lower final on-policy KL than `clamp_after_ema` at both betas (`18.58` vs `21.59` at `β = 0.1`; `10.70` vs `11.30` at `β = 0.5`) and slightly lower `β = 0.5` micro-batch jitter (`0.525` vs `0.561`), while `clamp_after_ema` had `+0.12` higher final on-policy KL than stock TRL at `β = 0.1` (`21.59` vs `21.47`). Claims for this PR are accordingly scoped to eliminating positive global-oracle Jensen bias and small-batch `z_0` variance rather than guaranteeing lower final on-policy KL or preference accuracy gains.
 

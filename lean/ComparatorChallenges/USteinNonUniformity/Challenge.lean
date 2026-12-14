@@ -4,24 +4,32 @@ namespace ComparatorChallenges.USteinNonUniformity
 
 /-!
 Multi-stratum Cauchy-Schwarz shrinkage dominance, finite-sample non-uniformity of plug-in
-U-Stein shrinkage (`E2_B7`), and instance-dependent sample-split finite-sample dominance (`X3`).
+U-Stein shrinkage (`E2_B7`), instance-dependent sample-split finite-sample dominance (`X3`), and
+genuine same-variance `i.i.d.` plug-in shrinkage non-uniformity for every `K ≥ 2`.
 
 Audited scope and literature caveats (Feng et al. 2019; Zeng et al., arXiv:2511.03710;
 Han et al., arXiv:2602.05165):
 1. Sample-split requirement: finite-sample MSE identities require shrinking an independent
    hold-out base estimator (`Z` on `(Ω₂, π₂)` under product measure `pairProb`), NOT an
    in-sample shard average `X̄_K` coupled to the estimated shrinkage weight.
-2. Noise-trace assumptions and decoupled-variance disclosure: `E2` (Theorem 2) treats the metric
+2. Noise-trace assumptions and same-variance resolution: `E2` (Theorem 2) treats the metric
    variance trace `τ` as known; Theorem 2(i) evaluates the matched-variance witness
    (`s2 = Var(cexX) = 3`, `K = 2`, exact `MSE = 1899/361 > 3`), whereas Theorem 2(ii) decouples
    the hold-out noise variance `s2 < 9 * (1/4)^K` from the fixed shard variance `Var(cexX) = 3`.
-   `X3` (Theorem 3) allows an estimated noise trace via single-observation unbiased samples `Y`
-   satisfying `E[Y] = τ` and a strict pointwise floor `Y ≥ tMin > 0`.
-3. Consistency of non-uniformity and instance-dependent dominance: `E2_B7` (Theorem 2) refutes
-   any uniform finite shard count `K` valid across all `(B, τ)` (as decoupled hold-out `τ → 0+`),
-   while `X3` (Theorem 3) shows that every fixed instance `(B > 0, τ > 0)` admits strict
-   sample-split MSE dominance over both unshrunk and zero baselines once `n` exceeds the
-   explicit instance-dependent threshold `sampleThreshold B τ tMin Var(X) Var(Y)`.
+   Theorem 4 (`same_variance_iid_plugIn_non_uniformity`) eliminates that decoupling completely:
+   for EVERY `K ≥ 2`, on the 2-point `i.i.d.` shard law `sameVarProb K` (`X ∈ {1, -(K - 1)}`
+   with tail probability `q_K = 1 / (8 K^3)`), with strictly MATCHED hold-out variance
+   `s2 = Var(X) = τ_K = K^2 q_K (1 - q_K) > 0`, BOTH sample-mean-squared (`bHatMeanSq`) and
+   unbiased cross-shard U-statistic (`bHatUStat`) plug-in shrinkage incur strictly worse MSE
+   than the unshrunk hold-out baseline `τ_K`. `X3` (Theorem 3) allows an estimated noise trace
+   via single-observation unbiased samples `Y` satisfying `E[Y] = τ` and a strict pointwise floor
+   `Y ≥ tMin > 0`.
+3. Consistency of non-uniformity and instance-dependent dominance: Theorems 2 and 4 refute any
+   uniform finite shard count `K ≥ 2` valid across all `i.i.d.` laws `(B > 0, τ > 0)` (even
+   with strictly matched `s2 = Var(X)`), while `X3` (Theorem 3) shows that every fixed instance
+   `(B > 0, τ > 0)` admits strict sample-split MSE dominance over both unshrunk and zero
+   baselines once `n` exceeds the explicit instance-dependent threshold
+   `sampleThreshold B τ tMin Var(X) Var(Y)`.
 4. Formal-to-deployed scope gap: `X3` (Theorem 3) formalizes shrinking an unbiased hold-out
    estimator `Z` toward `0` (equivalently, toward a zero-variance / orthogonal-innovation baseline
    with zero cross-covariance), whereas deployed `U-Stein RL v2` blends correlated estimators with
@@ -131,6 +139,54 @@ noncomputable def sampleMean {Ω : Type} (X : Ω → ℝ) (n : ℕ) (ω : Fin n 
 noncomputable def sampleThreshold (B τ tMin V_U V_tau : ℝ) : ℕ :=
   ⌊(τ * V_U + B * V_tau) * (B + τ) / (tMin ^ 2 * (min B τ) ^ 2)⌋₊ + 1
 
+/-- Tail probability `q_K = 1 / (8 K^3)` for the `K`-shard same-variance `i.i.d.` witness. -/
+noncomputable def sameVarTailProb (K : ℕ) : ℝ :=
+  1 / (8 * (K : ℝ) ^ 3)
+
+/-- Single-shard 2-point `i.i.d.` law on `Bool`: `1 - q_K` at `false`, `q_K` at `true`. -/
+noncomputable def sameVarProb (K : ℕ) : Bool → ℝ :=
+  fun b => if b then sameVarTailProb K else 1 - sameVarTailProb K
+
+/-- Single-shard scalar witness `X ∈ {1, -(K - 1)}` (`false ↦ 1`, `true ↦ -(K - 1)`). -/
+def sameVarVal (K : ℕ) : Bool → ℝ :=
+  fun b => if b then -((K : ℝ) - 1) else 1
+
+/-- 1D vector-valued shard `sameVarX K : Bool → Fin 1 → ℝ` matching `cexM`. -/
+def sameVarX (K : ℕ) : Bool → Fin 1 → ℝ :=
+  fun b _ => sameVarVal K b
+
+/-- Exact single-shard mean `μ_K = 1 - K q_K`. -/
+noncomputable def sameVarMean (K : ℕ) : ℝ :=
+  1 - (K : ℝ) * sameVarTailProb K
+
+/-- Exact squared signal `B_K = μ_K^2 = (1 - K q_K)^2`. -/
+noncomputable def sameVarB (K : ℕ) : ℝ :=
+  (sameVarMean K) ^ 2
+
+/-- Exact matched single-shard variance `τ_K = Var(X) = K^2 q_K (1 - q_K)`. -/
+noncomputable def sameVarTau (K : ℕ) : ℝ :=
+  (K : ℝ) ^ 2 * sameVarTailProb K * (1 - sameVarTailProb K)
+
+/-- Sample-mean-squared signal-energy estimator `X̄_K^2` on `K` `i.i.d.` shards `ω : Fin K → Bool`. -/
+noncomputable def bHatMeanSq (K : ℕ) (ω : Fin K → Bool) : ℝ :=
+  (sampleMean (sameVarVal K) K ω) ^ 2
+
+/-- Unbiased cross-shard U-statistic signal-energy estimator
+    `U_K = ((∑ X_i)^2 - ∑ X_i^2) / (K (K - 1))` on `K` `i.i.d.` shards `ω : Fin K → Bool`. -/
+noncomputable def bHatUStat (K : ℕ) (ω : Fin K → Bool) : ℝ :=
+  ((∑ i : Fin K, sameVarVal K (ω i)) ^ 2 - ∑ i : Fin K, (sameVarVal K (ω i)) ^ 2) /
+    ((K : ℝ) * ((K : ℝ) - 1))
+
+/-- Exact `K`-fold `i.i.d.` expected risk of matched-variance sample-mean-squared plug-in shrinkage. -/
+noncomputable def expectedPlugInRiskMeanSq (K : ℕ) : ℝ :=
+  ∑ ω : Fin K → Bool, prodProb (sameVarProb K) ω *
+    quadRisk (sameVarB K) (sameVarTau K) (posShrink (bHatMeanSq K ω) (sameVarTau K))
+
+/-- Exact `K`-fold `i.i.d.` expected risk of matched-variance cross-shard U-statistic plug-in shrinkage. -/
+noncomputable def expectedPlugInRiskUStat (K : ℕ) : ℝ :=
+  ∑ ω : Fin K → Bool, prodProb (sameVarProb K) ω *
+    quadRisk (sameVarB K) (sameVarTau K) (posShrink (bHatUStat K ω) (sameVarTau K))
+
 /-- 1. Arbitrary nonempty finite-strata Cauchy-Schwarz dominance biconditional (`E2` Part A):
     for any nonempty finite stratum index type `ι` with `B_s ≥ 0` and `τ_s > 0`:
     (i) `riskGap B τ` admits the exact Lagrange double-sum, Engel/Cauchy-Schwarz defect, and
@@ -226,6 +282,52 @@ theorem x3_sample_split_instance_dependent_dominance
     metricMSE (pairProb (prodProb p) π₂) M b est < min B τ ∧
     metricMSE (pairProb (prodProb p) π₂) M b est < metricMSE π₂ M b Z ∧
     metricMSE (pairProb (prodProb p) π₂) M b est < metricMSE π₂ M b (fun _ _ => 0) := by
+  sorry
+
+/-- 4. Genuine same-variance `i.i.d.` plug-in shrinkage non-uniformity (`∀ K ≥ 2`, zero decoupling):
+    for EVERY finite shard count `K ≥ 2`, on the 2-point `i.i.d.` shard law `sameVarProb K`
+    (`X = 1` w.p. `1 - q_K`, `X = -(K - 1)` w.p. `q_K`, where `q_K = 1 / (8 K^3)`):
+    - exact mean `μ_K = 1 - K q_K > 0`, squared signal `B_K = μ_K^2`, and single-shard variance
+      `τ_K = Var(X) = K^2 q_K (1 - q_K) > 0`;
+    - the independent hold-out shard `Y ~ sameVarX K` has the EXACT SAME distribution and variance
+      `s2 = τ_K` as the `K` weight-estimation shards (strictly matched same-variance `i.i.d.`,
+      ZERO decoupling);
+    - `bHatUStat K` agrees pointwise with `uStat cexM (sameVarX K)` and is strictly unbiased for
+      `B_K` under `prodProb (sameVarProb K)`;
+    - BOTH standard plug-in signal-energy estimators — sample-mean squared `bHatMeanSq K` AND
+      unbiased cross-shard U-statistic `bHatUStat K` (equivalently `plugInRisk` with matched
+      `s2 = Var(sameVarX K)`) — incur strictly worse expected MSE than the unshrunk hold-out
+      baseline `τ_K`:
+      `τ_K < expectedPlugInRiskMeanSq K` and `τ_K < expectedPlugInRiskUStat K`. -/
+theorem same_variance_iid_plugIn_non_uniformity (K : ℕ) (hK : 2 ≤ K) :
+    IsProb (sameVarProb K) ∧
+    meanVec (sameVarProb K) (sameVarX K) = (fun _ => sameVarMean K) ∧
+    0 < sameVarMean K ∧
+    metricNormSq cexM (meanVec (sameVarProb K) (sameVarX K)) = sameVarB K ∧
+    noiseLevel cexM (fun i => covMat (sameVarProb K) (sameVarX K) i i) = sameVarTau K ∧
+    0 < sameVarTau K ∧
+    metricMSE (sameVarProb K) cexM (meanVec (sameVarProb K) (sameVarX K)) (sameVarX K) =
+      sameVarTau K ∧
+    (∀ ω : Fin K → Bool, bHatUStat K ω = uStat cexM (sameVarX K) ω) ∧
+    (∑ ω : Fin K → Bool, prodProb (sameVarProb K) ω * bHatUStat K ω = sameVarB K) ∧
+    expectedPlugInRiskMeanSq K =
+      metricMSE (pairProb (prodProb (K := K) (sameVarProb K)) (sameVarProb K)) cexM
+        (meanVec (sameVarProb K) (sameVarX K))
+        (fun (p : (Fin K → Bool) × Bool) i =>
+          posShrink (bHatMeanSq K p.1)
+            (noiseLevel cexM (fun j => covMat (sameVarProb K) (sameVarX K) j j)) *
+            sameVarX K p.2 i) ∧
+    expectedPlugInRiskUStat K =
+      plugInRisk (sameVarProb K) (sameVarX K) cexM
+        (fun j => covMat (sameVarProb K) (sameVarX K) j j) K ∧
+    expectedPlugInRiskUStat K =
+      metricMSE (pairProb (prodProb (K := K) (sameVarProb K)) (sameVarProb K)) cexM
+        (meanVec (sameVarProb K) (sameVarX K))
+        (fun (p : (Fin K → Bool) × Bool) i =>
+          uStatWeight cexM (fun j => covMat (sameVarProb K) (sameVarX K) j j)
+            (sameVarX K) p.1 * sameVarX K p.2 i) ∧
+    sameVarTau K < expectedPlugInRiskMeanSq K ∧
+    sameVarTau K < expectedPlugInRiskUStat K := by
   sorry
 
 end ComparatorChallenges.USteinNonUniformity

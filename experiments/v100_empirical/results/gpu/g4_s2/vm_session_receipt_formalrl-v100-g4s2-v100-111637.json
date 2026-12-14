@@ -1,0 +1,17 @@
+{
+  "suite": "v100_empirical",
+  "vm_id": "formalrl-v100-g4s2-v100-111637",
+  "target": "g4_s2",
+  "target_script": "run_g4_s2_true_seqsum_pullback.py",
+  "run_tag": "g4s2-v100",
+  "seed": 42,
+  "gpu": "H200",
+  "requested_region": "auto",
+  "actual_region": "us-central1",
+  "spot_only": true,
+  "max_price_usd_hr": 2.50,
+  "hard_timeout_seconds": 1800,
+  "elapsed_seconds": 243,
+  "exit_code": 0,
+  "finished_utc": "2026-12-14T11:20:40Z"
+}

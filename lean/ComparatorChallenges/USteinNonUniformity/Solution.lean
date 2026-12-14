@@ -4,24 +4,32 @@ namespace ComparatorChallenges.USteinNonUniformity
 
 /-!
 Multi-stratum Cauchy-Schwarz shrinkage dominance, finite-sample non-uniformity of plug-in
-U-Stein shrinkage (`E2_B7`), and instance-dependent sample-split finite-sample dominance (`X3`).
+U-Stein shrinkage (`E2_B7`), instance-dependent sample-split finite-sample dominance (`X3`), and
+genuine same-variance `i.i.d.` plug-in shrinkage non-uniformity for every `K ≥ 2`.
 
 Audited scope and literature caveats (Feng et al. 2019; Zeng et al., arXiv:2511.03710;
 Han et al., arXiv:2602.05165):
 1. Sample-split requirement: finite-sample MSE identities require shrinking an independent
    hold-out base estimator (`Z` on `(Ω₂, π₂)` under product measure `pairProb`), NOT an
    in-sample shard average `X̄_K` coupled to the estimated shrinkage weight.
-2. Noise-trace assumptions and decoupled-variance disclosure: `E2` (Theorem 2) treats the metric
+2. Noise-trace assumptions and same-variance resolution: `E2` (Theorem 2) treats the metric
    variance trace `τ` as known; Theorem 2(i) evaluates the matched-variance witness
    (`s2 = Var(cexX) = 3`, `K = 2`, exact `MSE = 1899/361 > 3`), whereas Theorem 2(ii) decouples
    the hold-out noise variance `s2 < 9 * (1/4)^K` from the fixed shard variance `Var(cexX) = 3`.
-   `X3` (Theorem 3) allows an estimated noise trace via single-observation unbiased samples `Y`
-   satisfying `E[Y] = τ` and a strict pointwise floor `Y ≥ tMin > 0`.
-3. Consistency of non-uniformity and instance-dependent dominance: `E2_B7` (Theorem 2) refutes
-   any uniform finite shard count `K` valid across all `(B, τ)` (as decoupled hold-out `τ → 0+`),
-   while `X3` (Theorem 3) shows that every fixed instance `(B > 0, τ > 0)` admits strict
-   sample-split MSE dominance over both unshrunk and zero baselines once `n` exceeds the
-   explicit instance-dependent threshold `sampleThreshold B τ tMin Var(X) Var(Y)`.
+   Theorem 4 (`same_variance_iid_plugIn_non_uniformity`) eliminates that decoupling completely:
+   for EVERY `K ≥ 2`, on the 2-point `i.i.d.` shard law `sameVarProb K` (`X ∈ {1, -(K - 1)}`
+   with tail probability `q_K = 1 / (8 K^3)`), with strictly MATCHED hold-out variance
+   `s2 = Var(X) = τ_K = K^2 q_K (1 - q_K) > 0`, BOTH sample-mean-squared (`bHatMeanSq`) and
+   unbiased cross-shard U-statistic (`bHatUStat`) plug-in shrinkage incur strictly worse MSE
+   than the unshrunk hold-out baseline `τ_K`. `X3` (Theorem 3) allows an estimated noise trace
+   via single-observation unbiased samples `Y` satisfying `E[Y] = τ` and a strict pointwise floor
+   `Y ≥ tMin > 0`.
+3. Consistency of non-uniformity and instance-dependent dominance: Theorems 2 and 4 refute any
+   uniform finite shard count `K ≥ 2` valid across all `i.i.d.` laws `(B > 0, τ > 0)` (even
+   with strictly matched `s2 = Var(X)`), while `X3` (Theorem 3) shows that every fixed instance
+   `(B > 0, τ > 0)` admits strict sample-split MSE dominance over both unshrunk and zero
+   baselines once `n` exceeds the explicit instance-dependent threshold
+   `sampleThreshold B τ tMin Var(X) Var(Y)`.
 4. Formal-to-deployed scope gap: `X3` (Theorem 3) formalizes shrinking an unbiased hold-out
    estimator `Z` toward `0` (equivalently, toward a zero-variance / orthogonal-innovation baseline
    with zero cross-covariance), whereas deployed `U-Stein RL v2` blends correlated estimators with
@@ -130,6 +138,54 @@ noncomputable def sampleMean {Ω : Type} (X : Ω → ℝ) (n : ℕ) (ω : Fin n 
     `⌊(τ V_U + B V_τ) (B + τ) / (tMin² (min B τ)²)⌋₊ + 1`. -/
 noncomputable def sampleThreshold (B τ tMin V_U V_tau : ℝ) : ℕ :=
   ⌊(τ * V_U + B * V_tau) * (B + τ) / (tMin ^ 2 * (min B τ) ^ 2)⌋₊ + 1
+
+/-- Tail probability `q_K = 1 / (8 K^3)` for the `K`-shard same-variance `i.i.d.` witness. -/
+noncomputable def sameVarTailProb (K : ℕ) : ℝ :=
+  1 / (8 * (K : ℝ) ^ 3)
+
+/-- Single-shard 2-point `i.i.d.` law on `Bool`: `1 - q_K` at `false`, `q_K` at `true`. -/
+noncomputable def sameVarProb (K : ℕ) : Bool → ℝ :=
+  fun b => if b then sameVarTailProb K else 1 - sameVarTailProb K
+
+/-- Single-shard scalar witness `X ∈ {1, -(K - 1)}` (`false ↦ 1`, `true ↦ -(K - 1)`). -/
+def sameVarVal (K : ℕ) : Bool → ℝ :=
+  fun b => if b then -((K : ℝ) - 1) else 1
+
+/-- 1D vector-valued shard `sameVarX K : Bool → Fin 1 → ℝ` matching `cexM`. -/
+def sameVarX (K : ℕ) : Bool → Fin 1 → ℝ :=
+  fun b _ => sameVarVal K b
+
+/-- Exact single-shard mean `μ_K = 1 - K q_K`. -/
+noncomputable def sameVarMean (K : ℕ) : ℝ :=
+  1 - (K : ℝ) * sameVarTailProb K
+
+/-- Exact squared signal `B_K = μ_K^2 = (1 - K q_K)^2`. -/
+noncomputable def sameVarB (K : ℕ) : ℝ :=
+  (sameVarMean K) ^ 2
+
+/-- Exact matched single-shard variance `τ_K = Var(X) = K^2 q_K (1 - q_K)`. -/
+noncomputable def sameVarTau (K : ℕ) : ℝ :=
+  (K : ℝ) ^ 2 * sameVarTailProb K * (1 - sameVarTailProb K)
+
+/-- Sample-mean-squared signal-energy estimator `X̄_K^2` on `K` `i.i.d.` shards `ω : Fin K → Bool`. -/
+noncomputable def bHatMeanSq (K : ℕ) (ω : Fin K → Bool) : ℝ :=
+  (sampleMean (sameVarVal K) K ω) ^ 2
+
+/-- Unbiased cross-shard U-statistic signal-energy estimator
+    `U_K = ((∑ X_i)^2 - ∑ X_i^2) / (K (K - 1))` on `K` `i.i.d.` shards `ω : Fin K → Bool`. -/
+noncomputable def bHatUStat (K : ℕ) (ω : Fin K → Bool) : ℝ :=
+  ((∑ i : Fin K, sameVarVal K (ω i)) ^ 2 - ∑ i : Fin K, (sameVarVal K (ω i)) ^ 2) /
+    ((K : ℝ) * ((K : ℝ) - 1))
+
+/-- Exact `K`-fold `i.i.d.` expected risk of matched-variance sample-mean-squared plug-in shrinkage. -/
+noncomputable def expectedPlugInRiskMeanSq (K : ℕ) : ℝ :=
+  ∑ ω : Fin K → Bool, prodProb (sameVarProb K) ω *
+    quadRisk (sameVarB K) (sameVarTau K) (posShrink (bHatMeanSq K ω) (sameVarTau K))
+
+/-- Exact `K`-fold `i.i.d.` expected risk of matched-variance cross-shard U-statistic plug-in shrinkage. -/
+noncomputable def expectedPlugInRiskUStat (K : ℕ) : ℝ :=
+  ∑ ω : Fin K → Bool, prodProb (sameVarProb K) ω *
+    quadRisk (sameVarB K) (sameVarTau K) (posShrink (bHatUStat K ω) (sameVarTau K))
 
 /-! ### Private helper lemmas (quadratic risk, multi-stratum identities, sample-split MSE, `X3` excess bound) -/
 
@@ -299,6 +355,224 @@ private lemma iid_sampleMean_mse {Ω : Type} [Fintype Ω] (p X : Ω → ℝ) (m 
   simp only [key]
   rw [← Finset.sum_div, h2]
   field_simp [hn']
+
+private lemma iid_expect_sum {Ω : Type} [Fintype Ω] (p f : Ω → ℝ) (hp : ∑ x, p x = 1) (n : ℕ) :
+    ∑ ω : Fin n → Ω, prodProb p ω * ∑ i : Fin n, f (ω i) = n * ∑ x, p x * f x := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    unfold prodProb at ih ⊢
+    rw [sum_fin_succ_pi]
+    simp only [Fin.prod_univ_succ, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ]
+    have h1 := (iid_sum_sq p (fun _ => 0) hp (by simp) n).1
+    have expand : ∀ (x : Ω) (ω' : Fin n → Ω),
+        (p x * ∏ i, p (ω' i)) * (f x + ∑ i, f (ω' i)) =
+          (p x * f x) * (∏ i, p (ω' i)) + p x * ((∏ i, p (ω' i)) * ∑ i, f (ω' i)) := by
+      intro x ω'; ring
+    simp only [expand, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul, h1, ih, hp]
+    push_cast
+    ring
+
+private lemma sameVar_gap_ineq (k : ℝ) (hk2 : 2 ≤ k) :
+    let q : ℝ := 1 / (8 * k ^ 3)
+    let B : ℝ := (1 - k * q) ^ 2
+    let τ : ℝ := k ^ 2 * q * (1 - q)
+    τ < (1 - k * q) * (τ / (1 + τ) ^ 2) + k * q * (1 - (k - 1) * q) * B := by
+  intro q B τ
+  have hk_pos : 0 < k := by linarith
+  have hk_sq : (4 : ℝ) ≤ k ^ 2 := by nlinarith
+  have hk_cube : (8 : ℝ) ≤ k ^ 3 := by
+    calc (8 : ℝ) = 2 * 4 := by norm_num
+      _ ≤ k * k ^ 2 := mul_le_mul hk2 hk_sq (by norm_num) hk_pos.le
+      _ = k ^ 3 := by ring
+  have hq_pos : 0 < q := by unfold q; positivity
+  have hq_le : q ≤ 1 / 64 := by
+    unfold q
+    exact div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by linarith)
+  have hkq_eq : k * q = 1 / (8 * k ^ 2) := by unfold q; field_simp [hk_pos.ne']
+  have hk2q_eq : k ^ 2 * q = 1 / (8 * k) := by unfold q; field_simp [hk_pos.ne']
+  have hkq_le : k * q ≤ 1 / 32 := by
+    rw [hkq_eq]
+    exact div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by linarith)
+  have hk2q_le : k ^ 2 * q ≤ 1 / 16 := by
+    rw [hk2q_eq]
+    exact div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by linarith)
+  have htau_pos : 0 < τ := by
+    unfold τ
+    have : 0 < 1 - q := by linarith
+    positivity
+  have htau_le : τ ≤ 1 / (8 * k) := by
+    rw [← hk2q_eq]
+    unfold τ
+    have : 0 ≤ k ^ 2 * q := by positivity
+    nlinarith
+  have htau_le16 : τ ≤ 1 / 16 := by linarith
+  have hden_pos : 0 < (1 + τ) ^ 2 := by positivity
+  have hnum_id :
+      ((1 - k * q) * (τ / (1 + τ) ^ 2) + k * q * (1 - (k - 1) * q) * B) - τ =
+        (k * q * (1 - (k - 1) * q) * B * (1 + τ) ^ 2 -
+          τ * (2 * τ + τ ^ 2 + k * q)) / (1 + τ) ^ 2 := by
+    field_simp [hden_pos.ne']
+    ring
+  have hkq_half : k * q ≤ (1 / 2) * (1 / (8 * k)) := by
+    rw [hkq_eq]
+    have hrew : (1 / 2 : ℝ) * (1 / (8 * k)) = 1 / (16 * k) := by ring
+    rw [hrew]
+    exact div_le_div_of_nonneg_left (by norm_num) (by positivity) (by nlinarith)
+  have htau_sq : τ ^ 2 ≤ (1 / 16) * (1 / (8 * k)) := by
+    calc τ ^ 2 = τ * τ := sq τ
+      _ ≤ (1 / 16) * (1 / (8 * k)) := mul_le_mul htau_le16 htau_le htau_pos.le (by norm_num)
+  have hloss_fac : 2 * τ + τ ^ 2 + k * q ≤ 3 * (1 / (8 * k)) := by linarith
+  have hloss : τ * (2 * τ + τ ^ 2 + k * q) ≤ 3 / (64 * k ^ 2) := by
+    have h1 : τ * (2 * τ + τ ^ 2 + k * q) ≤ (1 / (8 * k)) * (3 * (1 / (8 * k))) :=
+      mul_le_mul htau_le hloss_fac (by positivity) (by positivity)
+    have h2 : (1 / (8 * k)) * (3 * (1 / (8 * k))) = 3 / (64 * k ^ 2) := by ring
+    linarith
+  have hkm1q_le : (k - 1) * q ≤ 1 / 32 := by linarith
+  have h1mkm1q : 31 / 32 ≤ 1 - (k - 1) * q := by linarith
+  have hB_ge : (31 / 32 : ℝ) ^ 2 ≤ B := by
+    unfold B
+    have h1mkq : 31 / 32 ≤ 1 - k * q := by linarith only [hkq_le]
+    simpa only [sq] using mul_self_le_mul_self (by norm_num) h1mkq
+  have hprod_ge : (1 / 2 : ℝ) ≤ (1 - (k - 1) * q) * B := by
+    have h1 : (31 / 32 : ℝ) * (31 / 32) ^ 2 ≤ (1 - (k - 1) * q) * B :=
+      mul_le_mul h1mkm1q hB_ge (by norm_num) (by linarith only [h1mkm1q])
+    linarith only [h1]
+  have hgain : 4 / (64 * k ^ 2) ≤ k * q * (1 - (k - 1) * q) * B := by
+    have h1 : k * q * (1 / 2) ≤ k * q * ((1 - (k - 1) * q) * B) :=
+      mul_le_mul_of_nonneg_left hprod_ge (by positivity)
+    have h2 : k * q * (1 / 2) = 4 / (64 * k ^ 2) := by rw [hkq_eq]; ring
+    linarith only [h1, h2]
+  have hgain_boost : k * q * (1 - (k - 1) * q) * B ≤
+      k * q * (1 - (k - 1) * q) * B * (1 + τ) ^ 2 := by
+    have hsq : (1 : ℝ) ≤ (1 + τ) ^ 2 := by nlinarith only [htau_pos]
+    have hnn : 0 ≤ k * q * (1 - (k - 1) * q) * B := by
+      have : 0 ≤ 1 - (k - 1) * q := by linarith only [h1mkm1q]
+      have : 0 ≤ B := sq_nonneg _
+      positivity
+    exact le_mul_of_one_le_right hnn hsq
+  have hstrict_k : (3 : ℝ) / (64 * k ^ 2) < 4 / (64 * k ^ 2) :=
+    div_lt_div_of_pos_right (by norm_num) (by positivity)
+  have hnum_pos :
+      0 < k * q * (1 - (k - 1) * q) * B * (1 + τ) ^ 2 - τ * (2 * τ + τ ^ 2 + k * q) := by
+    linarith only [hloss, hgain, hgain_boost, hstrict_k]
+  have hdiff_pos : 0 < ((1 - k * q) * (τ / (1 + τ) ^ 2) + k * q * (1 - (k - 1) * q) * B) - τ := by
+    rw [hnum_id]
+    exact div_pos hnum_pos hden_pos
+  linarith only [hdiff_pos]
+
+private lemma sameVar_plugInRisk_gt_tau (K : ℕ) (hK : 2 ≤ K) (hprob : IsProb (sameVarProb K))
+    (bHat : (Fin K → Bool) → ℝ)
+    (h0 : bHat (fun _ => false) = 1)
+    (h1 : ∀ j : Fin K, bHat (fun i => decide (i = j)) ≤ 0) :
+    sameVarTau K <
+      ∑ ω : Fin K → Bool, prodProb (sameVarProb K) ω *
+        quadRisk (sameVarB K) (sameVarTau K) (posShrink (bHat ω) (sameVarTau K)) := by
+  have hk2 : (2 : ℝ) ≤ (K : ℝ) := by exact_mod_cast hK
+  have hk_pos : (0 : ℝ) < (K : ℝ) := by linarith
+  have hk_sq : (4 : ℝ) ≤ (K : ℝ) ^ 2 := by nlinarith
+  have hk_cube : (8 : ℝ) ≤ (K : ℝ) ^ 3 := by
+    calc (8 : ℝ) = 2 * 4 := by norm_num
+      _ ≤ (K : ℝ) * (K : ℝ) ^ 2 := mul_le_mul hk2 hk_sq (by norm_num) hk_pos.le
+      _ = (K : ℝ) ^ 3 := by ring
+  set q := sameVarTailProb K
+  set B := sameVarB K
+  set τ := sameVarTau K
+  have hq_pos : 0 < q := by unfold q sameVarTailProb; positivity
+  have hq_le : q ≤ 1 / 64 := by
+    unfold q sameVarTailProb
+    exact div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by linarith)
+  have htau_pos : 0 < τ := by
+    unfold τ sameVarTau
+    have h1mq : 0 < 1 - q := by linarith
+    positivity
+  have hB_nn : 0 ≤ B := sq_nonneg _
+  have hprod := isProb_prodProb (K := K) (sameVarProb K) hprob
+  set ω0 : Fin K → Bool := fun _ => false
+  set ω1 : Fin K → (Fin K → Bool) := fun j i => decide (i = j)
+  set term : (Fin K → Bool) → ℝ := fun ω =>
+    prodProb (sameVarProb K) ω * quadRisk B τ (posShrink (bHat ω) τ)
+  have hterm_nn : ∀ ω : Fin K → Bool, 0 ≤ term ω := fun ω =>
+    mul_nonneg (hprod.1 ω) (quadRisk_nonneg B τ _ hB_nn htau_pos.le)
+  have hsub : term ω0 + ∑ j : Fin K, term (ω1 j) ≤ ∑ ω : Fin K → Bool, term ω := by
+    have hnotin : ω0 ∉ Finset.univ.image ω1 := by
+      intro hmem
+      rcases Finset.mem_image.mp hmem with ⟨j, _, hj⟩
+      have hval := congrArg (fun f => f j) hj
+      simp [ω0, ω1] at hval
+    have hinj : Function.Injective ω1 := by
+      intro j1 j2 heq
+      have hval := congrArg (fun f => f j1) heq
+      simp [ω1] at hval
+      exact hval
+    have hS : ∑ ω ∈ insert ω0 (Finset.univ.image ω1), term ω =
+        term ω0 + ∑ j : Fin K, term (ω1 j) := by
+      rw [Finset.sum_insert hnotin, Finset.sum_image (fun a _ b _ h => hinj h)]
+    rw [← hS]
+    exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) (fun ω _ _ => hterm_nn ω)
+  have hbernK : 1 - (K : ℝ) * q ≤ (1 - q) ^ K := by
+    have h := one_add_mul_le_pow (a := -q) (by linarith) K
+    have heq1 : 1 + (K : ℝ) * -q = 1 - (K : ℝ) * q := by ring
+    have heq2 : 1 + -q = 1 - q := by ring
+    rwa [heq1, heq2] at h
+  have hbernKm1 : 1 - ((K : ℝ) - 1) * q ≤ (1 - q) ^ (K - 1) := by
+    have h := one_add_mul_le_pow (a := -q) (by linarith) (K - 1)
+    have hK1 : ((K - 1 : ℕ) : ℝ) = (K : ℝ) - 1 := by
+      rw [Nat.cast_sub (by omega : 1 ≤ K), Nat.cast_one]
+    have heq1 : 1 + ((K - 1 : ℕ) : ℝ) * -q = 1 - ((K : ℝ) - 1) * q := by rw [hK1]; ring
+    have heq2 : 1 + -q = 1 - q := by ring
+    rwa [heq1, heq2] at h
+  have hterm0 : (1 - (K : ℝ) * q) * (τ / (1 + τ) ^ 2) ≤ term ω0 := by
+    have hp0 : prodProb (sameVarProb K) ω0 = (1 - q) ^ K := by
+      simp [prodProb, sameVarProb, ω0, q]
+    have hw0 : posShrink (bHat ω0) τ = 1 / (1 + τ) := by
+      rw [h0]
+      unfold posShrink
+      rw [max_eq_right (by norm_num : (0 : ℝ) ≤ 1)]
+    have hr0 : τ / (1 + τ) ^ 2 ≤ quadRisk B τ (1 / (1 + τ)) := by
+      unfold quadRisk
+      have hbias : 0 ≤ (1 - 1 / (1 + τ)) ^ 2 * B := mul_nonneg (sq_nonneg _) hB_nn
+      have hvar : (1 / (1 + τ)) ^ 2 * τ = τ / (1 + τ) ^ 2 := by
+        have : 1 + τ ≠ 0 := by linarith
+        field_simp [this]
+      linarith
+    have hfrac_nn : 0 ≤ τ / (1 + τ) ^ 2 := by positivity
+    have hp0_nn : 0 ≤ (1 - q) ^ K := pow_nonneg (by linarith) K
+    change (1 - (K : ℝ) * q) * (τ / (1 + τ) ^ 2) ≤
+      prodProb (sameVarProb K) ω0 * quadRisk B τ (posShrink (bHat ω0) τ)
+    rw [hp0, hw0]
+    exact (mul_le_mul_of_nonneg_right hbernK hfrac_nn).trans
+      (mul_le_mul_of_nonneg_left hr0 hp0_nn)
+  have hterm1 : (K : ℝ) * q * (1 - ((K : ℝ) - 1) * q) * B ≤ ∑ j : Fin K, term (ω1 j) := by
+    have heach : ∀ j : Fin K, term (ω1 j) = q * (1 - q) ^ (K - 1) * B := by
+      intro j
+      have hp1 : prodProb (sameVarProb K) (ω1 j) = q * (1 - q) ^ (K - 1) := by
+        unfold prodProb
+        rw [← Finset.mul_prod_erase Finset.univ (fun i => sameVarProb K (ω1 j i)) (Finset.mem_univ j)]
+        have hhead : sameVarProb K (ω1 j j) = q := by simp [sameVarProb, ω1, q]
+        have htail : ∏ i ∈ Finset.univ.erase j, sameVarProb K (ω1 j i) = (1 - q) ^ (K - 1) := by
+          have hcongr : ∀ i ∈ Finset.univ.erase j, sameVarProb K (ω1 j i) = 1 - q := by
+            intro i hi
+            have hne : i ≠ j := (Finset.mem_erase.mp hi).1
+            simp [sameVarProb, ω1, hne, q]
+          rw [Finset.prod_congr rfl hcongr, Finset.prod_const, Finset.card_erase_of_mem (Finset.mem_univ j),
+            Finset.card_univ, Fintype.card_fin]
+        rw [hhead, htail]
+      have hw1 : posShrink (bHat (ω1 j)) τ = 0 := by
+        unfold posShrink
+        rw [max_eq_left (h1 j), zero_div]
+      change prodProb (sameVarProb K) (ω1 j) * quadRisk B τ (posShrink (bHat (ω1 j)) τ) = _
+      rw [hp1, hw1]
+      unfold quadRisk
+      ring
+    simp only [heach, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    have hmul : (K : ℝ) * (q * (1 - q) ^ (K - 1) * B) = ((K : ℝ) * q * B) * (1 - q) ^ (K - 1) := by ring
+    have hlhs : (K : ℝ) * q * (1 - ((K : ℝ) - 1) * q) * B = ((K : ℝ) * q * B) * (1 - ((K : ℝ) - 1) * q) := by ring
+    rw [hmul, hlhs]
+    exact mul_le_mul_of_nonneg_left hbernKm1 (by positivity)
+  have hgap : τ < (1 - (K : ℝ) * q) * (τ / (1 + τ) ^ 2) + (K : ℝ) * q * (1 - ((K : ℝ) - 1) * q) * B :=
+    sameVar_gap_ineq (K : ℝ) hk2
+  linarith
 
 /-! ### Main theorems -/
 
@@ -729,5 +1003,269 @@ theorem x3_sample_split_instance_dependent_dominance
   exact ⟨hmseZ, hmse0, hmse_est, hlt_min,
     by rw [hmseZ]; exact lt_of_lt_of_le hlt_min (min_le_right B τ),
     by rw [hmse0]; exact lt_of_lt_of_le hlt_min (min_le_left B τ)⟩
+
+/-- 4. Genuine same-variance `i.i.d.` plug-in shrinkage non-uniformity (`∀ K ≥ 2`, zero decoupling):
+    for EVERY finite shard count `K ≥ 2`, on the 2-point `i.i.d.` shard law `sameVarProb K`
+    (`X = 1` w.p. `1 - q_K`, `X = -(K - 1)` w.p. `q_K`, where `q_K = 1 / (8 K^3)`):
+    - exact mean `μ_K = 1 - K q_K > 0`, squared signal `B_K = μ_K^2`, and single-shard variance
+      `τ_K = Var(X) = K^2 q_K (1 - q_K) > 0`;
+    - the independent hold-out shard `Y ~ sameVarX K` has the EXACT SAME distribution and variance
+      `s2 = τ_K` as the `K` weight-estimation shards (strictly matched same-variance `i.i.d.`,
+      ZERO decoupling);
+    - `bHatUStat K` agrees pointwise with `uStat cexM (sameVarX K)` and is strictly unbiased for
+      `B_K` under `prodProb (sameVarProb K)`;
+    - BOTH standard plug-in signal-energy estimators — sample-mean squared `bHatMeanSq K` AND
+      unbiased cross-shard U-statistic `bHatUStat K` (equivalently `plugInRisk` with matched
+      `s2 = Var(sameVarX K)`) — incur strictly worse expected MSE than the unshrunk hold-out
+      baseline `τ_K`:
+      `τ_K < expectedPlugInRiskMeanSq K` and `τ_K < expectedPlugInRiskUStat K`. -/
+theorem same_variance_iid_plugIn_non_uniformity (K : ℕ) (hK : 2 ≤ K) :
+    IsProb (sameVarProb K) ∧
+    meanVec (sameVarProb K) (sameVarX K) = (fun _ => sameVarMean K) ∧
+    0 < sameVarMean K ∧
+    metricNormSq cexM (meanVec (sameVarProb K) (sameVarX K)) = sameVarB K ∧
+    noiseLevel cexM (fun i => covMat (sameVarProb K) (sameVarX K) i i) = sameVarTau K ∧
+    0 < sameVarTau K ∧
+    metricMSE (sameVarProb K) cexM (meanVec (sameVarProb K) (sameVarX K)) (sameVarX K) =
+      sameVarTau K ∧
+    (∀ ω : Fin K → Bool, bHatUStat K ω = uStat cexM (sameVarX K) ω) ∧
+    (∑ ω : Fin K → Bool, prodProb (sameVarProb K) ω * bHatUStat K ω = sameVarB K) ∧
+    expectedPlugInRiskMeanSq K =
+      metricMSE (pairProb (prodProb (K := K) (sameVarProb K)) (sameVarProb K)) cexM
+        (meanVec (sameVarProb K) (sameVarX K))
+        (fun (p : (Fin K → Bool) × Bool) i =>
+          posShrink (bHatMeanSq K p.1)
+            (noiseLevel cexM (fun j => covMat (sameVarProb K) (sameVarX K) j j)) *
+            sameVarX K p.2 i) ∧
+    expectedPlugInRiskUStat K =
+      plugInRisk (sameVarProb K) (sameVarX K) cexM
+        (fun j => covMat (sameVarProb K) (sameVarX K) j j) K ∧
+    expectedPlugInRiskUStat K =
+      metricMSE (pairProb (prodProb (K := K) (sameVarProb K)) (sameVarProb K)) cexM
+        (meanVec (sameVarProb K) (sameVarX K))
+        (fun (p : (Fin K → Bool) × Bool) i =>
+          uStatWeight cexM (fun j => covMat (sameVarProb K) (sameVarX K) j j)
+            (sameVarX K) p.1 * sameVarX K p.2 i) ∧
+    sameVarTau K < expectedPlugInRiskMeanSq K ∧
+    sameVarTau K < expectedPlugInRiskUStat K := by
+  have hk2 : (2 : ℝ) ≤ (K : ℝ) := by exact_mod_cast hK
+  have hk_pos : (0 : ℝ) < (K : ℝ) := by linarith
+  have hkm1_pos : (0 : ℝ) < (K : ℝ) - 1 := by linarith
+  have hkkm1_ne : (K : ℝ) * ((K : ℝ) - 1) ≠ 0 := (mul_pos hk_pos hkm1_pos).ne'
+  have hk_sq : (4 : ℝ) ≤ (K : ℝ) ^ 2 := by nlinarith
+  have hk_cube : (8 : ℝ) ≤ (K : ℝ) ^ 3 := by
+    calc (8 : ℝ) = 2 * 4 := by norm_num
+      _ ≤ (K : ℝ) * (K : ℝ) ^ 2 := mul_le_mul hk2 hk_sq (by norm_num) hk_pos.le
+      _ = (K : ℝ) ^ 3 := by ring
+  have hq_pos : 0 < sameVarTailProb K := by unfold sameVarTailProb; positivity
+  have hq_le : sameVarTailProb K ≤ 1 / 64 := by
+    unfold sameVarTailProb
+    exact div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by linarith)
+  have hprob : IsProb (sameVarProb K) := by
+    refine ⟨fun b => ?_, ?_⟩
+    · cases b <;> simp [sameVarProb] <;> linarith
+    · simp [sameVarProb]
+  have hmean : meanVec (sameVarProb K) (sameVarX K) = fun _ => sameVarMean K := by
+    funext i
+    simp [meanVec, sameVarProb, sameVarX, sameVarVal, sameVarMean]
+    ring
+  have hmean_pos : 0 < sameVarMean K := by
+    unfold sameVarMean sameVarTailProb
+    have hkq : (K : ℝ) * (1 / (8 * (K : ℝ) ^ 3)) = 1 / (8 * (K : ℝ) ^ 2) := by
+      field_simp [hk_pos.ne']
+    have hle : 1 / (8 * (K : ℝ) ^ 2) ≤ 1 / 32 := by
+      exact div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by linarith)
+    linarith
+  have hB : metricNormSq cexM (meanVec (sameVarProb K) (sameVarX K)) = sameVarB K := by
+    rw [hmean]
+    simp [metricNormSq, metricInner, cexM, sameVarB]
+    ring
+  have hcov : ∀ i : Fin 1, covMat (sameVarProb K) (sameVarX K) i i = sameVarTau K := by
+    intro i
+    unfold covMat
+    rw [hmean]
+    simp [sameVarProb, sameVarX, sameVarVal, sameVarMean, sameVarTau]
+    ring
+  have hnoise : noiseLevel cexM (fun i => covMat (sameVarProb K) (sameVarX K) i i) = sameVarTau K := by
+    simp [noiseLevel, cexM, hcov]
+  have htau_pos : 0 < sameVarTau K := by
+    unfold sameVarTau
+    have : 0 < 1 - sameVarTailProb K := by linarith
+    positivity
+  have hmse_base :
+      metricMSE (sameVarProb K) cexM (meanVec (sameVarProb K) (sameVarX K)) (sameVarX K) =
+        sameVarTau K := by
+    have h := metricMSE_scaled (sameVarProb K) hprob.2 (sameVarX K) cexM 1
+    simp only [one_mul] at h
+    rw [h, hB, hnoise, quadRisk]
+    ring
+  have huStat_eq : ∀ ω : Fin K → Bool, bHatUStat K ω = uStat cexM (sameVarX K) ω := by
+    intro ω
+    unfold bHatUStat uStat
+    congr 1
+    have hinner : ∀ a c : Fin K,
+        metricInner cexM (sameVarX K (ω a)) (sameVarX K (ω c)) =
+          sameVarVal K (ω a) * sameVarVal K (ω c) := by
+      intro a c
+      simp [metricInner, cexM, sameVarX]
+    simp only [hinner]
+    have herase : ∀ a : Fin K,
+        ∑ c ∈ Finset.univ.erase a, sameVarVal K (ω a) * sameVarVal K (ω c) =
+          (∑ c : Fin K, sameVarVal K (ω a) * sameVarVal K (ω c)) -
+            sameVarVal K (ω a) * sameVarVal K (ω a) := by
+      intro a
+      exact Finset.sum_erase_eq_sub (Finset.mem_univ a)
+    simp only [herase, Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_mul, sq]
+  have huStat_unbiased :
+      ∑ ω : Fin K → Bool, prodProb (sameVarProb K) ω * bHatUStat K ω = sameVarB K := by
+    set p := sameVarProb K
+    set X := sameVarVal K
+    set μ := sameVarMean K
+    set τ := sameVarTau K
+    have hprod := isProb_prodProb (K := K) p hprob
+    have hZ_mean : ∑ b : Bool, p b * (X b - μ) = 0 := by
+      simp [p, X, μ, sameVarProb, sameVarVal, sameVarMean]
+      ring
+    have hZ_var : ∑ b : Bool, p b * (X b - μ) ^ 2 = τ := by
+      simp [p, X, μ, τ, sameVarProb, sameVarVal, sameVarMean, sameVarTau]
+      ring
+    have hX_sq : ∑ b : Bool, p b * (X b) ^ 2 = τ + μ ^ 2 := by
+      simp [p, X, μ, τ, sameVarProb, sameVarVal, sameVarMean, sameVarTau]
+      ring
+    have hsum_Z_sq : ∑ ω : Fin K → Bool, prodProb p ω * (∑ i : Fin K, (X (ω i) - μ)) ^ 2 =
+        (K : ℝ) * τ := by
+      have h := (iid_sum_sq p (fun b => X b - μ) hprob.2 hZ_mean K).2
+      rw [hZ_var] at h
+      exact h
+    have hsum_Z : ∑ ω : Fin K → Bool, prodProb p ω * ∑ i : Fin K, (X (ω i) - μ) = 0 := by
+      rw [iid_expect_sum p (fun b => X b - μ) hprob.2 K, hZ_mean, mul_zero]
+    have hsum_X_sq : ∑ ω : Fin K → Bool, prodProb p ω * ∑ i : Fin K, (X (ω i)) ^ 2 =
+        (K : ℝ) * (τ + μ ^ 2) := by
+      rw [iid_expect_sum p (fun b => (X b) ^ 2) hprob.2 K, hX_sq]
+    have hsplit : ∀ ω : Fin K → Bool,
+        ∑ i : Fin K, X (ω i) = (∑ i : Fin K, (X (ω i) - μ)) + (K : ℝ) * μ := by
+      intro ω
+      rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      ring
+    have hexpand : ∀ ω : Fin K → Bool,
+        prodProb p ω * ((∑ i : Fin K, X (ω i)) ^ 2 - ∑ i : Fin K, (X (ω i)) ^ 2) =
+          prodProb p ω * (∑ i : Fin K, (X (ω i) - μ)) ^ 2 +
+            2 * ((K : ℝ) * μ) * (prodProb p ω * ∑ i : Fin K, (X (ω i) - μ)) +
+            ((K : ℝ) * μ) ^ 2 * prodProb p ω -
+            prodProb p ω * ∑ i : Fin K, (X (ω i)) ^ 2 := by
+      intro ω
+      rw [hsplit ω]
+      ring
+    have hnum : ∑ ω : Fin K → Bool,
+        prodProb p ω * ((∑ i : Fin K, X (ω i)) ^ 2 - ∑ i : Fin K, (X (ω i)) ^ 2) =
+        ((K : ℝ) * ((K : ℝ) - 1)) * sameVarB K := by
+      rw [Finset.sum_congr rfl fun ω _ => hexpand ω]
+      rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib,
+        ← Finset.mul_sum, ← Finset.mul_sum, hsum_Z_sq, hsum_Z, hprod.2, hsum_X_sq]
+      unfold sameVarB
+      ring
+    calc ∑ ω : Fin K → Bool, prodProb (sameVarProb K) ω * bHatUStat K ω
+        = (∑ ω : Fin K → Bool,
+            prodProb p ω * ((∑ i : Fin K, X (ω i)) ^ 2 - ∑ i : Fin K, (X (ω i)) ^ 2)) /
+            ((K : ℝ) * ((K : ℝ) - 1)) := by
+          unfold bHatUStat
+          rw [Finset.sum_div]
+          refine Finset.sum_congr rfl fun ω _ => by ring
+      _ = ((K : ℝ) * ((K : ℝ) - 1)) * sameVarB K / ((K : ℝ) * ((K : ℝ) - 1)) := by rw [hnum]
+      _ = sameVarB K := by field_simp [hkkm1_ne]
+  have hmse_meanSq :
+      expectedPlugInRiskMeanSq K =
+        metricMSE (pairProb (prodProb (K := K) (sameVarProb K)) (sameVarProb K)) cexM
+          (meanVec (sameVarProb K) (sameVarX K))
+          (fun (p : (Fin K → Bool) × Bool) i =>
+            posShrink (bHatMeanSq K p.1)
+              (noiseLevel cexM (fun j => covMat (sameVarProb K) (sameVarX K) j j)) *
+              sameVarX K p.2 i) := by
+    rw [sampleSplit_mse (prodProb (K := K) (sameVarProb K)) (sameVarProb K) hprob.2
+      (sameVarX K) cexM (fun ω => posShrink (bHatMeanSq K ω)
+        (noiseLevel cexM (fun j => covMat (sameVarProb K) (sameVarX K) j j))),
+      hB, hnoise]
+    rfl
+  have hplug_uStat :
+      expectedPlugInRiskUStat K =
+        plugInRisk (sameVarProb K) (sameVarX K) cexM
+          (fun j => covMat (sameVarProb K) (sameVarX K) j j) K := by
+    unfold expectedPlugInRiskUStat plugInRisk uStatWeight
+    rw [hB, hnoise]
+    refine Finset.sum_congr rfl fun ω _ => by rw [huStat_eq ω]
+  have hmse_uStat :
+      expectedPlugInRiskUStat K =
+        metricMSE (pairProb (prodProb (K := K) (sameVarProb K)) (sameVarProb K)) cexM
+          (meanVec (sameVarProb K) (sameVarX K))
+          (fun (p : (Fin K → Bool) × Bool) i =>
+            uStatWeight cexM (fun j => covMat (sameVarProb K) (sameVarX K) j j)
+              (sameVarX K) p.1 * sameVarX K p.2 i) := by
+    rw [sampleSplit_mse (prodProb (K := K) (sameVarProb K)) (sameVarProb K) hprob.2
+      (sameVarX K) cexM
+      (uStatWeight cexM (fun j => covMat (sameVarProb K) (sameVarX K) j j) (sameVarX K)),
+      hB, hnoise]
+    unfold expectedPlugInRiskUStat uStatWeight
+    rw [hnoise]
+    refine Finset.sum_congr rfl fun ω _ => by rw [huStat_eq ω]
+  have hsum_single : ∀ j : Fin K,
+      ∑ i : Fin K, sameVarVal K (decide (i = j)) = 0 := by
+    intro j
+    rw [← Finset.add_sum_erase Finset.univ (fun i => sameVarVal K (decide (i = j)))
+      (Finset.mem_univ j)]
+    have hhead : sameVarVal K (decide (j = j)) = -((K : ℝ) - 1) := by simp [sameVarVal]
+    have htail : ∑ i ∈ Finset.univ.erase j, sameVarVal K (decide (i = j)) = (K : ℝ) - 1 := by
+      have hcongr : ∀ i ∈ Finset.univ.erase j, sameVarVal K (decide (i = j)) = 1 := by
+        intro i hi
+        have hne : i ≠ j := (Finset.mem_erase.mp hi).1
+        simp [sameVarVal, hne]
+      rw [Finset.sum_congr rfl hcongr, Finset.sum_const,
+        Finset.card_erase_of_mem (Finset.mem_univ j), Finset.card_univ, Fintype.card_fin,
+        nsmul_eq_mul, mul_one, Nat.cast_sub (by omega : 1 ≤ K), Nat.cast_one]
+    rw [hhead, htail]
+    ring
+  have hmeanSq_gt : sameVarTau K < expectedPlugInRiskMeanSq K := by
+    refine sameVar_plugInRisk_gt_tau K hK hprob (bHatMeanSq K) ?_ ?_
+    · unfold bHatMeanSq sampleMean
+      simp only [sameVarVal, Bool.false_eq_true, ↓reduceIte, Finset.sum_const, Finset.card_univ,
+        Fintype.card_fin, nsmul_eq_mul, mul_one]
+      field_simp [hk_pos.ne']
+    · intro j
+      unfold bHatMeanSq sampleMean
+      rw [hsum_single j]
+      simp
+  have huStat_gt : sameVarTau K < expectedPlugInRiskUStat K := by
+    refine sameVar_plugInRisk_gt_tau K hK hprob (bHatUStat K) ?_ ?_
+    · unfold bHatUStat
+      simp only [sameVarVal, Bool.false_eq_true, ↓reduceIte, one_pow, Finset.sum_const,
+        Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
+      field_simp [hkkm1_ne]
+    · intro j
+      unfold bHatUStat
+      rw [hsum_single j]
+      have hsq_sum : ∑ i : Fin K, (sameVarVal K (decide (i = j))) ^ 2 =
+          (K : ℝ) * ((K : ℝ) - 1) := by
+        rw [← Finset.add_sum_erase Finset.univ
+          (fun i => (sameVarVal K (decide (i = j))) ^ 2) (Finset.mem_univ j)]
+        have hhead : (sameVarVal K (decide (j = j))) ^ 2 = ((K : ℝ) - 1) ^ 2 := by
+          simp [sameVarVal]
+          ring
+        have htail : ∑ i ∈ Finset.univ.erase j, (sameVarVal K (decide (i = j))) ^ 2 =
+            (K : ℝ) - 1 := by
+          have hcongr : ∀ i ∈ Finset.univ.erase j, (sameVarVal K (decide (i = j))) ^ 2 = 1 := by
+            intro i hi
+            have hne : i ≠ j := (Finset.mem_erase.mp hi).1
+            simp [sameVarVal, hne]
+          rw [Finset.sum_congr rfl hcongr, Finset.sum_const,
+            Finset.card_erase_of_mem (Finset.mem_univ j), Finset.card_univ, Fintype.card_fin,
+            nsmul_eq_mul, mul_one, Nat.cast_sub (by omega : 1 ≤ K), Nat.cast_one]
+        rw [hhead, htail]
+        ring
+      rw [hsq_sum]
+      have : ((0 : ℝ) ^ 2 - (K : ℝ) * ((K : ℝ) - 1)) / ((K : ℝ) * ((K : ℝ) - 1)) = -1 := by
+        field_simp [hkkm1_ne]
+        ring
+      linarith
+  exact ⟨hprob, hmean, hmean_pos, hB, hnoise, htau_pos, hmse_base, huStat_eq, huStat_unbiased,
+    hmse_meanSq, hplug_uStat, hmse_uStat, hmeanSq_gt, huStat_gt⟩
 
 end ComparatorChallenges.USteinNonUniformity

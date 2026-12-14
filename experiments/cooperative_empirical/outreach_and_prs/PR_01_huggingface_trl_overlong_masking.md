@@ -28,7 +28,7 @@ As also noted in `verl`'s DAPO documentation (`verl/docs/algo/dapo.md`), overlon
 
 ### Empirical Summary
 
-*(Note: All full-weight LLM runs below are single-seed directional probes at `n = 128` eval prompts. Earlier Tier-1 `E1.1` LoRA measurements were retired in `ERRATA.md` `v0.8.0` due to 3-way denominator/scale and tight-`L_cache` confounds and are omitted here.)*
+*(Note: Tier-2 `F3` and `v0.9.0` `G2-S1` runs below are single-seed directional probes at `n = 128`, followed by the `v1.0.0` `3`-seed `N = 600` + `A1b` KL-unmasked control `G2-S2`. Earlier Tier-1 `E1.1` LoRA measurements were retired in `ERRATA.md` `v0.8.0` due to 3-way denominator/scale and tight-`L_cache` confounds and are omitted here.)*
 
 #### Tier-2 Full-Weight Validation (`F3`: 7-Arm Confound-Free Full-Weight BF16 `Qwen/Qwen2.5-1.5B-Instruct`, GSM8K)
 
@@ -65,6 +65,21 @@ Receipts: [`g2_s0_overlong_phase.json`](https://github.com/abaybektursun/formalr
 | `A2_keep_only` (`mask=True, c=0`) | `31.25%` (`+6.25 pp`) | `46.88%` | `410.71` | `0.079019` | `+0.1542` (`+0.0771`) |
 
 *(Methodological notes: In `G2-S1`, `eff_rmask` masks both the PG term and `beta_kl * KL` on truncated rows in `A1`/`A2`/`A4` while retaining KL anchoring on truncated rows in `A3`; `A4` also zeroes groups with `<= 1` non-truncated survivor, lowering its effective update norm under `54.7%` truncation.)*
+
+#### `v1.0.0` 3-Seed Validation & KL-Unmasked Control (`G2-S2`: `N = 600`, Full-Weight BF16 `Qwen/Qwen2.5-3B-Instruct`)
+
+Receipt: [`g2_s2_trl_multiseed_klcontrol_pooled.json`](https://github.com/abaybektursun/formalrl-audit/blob/main/experiments/v100_empirical/results/gpu/g2_s2/g2_s2_trl_multiseed_klcontrol_pooled.json) (summary in [`RESULTS_V100_EMPIRICAL.md`](https://github.com/abaybektursun/formalrl-audit/blob/main/experiments/v100_empirical/RESULTS_V100_EMPIRICAL.md); `3.09B` full-weight BF16 + FP32 master AdamW, `MATH-lighteval:train L3-5 -> MATH-500:test L3-5`, `3` seeds `101, 102, 103`, `n = 200` greedy/seed -> `N = 600` pooled, `20` steps, `G = 8`, `L_max = 512`, `L_cache = 128`, `lr = 3e-6`, `beta_kl = 0.01`, Step-0 `27.00%` Pass@1 / `67.00%` trunc / `467.79` tok, `0` NaNs across `15/15` arms). Arm `A1b_keep_plus_sop_kl_unmasked` matches `A1`'s `KEEP` PG mask while restoring full KL anchoring (`kl_cov = 1.0000`) on truncated rows to isolate pure PG drift from KL masking.
+
+| `G2-S2` Arm (`3` Seeds Pooled `N = 600`, `0` NaNs) | Pooled Pass@1 (`n/600`, Seeds `101 / 102 / 103`) | Eval Trunc | Eval Mean Len | Eval Final KL (`Mean ± SE`) | KL Ratio vs `A3` | PG / KL Cov | Pooled `adv_surv_net` (`all_net`) |
+| :--- | --: | --: | --: | --: | --: | :-: | --: |
+| `A1_keep_plus_sop` (`mask=True + SOP`) | `42.00%` (`252/600`; `43.5 / 42.0 / 40.5%`) | `23.00%` | `347.44` | `0.1685 ± 0.0305` | `16.92x` | `0.55 / 0.55` | `+0.3281` (`+0.1802`) |
+| `A1b_keep_plus_sop_kl_unmasked` (`KEEP PG + unmasked KL`) | `37.67%` (`226/600`; `28.5 / 42.5 / 42.0%`) | `21.67%` | `330.73` | `0.1570 ± 0.0709` | `15.77x` | `0.55 / 1.00` | `+0.2959` (`+0.1647`) |
+| `A2_keep_only` (`mask=True, c=0`) | `42.00%` (`252/600`; `42.5 / 38.5 / 45.0%`) | `38.50%` | `405.72` | `0.0943 ± 0.0061` | `9.47x` | `0.42 / 0.42` | `+0.2436` (`+0.1017`) |
+| `A3_unmasked_plus_sop` (`mask=False + SOP`) | `38.83%` (`233/600`; `38.0 / 41.5 / 37.0%`) | `45.00%` | `417.04` | `0.0100 ± 0.0005` | `1.00x` | `1.00 / 1.00` | `+0.3727` (`0.0000`) |
+| `A4_drop_from_mean_plus_sop` (`DROP + SOP`) | `33.17%` (`199/600`; `29.5 / 35.5 / 34.5%`) | `56.83%` | `446.14` | `0.0045 ± 0.0011` | `0.45x` | `0.35 / 0.35` | `0.0000` (`0.0000`) |
+
+- **Causal KL decomposition:** Restoring full KL anchoring on truncated rows (`A1b`, `kl_cov = 1.0000`) leaves `92.8%` of excess KL (`15.77x` vs `16.92x` for `A1`) intact, confirming that the KL surge is pure policy-gradient drift from `KEEP + SOP` rather than KL masking. On Seed 101, `A1b` collapsed from `39.50%` (step 10) to `28.50%` (step 20) at `KL = 0.2934` (`8.50%` trunc, `294.76` tok).
+- **Short-horizon tradeoff disclosure:** On these short `20`-step `L_max = 512` runs (`67.00%` initial truncation), `A1` and `A2` (`42.00%`) edged `A3` (`38.83%`, `-3.17 pp`, exact McNemar `p = 0.1014` non-significant; paired 95% CI `[-6.67, +0.50] pp`; item-clustered 95% CI `[-7.17, +0.83] pp`) because `KEEP`'s surviving-mass drift rapidly compressed truncation (`45.00% -> 23.00%`, `-69.60` tok) at the cost of `16.92x` KL divergence (`0.1685` vs `0.0100`). `A4` (`33.17%`, `p = 4.95e-6` vs `A1`, `p = 5.88e-4` vs `A3`, `56.83%` trunc) underperformed due to single-survivor group zeroing (`mean_grad_norm = 0.3877` vs `0.7053` `A3`).
 
 ### Changes Included
 

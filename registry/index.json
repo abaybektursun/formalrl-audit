@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "registry_name": "FormalRL-Audit-36 (Closed 35+1 Corpus)",
-  "generated_at_utc": "2026-12-14T09:27:55Z",
+  "generated_at_utc": "2026-12-14T12:48:29Z",
   "lean_toolchain": "leanprover/lean4:v4.36.0",
   "total_papers": 36,
   "detailed_cards_count": 36,
@@ -21,11 +21,11 @@
     "HEURISTIC_NO_PROOF": 8
   },
   "comparator_challenges": {
-    "version": "v0.9.1",
+    "version": "v1.0.0",
     "verifier": "lake comparator --paranoid",
     "root_dir": "lean/ComparatorChallenges",
     "total_specs": 14,
-    "total_theorems": 50,
+    "total_theorems": 51,
     "specs": [
       {
         "name": "TRPO",
@@ -223,13 +223,14 @@
         "config_path": "ComparatorChallenges/USteinNonUniformity/comparator.json",
         "challenge_module": "ComparatorChallenges.USteinNonUniformity.Challenge",
         "solution_module": "ComparatorChallenges.USteinNonUniformity.Solution",
-        "theorem_count": 3,
+        "theorem_count": 4,
         "theorem_names": [
           "ComparatorChallenges.USteinNonUniformity.multi_stratum_cauchy_schwarz_dominance_iff",
           "ComparatorChallenges.USteinNonUniformity.e2_b7_finite_sample_nonuniformity_refutation",
-          "ComparatorChallenges.USteinNonUniformity.x3_sample_split_instance_dependent_dominance"
+          "ComparatorChallenges.USteinNonUniformity.x3_sample_split_instance_dependent_dominance",
+          "ComparatorChallenges.USteinNonUniformity.same_variance_iid_plugIn_non_uniformity"
         ],
-        "summary": "Finite-sample E2_B7 non-uniformity refutation vs multi-stratum Cauchy-Schwarz dominance iff & X3 sample-split dominance"
+        "summary": "Finite-sample E2_B7 & same-variance all-K >= 2 i.i.d. plug-in non-uniformity refutations vs multi-stratum Cauchy-Schwarz dominance iff & X3 sample-split dominance"
       }
     ]
   },

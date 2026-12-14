@@ -4,7 +4,8 @@
   "theorem_names": [
     "ComparatorChallenges.USteinNonUniformity.multi_stratum_cauchy_schwarz_dominance_iff",
     "ComparatorChallenges.USteinNonUniformity.e2_b7_finite_sample_nonuniformity_refutation",
-    "ComparatorChallenges.USteinNonUniformity.x3_sample_split_instance_dependent_dominance"
+    "ComparatorChallenges.USteinNonUniformity.x3_sample_split_instance_dependent_dominance",
+    "ComparatorChallenges.USteinNonUniformity.same_variance_iid_plugIn_non_uniformity"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]

@@ -1,0 +1,17 @@
+{
+  "suite": "v100_empirical",
+  "vm_id": "formalrl-v100-f5g4-v100-105918",
+  "target": "f5_and_g4",
+  "target_script": "run_f5_v2_kto_ultrafeedback.py,run_g4_s2_true_seqsum_pullback.py",
+  "run_tag": "f5g4-v100",
+  "seed": "42,43",
+  "gpu": "H200",
+  "requested_region": "auto",
+  "actual_region": "us-central1",
+  "spot_only": true,
+  "max_price_usd_hr": 2.50,
+  "hard_timeout_seconds": 5400,
+  "elapsed_seconds": 1011,
+  "exit_code": 1,
+  "finished_utc": "2026-12-14T11:16:09Z"
+}
