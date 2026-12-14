@@ -147,7 +147,7 @@ function init() {
   });
 
   document.querySelector('[data-action="copy-pip"]')?.addEventListener("click", () => {
-    copyText("pip install rl-audit && rl-audit presets", "Copied quickstart CLI command.");
+    copyText("pip install -e . && rl-audit presets", "Copied quickstart CLI command.");
   });
 
   document.querySelectorAll(".tab-btn").forEach((btn) => {

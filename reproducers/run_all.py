@@ -131,9 +131,13 @@ def _print_scorecard(summary: dict[str, Any]) -> None:
         status = "PASS" if row["passed"] else "FAIL"
         print(f"{idx:>2}  {row['module']:<36} {status:<6} {row['elapsed_ms']:>10.1f}  {row['headline']}")
     print("-" * 112)
-    verdict = "ALL PASS" if summary["all_passed"] else "FAILED"
+    if summary["all_passed"]:
+        status_str = f"{summary['n_passed']}/{summary['n_total']} ALL PASS"
+    else:
+        n_failed = summary["n_total"] - summary["n_passed"]
+        status_str = f"{n_failed}/{summary['n_total']} FAILED"
     print(
-        f"Summary: {summary['n_passed']}/{summary['n_total']} {verdict} "
+        f"Summary: {status_str} "
         f"| Total wall-clock: {summary['total_ms']:.1f} ms ({summary['total_ms'] / 1000.0:.3f} s)"
     )
     print("=" * 112)

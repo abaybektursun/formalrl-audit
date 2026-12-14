@@ -1,7 +1,7 @@
 {
   "bundle_schema_version": "1.0.0",
   "registry_name": "FormalRL-Audit-36 (Closed 35+1 Corpus)",
-  "generated_at_utc": "2026-12-13T02:00:00Z",
+  "generated_at_utc": "2026-12-14T09:27:55Z",
   "lean_toolchain": "leanprover/lean4:v4.36.0",
   "lean_summary": {
     "toolchain": "leanprover/lean4:v4.36.0",
@@ -277,7 +277,7 @@
           },
           {
             "declaration": "Wave4QuantCurl.schwarz_nonexact_obstruction",
-            "module": "HaloUnified.Wave4.Wave4QuantCurl",
+            "module": "HaloUnified.Wave4.QuantCurl.Core",
             "status": "PROVEN_LEAN",
             "summary": "General Banach-space Clairaut/Schwarz obstruction engine ruling out any local C^2 scalar potential under nonzero curl, unifying Nota & Thomas (2020) with modern RLVR curl obstructions.",
             "proof_sha256": "049d571aaf8500717b36e0c79a3b4a02e58decfe08654a7778f631c91147f629",
@@ -1243,7 +1243,7 @@
           },
           {
             "declaration": "HaloUnified.Wave3.Proofs.Q2.Q2_TruncationFrontierAndGuardImpossibility",
-            "module": "HaloUnified.Wave3.Proofs.Q2",
+            "module": "HaloUnified.Wave3.Proofs.Q2_ReweightedScoreFields",
             "status": "PROVEN_LEAN",
             "summary": "Sharp two-branch Scarf/Lo upper bound B(c, V) on the V-trace mass deficit 1 - Z_cbar = E_mu[(pi/mu - c_bar)^+].",
             "proof_sha256": "78412bd548e15e7e6f8338d98a956266443f689910afa8ff97bd0076772ebdde",
@@ -1939,8 +1939,8 @@
         "valid_scope": "At exact effective class balance w_D = w_U (lambda_D * n_D = lambda_U * n_U) and with fixed external reference constant z_ref, PureMathWave8.M2.M2_1_SigmoidReflectionCollapse certifies that the reflected sigmoid terms cancel symmetrically on shared log-ratios, avoiding unilateral drift on identical samples while leveraging unpaired binary feedback.",
         "obstruction_summary": "Three sharp obstructions machine-checked in Wave 8 (W8_2_AsymmetricSigmoidUtilityObstructions): (1) Exact class-balance knife-edge: M2_1 proves w_D*(1 - sig(u-z)) + w_U*(1 - sig(z-u)) = w_D + (w_U - w_D)*sig(u-z), and M2_2 proves that whenever w_D != w_U (including KTO's recommended loss-aversion imbalance lambda_D*n_D != lambda_U*n_U), the 1D objective is strictly monotone on R and admits NO finite minimizer. (2) Detached-z_ref semi-gradient curl (SIGN CALIBRATED): M2_3 proves that detaching z_ref(x, y) = (x^2 + y^2)/4 yields a non-exact semi-gradient g1 = -lamD*sig'(x-z), g2 = lamU*sig'(z-y) with strictly nonzero curl (lamU/2)*sig'(1/4)*(1 - 2*sig(1/4)) != 0 at (1, 0) for EVERY lamU > 0, and M2_4 proves via Schwarz symmetry that NO C^2 scalar potential exists near (1, 0). (3) Full-backprop trade-off: M2_5 proves differentiating through z_ref restores exactness (zero curl) but injects an explicit cross-sample KL coupling term (lamD*sig'(x-z) - lamU*sig'(z-y))*(x/2).",
         "zero_overhead_fix": {
-          "name": "Exact Effective Class Balance (lamD*p_D = lamU*p_U) + Slow-EMA z_ref",
-          "description": "Enforce exact effective class balance w_D = w_U across mini-batches (preventing monotone drift M2_2) and update z_ref via a slow outer-loop EMA or fixed-epoch anchor rather than per-step detached batch KL, eliminating single-step semi-gradient curl.",
+          "name": "Exact Effective Class Balance (lamD*p_D = lamU*p_U) + Clamp-after-EMA z_ref (kl_ema_decay)",
+          "description": "Enforce exact effective class balance w_D = w_U across mini-batches (preventing monotone drift M2_2) and estimate z_ref via opt-in Clamp-after-EMA (kl_ema_decay: bias-corrected EMA over the unclamped micro-batch KL before clamping at zero) rather than per-step clamped batch KL or retired fixed-epoch/frozen anchors (which drift away from the live policy KL; see ComparatorChallenges/KTO and ERRATA.md E2.3).",
           "overhead": "0 extra rollouts; O(1) scalar EMA state",
           "lean_certified": true
         },
@@ -2595,7 +2595,7 @@
           "formal_claim_exists": false
         },
         "valid_scope": "Strictly for length-free / sequence-level (or equal-length) aggregation on single-prompt binary verifiable rewards R in {0, 1}, Lean 4.36 certifies universal Level-0 binary exactness for ALL group sizes G >= 2, ALL finite outcome spaces, BOTH population std and Bessel-corrected sample std (torch.std), and EVERY stabilizer eps >= 0 via an explicit degree-G polynomial potential (PureMathWave10.M2.M2_1_UniversalBinaryExactPotential, M2_1_StdNormalizedBinaryExact, extending Wave 4 W4_2b G in {2, 3}; formally certifying Davis & Recht 2510.13651 and consistent with Mroueh 2503.06639, Vojnovic & Yun 2502.18548, and Bay & Yearick 2607.00152). At m=3 reward levels (length-free, G=2), exactness fails (d(omega) != 0) yet an explicit global positive integrating factor still exists.",
-        "obstruction_summary": "Two distinct Level-2 Frobenius contact obstructions (ruling out any local C^2 scalar objective U and any smooth nonvanishing integrating factor / Lyapunov function): (1) Literal DeepSeekMath Eq. (3) 1/|o_i| length normalization on pure binary rewards: whenever both correct and wrong reward classes contain at least two distinct response lengths, the on-policy expected update satisfies omega ^ d(omega) = Q_G(p)^2 dp ^ dA ^ dC != 0 for every zero-sum advantage normalization (population std, Bessel std, eps >= 0, mean-centered, RLOO), with NO decay in G (exact witness r=(1,1,0,0), |y|=(1,2,1,3), pi=(1/5,1/5,3/10,3/10) yields -1/3 at G=2, -2/3 at G=3, -1/6 for G=2 Bessel, and -25/18 in the G -> inf population limit; control without 1/|o_i| gives d(omega) = 0). (2) Length-free graded std-normalized GRPO (m >= 4 reward levels): at G=2 (W4_2a), for EVERY strictly ordered 4-level graded reward R0 < R1 < R2 < R3 and EVERY stabilizer eps >= 0, omega_eps ^ d(omega_eps) = -2 * Pf(M_eps) < 0 everywhere on the interior simplex Delta_3^o (exact rational witness -143/210 at eps = 1/2, R = (0,1,3,7); identically -2 at eps = 0). At practical G=3 and G=4 with Bessel-corrected torch.std on R = (0,1,2,3) (Wave 10 W10_2), exact Frobenius 3-forms are strictly negative at the barycenter: -9/14 - (2/7)*sqrt(7) - (1/14)*sqrt(21) < -9/14 < 0 at G=3 (M2_2..M2_4) and < -1 < 0 at G=4 (M2_5..M2_6). (3) Neural-space transfer (Wave 10 W10_1, M1_6_ExpSimplexTransfersFrobeniusObstruction): every simplex Frobenius obstruction pulls back through the surjective exponential softmax map expSimplex (and any C^2 surjective submersion) into unconstrained logit/neural parameter space. Python-numeric witnesses: at G=3, R=(1, 1/2, 0), curl = -2*sqrt(2)/27 = -0.1048; on a graded jackpot bandit (0.49 safe vs 10 @ 5%, G=4), GRPO reverses ascent to -137.8981 ||grad J||^2.",
+        "obstruction_summary": "Two distinct Level-2 Frobenius contact obstructions (ruling out any scalar objective or integrating factor; note strict Lyapunov functions can still exist for dissipative dynamics, see Paper 1 Remark 5): (1) Literal DeepSeekMath Eq. (3) 1/|o_i| length normalization on pure binary rewards: whenever both correct and wrong reward classes contain at least two distinct response lengths, the on-policy expected update satisfies omega ^ d(omega) = Q_G(p)^2 dp ^ dA ^ dC != 0 for every zero-sum advantage normalization (population std, Bessel std, eps >= 0, mean-centered, RLOO), with NO decay in G (exact witness r=(1,1,0,0), |y|=(1,2,1,3), pi=(1/5,1/5,3/10,3/10) yields -1/3 at G=2, -2/3 at G=3, -1/6 for G=2 Bessel, and -25/18 in the G -> inf population limit; control without 1/|o_i| gives d(omega) = 0). (2) Length-free graded std-normalized GRPO (m >= 4 reward levels): at G=2 (W4_2a), for EVERY strictly ordered 4-level graded reward R0 < R1 < R2 < R3 and EVERY stabilizer eps >= 0, omega_eps ^ d(omega_eps) = -2 * Pf(M_eps) < 0 everywhere on the interior simplex Delta_3^o (exact rational witness -143/210 at eps = 1/2, R = (0,1,3,7); identically -2 at eps = 0). At practical G=3 and G=4 with Bessel-corrected torch.std on R = (0,1,2,3) (Wave 10 W10_2), exact Frobenius 3-forms are strictly negative at the barycenter: -9/14 - (2/7)*sqrt(7) - (1/14)*sqrt(21) < -9/14 < 0 at G=3 (M2_2..M2_4) and < -1 < 0 at G=4 (M2_5..M2_6). (3) Neural-space transfer (Wave 10 W10_1, M1_6_ExpSimplexTransfersFrobeniusObstruction): every simplex Frobenius obstruction pulls back through the surjective exponential softmax map expSimplex (and any C^2 surjective submersion) into unconstrained logit/neural parameter space. Python-numeric witnesses: at G=3, R=(1, 1/2, 0), curl = -2*sqrt(2)/27 = -0.1048; on a graded jackpot bandit (0.49 safe vs 10 @ 5%, G=4), GRPO reverses ascent to -137.8981 ||grad J||^2.",
         "zero_overhead_fix": {
           "name": "Length-Free Unbiased LOO / Dr. GRPO (drop 1/|o_i| and std-normalization)",
           "description": "Remove both per-response 1/|o_i| length normalization (replacing it with a constant length normalizer) and group standard-deviation division (normalize_std=False), using exact leave-one-out centering A_g = R_g - mean(R_{-g}) via exclusive prefix/suffix sums (THM-E9 Cor. 6). Universally Level-0 exact (d(omega) = 0, omega = dJ) for all binary and graded rewards and all G >= 2.",
@@ -2717,7 +2717,7 @@
           },
           {
             "declaration": "Wave4GRPOContact.W4_2a_GradedGRPOContactFormTheorem",
-            "module": "HaloUnified.Wave4.Wave4GRPOContact",
+            "module": "HaloUnified.Wave4.GRPOContact.W4_2a_GradedGRPOContactForm",
             "status": "PROVEN_LEAN",
             "summary": "At G=2, eps=0 for any R0 < R1 < R2 < R3, omega_GRPO ^ d(omega_GRPO) = -2 dp0^dp1^dp2 everywhere on Delta_3^o.",
             "proof_sha256": "338d03dbb814eefe1ad0a50d5ee67d789ebfecc4d035d6b164aa57a0e61cf5e4",
@@ -2731,7 +2731,7 @@
           },
           {
             "declaration": "Wave4GRPOContact.W4_2a_UniversalRegularizedGRPOContactTheorem",
-            "module": "HaloUnified.Wave4.Wave4GRPOContact",
+            "module": "HaloUnified.Wave4.GRPOContact.W4_2a_GradedGRPOContactForm",
             "status": "PROVEN_LEAN",
             "summary": "At G=2, for EVERY stabilizer eps >= 0 and EVERY R0 < R1 < R2 < R3, Pf(M_eps) > 0 and omega_eps ^ d(omega_eps) < 0 everywhere on Delta_3^o, ruling out any potential or smooth integrating factor.",
             "proof_sha256": "338d03dbb814eefe1ad0a50d5ee67d789ebfecc4d035d6b164aa57a0e61cf5e4",
@@ -2745,7 +2745,7 @@
           },
           {
             "declaration": "Wave4GRPOContact.W4_2a_PositiveEpsWitness",
-            "module": "HaloUnified.Wave4.Wave4GRPOContact",
+            "module": "HaloUnified.Wave4.GRPOContact.W4_2a_GradedGRPOContactForm",
             "status": "PROVEN_LEAN",
             "summary": "Explicit exact rational witness at G=2: eps=1/2, R=(0,1,3,7) yields omega_eps ^ d(omega_eps) = -143/210 != 0.",
             "proof_sha256": "338d03dbb814eefe1ad0a50d5ee67d789ebfecc4d035d6b164aa57a0e61cf5e4",
@@ -2759,7 +2759,7 @@
           },
           {
             "declaration": "Wave4GRPOContact.W4_2b_BinaryGRPO2ExactMiracle",
-            "module": "HaloUnified.Wave4.Wave4GRPOContact",
+            "module": "HaloUnified.Wave4.GRPOContact.W4_2b_BinaryGRPOExactMiracle",
             "status": "PROVEN_LEAN",
             "summary": "Certifies length-free binary G=2 GRPO with exact Real.sqrt is Level-0 exact for every eps >= 0.",
             "proof_sha256": "0ffda53afb9e61c64f1c393f0b5922736636eba4a86cb97798edc039abf89ef7",
@@ -2773,7 +2773,7 @@
           },
           {
             "declaration": "Wave4GRPOContact.W4_2b_BinaryGRPO3ExactMiracle",
-            "module": "HaloUnified.Wave4.Wave4GRPOContact",
+            "module": "HaloUnified.Wave4.GRPOContact.W4_2b_BinaryGRPOExactMiracle",
             "status": "PROVEN_LEAN",
             "summary": "Certifies length-free binary G=3 GRPO with exact Real.sqrt is Level-0 exact for every eps >= 0.",
             "proof_sha256": "0ffda53afb9e61c64f1c393f0b5922736636eba4a86cb97798edc039abf89ef7",
@@ -2787,7 +2787,7 @@
           },
           {
             "declaration": "Wave4GRPOContact.W4_2c_UniversalSymmetricRLVRExactness",
-            "module": "HaloUnified.Wave4.Wave4GRPOContact",
+            "module": "HaloUnified.Wave4.GRPOContact.W4_2c_UniversalSymmetricRLVRExactness",
             "status": "PROVEN_LEAN",
             "summary": "Certifies universal Level-0 exactness for length-free symmetric-plus-peer advantages including LOO and Dr. GRPO for all G >= 2.",
             "proof_sha256": "d50ae527713e5d7e5b470406115e004080f9af375ba3999ab6c786fa3df9038e",
@@ -2905,7 +2905,7 @@
         "lean_theorems": [
           {
             "declaration": "Wave4QuantCurl.expectedGroupGrad_loo_exact",
-            "module": "HaloUnified.Wave4.Wave4QuantCurl",
+            "module": "HaloUnified.Wave4.QuantCurl.Core",
             "status": "PROVEN_LEAN",
             "summary": "Unquantized LOO policy-gradient expectation equals exact fderiv J for all finite spaces and G >= 2.",
             "proof_sha256": "049d571aaf8500717b36e0c79a3b4a02e58decfe08654a7778f631c91147f629",
@@ -2919,7 +2919,7 @@
           },
           {
             "declaration": "Wave4QuantCurl.W4_1a_GeneralBinaryLOOQuantExact",
-            "module": "HaloUnified.Wave4.Wave4QuantCurl",
+            "module": "HaloUnified.Wave4.QuantCurl.W4_1a_BinaryExact",
             "status": "PROVEN_LEAN",
             "summary": "Binary RLOO remains Level-0 exact under every deterministic quantizer Q for all G >= 2.",
             "proof_sha256": "1c2ccd65f2a166212b3fe1937914970bfdec9bf533917ad5deea71ffd2a029bf",
@@ -2933,7 +2933,7 @@
           },
           {
             "declaration": "Wave4QuantCurl.W4_1b_rn8_GradedCurlObstruction",
-            "module": "HaloUnified.Wave4.Wave4QuantCurl",
+            "module": "HaloUnified.Wave4.QuantCurl.W4_1b_BF16GradedCurl",
             "status": "PROVEN_LEAN",
             "summary": "BF16-RTN (rn8) on graded RLOO R=(0,1,3), G=4 induces exact curl +1/256 (+1/6912 on softmax3).",
             "proof_sha256": "7633efd5edb0c554f216f4369f35757555a95b810aa21a3ecd78d6d72bafbe3f",
@@ -2947,7 +2947,7 @@
           },
           {
             "declaration": "Wave4QuantCurl.W4_1c_rn8_FrobeniusNonIntegrable",
-            "module": "HaloUnified.Wave4.Wave4QuantCurl",
+            "module": "HaloUnified.Wave4.QuantCurl.W4_1c_BF16Frobenius",
             "status": "PROVEN_LEAN",
             "summary": "BF16-RTN (rn8) on graded RLOO R=(0,1,3,7), G=4 induces Level-2 Frobenius obstruction +503637/16777216 != 0.",
             "proof_sha256": "7ab632608de96f5500cd87711681838005dd5529b5248f462bd6765f35c8323e",
@@ -2961,7 +2961,7 @@
           },
           {
             "declaration": "Wave4QuantCurl.W4_1d_KeyedSRZeroCurl",
-            "module": "HaloUnified.Wave4.Wave4QuantCurl",
+            "module": "HaloUnified.Wave4.QuantCurl.W4_1d_KeyedSR",
             "status": "PROVEN_LEAN",
             "summary": "16-bit keyed SR restores exact zero curl d(omega_SR) = 0 for all graded rewards and G >= 2.",
             "proof_sha256": "2a6afad4bea4172341441aa264f5ae95e0e24c42343c617e506bf009ff7f2818",
@@ -3149,7 +3149,7 @@
           },
           {
             "declaration": "Wave4GRPOContact.W4_2c_UniversalSymmetricRLVRExactness",
-            "module": "HaloUnified.Wave4.Wave4GRPOContact",
+            "module": "HaloUnified.Wave4.GRPOContact.W4_2c_UniversalSymmetricRLVRExactness",
             "status": "PROVEN_LEAN",
             "summary": "Certifies universal Level-0 exactness for unnormalized symmetric/LOO RLVR objectives on graded and binary rewards.",
             "proof_sha256": "d50ae527713e5d7e5b470406115e004080f9af375ba3999ab6c786fa3df9038e",
@@ -3323,7 +3323,7 @@
           },
           {
             "declaration": "Wave4GRPOContact.W4_2c_UniversalSymmetricRLVRExactness",
-            "module": "HaloUnified.Wave4.Wave4GRPOContact",
+            "module": "HaloUnified.Wave4.GRPOContact.W4_2c_UniversalSymmetricRLVRExactness",
             "status": "PROVEN_LEAN",
             "summary": "Certifies that unfiltered length-free symmetric/LOO group advantages (Dr. GRPO baseline) remain exact Level-0 gradients.",
             "proof_sha256": "d50ae527713e5d7e5b470406115e004080f9af375ba3999ab6c786fa3df9038e",
@@ -3497,7 +3497,7 @@
           },
           {
             "declaration": "HaloUnified.Wave3.Proofs.Q2.Q2_TruncationFrontierAndGuardImpossibility",
-            "module": "HaloUnified.Wave3.Proofs.Q2",
+            "module": "HaloUnified.Wave3.Proofs.Q2_ReweightedScoreFields",
             "status": "PROVEN_LEAN",
             "summary": "Establishes the sharp two-branch Scarf/Lo truncation bias frontier for clipped importance ratios.",
             "proof_sha256": "78412bd548e15e7e6f8338d98a956266443f689910afa8ff97bd0076772ebdde",
@@ -3607,7 +3607,7 @@
         "lean_theorems": [
           {
             "declaration": "HaloUnified.Wave3.Proofs.Q2.Q2_TruncationFrontierAndGuardImpossibility",
-            "module": "HaloUnified.Wave3.Proofs.Q2",
+            "module": "HaloUnified.Wave3.Proofs.Q2_ReweightedScoreFields",
             "status": "PROVEN_LEAN",
             "summary": "Proves the exact two-branch Scarf/Lo variance frontier scarfBound(c, V) with exact two-point attainment and proves universal impossibility of log-variance or finite-sample N-draw staleness guards.",
             "proof_sha256": "78412bd548e15e7e6f8338d98a956266443f689910afa8ff97bd0076772ebdde",
@@ -3933,7 +3933,7 @@
         "lean_theorems": [
           {
             "declaration": "HaloUnified.Wave3.Proofs.Q2.Q2_CovarianceGateReversal",
-            "module": "HaloUnified.Wave3.Proofs.Q2",
+            "module": "HaloUnified.Wave3.Proofs.Q2_ReweightedScoreFields",
             "status": "PROVEN_LEAN",
             "summary": "Proves general l2 detachment bound <= sqrt(2)*(m/G)*M, exact 256-tuple reversal < -10 ||grad J||^2 (exact rational -4183306709/400000000), and nonzero flat-payoff drift at grad J = 0.",
             "proof_sha256": "78412bd548e15e7e6f8338d98a956266443f689910afa8ff97bd0076772ebdde",
@@ -3947,7 +3947,7 @@
           },
           {
             "declaration": "PureMathWave5.R2.R2_3_EntropyRegularizedFderiv",
-            "module": "HaloUnified.Wave5.PureMathWave5.R2",
+            "module": "HaloUnified.Wave5.FablePureMath.R2_EntropyGradientIdentity",
             "status": "PROVEN_LEAN",
             "summary": "Certifies the exact zero-curl Rao-Blackwell derivative of entropy-regularized return J + beta*H as an exact conservative alternative.",
             "proof_sha256": "50179848745dbe1fd5def8bf3446d75bca5c34522c44abeba21eba2aa9b34092",
@@ -4045,7 +4045,7 @@
           "formal_claim_exists": true
         },
         "valid_scope": "Appendix D.2 Theorem 1 holds literally as stated: conditioned on the K - 1 fresh rollouts, the importance-weighted experiential term is an unbiased estimator of the on-policy term whenever o* is drawn unconditionally from pi_past (Eq. 10). On ExGRPO's native binary verifiable rewards R in {0, 1}, no per-prompt sign reversal can occur for any K >= 2: ExGRPO's Section 3.1 / Appendix D.3 mean-centered implementation cancels unfiltered mixed-group coupling bias (M4_1) identically, and its positive-reward filtered binary update is the exact gradient of the strictly increasing potential Phi(P) = P/4 + (2P - P^2)/(8*Q_+) (preserving the exact same optimal policy as J(P) = P), with policy shaping f(w) = w/(w + beta) keeping the scaling bounded. Replaying cached successes provides valuable bootstrap signal on low-pass-rate prompts.",
-        "obstruction_summary": "Clarifying the exact scope boundary between Appendix D.2 Theorem 1 (valid as stated) and the accompanying Appendix D.2 Remark ('with exact importance weights, replay introduces no bias even when the advantage is computed using group-dependent normalization (mu_G, sigma_G)'): define 'Literal ExGRPO' as the combined mixed-group estimator G_exp = (1/K)(W(o*) U(o*, G) + sum_{i=1}^{K-1} U(o_i, G)) (Eq. 11) paired with std-normalized advantages (Eqs. 2/5) and exact ratio W(o*) = p/q. Wave 10 (W10_4_LiteralMixedGroupISBias) establishes five exact results in Lean 4.36: (1) Mixed-group bias identity (M4_1): E_mixed - E_pure = (1/2) sum_{a,b} (q_b - p_b) p_a A(R_a, R_b) score(a) != 0 under nonlinear/std normalization because W(o*) reweights only o* while o* still perturbs the K - 1 fresh trajectories through shared (mu_G, sigma_G). (2) Graded K = 2 sign-reversal witness under Literal ExGRPO with zero filtering (M4_2): on R = (0, 1, 10) at p = (1/50, 97/100, 1/100), q = (49/50, 1/100, 1/100), on-policy GRPO ascends (+8061/12500000 > 0) while combined mixed-group exact-IS reverses (-15261/156250000 < 0); on this same witness, reversal is specific to K = 2 and small eps (< 0.0356 pop / 0.0503 Bessel), returning to positive ascent (+2.23e-4) at K = 3 and retaining 94% of on-policy ascent at K = 8. (3) Mean-centered positive-reward filtering (ExGRPO's Section 3.1/D.3 design): on binary rewards R = (0, 1), g = ((1 - p1)/(4*q1) + 1/4) grad J = grad Phi(p1) preserves exact ascent and the same maximizer (M4_3); on graded rewards, filtering breaks collinearity (det = -3/500 != 0 on R = (0, 1, 2), M4_4) and can reverse ascent at K = 2 (e.g., R = (0, 203, 309) at the same p, q gives <g, grad J> = -211269/20000 vs. on-policy +128281/10000). (4) Scope of naive decoupled peer normalization (M4_5): decoupling fresh peers from o* restores E_decoupled = E_pure identically for UNFILTERED replay, but is a literal no-op in expectation under filtered mean-centering and incurs high gradient variance under unclipped trajectory-level importance weights, motivating variance-controlled stratified calibration (SQ-ExGRPO-Clip).",
+        "obstruction_summary": "Clarifying the exact scope boundary between Appendix D.2 Theorem 1 (valid as stated) and the accompanying Appendix D.2 Remark ('with exact importance weights, replay introduces no bias even when the advantage is computed using group-dependent normalization (mu_G, sigma_G)'): define 'Literal ExGRPO' as the combined mixed-group estimator G_exp = (1/K)(W(o*) U(o*, G) + sum_{i=1}^{K-1} U(o_i, G)) (Eq. 11) paired with std-normalized advantages (Eqs. 2/5) and exact ratio W(o*) = p/q. Wave 10 (W10_4_LiteralMixedGroupISBias) establishes five exact results in Lean 4.36: (1) Mixed-group bias identity (M4_1): E_mixed - E_pure = (1/2) sum_{a,b} (q_b - p_b) p_a A(R_a, R_b) score(a) != 0 under nonlinear/std normalization because W(o*) reweights only o* while o* still perturbs the K - 1 fresh trajectories through shared (mu_G, sigma_G). (2) Graded K = 2 sign-reversal witness under Literal ExGRPO with zero filtering (M4_2): on R = (0, 1, 10) at p = (1/50, 97/100, 1/100), q = (49/50, 1/100, 1/100), on-policy GRPO ascends (+8061/12500000 > 0) while combined mixed-group exact-IS reverses (-15261/156250000 < 0); on this same witness, reversal is specific to K = 2 and small eps (< 0.03556 pop / < 0.05029 Bessel), returning to positive ascent (+2.23e-4) at K = 3 and retaining 94% of on-policy ascent at K = 8. (3) Mean-centered positive-reward filtering (ExGRPO's Section 3.1/D.3 design): on binary rewards R = (0, 1), g = ((1 - p1)/(4*q1) + 1/4) grad J = grad Phi(p1) preserves exact ascent and the same maximizer (M4_3); on graded rewards, filtering breaks collinearity (det = -3/500 != 0 on R = (0, 1, 2), M4_4) and can reverse ascent at K = 2 (e.g., R = (0, 203, 309) at the same p, q gives <g, grad J> = -211269/20000 vs. on-policy +128281/10000). (4) Scope of naive decoupled peer normalization (M4_5): decoupling fresh peers from o* restores E_decoupled = E_pure identically for UNFILTERED replay, but is a literal no-op in expectation under filtered mean-centering and incurs high gradient variance under unclipped trajectory-level importance weights, motivating variance-controlled stratified calibration (SQ-ExGRPO-Clip).",
         "zero_overhead_fix": {
           "name": "SQ-ExGRPO-Clip (Stratified Q_+-Calibrated Decoupled Replay with Variance Control)",
           "description": "For unfiltered std-normalized replay, decoupled peer normalization (M4_5) eliminates mixed-group coupling bias identically. Under ExGRPO's success-filtered mean-centered replay, naive decoupling alone is a no-op in expectation and unclipped trajectory-level IS inflates gradient variance; SQ-ExGRPO-Clip calibrates replayed successes by the buffer's already-logged empirical pass rate Q_hat_+ = k/M paired with ratio clipping (or THM-E13 budget_gate), restoring unconditional unbiasedness across both binary and graded rewards while controlling importance-weight variance.",
@@ -4213,7 +4213,7 @@
         "lean_theorems": [
           {
             "declaration": "HaloUnified.Wave3.Proofs.Q2.Q2_GatedReweightingPotential",
-            "module": "HaloUnified.Wave3.Proofs.Q2",
+            "module": "HaloUnified.Wave3.Proofs.Q2_ReweightedScoreFields",
             "status": "PROVEN_LEAN",
             "summary": "Simultaneously certifies AR3PO Option II (a=0) as Level-0 direction-exact on binary rewards (concave potential Phi(J)) AND proves strict downhill reversal < -5 ||grad J||^2 (exact -708/125 = -5.664) on graded rewards.",
             "proof_sha256": "78412bd548e15e7e6f8338d98a956266443f689910afa8ff97bd0076772ebdde",
@@ -4457,7 +4457,7 @@
           },
           {
             "declaration": "Wave4GRPOContact.W4_3_PolynomialLengthPrice_GAPL1",
-            "module": "HaloUnified.Wave4.Wave4GRPOContact",
+            "module": "HaloUnified.Wave4.GRPOContact.W4_3_PolynomialLengthPrice",
             "status": "PROVEN_LEAN",
             "summary": "Extends Theorem LP to exact Level-0 zero-curl U-statistic estimators for arbitrary degree-d polynomial solve-rate length prices P(J) when G >= d+1.",
             "proof_sha256": "5f862edc0e1587c1b3cc944fefea9fc762a8d311b7a63ac29108209625649276",
@@ -4771,7 +4771,7 @@
         "lean_theorems": [
           {
             "declaration": "HaloUnified.Wave3.Proofs.Q2.Q2_TruncationFrontierAndGuardImpossibility",
-            "module": "HaloUnified.Wave3.Proofs.Q2",
+            "module": "HaloUnified.Wave3.Proofs.Q2_ReweightedScoreFields",
             "status": "PROVEN_LEAN",
             "summary": "Proves the exact two-branch Scarf/Lo mass-loss frontier B(c, V) with two-point attainment and proves universal impossibility of log-variance and N-draw finite-sample truncation guards.",
             "proof_sha256": "78412bd548e15e7e6f8338d98a956266443f689910afa8ff97bd0076772ebdde",
@@ -4911,7 +4911,7 @@
         "lean_theorems": [
           {
             "declaration": "Wave5THME2.E2_1_InclusiveSubtreeMeanWeightBias",
-            "module": "HaloUnified.Wave5.Wave5THME2",
+            "module": "HaloUnified.Wave5.THME2.E2_1_InclusiveSubtreeMeanWeightBias",
             "status": "PROVEN_LEAN",
             "summary": "Proves inclusive subtree-mean baselines attenuate stratum policy gradients by exact factor w_G(pi) = 1 - (1-(1-pi)^G)/(G*pi).",
             "proof_sha256": "a15424517184647acfd8fd001d6a7e6b91f03ecacc9924533b880ed958dd15fb",
@@ -4925,7 +4925,7 @@
           },
           {
             "declaration": "Wave5THME2.wG_strictMono",
-            "module": "HaloUnified.Wave5.Wave5THME2",
+            "module": "HaloUnified.Wave5.THME2.E2_1_InclusiveSubtreeMeanWeightBias",
             "status": "PROVEN_LEAN",
             "summary": "Proves w_G(pi) is strictly monotone in prefix probability pi, systematically downweighting deeper rarer branches.",
             "proof_sha256": "a15424517184647acfd8fd001d6a7e6b91f03ecacc9924533b880ed958dd15fb",
@@ -4939,7 +4939,7 @@
           },
           {
             "declaration": "Wave5THME2.wG_le_linear",
-            "module": "HaloUnified.Wave5.Wave5THME2",
+            "module": "HaloUnified.Wave5.THME2.E2_1_InclusiveSubtreeMeanWeightBias",
             "status": "PROVEN_LEAN",
             "summary": "Proves linear vanishing envelope w_G(pi) <= ((G-1)/2)*pi -> 0 as pi -> 0+.",
             "proof_sha256": "a15424517184647acfd8fd001d6a7e6b91f03ecacc9924533b880ed958dd15fb",
@@ -4953,7 +4953,7 @@
           },
           {
             "declaration": "Wave5THME2.E2_1_SharedParamSignFlip",
-            "module": "HaloUnified.Wave5.Wave5THME2",
+            "module": "HaloUnified.Wave5.THME2.E2_1_InclusiveSubtreeMeanWeightBias",
             "status": "PROVEN_LEAN",
             "summary": "Explicit witness showing uneven inclusive-subtree attenuation flips the expected shared-parameter gradient sign.",
             "proof_sha256": "a15424517184647acfd8fd001d6a7e6b91f03ecacc9924533b880ed958dd15fb",
@@ -4967,7 +4967,7 @@
           },
           {
             "declaration": "Wave5THME2.E2_1_LOOSubtreeMeanUnbiased",
-            "module": "HaloUnified.Wave5.Wave5THME2",
+            "module": "HaloUnified.Wave5.THME2.E2_1_InclusiveSubtreeMeanWeightBias",
             "status": "PROVEN_LEAN",
             "summary": "Certifies that exclusive LOO-sibling subtree baselines restore exact unbiasedness (weight = 1) at every tree node.",
             "proof_sha256": "a15424517184647acfd8fd001d6a7e6b91f03ecacc9924533b880ed958dd15fb",
@@ -5073,7 +5073,7 @@
         "lean_theorems": [
           {
             "declaration": "Wave5THME2.E2_1_InclusiveSubtreeMeanWeightBias",
-            "module": "HaloUnified.Wave5.Wave5THME2",
+            "module": "HaloUnified.Wave5.THME2.E2_1_InclusiveSubtreeMeanWeightBias",
             "status": "PROVEN_LEAN",
             "summary": "Exact inclusive segment-mean attenuation w_G(pi) < 1 for every prefix tree node.",
             "proof_sha256": "a15424517184647acfd8fd001d6a7e6b91f03ecacc9924533b880ed958dd15fb",
@@ -5087,7 +5087,7 @@
           },
           {
             "declaration": "Wave5THME2.E2_1_SharedParamSignFlip",
-            "module": "HaloUnified.Wave5.Wave5THME2",
+            "module": "HaloUnified.Wave5.THME2.E2_1_InclusiveSubtreeMeanWeightBias",
             "status": "PROVEN_LEAN",
             "summary": "Shared-parameter gradient sign reversal induced by uneven subtree attenuation across depths.",
             "proof_sha256": "a15424517184647acfd8fd001d6a7e6b91f03ecacc9924533b880ed958dd15fb",
@@ -5101,7 +5101,7 @@
           },
           {
             "declaration": "PureMathWave5.R2.R2_1_ExpSimplex3UniversalNoPotential",
-            "module": "HaloUnified.Wave5.PureMathWave5.R2",
+            "module": "HaloUnified.Wave5.FablePureMath.R2_LogWeightedScoreCurl",
             "status": "PROVEN_LEAN",
             "summary": "Universal non-conservativeness of surprisal-shaped advantages: for EVERY non-constant R, alpha != 0, and open U, no C^2 potential exists.",
             "proof_sha256": "e32add6dfa3b9b1f17c10600a611d3e9492232ae4f2699dab3d3cd439849e004",
@@ -5115,7 +5115,7 @@
           },
           {
             "declaration": "PureMathWave5.R2.R2_2_NegLogProbG2UnboundedBelowK3",
-            "module": "HaloUnified.Wave5.PureMathWave5.R2",
+            "module": "HaloUnified.Wave5.FablePureMath.R2_QuadraticSignReversal",
             "status": "PROVEN_LEAN",
             "summary": "For EVERY alpha > 0 at K >= 3, there exists a policy where surprisal shaping strictly descends expected reward.",
             "proof_sha256": "e47d6c2802553a343c1840f9501012d65b1f9dd3f789255c3cd446a3ebfcb0e8",
@@ -5129,7 +5129,7 @@
           },
           {
             "declaration": "PureMathWave5.R2.R2_3_EntropyRegularizedFderiv",
-            "module": "HaloUnified.Wave5.PureMathWave5.R2",
+            "module": "HaloUnified.Wave5.FablePureMath.R2_EntropyGradientIdentity",
             "status": "PROVEN_LEAN",
             "summary": "Certifies exact zero-curl Rao-Blackwell entropy regularization grad(J + beta*H).",
             "proof_sha256": "50179848745dbe1fd5def8bf3446d75bca5c34522c44abeba21eba2aa9b34092",
@@ -5225,7 +5225,7 @@
         "lean_theorems": [
           {
             "declaration": "HaloUnified.Wave3.Proofs.Q3.Q3_BLUPExactUnbiasednessAndRiskDecomposition",
-            "module": "HaloUnified.Wave3.Proofs.Q3",
+            "module": "HaloUnified.Wave3.Proofs.Q3_ShrinkageImpossibility",
             "status": "PROVEN_LEAN",
             "summary": "Exact unbiasedness and score-energy risk decomposition for our THM-E11 Bühlmann-GLS credibility family BLUP(k) bridging Tree-TD (k=0) and LOO (k=inf).",
             "proof_sha256": "29f3f3fcc0715a480cb24e8bffb95d8e97fbe4cd0b29267e1e00ef20d0acb607",
@@ -5239,7 +5239,7 @@
           },
           {
             "declaration": "HaloUnified.Wave3.Proofs.Q3.Q3_UniformShrinkageImpossibility",
-            "module": "HaloUnified.Wave3.Proofs.Q3",
+            "module": "HaloUnified.Wave3.Proofs.Q3_ShrinkageImpossibility",
             "status": "PROVEN_LEAN",
             "summary": "Universal impossibility (all G >= 3, all finite k >= 0): BLUP(k) strictly increases policy-gradient MSE over LOO on the symmetric 2-level binary tree, proving scalar-advantage variance bounds like BPO Thm 4.3 do not transfer to gradient MSE.",
             "proof_sha256": "29f3f3fcc0715a480cb24e8bffb95d8e97fbe4cd0b29267e1e00ef20d0acb607",
@@ -5253,7 +5253,7 @@
           },
           {
             "declaration": "HaloUnified.Wave3.Proofs.Q3.Q3_RadixFutureLeakageBias",
-            "module": "HaloUnified.Wave3.Proofs.Q3",
+            "module": "HaloUnified.Wave3.Proofs.Q3_ShrinkageImpossibility",
             "status": "PROVEN_LEAN",
             "summary": "Certifies exact unbiasedness for prefix-predictable baselines (confirming BPO Thm 4.1 under i.i.d. prefix-predictable siblings) AND proves exact -1/54 bias when branch parameters leak realized future-split information (illuminating the backbone-entropy fork leakage mechanism in BPO / TreeRL).",
             "proof_sha256": "29f3f3fcc0715a480cb24e8bffb95d8e97fbe4cd0b29267e1e00ef20d0acb607",
@@ -5401,7 +5401,7 @@
         "lean_theorems": [
           {
             "declaration": "HaloUnified.Wave3.Proofs.Q3.Q3_BLUPExactUnbiasednessAndRiskDecomposition",
-            "module": "HaloUnified.Wave3.Proofs.Q3",
+            "module": "HaloUnified.Wave3.Proofs.Q3_ShrinkageImpossibility",
             "status": "PROVEN_LEAN",
             "summary": "Proves exact unbiasedness and risk decomposition for the exclusive LOO Bühlmann-GLS repair of RTMC Eq. (11).",
             "proof_sha256": "29f3f3fcc0715a480cb24e8bffb95d8e97fbe4cd0b29267e1e00ef20d0acb607",
@@ -5415,7 +5415,7 @@
           },
           {
             "declaration": "HaloUnified.Wave3.Proofs.Q3.Q3_UniformShrinkageImpossibility",
-            "module": "HaloUnified.Wave3.Proofs.Q3",
+            "module": "HaloUnified.Wave3.Proofs.Q3_ShrinkageImpossibility",
             "status": "PROVEN_LEAN",
             "summary": "Proves that even after fixing self-inclusion, NO finite k >= 0 (including k=2) uniformly beats LOO in gradient MSE for any G >= 3.",
             "proof_sha256": "29f3f3fcc0715a480cb24e8bffb95d8e97fbe4cd0b29267e1e00ef20d0acb607",
@@ -5429,7 +5429,7 @@
           },
           {
             "declaration": "HaloUnified.Wave3.Proofs.Q3.Q3_RadixFutureLeakageBias",
-            "module": "HaloUnified.Wave3.Proofs.Q3",
+            "module": "HaloUnified.Wave3.Proofs.Q3_ShrinkageImpossibility",
             "status": "PROVEN_LEAN",
             "summary": "Proves exact -1/54 leakage bias when credibility weight k depends on realized tree splits.",
             "proof_sha256": "29f3f3fcc0715a480cb24e8bffb95d8e97fbe4cd0b29267e1e00ef20d0acb607",
@@ -5443,7 +5443,7 @@
           },
           {
             "declaration": "Wave5THME2.E2_1_InclusiveSubtreeMeanWeightBias",
-            "module": "HaloUnified.Wave5.Wave5THME2",
+            "module": "HaloUnified.Wave5.THME2.E2_1_InclusiveSubtreeMeanWeightBias",
             "status": "PROVEN_LEAN",
             "summary": "Exact closed-form attenuation w_G(pi) < 1 of self-inclusive subtree baselines.",
             "proof_sha256": "a15424517184647acfd8fd001d6a7e6b91f03ecacc9924533b880ed958dd15fb",
@@ -5589,7 +5589,7 @@
           },
           {
             "declaration": "HaloUnified.Wave3.Proofs.Q3.Q3_UniformShrinkageImpossibility",
-            "module": "HaloUnified.Wave3.Proofs.Q3",
+            "module": "HaloUnified.Wave3.Proofs.Q3_ShrinkageImpossibility",
             "status": "PROVEN_LEAN",
             "summary": "Companion prefix-tree shrinkage impossibility proving no finite credibility k >= 0 uniformly beats LOO in gradient MSE for any G >= 3.",
             "proof_sha256": "29f3f3fcc0715a480cb24e8bffb95d8e97fbe4cd0b29267e1e00ef20d0acb607",
@@ -5815,7 +5815,7 @@
         "lean_theorems": [
           {
             "declaration": "HaloUnified.Wave3.Proofs.Q1.Q1_VoronoiMidpointTieFlip",
-            "module": "HaloUnified.Wave3.Proofs.Q1",
+            "module": "HaloUnified.Wave3.Proofs.Q1_QuantizedTieFlip",
             "status": "PROVEN_LEAN",
             "summary": "Clause 1 certifies 100% on-grid BF16 absorption for |delta| < 2^{-9}|w| (validating Fair Cast on-grid); Clause 2 proves off-grid FP4+LoRA Voronoi midpoint tie-flips refuting THM-C2 C2-K4.",
             "proof_sha256": "743e5f745fe95bb44d1b89d6c631a3328976f39811c4d29ba383d50e8331844f",
@@ -5829,7 +5829,7 @@
           },
           {
             "declaration": "HaloUnified.Wave3.Proofs.Q1.Q1_BlockScaleRoundingClassification",
-            "module": "HaloUnified.Wave3.Proofs.Q1",
+            "module": "HaloUnified.Wave3.Proofs.Q1_QuantizedTieFlip",
             "status": "PROVEN_LEAN",
             "summary": "Exact 128 x 7 classification of E2M1 x BF16 dequantization ties (42/128 tie significands vs 100% immunity for <= 6-bit E4M3 scales).",
             "proof_sha256": "743e5f745fe95bb44d1b89d6c631a3328976f39811c4d29ba383d50e8331844f",
@@ -5843,7 +5843,7 @@
           },
           {
             "declaration": "Wave4QuantCurl.W4_1c_rn8_FrobeniusNonIntegrable",
-            "module": "HaloUnified.Wave4.Wave4QuantCurl",
+            "module": "HaloUnified.Wave4.QuantCurl.W4_1c_BF16Frobenius",
             "status": "PROVEN_LEAN",
             "summary": "Proves BF16-RTN on plain graded LOO advantages induces Level-2 Frobenius curl +503637/16777216.",
             "proof_sha256": "7ab632608de96f5500cd87711681838005dd5529b5248f462bd6765f35c8323e",
@@ -5857,7 +5857,7 @@
           },
           {
             "declaration": "Wave4QuantCurl.W4_1d_KeyedSRZeroCurl",
-            "module": "HaloUnified.Wave4.Wave4QuantCurl",
+            "module": "HaloUnified.Wave4.QuantCurl.W4_1d_KeyedSR",
             "status": "PROVEN_LEAN",
             "summary": "Certifies 16-bit keyed SR eliminates quantization-induced curl identically.",
             "proof_sha256": "2a6afad4bea4172341441aa264f5ae95e0e24c42343c617e506bf009ff7f2818",
@@ -5871,7 +5871,7 @@
           },
           {
             "declaration": "Wave4BridgeAndMonoid.ErrorMonoid.FiniteProb.mse_composition_nonlinear_rectification_counterexample",
-            "module": "HaloUnified.Wave4.Wave4BridgeAndMonoid",
+            "module": "HaloUnified.Wave4.BridgeAndMonoid.MatrixErrorPropagationMonoid",
             "status": "PROVEN_LEAN",
             "summary": "Proves nonlinear rectification with nonzero bias violates naive MSE error composition bounds.",
             "proof_sha256": "6e52262f403df9e84ba47a038bb5a843eb074bce9c6a35884c79cf98ae4aa28a",
@@ -6047,7 +6047,7 @@
         "lean_theorems": [
           {
             "declaration": "Wave4QuantCurl.onSubgrid_fp32_to_bf16",
-            "module": "HaloUnified.Wave4.Wave4QuantCurl",
+            "module": "HaloUnified.Wave4.QuantCurl.W4_1d_KeyedSR",
             "status": "PROVEN_LEAN",
             "summary": "Proves every FP32 value lies on the 16-bit refinement subgrid of BF16, making k >= 16 exact for unbiased SR.",
             "proof_sha256": "2a6afad4bea4172341441aa264f5ae95e0e24c42343c617e506bf009ff7f2818",
@@ -6061,7 +6061,7 @@
           },
           {
             "declaration": "Wave4QuantCurl.W4_1d_THM_H10_SRUnbiased",
-            "module": "HaloUnified.Wave4.Wave4QuantCurl",
+            "module": "HaloUnified.Wave4.QuantCurl.W4_1d_KeyedSR",
             "status": "PROVEN_LEAN",
             "summary": "Proves universal k-bit SR bias bound 0 <= x - E[SR_k(x)] < g/2^k and exact unbiasedness E[SR_16(x)] = x on FP32->BF16.",
             "proof_sha256": "2a6afad4bea4172341441aa264f5ae95e0e24c42343c617e506bf009ff7f2818",
@@ -6075,7 +6075,7 @@
           },
           {
             "declaration": "Wave4QuantCurl.W4_1d_KeyedSRRestoresExactGradient",
-            "module": "HaloUnified.Wave4.Wave4QuantCurl",
+            "module": "HaloUnified.Wave4.QuantCurl.W4_1d_KeyedSR",
             "status": "PROVEN_LEAN",
             "summary": "Proves keyed SR applied to LOO advantages restores exact expected gradient omega_SR = dJ for all graded rewards.",
             "proof_sha256": "2a6afad4bea4172341441aa264f5ae95e0e24c42343c617e506bf009ff7f2818",
@@ -6089,7 +6089,7 @@
           },
           {
             "declaration": "Wave4QuantCurl.W4_1d_KeyedSRZeroCurl",
-            "module": "HaloUnified.Wave4.Wave4QuantCurl",
+            "module": "HaloUnified.Wave4.QuantCurl.W4_1d_KeyedSR",
             "status": "PROVEN_LEAN",
             "summary": "Proves keyed SR eliminates BF16 quantization-induced curl (d(omega_SR) = 0 identically).",
             "proof_sha256": "2a6afad4bea4172341441aa264f5ae95e0e24c42343c617e506bf009ff7f2818",
@@ -6103,7 +6103,7 @@
           },
           {
             "declaration": "Wave4BridgeAndMonoid.ErrorMonoid.ErrorTriplet.unit_lipschitz_rtn_vs_sr",
-            "module": "HaloUnified.Wave4.Wave4BridgeAndMonoid",
+            "module": "HaloUnified.Wave4.BridgeAndMonoid.MatrixErrorPropagationMonoid",
             "status": "PROVEN_LEAN",
             "summary": "Proves SR strictly beats RTN cumulative RMS error by sqrt(P)*u < P*u for all P >= 2 unit-Lipschitz steps.",
             "proof_sha256": "6e52262f403df9e84ba47a038bb5a843eb074bce9c6a35884c79cf98ae4aa28a",
@@ -6139,5 +6139,218 @@
         "label": "Inspect THM-H10 Keyed SR in Widget 3"
       }
     }
-  ]
+  ],
+  "comparator_challenges": {
+    "version": "v0.9.1",
+    "verifier": "lake comparator --paranoid",
+    "root_dir": "lean/ComparatorChallenges",
+    "total_specs": 14,
+    "total_theorems": 50,
+    "specs": [
+      {
+        "name": "TRPO",
+        "related_card_slug": "trpo_1502_05477",
+        "config_path": "ComparatorChallenges/TRPO/comparator.json",
+        "challenge_module": "ComparatorChallenges.TRPO.Challenge",
+        "solution_module": "ComparatorChallenges.TRPO.Solution",
+        "theorem_count": 4,
+        "theorem_names": [
+          "ComparatorChallenges.TRPO.trpo_icml_thm1_counterexample",
+          "ComparatorChallenges.TRPO.trpo_w2_exact_gap",
+          "ComparatorChallenges.TRPO.trpo_v5_constant_four_sharp",
+          "ComparatorChallenges.TRPO.trpo_alg1_kl_bound_survives"
+        ],
+        "summary": "3-state rational W1 & 4-state W2 sharpness of arXiv v5 constant 4 + Alg. 1 KL bound"
+      },
+      {
+        "name": "CQL",
+        "related_card_slug": null,
+        "config_path": "ComparatorChallenges/CQL/comparator.json",
+        "challenge_module": "ComparatorChallenges.CQL.Challenge",
+        "solution_module": "ComparatorChallenges.CQL.Solution",
+        "theorem_count": 3,
+        "theorem_names": [
+          "ComparatorChallenges.CQL.cql_thmD1_bias_free_counterexample",
+          "ComparatorChallenges.CQL.cql_linear_mdp_aggregate_nonneg",
+          "ComparatorChallenges.CQL.cql_linear_mdp_aggregate_conservative"
+        ],
+        "summary": "1-state bias-free & realizable counterexample vs Fin n 1-step d^beta-aggregate linear-MDP conservatism"
+      },
+      {
+        "name": "Retrace",
+        "related_card_slug": "vtrace_impala_1802_01561",
+        "config_path": "ComparatorChallenges/Retrace/comparator.json",
+        "challenge_module": "ComparatorChallenges.Retrace.Challenge",
+        "solution_module": "ComparatorChallenges.Retrace.Solution",
+        "theorem_count": 4,
+        "theorem_names": [
+          "ComparatorChallenges.Retrace.retrace_polygon_bound",
+          "ComparatorChallenges.Retrace.retrace_polygon_invariant_and_filippov",
+          "ComparatorChallenges.Retrace.retrace_trajectory_bounded_away_from_Qstar",
+          "ComparatorChallenges.Retrace.retrace_common_step_commutes"
+        ],
+        "summary": "Invariant polygon / Filippov balance & trajectory non-convergence vs common-effective-step commutation"
+      },
+      {
+        "name": "C51",
+        "related_card_slug": null,
+        "config_path": "ComparatorChallenges/C51/comparator.json",
+        "challenge_module": "ComparatorChallenges.C51.Challenge",
+        "solution_module": "ComparatorChallenges.C51.Solution",
+        "theorem_count": 3,
+        "theorem_names": [
+          "ComparatorChallenges.C51.c51_lemma1_w2_counterexample",
+          "ComparatorChallenges.C51.c51_lemma7_w2_counterexample",
+          "ComparatorChallenges.C51.c51_wpp_mixture_convexity_repair"
+        ],
+        "summary": "2-point W_2 refutations of Lemma 1 & Lemma 7 vs general finite W_p^p mixture-convexity repair for Lemma 7"
+      },
+      {
+        "name": "KTO",
+        "related_card_slug": "kto_2402_01306",
+        "config_path": "ComparatorChallenges/KTO/comparator.json",
+        "challenge_module": "ComparatorChallenges.KTO.Challenge",
+        "solution_module": "ComparatorChallenges.KTO.Solution",
+        "theorem_count": 5,
+        "theorem_names": [
+          "ComparatorChallenges.KTO.kto_thm43_counterexample",
+          "ComparatorChallenges.KTO.kto_tendsto_at_one",
+          "ComparatorChallenges.KTO.kto_strictly_prefers_mirror",
+          "ComparatorChallenges.KTO.kto_midpoint_not_optimal",
+          "ComparatorChallenges.KTO.kto_boundary_zero_dominated"
+        ],
+        "summary": "Exact L_KTO(1/2) < L_KTO(1^-) witness & Filter.Tendsto limits vs universal q* > 1/2 dominance"
+      },
+      {
+        "name": "OverlongMasking",
+        "related_card_slug": "dapo_2503_14476",
+        "config_path": "ComparatorChallenges/OverlongMasking/comparator.json",
+        "challenge_module": "ComparatorChallenges.OverlongMasking.Challenge",
+        "solution_module": "ComparatorChallenges.OverlongMasking.Solution",
+        "theorem_count": 4,
+        "theorem_names": [
+          "ComparatorChallenges.OverlongMasking.overlong_masking_exact_potential_algebra",
+          "ComparatorChallenges.OverlongMasking.overlong_keep_curve_potential",
+          "ComparatorChallenges.OverlongMasking.overlong_d1_ascent_reversal",
+          "ComparatorChallenges.OverlongMasking.overlong_unified_ordering_and_restoration"
+        ],
+        "summary": "Exact KEEP potential algebra & D1 ascent reversal vs rho=0 DROP restoration and log-J ordering"
+      },
+      {
+        "name": "GumbelMuZero",
+        "related_card_slug": null,
+        "config_path": "ComparatorChallenges/GumbelMuZero/comparator.json",
+        "challenge_module": "ComparatorChallenges.GumbelMuZero.Challenge",
+        "solution_module": "ComparatorChallenges.GumbelMuZero.Solution",
+        "theorem_count": 4,
+        "theorem_names": [
+          "ComparatorChallenges.GumbelMuZero.vmix_violates_interior_monotonicity",
+          "ComparatorChallenges.GumbelMuZero.v_monotone_interior_dominates_both",
+          "ComparatorChallenges.GumbelMuZero.v_monotone_interior_scalar_lower_bound",
+          "ComparatorChallenges.GumbelMuZero.v_monotone_interior_violates_policy_improvement"
+        ],
+        "summary": "3-action v_mix < v_backup interior monotonicity witness, scalar lower bound & policy-improvement refutation of v_monotone_interior (retracted in v0.9.1)"
+      },
+      {
+        "name": "USteinRL",
+        "related_card_slug": null,
+        "config_path": "ComparatorChallenges/USteinRL/comparator.json",
+        "challenge_module": "ComparatorChallenges.USteinRL.Challenge",
+        "solution_module": "ComparatorChallenges.USteinRL.Solution",
+        "theorem_count": 3,
+        "theorem_names": [
+          "ComparatorChallenges.USteinRL.ustein_optimal_blend_strictly_dominates",
+          "ComparatorChallenges.USteinRL.cross_shard_ustatistic_exact_unbiased",
+          "ComparatorChallenges.USteinRL.preconditioned_vs_euclidean_metric_separation"
+        ],
+        "summary": "Anisotropic preconditioner Euclidean excess witness vs diagonal-SPD U-Stein dominance & cross-shard U-statistic unbiasedness"
+      },
+      {
+        "name": "GradedGRPOFrobenius",
+        "related_card_slug": "grpo_2402_03300",
+        "config_path": "ComparatorChallenges/GradedGRPOFrobenius/comparator.json",
+        "challenge_module": "ComparatorChallenges.GradedGRPOFrobenius.Challenge",
+        "solution_module": "ComparatorChallenges.GradedGRPOFrobenius.Solution",
+        "theorem_count": 4,
+        "theorem_names": [
+          "ComparatorChallenges.GradedGRPOFrobenius.universal_grpo_frobenius_obstruction",
+          "ComparatorChallenges.GradedGRPOFrobenius.simplex_submersion_and_linear_statistics_lift",
+          "ComparatorChallenges.GradedGRPOFrobenius.asymptotic_vandermonde_curl_and_nonexactness",
+          "ComparatorChallenges.GradedGRPOFrobenius.batch_mean_length_curl_nondecay_and_limit"
+        ],
+        "summary": "Universal all-G >= 2 Frobenius non-integrability & C^2 submersion lift + batch-mean-length curl & G -> inf Vandermonde limit"
+      },
+      {
+        "name": "RetraceL2Frontier",
+        "related_card_slug": "vtrace_impala_1802_01561",
+        "config_path": "ComparatorChallenges/RetraceL2Frontier/comparator.json",
+        "challenge_module": "ComparatorChallenges.RetraceL2Frontier.Challenge",
+        "solution_module": "ComparatorChallenges.RetraceL2Frontier.Solution",
+        "theorem_count": 3,
+        "theorem_names": [
+          "ComparatorChallenges.RetraceL2Frontier.l2_uniform_strict_contraction_iff",
+          "ComparatorChallenges.RetraceL2Frontier.l2_uniform_all_horizons_iff",
+          "ComparatorChallenges.RetraceL2Frontier.exists_l2_expansion_with_sup_contraction"
+        ],
+        "summary": "2-state l2(d_pi) expansion with l_inf contraction vs exact finite-horizon & all-horizon (2*gamma^2 <= 1) l2(d_pi) contraction iff"
+      },
+      {
+        "name": "UnitSphereTDSharpness",
+        "related_card_slug": null,
+        "config_path": "ComparatorChallenges/UnitSphereTDSharpness/comparator.json",
+        "challenge_module": "ComparatorChallenges.UnitSphereTDSharpness.Challenge",
+        "solution_module": "ComparatorChallenges.UnitSphereTDSharpness.Solution",
+        "theorem_count": 4,
+        "theorem_names": [
+          "ComparatorChallenges.UnitSphereTDSharpness.unit_sphere_td_universal_bound_and_decay",
+          "ComparatorChallenges.UnitSphereTDSharpness.unit_sphere_td_sharpness_and_divergence",
+          "ComparatorChallenges.UnitSphereTDSharpness.stability_vs_bias_cliff",
+          "ComparatorChallenges.UnitSphereTDSharpness.proximal_anchor_outer_divergence"
+        ],
+        "summary": "3-state PhiSharp3 sharpness at gamma^2/4, 96%+ ridge bias cliff & proximal-anchor divergence vs finite-dim upper bound"
+      },
+      {
+        "name": "OverlongSoftAmplification",
+        "related_card_slug": "dapo_2503_14476",
+        "config_path": "ComparatorChallenges/OverlongSoftAmplification/comparator.json",
+        "challenge_module": "ComparatorChallenges.OverlongSoftAmplification.Challenge",
+        "solution_module": "ComparatorChallenges.OverlongSoftAmplification.Solution",
+        "theorem_count": 3,
+        "theorem_names": [
+          "ComparatorChallenges.OverlongSoftAmplification.finite_group_keep_sign_flips",
+          "ComparatorChallenges.OverlongSoftAmplification.net_keep_bias_amplification_and_f3_witness",
+          "ComparatorChallenges.OverlongSoftAmplification.drop_from_mean_unbiased_restoration"
+        ],
+        "summary": "All-G >= 2 KEEP-in-mean sign flips & 190/79 net amplification witness vs DROP-from-mean unbiased restoration"
+      },
+      {
+        "name": "PairwiseLOOLowerBound",
+        "related_card_slug": null,
+        "config_path": "ComparatorChallenges/PairwiseLOOLowerBound/comparator.json",
+        "challenge_module": "ComparatorChallenges.PairwiseLOOLowerBound.Challenge",
+        "solution_module": "ComparatorChallenges.PairwiseLOOLowerBound.Solution",
+        "theorem_count": 3,
+        "theorem_names": [
+          "ComparatorChallenges.PairwiseLOOLowerBound.deterministic_adaptive_loo_query_lower_bound",
+          "ComparatorChallenges.PairwiseLOOLowerBound.deterministic_adaptive_loo_query_tight",
+          "ComparatorChallenges.PairwiseLOOLowerBound.randomized_two_query_unbiased_separation"
+        ],
+        "summary": "Exact 2K - 3 deterministic adaptive pairwise-LOO query lower bound & tight algorithm vs 2-query randomized unbiased separation"
+      },
+      {
+        "name": "USteinNonUniformity",
+        "related_card_slug": "zeng_js_rlvr_2511_03710",
+        "config_path": "ComparatorChallenges/USteinNonUniformity/comparator.json",
+        "challenge_module": "ComparatorChallenges.USteinNonUniformity.Challenge",
+        "solution_module": "ComparatorChallenges.USteinNonUniformity.Solution",
+        "theorem_count": 3,
+        "theorem_names": [
+          "ComparatorChallenges.USteinNonUniformity.multi_stratum_cauchy_schwarz_dominance_iff",
+          "ComparatorChallenges.USteinNonUniformity.e2_b7_finite_sample_nonuniformity_refutation",
+          "ComparatorChallenges.USteinNonUniformity.x3_sample_split_instance_dependent_dominance"
+        ],
+        "summary": "Finite-sample E2_B7 non-uniformity refutation vs multi-stratum Cauchy-Schwarz dominance iff & X3 sample-split dominance"
+      }
+    ]
+  }
 }

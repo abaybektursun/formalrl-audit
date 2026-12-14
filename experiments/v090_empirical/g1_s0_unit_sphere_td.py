@@ -1131,13 +1131,16 @@ def evaluate_kill_gate(part1: Dict[str, Any], part2: Dict[str, Any]) -> Dict[str
     fixed_wd1e4_div_frac = suites[fixed_key]["methods"]["wd_1e-4"]["diverging_seed_fraction"]
     fixed_wd1e4_destabilizes = fixed_wd1e4_div_frac > 0.0
 
-    # Clause 2: Does wd=0.25 (> gamma^2/4) collapse value scale by >50% (ratio < 0.50)?
+    # Clause 2: Does wd=0.25 (> gamma^2/4) collapse value scale by >50% (ratio < 0.50)
+    # on realizable learnable MLPs? (Fixed PhiSharp3 at eps=0.01 has unrealizable V*=100*1,
+    # with wd=0.25 linear fixed-point asymptote +0.4408 and 2000-step transient ~0.2333, so
+    # fixed_wd025_ratio is tracked separately rather than lumped into realizable >50% collapse.)
     mlp_wd025_ratios = {
         k: suites[k]["methods"]["wd_0.25"]["value_scale_ratio_mean"] for k in mlp_primary_keys
     }
     fixed_wd025_ratio = suites[fixed_key]["methods"]["wd_0.25"]["value_scale_ratio_mean"]
     wd025_collapses_gt50pct = all(
-        (r is not None and r < 0.50) for r in list(mlp_wd025_ratios.values()) + [fixed_wd025_ratio]
+        (r is not None and r < 0.50) for r in mlp_wd025_ratios.values()
     )
 
     # Clause 3: Do TDRC (beta=1.0) or TargetNet (tau=0.005) avoid BOTH divergence and value collapse?
@@ -1175,18 +1178,22 @@ def evaluate_kill_gate(part1: Dict[str, Any], part2: Dict[str, Any]) -> Dict[str
         f"(0.244770 at eps=1e-3), Chain1 ridge cliff hits exact {chain1_g99_cliff*100:.2f}% shrinkage (9801/10201) at "
         f"gamma=0.99, lam=gamma^2/4, and ProximalAnchor diverges geometrically with outer multiplier "
         f"mu={prox_g99_026['outer_spectral_radius_observable']:.4f} (theory {prox_g99_026['theoretical_outer_multiplier_phi_sharp3']:.4f}) at lam=0.26. "
-        f"(2) Clause 2 PASSES overwhelmingly: wd=0.25 (>gamma^2/4) collapses unit-sphere neural value scale to "
-        f"mean(Q)/V*={min(mlp_wd025_ratios.values()):.3f}-{max(mlp_wd025_ratios.values()):.3f} (~96.2% collapse) on "
-        f"learnable MLPs and {fixed_wd025_ratio:.3f} (76.7% collapse) on fixed PhiSharp3. "
+        f"(2) Clause 2 PASSES overwhelmingly on learnable MLPs (where V*=100 is realizable): wd=0.25 (>gamma^2/4) "
+        f"collapses unit-sphere neural value scale to "
+        f"mean(Q)/V*={min(mlp_wd025_ratios.values()):.3f}-{max(mlp_wd025_ratios.values()):.3f} (~96.2% collapse). "
+        f"(On fixed PhiSharp3, eps=0.01, V*=100*1 is unrealizable in span(PhiSharp3); the wd=0.25 linear fixed-point "
+        f"asymptote is mean(Phi w)/V*=+0.4408 vs 2000-step transient {fixed_wd025_ratio:.4f}, tracked separately from "
+        f"the realizable >50% collapse clause.) "
         f"(3) Clause 1 FAILS on learnable 2-layer MLPs: LN_unit/Sphere + wd=1e-4 diverges on 0/5 seeds across ALL "
         f"Neural-PhiSharp3-MLP and Neural-Baird7-MLP runs (both lr=0.2 and lr=0.05, deterministic and stochastic, "
         f"and even under adversarial PhiSharp3 initialization!) because trainable trunk gradients self-heal the "
-        f"unit-sphere features (driving max Re(eig(A_0(psi))) from >0 down to ~-0.010); by contrast, unnormalized MLPs "
+        f"unit-sphere features (driving max Re(eig(A_0(psi))) from >0 down to ~-1e-10); by contrast, unnormalized MLPs "
         f"diverge 5/5 on PhiSharp3 and Baird7-Feat8D and 4/5 on Baird7-OneHot (lr=0.2), and frozen-feature PhiSharp3 "
         f"with wd=1e-4 diverges 5/5. "
         f"(4) Clause 3 FAILS on adversarial fixed/rank-deficient features: on Neural-PhiSharp3-Fixed (the only neural "
         f"regime where wd=1e-4 diverges 5/5) as well as linear PhiSharp3 and rank-deficient Baird-HA3, BOTH TDRC "
-        f"(beta=1.0, 5/5 diverge because beta>gamma^2/4 flips det(A_0^T - beta I) < 0) AND TargetNet (tau=0.005, 5/5 "
+        f"(beta=1.0, 5/5 diverge because beta>lambda_+(A_0) flips det(A_0^T - beta I) > 0, hence "
+        f"det(G_TDRC)=det(A_0)*det(A_0^T - beta I) < 0 since det(A_0) < 0) AND TargetNet (tau=0.005, 5/5 "
         f"diverge because rho(Pi_D gamma P) > 1) STILL DIVERGE. Only GTD2 (beta=0, 0/5 diverge) or small-beta TDRC "
         f"(beta=0.1 < gamma^2/4) stays stable across the adversarial boundary; TDRC (beta=1.0) and TargetNet (tau=0.005) "
         f"only stabilize on full-row-rank realizable linear Baird-Std8 (and on learnable MLPs they trail wd=1e-4 in "

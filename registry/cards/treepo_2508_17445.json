@@ -44,31 +44,31 @@
   "lean_theorems": [
     {
       "declaration": "Wave5THME2.E2_1_InclusiveSubtreeMeanWeightBias",
-      "module": "HaloUnified.Wave5.Wave5THME2",
+      "module": "HaloUnified.Wave5.THME2.E2_1_InclusiveSubtreeMeanWeightBias",
       "status": "PROVEN_LEAN",
       "summary": "Exact inclusive segment-mean attenuation w_G(pi) < 1 for every prefix tree node."
     },
     {
       "declaration": "Wave5THME2.E2_1_SharedParamSignFlip",
-      "module": "HaloUnified.Wave5.Wave5THME2",
+      "module": "HaloUnified.Wave5.THME2.E2_1_InclusiveSubtreeMeanWeightBias",
       "status": "PROVEN_LEAN",
       "summary": "Shared-parameter gradient sign reversal induced by uneven subtree attenuation across depths."
     },
     {
       "declaration": "PureMathWave5.R2.R2_1_ExpSimplex3UniversalNoPotential",
-      "module": "HaloUnified.Wave5.PureMathWave5.R2",
+      "module": "HaloUnified.Wave5.FablePureMath.R2_LogWeightedScoreCurl",
       "status": "PROVEN_LEAN",
       "summary": "Universal non-conservativeness of surprisal-shaped advantages: for EVERY non-constant R, alpha != 0, and open U, no C^2 potential exists."
     },
     {
       "declaration": "PureMathWave5.R2.R2_2_NegLogProbG2UnboundedBelowK3",
-      "module": "HaloUnified.Wave5.PureMathWave5.R2",
+      "module": "HaloUnified.Wave5.FablePureMath.R2_QuadraticSignReversal",
       "status": "PROVEN_LEAN",
       "summary": "For EVERY alpha > 0 at K >= 3, there exists a policy where surprisal shaping strictly descends expected reward."
     },
     {
       "declaration": "PureMathWave5.R2.R2_3_EntropyRegularizedFderiv",
-      "module": "HaloUnified.Wave5.PureMathWave5.R2",
+      "module": "HaloUnified.Wave5.FablePureMath.R2_EntropyGradientIdentity",
       "status": "PROVEN_LEAN",
       "summary": "Certifies exact zero-curl Rao-Blackwell entropy regularization grad(J + beta*H)."
     }

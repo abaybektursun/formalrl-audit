@@ -58,6 +58,7 @@ import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
 import json
 import math
+import multiprocessing
 import os
 from pathlib import Path
 import sys
@@ -1568,7 +1569,8 @@ def main() -> None:
     parser.add_argument(
         "--out",
         type=str,
-        default=str(REPO_ROOT / "experiments/v090_empirical/results/wave_a/g3_s0_ustein_baselines.json"),
+        default=None,
+        help="Output JSON path (default: g3_s0_ustein_baselines.json for --full, g3_s0_ustein_baselines_smoke.json for --smoke)",
     )
     parser.add_argument("--workers", type=int, default=4, help="Parallel 1-thread workers (default 4 => <=4 CPU threads)")
     parser.add_argument("--seeds", type=int, default=0, help="Override seed count")
@@ -1577,7 +1579,12 @@ def main() -> None:
 
     is_smoke = args.smoke or (not args.full)
     t0 = time.time()
-    out_path = Path(args.out)
+    if args.out is not None:
+        out_path = Path(args.out)
+    elif is_smoke:
+        out_path = REPO_ROOT / "experiments/v090_empirical/results/wave_a/g3_s0_ustein_baselines_smoke.json"
+    else:
+        out_path = REPO_ROOT / "experiments/v090_empirical/results/wave_a/g3_s0_ustein_baselines.json"
 
     # Strictly honor 4-CPU-thread budget (OMP_NUM_THREADS=4): workers * threads_per_worker <= thread_budget
     thread_budget = max(1, min(int(os.environ.get("OMP_NUM_THREADS", "4")), 4))
@@ -1701,7 +1708,10 @@ def main() -> None:
             if done_cnt % 4 == 0 or done_cnt == total_cnt:
                 print(f"  [{done_cnt:3d}/{total_cnt}] {ename:31s} | {arm:32s} | s={s} fin={res['final_return']:+7.3f} auc={res['auc_return']:+7.3f} ({time.time()-t0:.0f}s)", flush=True)
     else:
-        with ProcessPoolExecutor(max_workers=workers) as ex:
+        with ProcessPoolExecutor(
+            max_workers=workers,
+            mp_context=multiprocessing.get_context("spawn"),
+        ) as ex:
             futs = [ex.submit(_worker_run_one, t) for t in tasks]
             for fut in as_completed(futs):
                 ename, arm, s, res = fut.result()

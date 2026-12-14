@@ -14,8 +14,10 @@ Important modeling scope:
 - Contrasting with Touati et al. (ICML 2018), who showed divergence of Retrace under linear
   function approximation (`Π_d T_c`), these theorems show that the pure tabular trace-cut
   operator `T_c` itself already fails `ℓ2(d_π)` contraction as soon as `∑_{t=1}^L γ^{2t} ≥ 1`
-  (uniformly over all horizons `L ≥ 1` iff `2 γ² ≤ 1`, i.e., `|γ| ≤ 1 / √2`), while remaining a
-  `γ`-contraction in unweighted `ℓ∞` for every admissible cut.
+  (giving strict contraction for each fixed finite horizon `L ≥ 1` iff `2 γ² ≤ 1`, i.e.,
+  `|γ| ≤ 1 / √2`, where `ρ_L = √(1 - 2^{-L}) → 1` at `|γ| = 1 / √2`; a single horizon-uniform
+  contraction factor `ρ < 1` across all `L` requires the strict inequality `2 γ² < 1`), while
+  remaining a `γ`-contraction in unweighted `ℓ∞` for every admissible cut.
 -/
 
 namespace ComparatorChallenges.RetraceL2Frontier
@@ -658,11 +660,14 @@ theorem l2_uniform_strict_contraction_iff (γ : ℝ) {L : ℕ} (hL : 1 ≤ L) :
     calc Real.sqrt (l2Const γ L) < Real.sqrt 1 := Real.sqrt_lt_sqrt (l2Const_nonneg γ L) hc
       _ = 1 := Real.sqrt_one
 
-/-- 2. All-horizon uniform `ℓ2(d_π)` contraction frontier (`|γ| ≤ 1 / √2`):
-    the tabular trace-cut operator `T_c` is a strict `ℓ2(d)` contraction across ALL horizons
-    `L ≥ 1`, all irreducible row-stochastic target kernels `P` with target stationary
-    distribution `d` (`d ᵥ* P = d`), and all admissible cuts `0 ≤ Pc ≤ P` if and only if
-    `2 * γ^2 ≤ 1`. -/
+/-- 2. All-finite-horizons `ℓ2(d_π)` strict-contraction frontier (`|γ| ≤ 1 / √2`):
+    for EVERY fixed finite horizon `L ≥ 1`, the tabular trace-cut operator `T_c` admits a strict
+    `ℓ2(d)` contraction factor `ρ_L < 1` across all irreducible row-stochastic target kernels `P`
+    with target stationary distribution `d` (`d ᵥ* P = d`) and all admissible cuts `0 ≤ Pc ≤ P`
+    if and only if `2 * γ^2 ≤ 1`.
+    Note on quantifier order: at the boundary `2 * γ^2 = 1` (`|γ| = 1 / √2`), each fixed finite
+    horizon `L ≥ 1` contracts strictly with `ρ_L = √(1 - 2^{-L}) < 1` (`ρ_L → 1` as `L → ∞`),
+    whereas a single horizon-uniform contraction factor `ρ < 1` requires strict `2 * γ^2 < 1`. -/
 theorem l2_uniform_all_horizons_iff (γ : ℝ) :
     (∀ (L : ℕ), 1 ≤ L → ∀ (S : ℕ) (P Pc : Matrix (Fin S) (Fin S) ℝ) (d b : Fin S → ℝ),
         IsStochastic P → P.IsIrreducible → IsCut P Pc → (∀ s, 0 < d s) → ∑ s, d s = 1 →

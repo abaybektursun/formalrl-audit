@@ -396,6 +396,23 @@ def test_run_all_and_runtime_budget() -> None:
         assert row["elapsed_ms"] < 1500.0
 
 
+def test_run_all_failure_summary_prints_failed_count(capsys: pytest.CaptureFixture[str]) -> None:
+    fake_summary = {
+        "all_passed": False,
+        "n_passed": 8,
+        "n_total": 10,
+        "total_ms": 123.4,
+        "reproducers": [
+            {"module": "01_dummy", "passed": True, "elapsed_ms": 10.0, "headline": "OK"},
+            {"module": "02_dummy", "passed": False, "elapsed_ms": 10.0, "headline": "FAIL"},
+        ],
+    }
+    run_all_mod._print_scorecard(fake_summary)
+    out = capsys.readouterr().out
+    assert "Summary: 2/10 FAILED" in out
+    assert "8/10 FAILED" not in out
+
+
 @pytest.mark.parametrize("mod_name", REPRODUCER_MODULES)
 def test_standalone_cli_execution(mod_name: str) -> None:
     script = REPO_ROOT / "reproducers" / f"{mod_name}.py"

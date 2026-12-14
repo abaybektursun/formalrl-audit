@@ -1,5 +1,8 @@
 # Empirical Proof-of-Impact Dossier: From Mathematical Obstructions & Lean 4.36 Proofs to Live Frontier GPU Impact
 
+> [!NOTE]
+> **Historical Snapshot (`v0.9.1`):** This archival dossier preserves an earlier empirical-mining snapshot (`2026-12-10`) prior to splitting out the standalone arXiv manuscripts and tightening scope, prior-art attributions, and retired confounds across `v0.6.0–v0.9.1`. For authoritative current claims and scope calibrations, see Papers 1–2 ([`../papers/graded_grpo_contact.tex`](../papers/graded_grpo_contact.tex), [`../papers/exgrpo_counterexample_note.tex`](../papers/exgrpo_counterexample_note.tex)) and [`../ERRATA.md`](../ERRATA.md).
+
 **Compiled:** `2026-12-10`  
 **Role:** Empirical Proof-of-Impact Miner (RL Paper Audit Project)  
 **Primary Testbed:** Evaluated on the open-weight `thinkingmachines/Inkling-2-Mini` model (`26.4B` total / `3.4B` active, `3`-pass looped MoE, `24` layers / `12` looped, `128` experts/layer) in the open-source Halo framework (`opt-hf`, `opt-inkling`, `ft-inkling` tracks) across **5 hardware platforms** (`SM90` H100/H200, `SM100` B200, `SM103` B300, `SM120` RTX PRO 6000 Blackwell, and `16`-vCPU hosts).  

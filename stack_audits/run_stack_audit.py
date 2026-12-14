@@ -670,9 +670,9 @@ def run_live_audit(
             "category": "SCOPE_BOUNDARY_IDENTIFIED",
             "severity": "ADVISORY",
             "valid_scope_praise": (
-                "Faithfully implements GRPO (Shao et al., 2024), certified Level-0 exact on binary verifiable "
-                "rewards (W4_2b: binary_exact=True, binary_curl=0.0), and already exposes "
-                "norm_adv_by_std_in_grpo=False for Dr. GRPO exactness."
+                "Faithfully implements GRPO (Shao et al., 2024), certified Level-0 exact on length-free "
+                "single-prompt binary verifiable rewards (W4_2b: binary_exact=True, binary_curl=0.0), and "
+                "already exposes norm_adv_by_std_in_grpo=False for Dr. GRPO exactness."
             ),
             "obstruction_summary": (
                 "Default norm_adv_by_std_in_grpo=True divides centered advantages by sample-inclusive group std, "
@@ -867,12 +867,15 @@ def run_live_audit(
             "severity": "ADVISORY",
             "valid_scope_praise": (
                 "Faithfully implements REINFORCE++-baseline (Hu, 2025), providing strong variance stabilization "
-                "on homogeneous single-distribution batches while remaining exact on binary single-group rewards."
+                "on homogeneous single-distribution batches while remaining exact strictly on single-prompt "
+                "(B=1) length-free binary groups."
             ),
             "obstruction_summary": (
                 "Global batch whitening via verl_F.masked_whiten(scores, response_mask) couples independent "
-                "prompts through a shared batch standard deviation, inducing cross-prompt curl "
-                "(batch_coupled_curl > 0) and graded jackpot reversal on heterogeneous multi-prompt batches. "
+                "prompts through a shared batch standard deviation, breaking exactness even on pure equal-length "
+                f"binary rewards for B >= 3 (binary_exact={rep_v_rfpp.binary_exact}, "
+                f"batch_coupled_curl={rep_v_rfpp.batch_coupled_curl:.5f}, Level-2 Frobenius non-integrable) "
+                "and inducing graded jackpot reversal on heterogeneous multi-prompt batches. "
                 "The same global whitening pattern appears in compute_reinforce_plus_plus_outcome_advantage (L694-L731)."
             ),
             "lean_theorems": [
@@ -1019,11 +1022,16 @@ def run_live_audit(
             "severity": "ADVISORY",
             "valid_scope_praise": (
                 "Faithfully implements GSPO (Zheng et al., 2025), achieving exact Level-0 on-policy gradients "
-                "(d(omega) = 7.11e-12) while stabilizing sequence-level MoE router importance ratios."
+                "strictly under equal-length responses while stabilizing sequence-level MoE router importance ratios."
             ),
             "obstruction_summary": (
-                "Geometric-mean sequence importance ratio s_i = exp(mean(log_ratio)) exhibits strict Jensen "
-                "sub-normalization off-policy (E[w] = 0.988810 < 1, deficit = 0.011190 on L=4, shift=0.35) and "
+                "Even at exact on-policy initialization (pi_theta = pi_old), GSPO with loss_agg_mode='seq-mean-token-mean' "
+                "carries the per-response 1/|y_i| length divisor, inducing a Level-2 Frobenius non-integrable contact "
+                f"obstruction under variable lengths on both binary and graded rewards (binary_exact={rep_v_gspo.binary_exact}, "
+                f"on-policy d(omega)={rep_v_gspo.on_policy_max_curl:.5f}, "
+                f"omega ^ d(omega)={rep_v_gspo.on_policy_frobenius:.5f}). "
+                "Off-policy, the geometric-mean sequence importance ratio s_i = exp(mean(log_ratio)) additionally exhibits "
+                "strict Jensen sub-normalization (E[w] = 0.988810 < 1, deficit = 0.011190 on L=4, shift=0.35) and "
                 "permits cumulative sequence ratio drift up to (1 + eps)^L on long-CoT multi-epoch updates."
             ),
             "lean_theorems": [
@@ -1054,7 +1062,7 @@ def run_live_audit(
                 "metric": "off_policy_jensen_deficit",
             },
             "recommended_action": {
-                "user_workaround": "Keep GSPO near-on-policy (1 PPO epoch / small KL step) or monitor cumulative sequence log-ratio on long CoT.",
+                "user_workaround": "Use constant-divisor sequence aggregation (Dr. GRPO loss_agg_mode='seq-mean-token-sum-norm') to avoid 1/|y_i| on-policy curl under variable lengths, and keep GSPO near-on-policy (1 PPO epoch / small KL step) or monitor cumulative sequence log-ratio on long CoT.",
                 "upstream_pr_candidate": False,
                 "pr_track": None,
             },
@@ -1223,11 +1231,15 @@ def run_live_audit(
                 "scale_rewards='none' + loss_type='dr_grpo' support."
             ),
             "obstruction_summary": (
-                "Default scale_rewards='group' is exact on binary rewards (W4_2b) but induces Level-2 Frobenius "
-                "contact-form curl (d(omega)=3.06412, omega ^ d(omega)=1.74510, jackpot=-119.38) on graded rewards; "
-                "scale_rewards='batch' induces cross-prompt batch curl (1.31785); default loss_type='dapo' uses a "
-                "shared active-token denominator (M2_3); importance_sampling_level='sequence' carries GSPO's "
-                "off-policy Jensen sub-normalization (deficit=0.011190)."
+                "Default scale_rewards='group' is exact strictly on length-free single-prompt binary rewards (W4_2b) "
+                "but induces Level-2 Frobenius contact-form curl (d(omega)=3.06412, omega ^ d(omega)=1.74510, "
+                "jackpot=-119.38) on graded rewards; scale_rewards='batch' induces cross-prompt batch curl (1.31785) "
+                f"and breaks binary exactness at B >= 3 (binary_exact={rep_t_bat.binary_exact}); default "
+                "loss_type='dapo' uses a shared active-token denominator (M2_3); importance_sampling_level='sequence' "
+                "carries both GSPO's variable-length 1/|y_i| on-policy Level-2 contact obstruction "
+                f"(binary_exact={rep_t_seq.binary_exact}, d(omega)={rep_t_seq.on_policy_max_curl:.5f}, "
+                f"omega ^ d(omega)={rep_t_seq.on_policy_frobenius:.5f}) and off-policy Jensen sub-normalization "
+                "(deficit=0.011190)."
             ),
             "lean_theorems": [
                 "Wave4GRPOContact.W4_2a_UniversalRegularizedGRPOContactTheorem",
@@ -1392,7 +1404,8 @@ def run_live_audit(
                 "at L571/L573), so BF16 curl (d(omega)=0.01494, omega ^ d(omega)=0.01758) only occurs if rewards or "
                 "advantages are explicitly downcast to bfloat16. Exclusive prefix/suffix LOO in PR #1 restores exact "
                 "0.0 error on the FP32 cancellation/self-leakage witnesses. "
-                "(Optional normalize_advantages=True adds batch_coupled_curl=0.24368.)"
+                f"(Optional normalize_advantages=True breaks binary exactness at B >= 3 and adds "
+                f"batch_coupled_curl={rep_t_rloo_norm.batch_coupled_curl:.5f}.)"
             ),
             "lean_theorems": [
                 "THM-E9 Cor 6 (Exclusive Prefix/Suffix LOO)",
@@ -1715,8 +1728,9 @@ def run_live_audit(
             "category": "SCOPE_BOUNDARY_IDENTIFIED",
             "severity": "ADVISORY",
             "valid_scope_praise": (
-                "Exact Level-0 on binary verifiable rewards (W4_2b), explicitly zeroes identical-reward groups "
-                "to prevent 1e-8/1e-9 float32 residue amplification (L290), and ships dr_grpo + no_std_norm options."
+                "Exact Level-0 strictly on length-free single-prompt binary verifiable rewards (W4_2b), "
+                "explicitly zeroes identical-reward groups to prevent 1e-8/1e-9 float32 residue amplification "
+                "(L290), and ships dr_grpo + no_std_norm options."
             ),
             "obstruction_summary": (
                 "group_norm std-division (flagged by RL-AST-001 at L286) induces Level-2 Frobenius contact curl "
@@ -1841,15 +1855,19 @@ def run_live_audit(
             "severity": "ADVISORY",
             "valid_scope_praise": (
                 "Clean, unified PolicyLoss supporting configurable TIS/MIS/ICEPOP gating (token/seq, clip/mask, "
-                "ratio/binary_kl/tv) with exact on-policy GSPO gradients (7.11e-12), plus built-in DPOLoss "
-                "label_smoothing and IPO modes."
+                "ratio/binary_kl/tv) with exact on-policy GSPO gradients strictly under equal-length responses, "
+                "plus built-in DPOLoss label_smoothing and IPO modes."
             ),
             "obstruction_summary": (
-                "PolicyLoss(policy_loss_type='gspo') has no cumulative sequence log-ratio guard, exposing long-CoT "
-                "multi-epoch updates to geometric-mean Jensen sub-normalization (E[w]=0.988810, deficit=0.011190) "
-                "and (1+eps)^L trust-region leakage (M3_1..M3_4); IS clip/mask modes sit on the Q2 Scarf-Lo "
-                "truncation frontier; DPOLoss with label_smoothing=0.0 retains unbounded margin descent (-0.026894) "
-                "on deterministic pairs."
+                "PolicyLoss(policy_loss_type='gspo') divides per-sequence log-ratios and token losses by response "
+                "length |y_i|, inducing a Level-2 Frobenius non-integrable contact obstruction under variable lengths "
+                f"even on-policy and on binary rewards (binary_exact={rep_o_gspo.binary_exact}, "
+                f"on-policy d(omega)={rep_o_gspo.on_policy_max_curl:.5f}, "
+                f"omega ^ d(omega)={rep_o_gspo.on_policy_frobenius:.5f}). "
+                "Off-policy, it has no cumulative sequence log-ratio guard, exposing long-CoT multi-epoch updates to "
+                "geometric-mean Jensen sub-normalization (E[w]=0.988810, deficit=0.011190) and (1+eps)^L trust-region "
+                "leakage (M3_1..M3_4); IS clip/mask modes sit on the Q2 Scarf-Lo truncation frontier; DPOLoss with "
+                "label_smoothing=0.0 retains unbounded margin descent (-0.026894) on deterministic pairs."
             ),
             "lean_theorems": [
                 "PureMathWave6.M3.M3_1",
@@ -2282,7 +2300,7 @@ def run_live_audit(
     payload = {
         "schema_version": "1.0.0",
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "rl_audit_version": getattr(rl_audit, "__version__", "0.6.0"),
+        "rl_audit_version": getattr(rl_audit, "__version__", "0.9.1"),
         "torch_version": torch.__version__,
         "repos": repos_payload,
         "summary_counts": summary_counts,

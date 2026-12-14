@@ -1,33 +1,40 @@
 import Mathlib
 
 /-!
-# Graded GRPO/GSPO Frobenius Non-Integrability, Asymptotic Vandermonde Curl & Non-Decaying Batch-Length Curl
+# Binary `{0,1}` `1/|o_i|` Length-Normalized GRPO/GSPO Frobenius Obstruction, Asymptotic Graded Vandermonde Curl & Uncentered Batch-Length Curl
 
 Standalone differential-geometric obstructions to potential / integrating-factor existence for
-group-normalized and batch-length-normalized policy-gradient fields:
+group-normalized and batch-length-normalized policy-gradient fields (scoped precisely as follows):
 
-1. **Universal finite-`G` Frobenius obstruction (`G ≥ 2`)**: for every group size `G ≥ 2` and every
-   strictly antitone nonnegative advantage profile `ψ : Fin G → ℝ` (`0 ≤ ψ_{G-1}`), the
-   Bernstein-averaged 1-form `ω_{G,ψ}(p, A, C) = α_{G,ψ}(p) dA - α_{G,ψ}(1 - p) dC` on `ℝ³` has
-   strictly positive Frobenius 3-form `ω ∧ dω > 0` on `0 < p < 1`, admitting neither a local `C²`
-   potential nor a local nonvanishing differentiable integrating factor. Concrete instantiations
-   include population-std (`popStdProfile`), Bessel-std (`besselStdProfile`), variance-regularized
-   `√(Var + ε)` std (`epsVarStdProfile`), and additive-std `√Var + ε` (`epsAddStdProfile`).
-2. **Simplex submersion and linear-statistics lifts (`m ≥ 4` outcomes)**: the Frobenius obstruction
-   lifts along any `C²` submersion `φ : Δ^d → ℝ³` with `0 < φ(u)_0 < 1` (which exists iff `d ≥ 3`,
-   i.e., `m = d + 1 ≥ 4` outcomes), and in particular along any surjective linear statistics map
-   `L : ℝ^d →L[ℝ] ℝ³` whose first component is a nonempty block probability `∑_{i ∈ I} u_i` (with
-   arbitrary linear statistics in the other two coordinates).
-3. **Asymptotic `G → ∞` Vandermonde curl (`√(Var + ε)` regularizer)**: on `Δ^d` (`d ≥ 2`), the
-   limiting 1-form `ω_∞(x) = (Var_{p(x)}(r) + ε)^{-1/2} dJ(x)` satisfies the exact Vandermonde
-   exterior derivative identity
+1. **Universal `∀ G ≥ 2` binary `{0,1}` `1/|o_i|` length-normalized GRPO/GSPO Frobenius obstruction**:
+   for every group size `G ≥ 2` and every strictly antitone nonnegative binary `{0,1}` advantage
+   profile `ψ : Fin G → ℝ` (`0 ≤ ψ_{G-1}`), the Bernstein-averaged 1-form
+   `ω_{G,ψ}(p, A, C) = α_{G,ψ}(p) dA - α_{G,ψ}(1 - p) dC` on `ℝ³` (with binary success probability
+   `p` and `1/|o_i|` length-normalized positive/negative score coordinates `A, C`) has strictly
+   positive Frobenius 3-form `ω ∧ dω > 0` on `0 < p < 1`, admitting neither a local `C²` potential
+   nor a local nonvanishing differentiable integrating factor. Concrete binary `{0,1}`
+   instantiations include population-std (`popStdProfile`), Bessel-std (`besselStdProfile`),
+   variance-regularized `√(Var + ε)` std (`epsVarStdProfile`), and additive-std `√Var + ε`
+   (`epsAddStdProfile`).
+2. **Simplex submersion and linear-statistics lifts (`m ≥ 4` outcomes)**: the finite-`G` binary
+   `{0,1}` `1/|o_i|` Frobenius obstruction lifts along any `C²` submersion `φ : Δ^d → ℝ³` with
+   `0 < φ(u)_0 < 1` (which exists iff `d ≥ 3`, i.e., `m = d + 1 ≥ 4` outcomes), and in particular
+   along any surjective linear statistics map `L : ℝ^d →L[ℝ] ℝ³` whose first component is a
+   nonempty block probability `∑_{i ∈ I} u_i` (with arbitrary linear statistics in the other two
+   coordinates).
+3. **Asymptotic `G → ∞` graded Vandermonde curl (`√(Var + ε)` regularizer)**: on `Δ^d` (`d ≥ 2`),
+   the limiting graded-reward 1-form `ω_∞(x) = (Var_{p(x)}(r) + ε)^{-1/2} dJ(x)` satisfies the
+   exact Vandermonde exterior derivative identity
    `curlN (omegaInf r ε) x a b = -((r_a - r_d)(r_b - r_d)(r_a - r_b)) / (2 (Var + ε) √(Var + ε))`,
    so `dω_∞ ≠ 0` (no local `C²` potential) iff `r` takes at least 3 distinct reward levels, while
    `ω_∞` remains conformally exact with global integrating factor `√(Var + ε)` (`frob3 = 0` on `Δ³`).
-4. **Non-decaying batch-mean-length normalization curl**: dividing a `G`-sample score estimator by
-   the batch-mean length `L̄_G` induces an exact curl for all `G ≥ 2` that does NOT decay at `O(1/G)`
-   or even tend to `0` when `len 0 ≠ len 2`, converging instead to the nonzero limit
-   `(len 2 - len 0) / meanLen²`.
+4. **Uncentered binary REINFORCE batch-mean-length normalization curl (`batchScoreFieldG`)**:
+   dividing an uncentered `G`-sample binary `{0,1}` REINFORCE score estimator
+   (`witnessPay = (0, 1, 0)`, no baseline subtraction) by the batch-mean length `L̄_G` induces an
+   exact curl for all `G ≥ 2` that does NOT decay at `O(1/G)` or even tend to `0` when
+   `len 0 ≠ len 2`, converging instead to the nonzero limit `(len 2 - len 0) / meanLen²` of
+   `(1 / meanLen) dJ` (the same `G → ∞` limiting 1-form and curl shared with centered LOO
+   batch-mean-length normalization).
 -/
 
 open scoped BigOperators Topology
@@ -81,7 +88,7 @@ def expectedPayoff {d : ℕ} (r : Fin (d + 1) → ℝ) (x : Fin d → ℝ) : ℝ
 def payoffVar {d : ℕ} (r : Fin (d + 1) → ℝ) (x : Fin d → ℝ) : ℝ :=
   ∑ i : Fin (d + 1), simplexProb x i * (r i - expectedPayoff r x) ^ 2
 
-/-! ### General-`G` Bernstein-averaged GRPO/GSPO 1-forms and concrete std profiles -/
+/-! ### General-`G` Bernstein-averaged binary `{0,1}` `1/|o_i|` GRPO/GSPO 1-forms and concrete std profiles -/
 
 /-- Degree-`(G - 1)` Bernstein average of a group-advantage profile `ψ : Fin G → ℝ`. -/
 def alphaPsi (G : ℕ) (ψ : Fin G → ℝ) (p : ℝ) : ℝ :=
@@ -118,7 +125,7 @@ def omegaInf {d : ℕ} (r : Fin (d + 1) → ℝ) (ε : ℝ) (x : Fin d → ℝ) 
   (1 / Real.sqrt (payoffVar r x + ε)) •
     ∑ k : Fin d, (r k.castSucc - r (Fin.last d)) • ContinuousLinearMap.proj (R := ℝ) k
 
-/-! ### Batch-mean-length-normalized score field (`G`-sample i.i.d. batch on `Δ²`) -/
+/-! ### Uncentered binary REINFORCE batch-mean-length-normalized score field (`G`-sample i.i.d. batch on `Δ²`) -/
 
 /-- Probability coordinates `(x₀, x₁, 1 - x₀ - x₁)` on the 3-outcome simplex. -/
 def simplex3 (x : Fin 2 → ℝ) : Fin 3 → ℝ :=
@@ -132,7 +139,8 @@ def dSimplex3 : Fin 2 → Fin 3 → ℝ :=
 def witnessPay : Fin 3 → ℝ :=
   ![0, 1, 0]
 
-/-- Expected `G`-sample batch-mean-length-normalized score vector field on `Δ²`. -/
+/-- Expected `G`-sample uncentered binary REINFORCE batch-mean-length-normalized score vector field
+    on `Δ²` (sharing the `G → ∞` limiting 1-form `(1 / meanLen) dJ` with centered LOO). -/
 def batchScoreFieldG (G : ℕ) (len : Fin 3 → ℝ) (x : Fin 2 → ℝ) (k : Fin 2) : ℝ :=
   ∑ y : Fin G → Fin 3,
     (∏ g : Fin G, simplex3 x (y g)) *
@@ -1402,14 +1410,15 @@ private lemma tendsto_curl2_batchScoreFieldG (len : Fin 3 → ℝ) (hlen : ∀ i
 
 /-! ### Challenge theorems -/
 
-/-- 1. Universal `∀ G ≥ 2` GRPO/GSPO Frobenius non-integrability and concrete std profiles:
-    for every `G ≥ 2`, every strictly antitone profile `ψ : Fin G → ℝ` with `0 ≤ ψ_{G-1}`, and
-    every `x : Fin 3 → ℝ` with `0 < x 0 < 1`:
+/-- 1. Universal `∀ G ≥ 2` binary `{0,1}` `1/|o_i|` length-normalized GRPO/GSPO Frobenius
+    non-integrability and concrete std profiles:
+    for every `G ≥ 2`, every strictly antitone binary profile `ψ : Fin G → ℝ` with `0 ≤ ψ_{G-1}`,
+    and every `x : Fin 3 → ℝ` with `0 < x 0 < 1`:
     - `0 < frob3 (omegaPsi G ψ) x`, ruling out both a local `C²` potential and any local
       nonvanishing differentiable (in particular `C¹`) integrating factor;
-    - concrete instantiations `popStdProfile G`, `besselStdProfile G`, `epsVarStdProfile G ε`
-      (`ε > 0`), and `epsAddStdProfile G ε` (`ε > 0`) are all strictly antitone with vanishing
-      last entry `0`, hence all satisfy the Frobenius non-integrability obstruction. -/
+    - concrete binary `{0,1}` instantiations `popStdProfile G`, `besselStdProfile G`,
+      `epsVarStdProfile G ε` (`ε > 0`), and `epsAddStdProfile G ε` (`ε > 0`) are all strictly
+      antitone with vanishing last entry `0`, hence all satisfy the Frobenius obstruction. -/
 theorem universal_grpo_frobenius_obstruction :
     (∀ (G : ℕ) (hG : 2 ≤ G) (ψ : Fin G → ℝ),
       StrictAnti ψ → 0 ≤ ψ ⟨G - 1, Nat.sub_lt (Nat.lt_of_lt_of_le Nat.zero_lt_two hG) Nat.one_pos⟩ →
@@ -1442,8 +1451,9 @@ theorem universal_grpo_frobenius_obstruction :
       fun ε hε => ⟨strictAnti_epsVarStdProfile G ε hε, epsVarStdProfile_last G ε (by omega),
         strictAnti_epsAddStdProfile G ε hε, epsAddStdProfile_last G ε (by omega)⟩⟩
 
-/-- 2. Lifting the GRPO/GSPO Frobenius obstruction to `m = d + 1 ≥ 4` simplex charts via
-    general `C²` submersions and arbitrary linear statistics (no disjoint-block assumption):
+/-- 2. Lifting the finite-`G` binary `{0,1}` `1/|o_i|` GRPO/GSPO Frobenius obstruction to
+    `m = d + 1 ≥ 4` simplex charts via general `C²` submersions and arbitrary linear statistics
+    (no disjoint-block assumption):
     - along any `C²` submersion `φ : Δ^d → ℝ³` with `0 < φ(u)_0 < 1` on `simplexChartDomain d`,
       `pullback φ (omegaPsi G ψ)` has strictly positive `frobForm` on some tangent triple, no local
       `C²` potential, and no local nonvanishing differentiable integrating factor at every `u ∈ Δ^d`;
@@ -1538,8 +1548,9 @@ theorem simplex_submersion_and_linear_statistics_lift :
       refine ⟨hu.1 i0, lt_of_le_of_lt ?_ hu.2⟩
       exact Finset.single_le_sum (fun i _ => (hu.1 i).le) (Finset.mem_univ i0)
 
-/-- 3. Exact asymptotic (`G → ∞`) Vandermonde curl under the `√(Var + ε)` regularizer:
-    for every `d ≥ 2`, payoff vector `r : Fin (d + 1) → ℝ`, `ε > 0`, and `x ∈ simplexChartDomain d`:
+/-- 3. Exact asymptotic (`G → ∞`) graded Vandermonde curl under the `√(Var + ε)` regularizer:
+    for every `d ≥ 2`, graded payoff vector `r : Fin (d + 1) → ℝ`, `ε > 0`, and
+    `x ∈ simplexChartDomain d`:
     - `curlN (omegaInf r ε) x a b = -((r_a - r_d)(r_b - r_d)(r_a - r_b)) / (2 (Var + ε) √(Var + ε))`
       (where `(Var + ε) √(Var + ε) = (Var + ε)^{3/2}`);
     - `(∃ a b, curlN (omegaInf r ε) x a b ≠ 0) ↔` `r` takes at least 3 distinct reward levels, and
@@ -1615,11 +1626,13 @@ theorem asymptotic_vandermonde_curl_and_nonexactness :
       curlN_omegaInf r ε x hpos 0 1, happ 0, happ 1, happ 2]
     ring
 
-/-- 4. Non-decaying batch-mean-length normalization curl (`X2 Part A`):
+/-- 4. Non-decaying uncentered binary REINFORCE batch-mean-length normalization curl (`X2 Part A`):
     for every positive length vector `len : Fin 3 → ℝ` and open-simplex point `x ∈ Δ²`:
-    - for every batch size `G ≥ 2`,
+    - for every batch size `G ≥ 2`, the uncentered binary REINFORCE field `batchScoreFieldG G len`
+      (`witnessPay = (0, 1, 0)`, no baseline subtraction) satisfies
       `curl2 (batchScoreFieldG G len) x = G (G - 1) (len 2 - len 0) E[1/((len 0 + len 1 + S_{G-2})(len 1 + len 2 + S_{G-2}))]`;
-    - as `G → ∞`, `curl2 (batchScoreFieldG G len) x` converges to `(len 2 - len 0) / (meanLen len x)²`;
+    - as `G → ∞`, `curl2 (batchScoreFieldG G len) x` converges to `(len 2 - len 0) / (meanLen len x)²`,
+      matching the curl of the limiting 1-form `(1 / meanLen) dJ` shared with centered LOO;
     - whenever `len 0 ≠ len 2`, this limit is strictly nonzero, no local `C²` potential exists for
       any `G ≥ 2`, and the curl neither tends to `0` nor decays at `O(1/G)`. -/
 theorem batch_mean_length_curl_nondecay_and_limit

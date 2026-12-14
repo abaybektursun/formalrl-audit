@@ -2,7 +2,7 @@ diff --git a/scripts/compute_prob.py b/scripts/compute_prob.py
 index 2ef3ca0..0008db5 100644
 --- a/scripts/compute_prob.py
 +++ b/scripts/compute_prob.py
-@@ -16,15 +16,157 @@ def parse_arguments():
+@@ -16,15 +16,258 @@ def parse_arguments():
      parser.add_argument("--num_gpu", type=int, default=8)
      parser.add_argument("--org", type=str, default="UCLA-AGI")
      parser.add_argument("--gpu_ids", type=str, default=None)
@@ -41,6 +41,39 @@ index 2ef3ca0..0008db5 100644
      return parser.parse_args()
  
 +
++def resolve_prob_mode(score: np.ndarray, prob_mode: str = "auto") -> str:
++    """Resolve effective probability mode (`'pairwise'` or `'bt'`) for a per-prompt ranking entry."""
++    if prob_mode == "pairwise":
++        return "pairwise"
++    if prob_mode == "bt":
++        return "bt"
++    if prob_mode == "auto":
++        arr = np.asarray(score)
++        return "pairwise" if arr.ndim == 2 else "bt"
++    raise ValueError(
++        f"Unsupported prob_mode={prob_mode!r}; expected 'auto', 'bt', or 'pairwise'."
++    )
++
++
++def resolve_exclude_self(
++    prob_mode: str,
++    exclude_self_comparison: bool = False,
++    row_prob_mode: str | None = None,
++    prob_matrix: np.ndarray | None = None,
++) -> bool:
++    """Align `--prob_mode auto` with `pairwise` for self-play diagonal exclusion on 2D arrays."""
++    if exclude_self_comparison or prob_mode == "pairwise":
++        return True
++    if prob_mode == "auto":
++        if row_prob_mode == "pairwise":
++            return True
++        if row_prob_mode is None and prob_matrix is not None:
++            mat = np.asarray(prob_matrix, dtype=np.float64)
++            if mat.ndim == 2 and not np.all(np.isfinite(mat)):
++                return True
++    return False
++
++
 +def scores_to_prob_matrix(score: np.ndarray, pairs: int, prob_mode: str = "auto") -> np.ndarray:
 +    """Convert a per-prompt ranking entry into a `[K, K]` preference probability matrix.
 +
@@ -49,7 +82,8 @@ index 2ef3ca0..0008db5 100644
 +    (removing the transitive BT assumption, closing Issue #15).
 +    """
 +    arr = np.asarray(score, dtype=np.float64)
-+    if prob_mode == "pairwise" or (prob_mode == "auto" and arr.ndim == 2):
++    effective_mode = resolve_prob_mode(arr, prob_mode=prob_mode)
++    if effective_mode == "pairwise":
 +        if arr.shape != (pairs, pairs):
 +            raise ValueError(f"Expected pairwise matrix of shape {(pairs, pairs)}, got {arr.shape}")
 +        return arr.copy()
@@ -64,8 +98,9 @@ index 2ef3ca0..0008db5 100644
 +    """Compute per-response win rates against the empirical opponent pool.
 +
 +    When `exclude_self=True` (leave-one-out), excludes the self-comparison diagonal
-+    `P[i, i] = 0.5` and divides by `K - 1`, giving an unbiased estimate of
-+    `E_{y' ~ pi_t}[P(y_i > y')]`. When `exclude_self=False`, matches the legacy
++    `P[i, i]` and divides by `K - 1`, giving an unbiased estimate of
++    `E_{y' ~ pi_t}[P(y_i > y')]`. Off-diagonal NaNs propagate to that row's win rate
++    without contaminating complete rows. When `exclude_self=False`, matches the legacy
 +    inclusive average over all `K` entries (which scales centered targets by `(K-1)/K`).
 +    """
 +    mat = np.asarray(prob_matrix, dtype=np.float64)
@@ -73,9 +108,36 @@ index 2ef3ca0..0008db5 100644
 +    if mat.shape != (k, k) or k < 2:
 +        raise ValueError(f"Expected square prob_matrix with K >= 2, got shape {mat.shape}")
 +    if exclude_self:
-+        off_diag_sum = mat.sum(axis=1) - np.diag(mat)
++        off_diag = ~np.eye(k, dtype=bool)
++        off_diag_sum = np.where(off_diag, mat, 0.0).sum(axis=1)
 +        return off_diag_sum / float(k - 1)
 +    return mat.sum(axis=1) / float(k)
++
++
++def detect_unif2_loo_pair(prob_matrix: np.ndarray) -> tuple[int, int] | None:
++    """Auto-detect the evaluated pair `(a, b)` in a sparse `unif2_loo`-scored preference matrix.
++
++    Returns `None` if all off-diagonal entries are finite (full pairwise matrix, where callers
++    should sample `(a, b)` randomly using `--seed`), returns `(a, b)` when the matrix is sparse
++    and has a unique pair of rows with finite off-diagonal entries, and raises `ValueError` on
++    corrupted/ambiguous sparse matrices.
++    """
++    mat = np.asarray(prob_matrix, dtype=np.float64)
++    k = mat.shape[0]
++    if mat.shape != (k, k) or k < 2:
++        raise ValueError(f"Expected square prob_matrix with K >= 2, got shape {mat.shape}")
++    off_diag = ~np.eye(k, dtype=bool)
++    if bool(np.all(np.isfinite(mat[off_diag]))):
++        return None
++    complete_rows = [
++        i for i in range(k) if bool(np.all(np.isfinite(mat[i, off_diag[i]])))
++    ]
++    if len(complete_rows) == 2:
++        return (complete_rows[0], complete_rows[1])
++    raise ValueError(
++        f"Cannot auto-detect unique unif2_loo pair from sparse/corrupted {k}x{k} probability matrix: "
++        f"found {len(complete_rows)} rows with finite off-diagonal entries ({complete_rows}), expected 2 or {k}."
++    )
 +
 +
 +def select_sppo_pair(
@@ -98,10 +160,19 @@ index 2ef3ca0..0008db5 100644
 +
 +    if selection_mode == "maxmin":
 +        win_rates = compute_win_rates(mat, exclude_self=exclude_self)
++        if not bool(np.all(np.isfinite(win_rates))):
++            raise ValueError(
++                "maxmin selection requires finite pairwise probabilities without NaN entries; "
++                "sparse unif2_loo-scored matrices require selection_mode='unif2_loo'."
++            )
 +        idx_win = int(np.argmax(win_rates))
 +        idx_lose = int(np.argmin(win_rates))
 +        if idx_win == idx_lose:
 +            idx_lose = (idx_win + 1) % k
++        if not bool(np.isfinite(mat[idx_win, idx_lose])):
++            raise ValueError(
++                f"Selected maxmin pair {(idx_win, idx_lose)} has non-finite pairwise probability."
++            )
 +        return (
 +            idx_win,
 +            idx_lose,
@@ -111,13 +182,29 @@ index 2ef3ca0..0008db5 100644
 +        )
 +
 +    if selection_mode == "unif2_loo":
++        off_diag = ~np.eye(k, dtype=bool)
 +        win_rates = compute_win_rates(mat, exclude_self=True)
 +        if selected_pair is not None:
 +            idx_a, idx_b = int(selected_pair[0]), int(selected_pair[1])
++            if idx_a == idx_b or not (0 <= idx_a < k and 0 <= idx_b < k):
++                raise ValueError(
++                    f"selected_pair must be two distinct indices in [0, {k}), got {selected_pair}"
++                )
++            if not (
++                bool(np.all(np.isfinite(mat[idx_a, off_diag[idx_a]])))
++                and bool(np.all(np.isfinite(mat[idx_b, off_diag[idx_b]])))
++            ):
++                raise ValueError(
++                    f"Requested unif2_loo pair {(idx_a, idx_b)} has NaN or non-finite off-diagonal entries."
++                )
 +        else:
-+            generator = rng if rng is not None else np.random.default_rng()
-+            picked = generator.choice(k, size=2, replace=False)
-+            idx_a, idx_b = int(picked[0]), int(picked[1])
++            detected = detect_unif2_loo_pair(mat)
++            if detected is not None:
++                idx_a, idx_b = detected
++            else:
++                generator = rng if rng is not None else np.random.default_rng()
++                picked = generator.choice(k, size=2, replace=False)
++                idx_a, idx_b = int(picked[0]), int(picked[1])
 +        return (
 +            idx_a,
 +            idx_b,
@@ -132,12 +219,26 @@ index 2ef3ca0..0008db5 100644
 +        split_size = (k + 1) // 2  # 3 for K=5 (S={0,1,2}, E={3,4})
 +        sub_s = mat[:split_size, :split_size]
 +        s_scores = compute_win_rates(sub_s, exclude_self=True)
++        if not bool(np.all(np.isfinite(s_scores))):
++            raise ValueError(
++                "split32_maxmin requires finite off-diagonal entries in the selection pool."
++            )
 +        idx_win = int(np.argmax(s_scores))
 +        idx_lose = int(np.argmin(s_scores))
 +        if idx_win == idx_lose:
 +            idx_lose = (idx_win + 1) % split_size
-+        win_rate_win = float(mat[idx_win, split_size:].mean())
-+        win_rate_lose = float(mat[idx_lose, split_size:].mean())
++        eval_win = mat[idx_win, split_size:]
++        eval_lose = mat[idx_lose, split_size:]
++        if not (
++            bool(np.all(np.isfinite(eval_win)))
++            and bool(np.all(np.isfinite(eval_lose)))
++            and bool(np.isfinite(mat[idx_win, idx_lose]))
++        ):
++            raise ValueError(
++                "split32_maxmin requires finite evaluation-pool and head-to-head entries."
++            )
++        win_rate_win = float(eval_win.mean())
++        win_rate_lose = float(eval_lose.mean())
 +        return (
 +            idx_win,
 +            idx_lose,
@@ -162,7 +263,7 @@ index 2ef3ca0..0008db5 100644
      if args.gpu_ids is not None:
          gpus = args.gpu_ids.strip("()").split(',')
      else:
-@@ -32,20 +174,19 @@ def from_ranks(args):
+@@ -32,20 +275,21 @@ def from_ranks(args):
  
      for data_frac, idx in enumerate(gpus):
          locals = np.load(f"ranking/{args.output_dir}/{idx}_{data_frac}.npy")
@@ -180,18 +281,21 @@ index 2ef3ca0..0008db5 100644
 -        prb = prb.tolist()
 -        probs.append(prb)
 -        rm_scores.append(score)
++    resolved_modes = []
 +    for score in scores:
-+        prb = scores_to_prob_matrix(score, pairs=pairs, prob_mode=args.prob_mode)
++        resolved_mode = resolve_prob_mode(score, prob_mode=args.prob_mode)
++        prb = scores_to_prob_matrix(score, pairs=pairs, prob_mode=resolved_mode)
 +        probs.append(prb.tolist())
-+        arr = np.asarray(score, dtype=np.float64)
-+        if arr.ndim == 2:
++        resolved_modes.append(resolved_mode)
++        if resolved_mode == "pairwise":
 +            rm_scores.append(compute_win_rates(prb, exclude_self=True).tolist())
 +        else:
-+            rm_scores.append(arr.tolist())
++            rm_scores.append(np.asarray(score, dtype=np.float64).tolist())
  
      print("Saving probabilities...")
      with open(f"generated/{args.output_dir}/probabilities.json", "w") as f:
-@@ -69,32 +210,38 @@ def from_ranks(args):
+@@ -69,32 +313,44 @@ def from_ranks(args):
++    df["prob_mode"] = resolved_modes
      df.to_parquet(f"generated/{args.output_dir}/train.parquet")
  
  
@@ -215,9 +319,8 @@ index 2ef3ca0..0008db5 100644
 +    pairs = args.pairs
 +    gen_cols = [f"generate_{k}" for k in range(pairs)]
 +    train_ordered = train[gen_cols + ['probability']]
-+    exclude_self = args.exclude_self_comparison or args.prob_mode == "pairwise"
++    has_prob_mode_col = "prob_mode" in train.columns
 +    rng = np.random.default_rng(args.seed)
-+    fixed_pair = (0, 1) if args.selection_mode == "unif2_loo" and args.prob_mode == "pairwise" else None
  
 -    # Determine chosen and rejected items based on maxmin indices
 -    chosen = [train_ordered.iloc[i, maxmin[i][0]] for i in range(len(train_ordered))]
@@ -233,13 +336,19 @@ index 2ef3ca0..0008db5 100644
 -    chosen_probs_win = [metrics_prob[i][maxmin[i][0]] / len(metrics_prob.iloc[0]) for i in range(len(metrics_prob))]
 -    chosen_probs_lose = [metrics_prob[i][maxmin[i][1]] / len(metrics_prob.iloc[0]) for i in range(len(metrics_prob))]
 +    for i in range(len(train_ordered)):
-+        prob_mat = np.stack(train_ordered['probability'].iloc[i])
++        prob_mat = np.stack(train_ordered['probability'].iloc[i]).astype(np.float64, copy=False)
++        row_prob_mode = str(train["prob_mode"].iloc[i]) if has_prob_mode_col else None
++        exclude_self = resolve_exclude_self(
++            prob_mode=args.prob_mode,
++            exclude_self_comparison=args.exclude_self_comparison,
++            row_prob_mode=row_prob_mode,
++            prob_matrix=prob_mat,
++        )
 +        idx_a, idx_b, p_ab, p_win, p_lose = select_sppo_pair(
 +            prob_mat,
 +            selection_mode=args.selection_mode,
 +            exclude_self=exclude_self,
 +            rng=rng,
-+            selected_pair=fixed_pair,
 +        )
 +        chosen.append(train_ordered.iloc[i, idx_a])
 +        rejected.append(train_ordered.iloc[i, idx_b])
@@ -249,7 +358,7 @@ index 2ef3ca0..0008db5 100644
  
      # Create a new DataFrame with the results
      train_new = pd.DataFrame({
-@@ -115,7 +262,7 @@ def prepare_score(args):
+@@ -115,7 +371,7 @@ def prepare_score(args):
      print(f"Saved file to {OUTPATH}/train.parquet")
  
      # Temporary solution to make the code run, cannot use for test/evaluation purpose
@@ -262,7 +371,7 @@ diff --git a/scripts/rank.py b/scripts/rank.py
 index f3d5313..ced55f4 100644
 --- a/scripts/rank.py
 +++ b/scripts/rank.py
-@@ -2,11 +2,111 @@ from datasets import load_dataset
+@@ -2,11 +2,129 @@ from datasets import load_dataset
  import json
  import pandas as pd
  import argparse
@@ -277,22 +386,33 @@ index f3d5313..ced55f4 100644
 +    scoring_mode: str = "pairwise",
 +    selected_pair: tuple[int, int] = (0, 1),
 +) -> list[tuple[int, int]]:
-+    """Return unordered candidate index pairs `(i, j)` to evaluate with PairRM.
++    """Return position-balanced directed candidate index pairs `(i, j)` to evaluate with PairRM.
 +
-+    - `"pairwise"`: all `K*(K-1)/2` unordered pairs (full pairwise matrix).
++    - `"pairwise"`: all `K*(K-1)/2` unordered pairs oriented via balanced cyclic round-robin
++      so every vertex satisfies `|posA - posB| <= 1` (`0` for odd `K`, `1` for even `K`),
++      preventing PairRM additive slot-A position bias from systematically biasing candidate 0.
 +    - `"unif2_loo"`: only the `2*K - 3` unordered pairs touching `selected_pair`
 +      (for `K=5`: 7 pairs instead of 10, a 30% reduction in PairRM calls in one
 +      parallel batch while yielding exact full-K leave-one-out win rates for
-+      both selected responses).
++      both selected responses), with balanced `(lo, hi)` and alternating
++      `(k, lo)` / `(hi, k)` vs `(lo, k)` / `(k, hi)` so every vertex satisfies `|posA - posB| <= 1`.
 +    """
 +    if num_candidates < 2:
 +        raise ValueError(f"num_candidates must be >= 2, got {num_candidates}")
 +    if scoring_mode == "pairwise":
-+        return [
-+            (i, j)
-+            for i in range(num_candidates)
-+            for j in range(i + 1, num_candidates)
-+        ]
++        half_odd = (num_candidates - 1) // 2
++        half_even = num_candidates // 2 if num_candidates % 2 == 0 else -1
++        pairs_list: list[tuple[int, int]] = []
++        for i in range(num_candidates):
++            for j in range(i + 1, num_candidates):
++                dist = (j - i) % num_candidates
++                if dist <= half_odd:
++                    pairs_list.append((i, j))
++                elif dist == half_even:
++                    pairs_list.append((i, j) if i % 2 == 0 else (j, i))
++                else:
++                    pairs_list.append((j, i))
++        return pairs_list
 +    if scoring_mode == "unif2_loo":
 +        a, b = selected_pair
 +        if a == b or not (0 <= a < num_candidates and 0 <= b < num_candidates):
@@ -301,10 +421,14 @@ index f3d5313..ced55f4 100644
 +            )
 +        lo, hi = (a, b) if a < b else (b, a)
 +        pairs_list = [(lo, hi)]
-+        for k in range(num_candidates):
-+            if k != lo and k != hi:
-+                pairs_list.append((lo, k))
++        others = [k for k in range(num_candidates) if k != lo and k != hi]
++        for idx, k in enumerate(others):
++            if idx % 2 == 0:
++                pairs_list.append((k, lo))
 +                pairs_list.append((hi, k))
++            else:
++                pairs_list.append((lo, k))
++                pairs_list.append((k, hi))
 +        return pairs_list
 +    raise ValueError(
 +        f"Unsupported scoring_mode={scoring_mode!r}; expected 'pairwise' or 'unif2_loo'."
@@ -320,8 +444,10 @@ index f3d5313..ced55f4 100644
 +
 +    Uses `P[i, j] = sigmoid(logit_ij)` and `P[j, i] = 1 - P[i, j]` directly,
 +    without imposing a transitive Bradley-Terry scalar projection. Diagonal
-+    (and any unevaluated entries under `unif2_loo`) are filled with `0.5` for
-+    JSON/Parquet compatibility and excluded by leave-one-out win-rate averaging.
++    entries are set to `0.5` and unevaluated off-diagonal entries (e.g., under
++    `unif2_loo`) are filled with `np.nan` so downstream consumers auto-detect
++    evaluated rows and fail closed on missing comparisons rather than silently
++    treating them as `0.5` ties.
 +    """
 +    logits = np.asarray(pair_logits, dtype=np.float64)
 +    if logits.shape != (len(pair_indices),):
@@ -329,7 +455,8 @@ index f3d5313..ced55f4 100644
 +            f"Expected pair_logits shape {(len(pair_indices),)}, got {logits.shape}"
 +        )
 +    probs = 1.0 / (1.0 + np.exp(-np.clip(logits, -60.0, 60.0)))
-+    mat = np.full((num_candidates, num_candidates), 0.5, dtype=np.float64)
++    mat = np.full((num_candidates, num_candidates), np.nan, dtype=np.float64)
++    np.fill_diagonal(mat, 0.5)
 +    for (i, j), p_ij in zip(pair_indices, probs):
 +        mat[i, j] = p_ij
 +        mat[j, i] = 1.0 - p_ij
@@ -375,7 +502,7 @@ index f3d5313..ced55f4 100644
  def parse_arguments():
      """Parse command line arguments."""
      parser = argparse.ArgumentParser()
-@@ -20,12 +120,37 @@ def parse_arguments():
+@@ -20,12 +138,37 @@ def parse_arguments():
      parser.add_argument('--frac_len', type=int, default=0)
      parser.add_argument("--gpu", type=int, default=0)  # local rank
      parser.add_argument("--pairs", type=int, default=5)
@@ -419,7 +546,7 @@ new file mode 100644
 index 0000000..4e16c03
 --- /dev/null
 +++ b/tests/test_sppo_prob.py
-@@ -0,0 +1,150 @@
+@@ -0,0 +1,334 @@
 +"""Unit tests for Issue #15 true pairwise win rates and Unif-2 Full-K LOO."""
 +
 +from itertools import product
@@ -429,6 +556,9 @@ index 0000000..4e16c03
 +
 +from scripts.compute_prob import (
 +    compute_win_rates,
++    detect_unif2_loo_pair,
++    resolve_exclude_self,
++    resolve_prob_mode,
 +    scores_to_prob_matrix,
 +    select_sppo_pair,
 +)
@@ -527,16 +657,31 @@ index 0000000..4e16c03
 +    assert blender_full.call_count == 1 and blender_full.total_pairs == 10
 +    assert blender_u2.call_count == 1 and blender_u2.total_pairs == 7
 +
-+    # Exact full-K LOO win rates for the two selected responses (0, 1) match bit-for-bit.
++    # Unevaluated off-diagonal entries under unif2_loo must be NaN (never dummy 0.5).
++    for u in range(2, k):
++        for v in range(2, k):
++            if u != v:
++                assert np.isnan(mat_u2[u, v])
++    np.testing.assert_allclose(np.diag(mat_u2), np.full(k, 0.5))
++
++    # Exact full-K LOO win rates for the two selected responses (0, 1) match bit-for-bit,
++    # both with explicit selected_pair and with automatic pair detection.
 +    _, _, p01_full, wr0_full, wr1_full = select_sppo_pair(
 +        mat_full, selection_mode="unif2_loo", selected_pair=(0, 1)
 +    )
 +    _, _, p01_u2, wr0_u2, wr1_u2 = select_sppo_pair(
 +        mat_u2, selection_mode="unif2_loo", selected_pair=(0, 1)
 +    )
++    det_a, det_b, p01_auto, wr0_auto, wr1_auto = select_sppo_pair(
++        mat_u2, selection_mode="unif2_loo", rng=np.random.default_rng(123)
++    )
++    assert (det_a, det_b) == (0, 1)
 +    assert p01_u2 == pytest.approx(p01_full, abs=1e-12)
 +    assert wr0_u2 == pytest.approx(wr0_full, abs=1e-12)
 +    assert wr1_u2 == pytest.approx(wr1_full, abs=1e-12)
++    assert p01_auto == pytest.approx(p01_full, abs=1e-12)
++    assert wr0_auto == pytest.approx(wr0_full, abs=1e-12)
++    assert wr1_auto == pytest.approx(wr1_full, abs=1e-12)
 +
 +
 +def test_unif2_loo_and_split32_exact_zero_bias_at_cyclic_nash_equilibrium():
@@ -570,3 +715,169 @@ index 0000000..4e16c03
 +    # (both relative to pi* and relative to the induced selection marginal nu).
 +    assert np.abs(drift["maxmin"] / PI_STAR).max() > 0.03
 +    assert np.abs(drift["maxmin"] / mass["maxmin"]).max() > 0.02
++
++
++@pytest.mark.parametrize("k", [5, 8, 16])
++@pytest.mark.parametrize("scoring_mode", ["pairwise", "unif2_loo"])
++def test_balanced_orientation_vertex_pos_imbalance(k, scoring_mode):
++    """Both pairwise and unif2_loo orientations satisfy max_vertex_pos_imbalance <= 1 (0 odd K, 1 even K)."""
++    sel_pairs = [(0, 1)] if scoring_mode == "pairwise" else [(0, 1), (2, k - 1)]
++    for sel in sel_pairs:
++        pairs = build_pair_indices(k, scoring_mode=scoring_mode, selected_pair=sel)
++        expected_len = k * (k - 1) // 2 if scoring_mode == "pairwise" else 2 * k - 3
++        assert len(pairs) == expected_len
++
++        unordered = {tuple(sorted(e)) for e in pairs}
++        assert len(unordered) == expected_len
++        assert all(u != v for u, v in pairs)
++
++        pos_a = [0] * k
++        pos_b = [0] * k
++        for u, v in pairs:
++            pos_a[u] += 1
++            pos_b[v] += 1
++        max_imbalance = max(abs(pos_a[v] - pos_b[v]) for v in range(k))
++        assert max_imbalance <= 1
++        assert max_imbalance <= (k - 1) % 2
++
++
++@pytest.mark.parametrize("k", [5, 8, 16])
++def test_balanced_orientation_robust_to_constant_slot_a_bias(k):
++    """Balanced orientations eliminate first-order constant slot-A position bias."""
++    bias_logit = 0.8
++    delta = abs(1.0 / (1.0 + np.exp(-bias_logit)) - 0.5)
++
++    class SlotABiasedNeutralBlender:
++        def compare(self, prompts, cands_a, cands_b, return_logits=True, batch_size=32):
++            assert return_logits is True
++            return np.full(len(prompts), bias_logit, dtype=np.float64)
++
++    cands = [tuple(str(i) for i in range(k))]
++    prompts = ["p0"]
++    blender = SlotABiasedNeutralBlender()
++
++    mat_pw = rank_pairwise_with_compare(
++        blender, prompts, cands, num_candidates=k, scoring_mode="pairwise"
++    )[0]
++    wr_pw = compute_win_rates(mat_pw, exclude_self=True)
++    tol = 1e-12 if k % 2 == 1 else (delta / (k - 1) + 1e-12)
++    assert float(np.max(np.abs(wr_pw - 0.5))) <= tol
++
++    mat_u2 = rank_pairwise_with_compare(
++        blender, prompts, cands, num_candidates=k, scoring_mode="unif2_loo", selected_pair=(0, 1)
++    )[0]
++    _, _, _, wr_a, wr_b = select_sppo_pair(mat_u2, selection_mode="unif2_loo")
++    assert abs(wr_a - 0.5) <= tol
++    assert abs(wr_b - 0.5) <= tol
++
++
++def test_prob_mode_auto_with_unif2_loo_sparse_and_full_matrices():
++    """--prob_mode auto aligns with pairwise for exclude_self and unif2_loo on sparse & full matrices."""
++    k = 5
++    rng = np.random.default_rng(19)
++    true_logits = np.zeros((k, k), dtype=np.float64)
++    for i in range(k):
++        for j in range(i + 1, k):
++            v = rng.normal(0.0, 1.2)
++            true_logits[i, j] = v
++            true_logits[j, i] = -v
++
++    class FakeBlender:
++        def compare(self, prompts, cands_a, cands_b, return_logits=True, batch_size=32):
++            return np.array([true_logits[int(a), int(b)] for a, b in zip(cands_a, cands_b)])
++
++    cands = [tuple(str(i) for i in range(k))]
++    prompts = ["p0"]
++    blender = FakeBlender()
++
++    mat_full = rank_pairwise_with_compare(
++        blender, prompts, cands, num_candidates=k, scoring_mode="pairwise"
++    )[0]
++    mat_sparse = rank_pairwise_with_compare(
++        blender, prompts, cands, num_candidates=k, scoring_mode="unif2_loo", selected_pair=(1, 3)
++    )[0]
++
++    # 1. auto resolves to 'pairwise' on 2D arrays and aligns exclude_self with 'pairwise'.
++    assert resolve_prob_mode(mat_full, prob_mode="auto") == "pairwise"
++    assert resolve_prob_mode(mat_sparse, prob_mode="auto") == "pairwise"
++    assert resolve_prob_mode(np.zeros(k), prob_mode="auto") == "bt"
++    assert resolve_exclude_self("auto", exclude_self_comparison=False, row_prob_mode="pairwise") is True
++    assert resolve_exclude_self("auto", exclude_self_comparison=False, row_prob_mode=None, prob_matrix=mat_sparse) is True
++    assert resolve_exclude_self("auto", exclude_self_comparison=False, row_prob_mode="bt") is False
++
++    # 2. Sparse unif2_loo matrix under prob_mode='auto': auto-detects evaluated pair (1, 3) with exact LOO win rates.
++    prb_sparse = scores_to_prob_matrix(mat_sparse, pairs=k, prob_mode="auto")
++    assert detect_unif2_loo_pair(prb_sparse) == (1, 3)
++    ia, ib, p_ab, wa, wb = select_sppo_pair(
++        prb_sparse, selection_mode="unif2_loo", rng=np.random.default_rng(42)
++    )
++    _, _, p_full, wf_a, wf_b = select_sppo_pair(
++        mat_full, selection_mode="unif2_loo", selected_pair=(1, 3)
++    )
++    assert (ia, ib) == (1, 3)
++    assert p_ab == pytest.approx(p_full, abs=1e-12)
++    assert wa == pytest.approx(wf_a, abs=1e-12)
++    assert wb == pytest.approx(wf_b, abs=1e-12)
++
++    # 3. Full pairwise matrix under prob_mode='auto': honors --seed for random pair sampling (not hardcoded (0, 1)).
++    prb_full = scores_to_prob_matrix(mat_full, pairs=k, prob_mode="auto")
++    assert detect_unif2_loo_pair(prb_full) is None
++    rng_a = np.random.default_rng(77)
++    rng_b = np.random.default_rng(77)
++    rng_c = np.random.default_rng(999)
++    seq_a = [select_sppo_pair(prb_full, selection_mode="unif2_loo", rng=rng_a)[:2] for _ in range(12)]
++    seq_b = [select_sppo_pair(prb_full, selection_mode="unif2_loo", rng=rng_b)[:2] for _ in range(12)]
++    seq_c = [select_sppo_pair(prb_full, selection_mode="unif2_loo", rng=rng_c)[:2] for _ in range(12)]
++    assert seq_a == seq_b
++    assert seq_a != seq_c
++    assert len(set(seq_a)) > 1
++    full_loo = compute_win_rates(prb_full, exclude_self=True)
++    for idx_x, idx_y in seq_a[:3]:
++        _, _, p_xy, wx, wy = select_sppo_pair(
++            prb_full, selection_mode="unif2_loo", selected_pair=(idx_x, idx_y)
++        )
++        assert p_xy == pytest.approx(prb_full[idx_x, idx_y], abs=1e-12)
++        assert wx == pytest.approx(full_loo[idx_x], abs=1e-12)
++        assert wy == pytest.approx(full_loo[idx_y], abs=1e-12)
++
++
++def test_unif2_loo_fails_closed_on_missing_or_corrupted_nans():
++    """Fail closed with ValueError on requested unevaluated pairs or corrupted NaN entries."""
++    k = 5
++    mat_full = np.full((k, k), 0.5, dtype=np.float64)
++    for i in range(k):
++        for j in range(i + 1, k):
++            mat_full[i, j] = 0.6
++            mat_full[j, i] = 0.4
++
++    # Build sparse unif2_loo matrix for (0, 1): entries among {2, 3, 4} are NaN.
++    mat_sparse = mat_full.copy()
++    for u in range(2, k):
++        for v in range(2, k):
++            if u != v:
++                mat_sparse[u, v] = np.nan
++
++    # Requesting an unevaluated pair must raise ValueError.
++    with pytest.raises(ValueError, match="NaN or non-finite"):
++        select_sppo_pair(mat_sparse, selection_mode="unif2_loo", selected_pair=(2, 4))
++
++    # Corrupting an evaluated entry in row 0 must fail closed for both explicit pair and auto-detect.
++    mat_corrupt = mat_sparse.copy()
++    mat_corrupt[0, 3] = np.nan
++    with pytest.raises(ValueError, match="NaN or non-finite"):
++        select_sppo_pair(mat_corrupt, selection_mode="unif2_loo", selected_pair=(0, 1))
++    with pytest.raises(ValueError, match="Cannot auto-detect unique unif2_loo pair"):
++        select_sppo_pair(mat_corrupt, selection_mode="unif2_loo")
++
++    # Corrupting a single pair in a full K=5 matrix leaves 3 complete rows (neither 2 nor 5) -> fail closed.
++    mat_ambig = mat_full.copy()
++    mat_ambig[3, 4] = np.nan
++    mat_ambig[4, 3] = np.nan
++    with pytest.raises(ValueError, match="Cannot auto-detect unique unif2_loo pair"):
++        select_sppo_pair(mat_ambig, selection_mode="unif2_loo")
++
++    # Running maxmin or split32_maxmin on a sparse NaN matrix must fail closed.
++    with pytest.raises(ValueError, match="maxmin selection requires finite"):
++        select_sppo_pair(mat_sparse, selection_mode="maxmin", exclude_self=True)
++    with pytest.raises(ValueError, match="split32_maxmin requires finite"):
++        select_sppo_pair(mat_sparse, selection_mode="split32_maxmin")

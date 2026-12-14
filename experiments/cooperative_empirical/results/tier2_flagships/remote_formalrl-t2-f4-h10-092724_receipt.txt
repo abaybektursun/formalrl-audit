@@ -1,0 +1,72 @@
+
+=============
+== PyTorch ==
+=============
+
+NVIDIA Release 26.03 (build 286725635)
+PyTorch Version 2.11.0a0+a6c236b
+Container image Copyright (c) 2025, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+Copyright (c) 2014-2024 Facebook Inc.
+Copyright (c) 2011-2014 Idiap Research Institute (Ronan Collobert)
+Copyright (c) 2012-2014 Deepmind Technologies    (Koray Kavukcuoglu)
+Copyright (c) 2011-2012 NEC Laboratories America (Koray Kavukcuoglu)
+Copyright (c) 2011-2013 NYU                      (Clement Farabet)
+Copyright (c) 2006-2010 NEC Laboratories America (Ronan Collobert, Leon Bottou, Iain Melvin, Jason Weston)
+Copyright (c) 2006      Idiap Research Institute (Samy Bengio)
+Copyright (c) 2001-2004 Idiap Research Institute (Ronan Collobert, Samy Bengio, Johnny Mariethoz)
+Copyright (c) 2015      Google Inc.
+Copyright (c) 2015      Yangqing Jia
+Copyright (c) 2013-2016 The Caffe contributors
+All rights reserved.
+
+Various files include modifications (c) NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+
+GOVERNING TERMS: The software and materials are governed by the NVIDIA Software License Agreement
+(found at https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-software-license-agreement/)
+and the Product-Specific Terms for NVIDIA AI Products
+(found at https://www.nvidia.com/en-us/agreements/enterprise-software/product-specific-terms-for-ai-products/).
+
+NOTE: CUDA Forward Compatibility mode ENABLED.
+  Using CUDA 13.2 driver version 595.45.04 with kernel driver version 580.196.07.
+  See https://docs.nvidia.com/deploy/cuda-compatibility/ for details.
+
+NOTE: Mellanox network driver detected, but NVIDIA peer memory driver not
+      detected.  Multi-node communication performance may be reduced.
+
+NVIDIA H200, 143771 MiB
+torch: 2.11.0+cu130 transformers: 5.24.1 datasets: 5.0.1 cuda: True
+>>> Starting F4 Part B: Full-Weight BF16 THM-H10 Keyed SR Precision Sub-Ladder <<<
+[F4 Unit Assertions] PASS (GSPO==GRPO=7.45e-09, LUSPO-Const==1/L0=7.45e-09, RTN_surv=0.0, SR_surv=0.9898)
+=== [F4] Loading Full-Weight BF16 Qwen/Qwen2.5-1.5B-Instruct on NVIDIA H200 (139.8 GiB) ===
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]
+Loading weights:  12%|█▏        | 40/338 [00:00<00:00, 388.18it/s]
+Loading weights:  30%|██▉       | 100/338 [00:00<00:00, 453.32it/s]
+Loading weights:  44%|████▍     | 148/338 [00:00<00:00, 420.72it/s]
+Loading weights:  64%|██████▍   | 216/338 [00:00<00:00, 497.56it/s]
+Loading weights:  80%|███████▉  | 269/338 [00:00<00:00, 464.28it/s]
+Loading weights: 100%|██████████| 338/338 [00:00<00:00, 503.15it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[F4] Full-weight BF16 trainable params=1,543,714,304 | right_pad_max_err=9.85e-02
+
+[F4 Part B (THM-H10) Step 0 Greedy Eval] graded=0.5426 pass@1=0.5938 | lr=1.5e-06 (BF16 full-weight, ZERO LoRA)
+  [F4-B | B7a_pure_bf16_rtn        ] rnd  6/24 | pass@1=0.6094 graded=0.5570 KL=0.00089 | surv=0.009 dp_surv=0.009 dp_cos=0.083 sr_ms=0.0 nan=0
+  [F4-B | B7a_pure_bf16_rtn        ] rnd 12/24 | pass@1=0.6094 graded=0.5500 KL=0.00108 | surv=0.010 dp_surv=0.010 dp_cos=0.087 sr_ms=0.0 nan=0
+  [F4-B | B7a_pure_bf16_rtn        ] rnd 18/24 | pass@1=0.6250 graded=0.5773 KL=0.00141 | surv=0.009 dp_surv=0.009 dp_cos=0.082 sr_ms=0.0 nan=0
+  [F4-B | B7a_pure_bf16_rtn        ] rnd 24/24 | pass@1=0.6328 graded=0.5848 KL=0.00199 | surv=0.009 dp_surv=0.009 dp_cos=0.082 sr_ms=0.0 nan=0
+  [F4-B | B7b_thm_h10_keyed_sr     ] rnd  6/24 | pass@1=0.6562 graded=0.7109 KL=0.04142 | surv=0.999 dp_surv=1.000 dp_cos=0.063 sr_ms=344.6 nan=0
+  [F4-B | B7b_thm_h10_keyed_sr     ] rnd 12/24 | pass@1=0.6406 graded=0.7074 KL=0.06609 | surv=1.000 dp_surv=1.000 dp_cos=0.061 sr_ms=346.6 nan=0
+  [F4-B | B7b_thm_h10_keyed_sr     ] rnd 18/24 | pass@1=0.6328 graded=0.6895 KL=0.09663 | surv=1.000 dp_surv=1.001 dp_cos=0.061 sr_ms=349.6 nan=0
+  [F4-B | B7b_thm_h10_keyed_sr     ] rnd 24/24 | pass@1=0.6484 graded=0.7106 KL=0.11925 | surv=1.000 dp_surv=1.000 dp_cos=0.060 sr_ms=343.4 nan=0
+  [F4-B | B7c_thm_h10_sr_fp32_down ] rnd  6/24 | pass@1=0.6953 graded=0.7145 KL=0.02425 | surv=0.780 dp_surv=0.225 dp_cos=0.080 sr_ms=290.4 nan=0
+  [F4-B | B7c_thm_h10_sr_fp32_down ] rnd 12/24 | pass@1=0.6641 graded=0.7207 KL=0.06220 | surv=0.794 dp_surv=0.277 dp_cos=0.070 sr_ms=290.2 nan=0
+  [F4-B | B7c_thm_h10_sr_fp32_down ] rnd 18/24 | pass@1=0.6719 graded=0.7316 KL=0.10279 | surv=0.808 dp_surv=0.318 dp_cos=0.070 sr_ms=291.3 nan=0
+  [F4-B | B7c_thm_h10_sr_fp32_down ] rnd 24/24 | pass@1=0.6094 graded=0.6922 KL=0.13690 | surv=0.816 dp_surv=0.354 dp_cos=0.068 sr_ms=292.4 nan=0
+  [F4-B | B7d_fp32_master_oracle   ] rnd  6/24 | pass@1=0.5781 graded=0.5863 KL=0.00763 | surv=0.237 dp_surv=0.245 dp_cos=0.079 sr_ms=0.0 nan=0
+  [F4-B | B7d_fp32_master_oracle   ] rnd 12/24 | pass@1=0.6797 graded=0.6969 KL=0.02527 | surv=0.287 dp_surv=0.300 dp_cos=0.073 sr_ms=0.0 nan=0
+  [F4-B | B7d_fp32_master_oracle   ] rnd 18/24 | pass@1=0.6562 graded=0.7102 KL=0.05139 | surv=0.335 dp_surv=0.349 dp_cos=0.069 sr_ms=0.0 nan=0
+  [F4-B | B7d_fp32_master_oracle   ] rnd 24/24 | pass@1=0.6953 graded=0.7395 KL=0.08172 | surv=0.366 dp_surv=0.380 dp_cos=0.071 sr_ms=0.0 nan=0
+
+=== [F4 COMPLETE] /workspace/tier2_flagships_run/out/f4_exactrlvr_and_h10.json | total_nan_steps=0 | 2542.31s ===
+-rw-r--r-- 1 root root 88K Dec 13 10:11 /workspace/tier2_flagships_run/out/f4_exactrlvr_and_h10.json

@@ -603,20 +603,45 @@ def compute_batched_logprobs_nodiff(
     packed_attn: torch.Tensor,
     *,
     mb_size: int = 8,
+    tot_lens: torch.Tensor | None = None,
 ) -> torch.Tensor:
-    """Compute detached per-token log-probabilities across right-padded sequences in micro-batches."""
+    """Compute detached per-token log-probabilities across right-padded sequences in micro-batches.
+
+    When `tot_lens` is provided, trims each micro-batch to its exact local max length (with the
+    same `(L-1) % 128 != 64` guard as `train_one_step`) so BF16 SDPA execution matches the
+    training micro-batch forward pass bit-for-bit.
+    """
     was_training = model.training
     model.eval()
-    n_seq = packed_ids.shape[0]
-    parts: list[torch.Tensor] = []
-    with torch.no_grad():
-        for m0 in range(0, n_seq, mb_size):
-            m1 = min(n_seq, m0 + mb_size)
-            lp = forward_right_padded_logprobs(model, packed_ids[m0:m1], packed_attn[m0:m1])
-            parts.append(lp.detach())
+    n_seq, max_pack_len = int(packed_ids.shape[0]), int(packed_ids.shape[1])
+    if tot_lens is None:
+        parts: list[torch.Tensor] = []
+        with torch.no_grad():
+            for m0 in range(0, n_seq, mb_size):
+                m1 = min(n_seq, m0 + mb_size)
+                lp = forward_right_padded_logprobs(model, packed_ids[m0:m1], packed_attn[m0:m1])
+                parts.append(lp.detach())
+        out = torch.cat(parts, dim=0)
+    else:
+        out = torch.zeros((n_seq, max_pack_len - 1), dtype=torch.float32, device=packed_ids.device)
+        with torch.no_grad():
+            for m0 in range(0, n_seq, mb_size):
+                m1 = min(n_seq, m0 + mb_size)
+                mb_max_tot = max(2, int(tot_lens[m0:m1].max().item()))
+                if (mb_max_tot - 1) % 128 == 64:
+                    mb_max_tot = min(max_pack_len, mb_max_tot + 1)
+                mb_t = mb_max_tot - 1
+                mb_pos = torch.arange(mb_t, dtype=torch.long, device=packed_ids.device).unsqueeze(0).expand(m1 - m0, -1)
+                lp = forward_right_padded_logprobs(
+                    model,
+                    packed_ids[m0:m1, :mb_max_tot],
+                    packed_attn[m0:m1, :mb_max_tot],
+                    position_ids=mb_pos,
+                )
+                out[m0:m1, :mb_t] = lp.detach()
     if was_training:
         model.train()
-    return torch.cat(parts, dim=0)
+    return out
 
 
 def schulman_k3_kl(lp: torch.Tensor, ref_lp: torch.Tensor, rmask: torch.Tensor) -> torch.Tensor:
@@ -955,6 +980,7 @@ def _expand_shorthand_latex(s: str) -> str:
     # \frac ab -> \frac{a}{b}, \frac{a}b -> \frac{a}{b}, \frac a{b} -> \frac{a}{b}
     s = re.sub(r"\\frac\s*([0-9a-zA-Z])\s*([0-9a-zA-Z])", r"\\frac{\1}{\2}", s)
     s = re.sub(r"\\frac\s*([0-9a-zA-Z])\s*\{", r"\\frac{\1}{", s)
+    s = re.sub(r"\\frac\s*(\{[^{}]+\})\s*([0-9a-zA-Z])", r"\\frac\1{\2}", s)
     s = re.sub(r"\\sqrt\s*([0-9a-zA-Z])", r"\\sqrt{\1}", s)
     return s
 
@@ -1265,11 +1291,15 @@ def load_g2_s1_datasets(
 
     ds_ev = load_dataset("HuggingFaceH4/MATH-500", split="test")
     by_level: dict[int, list[dict[str, Any]]] = {3: [], 4: [], 5: []}
+    full_math500_q_raw: set[str] = set()
+    full_math500_q_norm: set[str] = set()
     for idx, row in enumerate(ds_ev):
+        q = str(row["problem"]).strip()
+        full_math500_q_raw.add(q)
+        full_math500_q_norm.add(re.sub(r"\s+", " ", q).strip())
         lvl = int(row.get("level", 0))
         if lvl not in by_level:
             continue
-        q = str(row["problem"]).strip()
         ans_str = str(row.get("answer", "")).strip()
         if not ans_str:
             ans_str = extract_last_boxed(str(row.get("solution", ""))) or ""
@@ -1307,11 +1337,16 @@ def load_g2_s1_datasets(
         eval_items.extend(bucket[: alloc[lvl]])
     rng_ev.shuffle(eval_items)
 
-    # Guard against any train/eval overlap
-    eval_q_set = {r["question"] for r in eval_items}
-    overlap_cnt = sum(1 for r in train_items if r["question"] in eval_q_set)
-    if overlap_cnt > 0:
-        train_items = [r for r in train_items if r["question"] not in eval_q_set]
+    # Guard against any overlap with the FULL MATH-500 test set (all 500 problems, not only the eval slice)
+    eval_q_raw = full_math500_q_raw | {r["question"] for r in eval_items}
+    eval_q_norm = full_math500_q_norm | {re.sub(r"\s+", " ", r["question"]).strip() for r in eval_items}
+    clean_train = [
+        r for r in train_items
+        if (r["question"] not in eval_q_raw)
+        and (re.sub(r"\s+", " ", r["question"]).strip() not in eval_q_norm)
+    ]
+    overlap_cnt = len(train_items) - len(clean_train)
+    train_items = clean_train
 
     # Deterministic train prompt order per seed (shared identically across all 4 arms!)
     rng_tr = random.Random(seed)
@@ -1677,6 +1712,7 @@ def run_g2_s1_unit_assertions() -> dict[str, Any]:
     assert extract_last_boxed("Work... \\boxed{\\frac{14}{3}}.") == "\\frac{14}{3}"
     assert extract_last_boxed("Answer is $\\boxed 9$.") == "9"
     assert verify_math_answer("Therefore \\boxed{\\frac{14}{3}}", "14/3", False) == 1.0
+    assert verify_math_answer("Therefore \\boxed{\\frac{3}4}", "0.75", False) == 1.0
     assert verify_math_answer("Therefore \\boxed{14/3}", "\\dfrac{14}{3}", False) == 1.0
     assert verify_math_answer("Therefore \\boxed{14/3}", "\\frac{14}{3}", True) == 0.0  # truncated -> 0
     assert verify_math_answer("So \\boxed{90}", "90^\\circ", False) == 1.0
@@ -1735,12 +1771,16 @@ def train_one_step(
     total_active_toks = float(eff_rmask.sum().item())
     denom_val = float(n_seq * l_max)  # Exact Dr. GRPO constant 1 / (N_seq * L_max) across ALL 4 arms!
 
-    # Compute exact reference logprobs once (detached)
-    ref_lp_all = compute_batched_logprobs_nodiff(ref_model, packed_ids, packed_attn, mb_size=mb_size)
+    # Compute exact reference logprobs once (detached), using matched microbatch trimming!
+    ref_lp_all = compute_batched_logprobs_nodiff(
+        ref_model, packed_ids, packed_attn, mb_size=mb_size, tot_lens=tot_lens
+    )
 
     if total_active_toks < 1.0:
         # All completions truncated in a masked arm -> zero gradient step, still measure KL cleanly
-        cur_lp_all = compute_batched_logprobs_nodiff(model, packed_ids, packed_attn, mb_size=mb_size)
+        cur_lp_all = compute_batched_logprobs_nodiff(
+            model, packed_ids, packed_attn, mb_size=mb_size, tot_lens=tot_lens
+        )
         kl_all = float(schulman_k3_kl(cur_lp_all, ref_lp_all, rmask).sum().item() / max(1.0, float(rmask.sum().item())))
         return {
             "kl_to_ref": kl_all,
@@ -1904,7 +1944,7 @@ def run_seed(
     eval_batch_size = args.eval_batch_size if args.eval_batch_size > 0 else (8 if is_smoke else 64)
     mb_size = args.microbatch_size if args.microbatch_size > 0 else (8 if is_smoke else 4)
 
-    out_path = args.out_dir / f"g2_s1_trl_group_soft_ramp_s{seed}.json"
+    out_path = args.out if getattr(args, "out", None) is not None else (args.out_dir / f"g2_s1_trl_group_soft_ramp_s{seed}.json")
 
     if is_smoke:
         train_recs, eval_recs, dataset_info = build_smoke_datasets(seed, n_train=max(32, steps * prompts_per_step), n_eval=n_eval)
@@ -2372,6 +2412,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
         type=Path,
         default=Path(__file__).resolve().parent / "results" / "wave_b",
         help="Output directory for per-seed JSON receipts",
+    )
+    p.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Optional explicit output JSON path (overrides --out-dir)",
     )
     return p
 

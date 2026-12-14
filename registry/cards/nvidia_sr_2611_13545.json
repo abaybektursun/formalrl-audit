@@ -39,31 +39,31 @@
   "lean_theorems": [
     {
       "declaration": "Wave4QuantCurl.onSubgrid_fp32_to_bf16",
-      "module": "HaloUnified.Wave4.Wave4QuantCurl",
+      "module": "HaloUnified.Wave4.QuantCurl.W4_1d_KeyedSR",
       "status": "PROVEN_LEAN",
       "summary": "Proves every FP32 value lies on the 16-bit refinement subgrid of BF16, making k >= 16 exact for unbiased SR."
     },
     {
       "declaration": "Wave4QuantCurl.W4_1d_THM_H10_SRUnbiased",
-      "module": "HaloUnified.Wave4.Wave4QuantCurl",
+      "module": "HaloUnified.Wave4.QuantCurl.W4_1d_KeyedSR",
       "status": "PROVEN_LEAN",
       "summary": "Proves universal k-bit SR bias bound 0 <= x - E[SR_k(x)] < g/2^k and exact unbiasedness E[SR_16(x)] = x on FP32->BF16."
     },
     {
       "declaration": "Wave4QuantCurl.W4_1d_KeyedSRRestoresExactGradient",
-      "module": "HaloUnified.Wave4.Wave4QuantCurl",
+      "module": "HaloUnified.Wave4.QuantCurl.W4_1d_KeyedSR",
       "status": "PROVEN_LEAN",
       "summary": "Proves keyed SR applied to LOO advantages restores exact expected gradient omega_SR = dJ for all graded rewards."
     },
     {
       "declaration": "Wave4QuantCurl.W4_1d_KeyedSRZeroCurl",
-      "module": "HaloUnified.Wave4.Wave4QuantCurl",
+      "module": "HaloUnified.Wave4.QuantCurl.W4_1d_KeyedSR",
       "status": "PROVEN_LEAN",
       "summary": "Proves keyed SR eliminates BF16 quantization-induced curl (d(omega_SR) = 0 identically)."
     },
     {
       "declaration": "Wave4BridgeAndMonoid.ErrorMonoid.ErrorTriplet.unit_lipschitz_rtn_vs_sr",
-      "module": "HaloUnified.Wave4.Wave4BridgeAndMonoid",
+      "module": "HaloUnified.Wave4.BridgeAndMonoid.MatrixErrorPropagationMonoid",
       "status": "PROVEN_LEAN",
       "summary": "Proves SR strictly beats RTN cumulative RMS error by sqrt(P)*u < P*u for all P >= 2 unit-Lipschitz steps."
     }

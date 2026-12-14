@@ -57,8 +57,8 @@ PYTHONPATH=. python3 \
 bash experiments/open_weight_ablations/scripts/run_stage_gated.sh \
   --stage all --dry-run
 
-# Run full pytest suite
-python3 -m pytest tests/test_ablation_scaffold.py -v
+# Run core pytest suite
+python3 -m pytest -v
 ```
 
 ### 3. Cloud GPU Launch Ladder (Only After Steps 1–2 Exit `0`)

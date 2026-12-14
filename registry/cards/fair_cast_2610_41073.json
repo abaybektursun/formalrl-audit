@@ -36,31 +36,31 @@
   "lean_theorems": [
     {
       "declaration": "HaloUnified.Wave3.Proofs.Q1.Q1_VoronoiMidpointTieFlip",
-      "module": "HaloUnified.Wave3.Proofs.Q1",
+      "module": "HaloUnified.Wave3.Proofs.Q1_QuantizedTieFlip",
       "status": "PROVEN_LEAN",
       "summary": "Clause 1 certifies 100% on-grid BF16 absorption for |delta| < 2^{-9}|w| (validating Fair Cast on-grid); Clause 2 proves off-grid FP4+LoRA Voronoi midpoint tie-flips refuting THM-C2 C2-K4."
     },
     {
       "declaration": "HaloUnified.Wave3.Proofs.Q1.Q1_BlockScaleRoundingClassification",
-      "module": "HaloUnified.Wave3.Proofs.Q1",
+      "module": "HaloUnified.Wave3.Proofs.Q1_QuantizedTieFlip",
       "status": "PROVEN_LEAN",
       "summary": "Exact 128 x 7 classification of E2M1 x BF16 dequantization ties (42/128 tie significands vs 100% immunity for <= 6-bit E4M3 scales)."
     },
     {
       "declaration": "Wave4QuantCurl.W4_1c_rn8_FrobeniusNonIntegrable",
-      "module": "HaloUnified.Wave4.Wave4QuantCurl",
+      "module": "HaloUnified.Wave4.QuantCurl.W4_1c_BF16Frobenius",
       "status": "PROVEN_LEAN",
       "summary": "Proves BF16-RTN on plain graded LOO advantages induces Level-2 Frobenius curl +503637/16777216."
     },
     {
       "declaration": "Wave4QuantCurl.W4_1d_KeyedSRZeroCurl",
-      "module": "HaloUnified.Wave4.Wave4QuantCurl",
+      "module": "HaloUnified.Wave4.QuantCurl.W4_1d_KeyedSR",
       "status": "PROVEN_LEAN",
       "summary": "Certifies 16-bit keyed SR eliminates quantization-induced curl identically."
     },
     {
       "declaration": "Wave4BridgeAndMonoid.ErrorMonoid.FiniteProb.mse_composition_nonlinear_rectification_counterexample",
-      "module": "HaloUnified.Wave4.Wave4BridgeAndMonoid",
+      "module": "HaloUnified.Wave4.BridgeAndMonoid.MatrixErrorPropagationMonoid",
       "status": "PROVEN_LEAN",
       "summary": "Proves nonlinear rectification with nonzero bias violates naive MSE error composition bounds."
     },

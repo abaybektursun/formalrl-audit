@@ -1,5 +1,8 @@
 # Foundational & Modern RL Mathematical Audit Landscape Report (1992–2026)
 
+> [!NOTE]
+> **Historical Snapshot (`v0.9.1`):** This archival survey preserves an earlier landscape audit snapshot (`286` Lean theorems) prior to splitting out the standalone arXiv manuscripts and tightening scope, prior-art attributions, and retired confounds across `v0.6.0–v0.9.1`. For authoritative current claims and scope calibrations, see Papers 1–2 ([`../papers/graded_grpo_contact.tex`](../papers/graded_grpo_contact.tex), [`../papers/exgrpo_counterexample_note.tex`](../papers/exgrpo_counterexample_note.tex)) and [`../ERRATA.md`](../ERRATA.md).
+
 > **Purpose:** Map the historical record of mathematical bugs, broken proofs, and silent objective/gradient mismatches in Reinforcement Learning (RL); chart the exact boundary of existing formal verification in Coq, Isabelle/HOL, and Lean 4 to expose the white space; and deliver a prioritized **35-paper Master Audit Target Matrix** cross-referenced against existing machine-checked theorems in `halo_lean_unified` (Lean 4.36, 286 certified theorems, 83 in Paper P6).
 
 ---

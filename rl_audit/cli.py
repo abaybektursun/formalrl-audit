@@ -6,7 +6,7 @@ Subcommands:
                                or `.yaml`/`.json` recipe config.
   - `rl-audit presets`         Live Cohomological Scorecard auditing all built-in RLVR estimators.
   - `rl-audit repro`           Discover and execute `reproducers/run_all.py`.
-  - `rl-audit registry`        Load `registry/index.json` and display the FormalRL-Audit-35 scoreboard.
+  - `rl-audit registry`        Load `registry/index.json` and display the FormalRL-Audit-36 scoreboard.
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ from rl_audit.recipe_contracts import RecipeContractReport, validate_recipe
 
 __all__ = ["main", "build_parser"]
 
-VERSION = "0.9.0"
+VERSION = "0.9.1"
 
 
 def _repo_root() -> Path:
@@ -498,7 +498,7 @@ def build_parser() -> argparse.ArgumentParser:
     # registry
     p_reg = sub.add_parser(
         "registry",
-        help="Load `registry/index.json` and display the FormalRL-Audit-35 scoreboard.",
+        help="Load `registry/index.json` and display the FormalRL-Audit-36 scoreboard.",
     )
     p_reg.add_argument("--path", default=None, help="Explicit path to `registry/index.json`.")
     p_reg.add_argument("--badge", default=None, help="Filter by Verification Badge.")

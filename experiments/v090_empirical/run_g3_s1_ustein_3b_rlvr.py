@@ -14,14 +14,14 @@ Zero-Confound Experimental Design:
   - Hopper cuDNN SDPA backward guard (`torch.backends.cuda.enable_cudnn_sdp(False)`) +
     right-padded repacking (`full_attn[:, 0] == 1`) + explicit `(max_tot - 1) % 128 != 64`
     guard + NaN-safe `torch.where` masking + strict `0`-NaN assertion.
-  - Zero-Extra-VRAM & Low-Overhead (`< 2%`) Engineering:
+  - Near-Zero-Extra-VRAM (`0.0 MiB` persistent / `< 0.1 MiB` peak delta) & Reused-Forward Engineering:
       * Persistent controller state = Python-float EMAs only (`0.0 MiB` GPU VRAM); AdamW
         `exp_avg_sq` reused directly in-place via `Damp(P^{-2})`.
       * Transient flat GPU Welford buffers allocated ONLY during shard pass (with active-token
         chunked `lm_head` Jacobian `g_nll` bypassing `[B, L, V]` logits backward and reusing
         the shard forward for `old_lp_all` -> 0 extra forwards, 0 per-tensor `.item()` syncs!)
-        and freed BEFORE PPO backward (`torch.cuda.max_memory_allocated()` verifies `0.0 MiB`
-        delta vs `gae_095`!).
+        and freed BEFORE PPO backward (measured `< 0.1 MiB` matched-batch peak VRAM delta and
+        `~15-20%` step-time overhead vs `gae_095` at 3B scale).
 
 2 Tasks:
   1. `toolmath_flaky_repl` : Exact F2 multi-step `ToolMath-FlakyREPL` (`p_env=0.45`) testing
@@ -63,6 +63,7 @@ import random
 import re
 import sys
 import time
+from types import SimpleNamespace
 from typing import Any, Iterator, Sequence
 
 import numpy as np
@@ -1017,23 +1018,268 @@ def resolve_eos_ids(model: nn.Module, tokenizer: Any) -> list[int]:
     return sorted(ids) if ids else [2]
 
 
-def build_smoke_qwen2(seed: int) -> tuple[nn.Module, int, list[int]]:
-    from transformers import Qwen2Config, Qwen2ForCausalLM
+class _SmokeRMSNorm(nn.Module):
+    def __init__(self, hidden_size: int, eps: float = 1e-6) -> None:
+        super().__init__()
+        self.weight = nn.Parameter(torch.ones(hidden_size))
+        self.eps = eps
 
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x32 = x.float()
+        inv_rms = torch.rsqrt(x32.pow(2).mean(dim=-1, keepdim=True) + self.eps)
+        return (x32 * inv_rms).to(x.dtype) * self.weight
+
+
+class _SmokeQwen2Attention(nn.Module):
+    def __init__(self, hidden_size: int, num_heads: int, num_kv_heads: int) -> None:
+        super().__init__()
+        self.num_heads = num_heads
+        self.num_kv_heads = num_kv_heads
+        self.head_dim = hidden_size // num_heads
+        self.kv_repeat = num_heads // num_kv_heads
+        self.q_proj = nn.Linear(hidden_size, num_heads * self.head_dim, bias=True)
+        self.k_proj = nn.Linear(hidden_size, num_kv_heads * self.head_dim, bias=True)
+        self.v_proj = nn.Linear(hidden_size, num_kv_heads * self.head_dim, bias=True)
+        self.o_proj = nn.Linear(num_heads * self.head_dim, hidden_size, bias=False)
+
+    def forward(self, x: torch.Tensor, attn_allow: torch.Tensor) -> torch.Tensor:
+        bsz, seq_len, _ = x.shape
+        q = self.q_proj(x).view(bsz, seq_len, self.num_heads, self.head_dim).transpose(1, 2)
+        k = self.k_proj(x).view(bsz, seq_len, self.num_kv_heads, self.head_dim).transpose(1, 2)
+        v = self.v_proj(x).view(bsz, seq_len, self.num_kv_heads, self.head_dim).transpose(1, 2)
+        if self.kv_repeat > 1:
+            k = k.repeat_interleave(self.kv_repeat, dim=1)
+            v = v.repeat_interleave(self.kv_repeat, dim=1)
+        out = F.scaled_dot_product_attention(q, k, v, attn_mask=attn_allow)
+        out = out.transpose(1, 2).contiguous().view(bsz, seq_len, self.num_heads * self.head_dim)
+        return self.o_proj(out)
+
+
+class _SmokeQwen2MLP(nn.Module):
+    def __init__(self, hidden_size: int, intermediate_size: int) -> None:
+        super().__init__()
+        self.gate_proj = nn.Linear(hidden_size, intermediate_size, bias=False)
+        self.up_proj = nn.Linear(hidden_size, intermediate_size, bias=False)
+        self.down_proj = nn.Linear(intermediate_size, hidden_size, bias=False)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.down_proj(F.silu(self.gate_proj(x)) * self.up_proj(x))
+
+
+class _SmokeQwen2Layer(nn.Module):
+    def __init__(self, hidden_size: int, intermediate_size: int, num_heads: int, num_kv_heads: int) -> None:
+        super().__init__()
+        self.input_layernorm = _SmokeRMSNorm(hidden_size)
+        self.self_attn = _SmokeQwen2Attention(hidden_size, num_heads, num_kv_heads)
+        self.post_attention_layernorm = _SmokeRMSNorm(hidden_size)
+        self.mlp = _SmokeQwen2MLP(hidden_size, intermediate_size)
+
+    def forward(self, x: torch.Tensor, attn_allow: torch.Tensor) -> torch.Tensor:
+        x = x + self.self_attn(self.input_layernorm(x), attn_allow)
+        x = x + self.mlp(self.post_attention_layernorm(x))
+        return x
+
+
+class _SmokeQwen2Backbone(nn.Module):
+    def __init__(
+        self,
+        vocab_size: int,
+        hidden_size: int,
+        intermediate_size: int,
+        num_hidden_layers: int,
+        num_heads: int,
+        num_kv_heads: int,
+        max_pos: int,
+    ) -> None:
+        super().__init__()
+        self.max_pos = max_pos
+        self.embed_tokens = nn.Embedding(vocab_size, hidden_size)
+        self.pos_embed = nn.Embedding(max_pos, hidden_size)
+        self.layers = nn.ModuleList(
+            [_SmokeQwen2Layer(hidden_size, intermediate_size, num_heads, num_kv_heads) for _ in range(num_hidden_layers)]
+        )
+        self.norm = _SmokeRMSNorm(hidden_size)
+
+    def forward(
+        self,
+        input_ids: torch.Tensor,
+        attention_mask: torch.Tensor | None = None,
+        position_ids: torch.Tensor | None = None,
+        use_cache: bool = False,
+    ) -> SimpleNamespace:
+        del use_cache
+        bsz, seq_len = input_ids.shape
+        device = input_ids.device
+        if position_ids is None:
+            if attention_mask is not None:
+                position_ids = (attention_mask.long().cumsum(dim=-1) - 1).clamp(min=0)
+            else:
+                position_ids = torch.arange(seq_len, dtype=torch.long, device=device).unsqueeze(0).expand(bsz, -1)
+        pos_clamped = position_ids.clamp(0, self.max_pos - 1)
+        h = self.embed_tokens(input_ids) + 0.1 * self.pos_embed(pos_clamped)
+
+        causal = torch.tril(torch.ones((seq_len, seq_len), dtype=torch.bool, device=device))
+        if attention_mask is not None:
+            key_ok = attention_mask[:, None, None, :].bool()
+            diag = torch.eye(seq_len, dtype=torch.bool, device=device)[None, None, :, :]
+            attn_allow = (causal[None, None, :, :] & key_ok) | diag
+        else:
+            attn_allow = causal[None, None, :, :].expand(bsz, 1, seq_len, seq_len)
+
+        for layer in self.layers:
+            h = layer(h, attn_allow)
+        h = self.norm(h)
+        return SimpleNamespace(last_hidden_state=h)
+
+
+class _TinySmokeQwen2ForCausalLM(nn.Module):
+    """Pure-PyTorch Qwen2-compatible tiny causal LM fallback when `transformers` is absent in CPU venv."""
+
+    def __init__(
+        self,
+        *,
+        vocab_size: int = 32,
+        hidden_size: int = 64,
+        intermediate_size: int = 128,
+        num_hidden_layers: int = 2,
+        num_attention_heads: int = 4,
+        num_key_value_heads: int = 2,
+        max_position_embeddings: int = 256,
+        bos_token_id: int = 1,
+        eos_token_id: int = 2,
+        pad_token_id: int = 0,
+    ) -> None:
+        super().__init__()
+        self.config = SimpleNamespace(
+            vocab_size=vocab_size,
+            hidden_size=hidden_size,
+            intermediate_size=intermediate_size,
+            num_hidden_layers=num_hidden_layers,
+            num_attention_heads=num_attention_heads,
+            num_key_value_heads=num_key_value_heads,
+            max_position_embeddings=max_position_embeddings,
+            bos_token_id=bos_token_id,
+            eos_token_id=eos_token_id,
+            pad_token_id=pad_token_id,
+        )
+        self.model = _SmokeQwen2Backbone(
+            vocab_size=vocab_size,
+            hidden_size=hidden_size,
+            intermediate_size=intermediate_size,
+            num_hidden_layers=num_hidden_layers,
+            num_heads=num_attention_heads,
+            num_kv_heads=num_key_value_heads,
+            max_pos=max_position_embeddings,
+        )
+        self.lm_head = nn.Linear(hidden_size, vocab_size, bias=False)
+        with torch.no_grad():
+            for p in self.parameters():
+                if p.ndim >= 2:
+                    nn.init.normal_(p, mean=0.0, std=0.08)
+
+    def forward(
+        self,
+        input_ids: torch.Tensor,
+        attention_mask: torch.Tensor | None = None,
+        position_ids: torch.Tensor | None = None,
+        use_cache: bool = False,
+    ) -> SimpleNamespace:
+        out = self.model(
+            input_ids=input_ids,
+            attention_mask=attention_mask,
+            position_ids=position_ids,
+            use_cache=use_cache,
+        )
+        return SimpleNamespace(logits=self.lm_head(out.last_hidden_state))
+
+    @torch.no_grad()
+    def generate(
+        self,
+        input_ids: torch.Tensor,
+        attention_mask: torch.Tensor | None = None,
+        *,
+        max_new_tokens: int = 16,
+        num_return_sequences: int = 1,
+        do_sample: bool = True,
+        temperature: float | None = 1.0,
+        top_p: float | None = 1.0,
+        top_k: int | None = None,
+        pad_token_id: int = 0,
+        eos_token_id: int | list[int] = 2,
+    ) -> torch.Tensor:
+        del top_k
+        eos_list = [eos_token_id] if isinstance(eos_token_id, int) else list(eos_token_id)
+        eos_set = set(int(e) for e in eos_list)
+        cur_ids = input_ids.repeat_interleave(num_return_sequences, dim=0)
+        if attention_mask is None:
+            cur_attn = torch.ones_like(cur_ids)
+        else:
+            cur_attn = attention_mask.repeat_interleave(num_return_sequences, dim=0)
+        bsz = cur_ids.shape[0]
+        finished = torch.zeros(bsz, dtype=torch.bool, device=cur_ids.device)
+        temp = 1.0 if temperature is None else max(float(temperature), 1e-5)
+        tp = 1.0 if top_p is None else float(top_p)
+
+        for _ in range(int(max_new_tokens)):
+            out = self.forward(input_ids=cur_ids, attention_mask=cur_attn, use_cache=False)
+            next_logits = out.logits[:, -1, :].float()
+            if do_sample:
+                scaled = next_logits / temp
+                if tp < 1.0:
+                    sorted_logits, sorted_idx = torch.sort(scaled, descending=True, dim=-1)
+                    probs_s = F.softmax(sorted_logits, dim=-1)
+                    cum_p = probs_s.cumsum(dim=-1)
+                    remove = cum_p > tp
+                    remove[:, 1:] = remove[:, :-1].clone()
+                    remove[:, 0] = False
+                    sorted_logits = sorted_logits.masked_fill(remove, float("-inf"))
+                    scaled = torch.empty_like(scaled).scatter_(-1, sorted_idx, sorted_logits)
+                probs = F.softmax(scaled, dim=-1)
+                next_tok = torch.multinomial(probs, num_samples=1).squeeze(-1)
+            else:
+                next_tok = next_logits.argmax(dim=-1)
+            next_tok = torch.where(finished, torch.full_like(next_tok, pad_token_id), next_tok)
+            cur_ids = torch.cat([cur_ids, next_tok.unsqueeze(-1)], dim=-1)
+            cur_attn = torch.cat([cur_attn, (~finished).long().unsqueeze(-1)], dim=-1)
+            for eid in eos_set:
+                finished = finished | (next_tok == eid)
+            if bool(finished.all().item()):
+                break
+        return cur_ids
+
+
+def build_smoke_qwen2(seed: int) -> tuple[nn.Module, int, list[int]]:
     torch.manual_seed(seed)
-    cfg = Qwen2Config(
-        vocab_size=32,
-        hidden_size=64,
-        intermediate_size=128,
-        num_hidden_layers=2,
-        num_attention_heads=4,
-        num_key_value_heads=2,
-        max_position_embeddings=256,
-        bos_token_id=1,
-        eos_token_id=2,
-        pad_token_id=0,
-    )
-    return Qwen2ForCausalLM(cfg), 0, [2]
+    try:
+        from transformers import Qwen2Config, Qwen2ForCausalLM
+
+        cfg = Qwen2Config(
+            vocab_size=32,
+            hidden_size=64,
+            intermediate_size=128,
+            num_hidden_layers=2,
+            num_attention_heads=4,
+            num_key_value_heads=2,
+            max_position_embeddings=256,
+            bos_token_id=1,
+            eos_token_id=2,
+            pad_token_id=0,
+        )
+        return Qwen2ForCausalLM(cfg), 0, [2]
+    except ImportError:
+        model = _TinySmokeQwen2ForCausalLM(
+            vocab_size=32,
+            hidden_size=64,
+            intermediate_size=128,
+            num_hidden_layers=2,
+            num_attention_heads=4,
+            num_key_value_heads=2,
+            max_position_embeddings=256,
+            bos_token_id=1,
+            eos_token_id=2,
+            pad_token_id=0,
+        )
+        return model, 0, [2]
 
 
 # =============================================================================
@@ -2046,7 +2292,7 @@ def compute_batch_advantages_g3(
     vp = np.asarray(val_preds, dtype=np.float64)
     vt = np.asarray(val_targets, dtype=np.float64)
     var_t = float(np.var(vt))
-    critic_r2 = float(1.0 - np.var(vt - vp) / (var_t + 1e-8)) if var_t > 1e-8 else 0.0
+    critic_r2 = float(1.0 - float(np.mean((vt - vp) ** 2)) / (var_t + 1e-8)) if var_t > 1e-8 else 0.0
 
     audit: dict[str, float] = {
         "emp_future_len_cov_bias": round(float(within_prompt_cov_bias), 5),
@@ -2326,21 +2572,32 @@ def run_gradient_shrinkage_controller(
             raw_l_b, metric_active=metric_active, k_apply=half_k, t_min=t_min
         )
 
-        # Strict Cross-Fit Application: Fold B's weights -> Fold A; Fold A's weights -> Fold B!
+        # Strict Cross-Fit Application: Fold B's weights -> Fold A; Fold A's weights -> Fold B,
+        # with INDEPENDENT per-fold advantage normalization (zero O(1/B) cross-fold z-score coupling!).
         w_e_a, w_l_a = float(st_e_a["w"]), float(st_l_a["w"])
         w_e_b, w_l_b = float(st_e_b["w"]), float(st_l_b["w"])
 
-        w_map = torch.zeros_like(adv_mc_raw)
-        w_map[a_start:a_end] = early_mask[a_start:a_end] * w_e_b + late_mask[a_start:a_end] * w_l_b
-        w_map[b_start:b_end] = early_mask[b_start:b_end] * w_e_a + late_mask[b_start:b_end] * w_l_a
-        adv_stein_raw = (1.0 - w_map) * adv_mc_raw + w_map * adv_est_raw
-
-        sel = amask > 0.5
-        if sel.any():
-            vals = adv_stein_raw[sel]
-            adv_norm = ((adv_stein_raw - vals.mean()) / (vals.std(unbiased=False) + 1e-6)) * amask
-        else:
-            adv_norm = adv_stein_raw * amask
+        _, adv_norm_a = blend_advantages_unconfounded(
+            adv_mc_raw[a_start:a_end],
+            adv_est_raw[a_start:a_end],
+            amask[a_start:a_end],
+            w_early=w_e_b,
+            w_late=w_l_b,
+            early_mask=early_mask[a_start:a_end],
+            late_mask=late_mask[a_start:a_end],
+        )
+        _, adv_norm_b = blend_advantages_unconfounded(
+            adv_mc_raw[b_start:b_end],
+            adv_est_raw[b_start:b_end],
+            amask[b_start:b_end],
+            w_early=w_e_a,
+            w_late=w_l_a,
+            early_mask=early_mask[b_start:b_end],
+            late_mask=late_mask[b_start:b_end],
+        )
+        adv_norm = torch.zeros_like(adv_mc_raw)
+        adv_norm[a_start:a_end] = adv_norm_a
+        adv_norm[b_start:b_end] = adv_norm_b
 
         ctrl_log = {
             "w_early": round(0.5 * (w_e_a + w_e_b), 4),
@@ -2504,6 +2761,39 @@ def run_g3_s1_unit_tests(seed: int = 42) -> dict[str, Any]:
     oldlp_err = float((oldlp_ctrl_l[amask_long > 0.5] - lp_ref_long[amask_long > 0.5]).abs().max().item())
     assert oldlp_err < 1e-5, f"Reused old_lp mismatch: {oldlp_err}"
 
+    # Verify strict cross-fold normalization independence in `ustein_v2_strict_crossfit`:
+    # perturbing Fold B (keeping Fold B delta=0 so held-out weights w_e_b=w_l_b=0.0 are fixed)
+    # must leave Fold A `adv_norm` bit-for-bit identical (max |diff| == 0.0)!
+    amc_cf1 = amc_l.clone()
+    aest_cf1 = aest_l.clone()
+    aest_cf1[4:8] = amc_cf1[4:8]
+    amc_cf2 = amc_cf1.clone()
+    aest_cf2 = aest_cf1.clone()
+    amc_cf2[4:8] = amc_cf2[4:8] * 50.0 + 100.0
+    aest_cf2[4:8] = amc_cf2[4:8]
+    ema_cf1 = {
+        "fold_a": {"early": FlooredX3StratumEMAState(), "late": FlooredX3StratumEMAState()},
+        "fold_b": {"early": FlooredX3StratumEMAState(), "late": FlooredX3StratumEMAState()},
+    }
+    ema_cf2 = {
+        "fold_a": {"early": FlooredX3StratumEMAState(), "late": FlooredX3StratumEMAState()},
+        "fold_b": {"early": FlooredX3StratumEMAState(), "late": FlooredX3StratumEMAState()},
+    }
+    adv_cf1, _, clog_cf1 = run_gradient_shrinkage_controller(
+        "ustein_v2_strict_crossfit", tiny_m, l_mods, a_params, opt_tiny, roll_long, amc_cf1, aest_cf1,
+        batch_prompts=4, group_size=2, K_shards=4, ema_state=ema_cf1, lm_chunk_tokens=32,
+    )
+    adv_cf2, _, clog_cf2 = run_gradient_shrinkage_controller(
+        "ustein_v2_strict_crossfit", tiny_m, l_mods, a_params, opt_tiny, roll_long, amc_cf2, aest_cf2,
+        batch_prompts=4, group_size=2, K_shards=4, ema_state=ema_cf2, lm_chunk_tokens=32,
+    )
+    assert clog_cf1["w_early_foldB"] == 0.0 and clog_cf1["w_late_foldB"] == 0.0
+    assert clog_cf2["w_early_foldB"] == 0.0 and clog_cf2["w_late_foldB"] == 0.0
+    crossfit_fold_a_max_diff = float((adv_cf1[:4] - adv_cf2[:4]).abs().max().item())
+    assert crossfit_fold_a_max_diff == 0.0, (
+        f"Cross-fold normalization leak: perturbing Fold B changed Fold A adv_norm by {crossfit_fold_a_max_diff}"
+    )
+
     # 3. Verify Hopper L % 128 != 64 guard in repack_right_padded (test exact L_tot = 65 -> L_in = 64 -> bumped!)
     g65, a65, _, _, _ = repack_right_padded(
         [[5] * 65, [5] * 10], [[0.0] * 10 + [1.0] * 55, [0.0] * 4 + [1.0] * 6], [10, 4], pad_id=0, device=torch.device("cpu")
@@ -2538,6 +2828,7 @@ def run_g3_s1_unit_tests(seed: int = 42) -> dict[str, Any]:
         "flat_welford_vs_ref_max_rel_err": round(max_wf_rel, 8),
         "bypassed_lm_head_grad_max_err": round(grad_err, 8),
         "causal_prefix_slice_max_err": round(prefix_err, 8),
+        "crossfit_fold_isolation_max_diff": crossfit_fold_a_max_diff,
         "hopper_l_mod_128_guard_verified": True,
         "x3_tmin_floor_verified": True,
         "ebpo_welford_verified": True,
@@ -2848,7 +3139,7 @@ def run_g3_s1_task(
             return 0.0
         vp_a = torch.cat(vp_v).numpy()
         vt_a = torch.cat(vt_v).numpy()
-        return float(1.0 - np.var(vt_a - vp_a) / (np.var(vt_a) + 1e-8)) if np.var(vt_a) > 1e-8 else 0.0
+        return float(1.0 - float(np.mean((vt_a - vp_a) ** 2)) / (np.var(vt_a) + 1e-8)) if np.var(vt_a) > 1e-8 else 0.0
 
     warm_train_r2 = 0.0
     warm_val_r2 = 0.0
@@ -2894,7 +3185,7 @@ def run_g3_s1_task(
         if v_preds_all and (ws % max(1, warmstart_steps // 6) == 0 or ws >= warmstart_steps):
             vp = torch.cat(v_preds_all).numpy()
             vt = torch.cat(v_tgts_all).numpy()
-            warm_train_r2 = float(1.0 - np.var(vt - vp) / (np.var(vt) + 1e-8)) if np.var(vt) > 1e-8 else 0.0
+            warm_train_r2 = float(1.0 - float(np.mean((vt - vp) ** 2)) / (np.var(vt) + 1e-8)) if np.var(vt) > 1e-8 else 0.0
             warm_r2_hist.append(round(warm_train_r2, 4))
 
         if ws >= warmstart_steps:
@@ -2957,9 +3248,9 @@ def run_g3_s1_task(
     receipt["tasks"][task_name] = task_receipt
     atomic_write_json(out_path, receipt)
 
-    gae_mean_step_s: float | None = None
-    gae_mean_old_lp_s: float | None = None
-    gae_peak_vram_mib: float | None = None
+    # Strictly offset RL step prompts past warm-start train [0:W*B) and val [W*B:(W+1)*B) slices!
+    rl_prompt_offset = (warmstart_buf_batches + 1) * batch_prompts
+    arm_timing_stats: dict[str, dict[str, float]] = {}
 
     # ---- Step 4: Run All 6 Arms Identically from Cloned Snapshots ----
     for arm in arms_to_run:
@@ -3012,7 +3303,10 @@ def run_g3_s1_task(
             step_nan = False
 
             step_seed = seed + step * 1009
-            b_recs = [train_recs[((step - 1) * batch_prompts + b) % len(train_recs)] for b in range(batch_prompts)]
+            b_recs = [
+                train_recs[(rl_prompt_offset + (step - 1) * batch_prompts + b) % len(train_recs)]
+                for b in range(batch_prompts)
+            ]
 
             # 1) Rollout generation (identical prompts + seed per step!)
             t_g0 = time.perf_counter()
@@ -3240,19 +3534,11 @@ def run_g3_s1_task(
         peak_vram_mib = round(float(torch.cuda.max_memory_allocated()) / (1024.0 ** 2), 2) if device.type == "cuda" else 0.0
         mean_step_s = float(np.mean(step_times_s)) if step_times_s else 0.0
         mean_ctrl_s = float(np.mean(old_lp_or_ctrl_times_s)) if old_lp_or_ctrl_times_s else 0.0
-
-        if arm == "gae_095":
-            gae_mean_step_s = mean_step_s
-            gae_mean_old_lp_s = mean_ctrl_s
-            gae_peak_vram_mib = peak_vram_mib
-
-        net_ctrl_extra_s = max(0.0, mean_ctrl_s - (gae_mean_old_lp_s if gae_mean_old_lp_s is not None else mean_ctrl_s))
-        ctrl_overhead_pct = (100.0 * net_ctrl_extra_s / max(mean_step_s, 1e-6)) if mean_step_s > 0 else 0.0
-        e2e_step_overhead_pct = (
-            100.0 * (mean_step_s - gae_mean_step_s) / max(gae_mean_step_s, 1e-6)
-            if (gae_mean_step_s is not None and gae_mean_step_s > 0)
-            else 0.0
-        )
+        arm_timing_stats[arm] = {
+            "mean_step_s": mean_step_s,
+            "mean_ctrl_s": mean_ctrl_s,
+            "peak_vram_mib": peak_vram_mib,
+        }
 
         ev_traj = arm_rec["eval_trajectory"]
         ev_first = ev_traj[0]
@@ -3284,14 +3570,31 @@ def run_g3_s1_task(
             "mean_w_late": round(float(np.mean(arm_rec["w_late_trajectory"])), 4),
             "peak_cuda_vram_mib": peak_vram_mib,
             "step1_peak_cuda_vram_mib": step1_peak_vram_mib,
-            "peak_vram_delta_vs_gae_mib": round(peak_vram_mib - gae_peak_vram_mib, 2) if gae_peak_vram_mib is not None else 0.0,
+            "peak_vram_delta_vs_gae_mib": None,
             "persistent_controller_vram_mib": 0.0,
             "mean_step_time_s": round(mean_step_s, 3),
-            "mean_net_ctrl_extra_s": round(net_ctrl_extra_s, 3),
-            "mean_step_overhead_pct": round(ctrl_overhead_pct, 3),
-            "e2e_step_overhead_pct": round(e2e_step_overhead_pct, 3),
+            "mean_ctrl_or_oldlp_time_s": round(mean_ctrl_s, 3),
+            "mean_net_ctrl_extra_s": None,
+            "mean_step_overhead_pct": None,
+            "e2e_step_overhead_pct": None,
             "nan_steps": arm_rec["nan_steps"],
         }
+        # Populate vs-GAE timing/VRAM deltas cleanly regardless of arm execution order
+        if "gae_095" in arm_timing_stats:
+            gae_st = arm_timing_stats["gae_095"]
+            for prev_arm, prev_st in arm_timing_stats.items():
+                prev_sum = task_receipt["arms"][prev_arm]["summary"]
+                net_extra_s = max(0.0, prev_st["mean_ctrl_s"] - gae_st["mean_ctrl_s"])
+                ovh_pct = (100.0 * net_extra_s / max(prev_st["mean_step_s"], 1e-6)) if prev_st["mean_step_s"] > 0 else 0.0
+                e2e_pct = (
+                    100.0 * (prev_st["mean_step_s"] - gae_st["mean_step_s"]) / max(gae_st["mean_step_s"], 1e-6)
+                    if gae_st["mean_step_s"] > 0
+                    else 0.0
+                )
+                prev_sum["peak_vram_delta_vs_gae_mib"] = round(prev_st["peak_vram_mib"] - gae_st["peak_vram_mib"], 2)
+                prev_sum["mean_net_ctrl_extra_s"] = round(net_extra_s, 3)
+                prev_sum["mean_step_overhead_pct"] = round(ovh_pct, 3)
+                prev_sum["e2e_step_overhead_pct"] = round(e2e_pct, 3)
         atomic_write_json(out_path, receipt)
         del opt_actor, opt_critic
         gc.collect()
@@ -3322,6 +3625,7 @@ def main() -> None:
     parser.add_argument("--task", type=str, default="all", choices=["toolmath", "math", "all"])
     parser.add_argument("--model", type=str, default="Qwen/Qwen2.5-3B-Instruct")
     parser.add_argument("--out-dir", type=str, default="experiments/v090_empirical/results/wave_b")
+    parser.add_argument("--out", type=str, default=None, help="Optional explicit output JSON path (overrides --out-dir)")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--steps", type=int, default=0, help="RL steps per arm (default: 24 full, 2 smoke)")
     parser.add_argument("--warmstart-steps", type=int, default=0, help="Critic warm-start steps (default: 36 full, 2 smoke)")
@@ -3388,9 +3692,10 @@ def main() -> None:
         turn2_max_tokens = 10
         vapo_alpha = 0.25
 
-        tool_train = [{"id": f"st_tr_{i}", "question": f"tq{i}", "prompt": f"tp{i}", "gold": float(i), "gold_str": str(i)} for i in range(32)]
+        n_smoke_train = max(64, (steps + warmstart_buf_batches + 2) * batch_prompts)
+        tool_train = [{"id": f"st_tr_{i}", "question": f"tq{i}", "prompt": f"tp{i}", "gold": float(i), "gold_str": str(i)} for i in range(n_smoke_train)]
         tool_eval = [{"id": f"st_ev_{i}", "question": f"teq{i}", "prompt": f"tep{i}", "gold": float(i), "gold_str": str(i)} for i in range(n_eval)]
-        math_train = [{"id": f"sm_tr_{i}", "question": f"mq{i}", "prompt": f"mp{i}", "gold": float(i), "gold_str": str(i)} for i in range(32)]
+        math_train = [{"id": f"sm_tr_{i}", "question": f"mq{i}", "prompt": f"mp{i}", "gold": float(i), "gold_str": str(i)} for i in range(n_smoke_train)]
         math_eval = [{"id": f"sm_ev_{i}", "question": f"meq{i}", "prompt": f"mep{i}", "gold": float(i), "gold_str": str(i)} for i in range(n_eval)]
         tool_meta = {"train_source": "smoke_synthetic", "eval_source": "smoke_synthetic"}
         math_meta = {"train_source": "smoke_synthetic", "eval_source": "smoke_synthetic"}
@@ -3468,7 +3773,7 @@ def main() -> None:
     actor_init_snap = snapshot_params_cpu(actor_params)
     critic_init_snap = snapshot_params_cpu(critic_params)
 
-    out_path = Path(args.out_dir) / f"g3_s1_ustein_3b_rlvr_s{args.seed}.json"
+    out_path = Path(args.out) if args.out else (Path(args.out_dir) / f"g3_s1_ustein_3b_rlvr_s{args.seed}.json")
     receipt: dict[str, Any] = {
         "experiment": "G3_S1_ustein_3b_rlvr",
         "mode": "smoke" if is_smoke else "full",

@@ -72,7 +72,7 @@ For $m = 3$, $R = (0, 1, 10)$, $p = (\frac{1}{50}, \frac{97}{100}, \frac{1}{100}
   \qquad
   \langle E_{\mathrm{mixed}}(A_{\mathrm{norm}}), \nabla J(p)\rangle = -\frac{15{,}261}{156{,}250{,}000} < 0.
 \]
-(Bessel normalization scales both inner products by $1/\sqrt{2}$, and this $K=2$ reversal persists for $\varepsilon < 0.0356$ under population std or $\varepsilon < 0.0503$ under Bessel std. On this same witness, larger groups dilute the single-replayed-peer coupling: $K = 3$ flips back to positive ascent, $+2.23\times 10^{-4}$ (population std), and $K = 8$ retains $94\%$ of on-policy ascent.)
+(Bessel normalization scales both inner products by $1/\sqrt{2}$, and this $K=2$ reversal persists for $\varepsilon < 0.03556$ under population std or $\varepsilon < 0.05029$ under Bessel std. On this same witness, larger groups dilute the single-replayed-peer coupling: $K = 3$ flips back to positive ascent, $+2.23\times 10^{-4}$ (population std), and $K = 8$ retains $94\%$ of on-policy ascent.)
 \end{theorem}
 
 \begin{proof}
@@ -122,7 +122,7 @@ Canceling $q_a$ with $p_a/q_a$ collapses both sums to $\sum_{a,y} p_a p_y A(R_a,
 Unlike dropping variance division alone, decoupling removes Proposition~\ref{prop:bias}'s bias for unfiltered replay even under nonlinear or std-normalized advantages (and avoids stale-baseline variance in the fresh term). Within a single mixed group of one unfiltered replayed rollout and $F \ge 2$ fresh rollouts ($K = F + 1 \ge 3$), normalizing each fresh rollout against its $F - 1$ fresh leave-one-out peers and the replayed rollout against any $(F-1)$-subset of fresh rollouts matches the pure $F$-rollout on-policy update identically. Two practical caveats govern deployment: (i) under \emph{filtered} mean-centered replay ($x^* \sim q(\cdot \mid R > 0)$ with $A_{\mathrm{mean}}$), peer decoupling is a literal no-op in expectation ($\widetilde{E}_{\mathrm{decoupled}}^{\mathrm{filt}}(A_{\mathrm{mean}}) = g$ identically, because $\sum_b p_b s(b) = 0$ already cancels the baseline shift in the fresh term), so correcting filtered bias requires calibrating by the selection mass $Q_+$; and (ii) unclipped trajectory-level importance ratios $p(x^*)/q(x^*)$ substantially increase gradient variance under policy shift, motivating variance-controlled or clipped replay weighting in practice.
 
 \vspace{0.45em}
-\noindent\textbf{Acknowledgments.} The author used Gemini Neon as an AI assistant for mathematical exploration, engineering, and drafting, and Claude (paired with an air-gapped Lean~4 prover) for Lean~4 formalization and independent verification audits. All proofs and calculations were verified by the author, who assumes full responsibility for this note.
+\noindent\textbf{Acknowledgments.} The author used Gemini as an AI assistant for mathematical exploration, engineering, and drafting, and Claude (paired with an air-gapped Lean~4 prover) for Lean~4 formalization and independent verification audits. All proofs and calculations were verified by the author, who assumes full responsibility for this note.
 
 {\footnotesize
 \bibliographystyle{abbrvnat}

@@ -1,5 +1,8 @@
 # Halo Mathematical Library — 8-Minute Technical Presentation Deck & Reviewer Q&A
 
+> [!NOTE]
+> **Historical Snapshot (`v0.9.1`):** This archival presentation deck preserves an earlier sprint snapshot (`123` Lean theorems / `51` RLVR theorems) prior to expanding the library, splitting out the standalone arXiv manuscripts, and tightening scope calibrations across `v0.6.0–v0.9.1`. For authoritative current claims, Lean 4.36 `ComparatorChallenges` specifications, and retired confounds, see Papers 1–2 ([`graded_grpo_contact.tex`](./graded_grpo_contact.tex), [`exgrpo_counterexample_note.tex`](./exgrpo_counterexample_note.tex)) and [`../ERRATA.md`](../ERRATA.md).
+
 > **Format:** 10 slides timed for an **8:00 runtime** (conference spotlight, Halo review, or lab seminar) + **8 Technical Reviewer Q&A Cards**.  
 > **Verification Scope:** Every rational value, theorem ID, and Halo telemetry figure matches the audited Lean 4.36 and empirical receipts (`0 sorry`, `0 native_decide`, external `leanchecker` EXIT `0`).
 

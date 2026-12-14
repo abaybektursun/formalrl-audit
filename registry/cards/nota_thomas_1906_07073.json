@@ -54,7 +54,7 @@
     },
     {
       "declaration": "Wave4QuantCurl.schwarz_nonexact_obstruction",
-      "module": "HaloUnified.Wave4.Wave4QuantCurl",
+      "module": "HaloUnified.Wave4.QuantCurl.Core",
       "status": "PROVEN_LEAN",
       "summary": "General Banach-space Clairaut/Schwarz obstruction engine ruling out any local C^2 scalar potential under nonzero curl, unifying Nota & Thomas (2020) with modern RLVR curl obstructions."
     }

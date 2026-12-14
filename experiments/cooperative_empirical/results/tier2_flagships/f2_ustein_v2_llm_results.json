@@ -5699,7 +5699,7 @@
           "steps_target": 32
         }
       },
-      "status": "running",
+      "status": "completed",
       "gpu_name": "NVIDIA H200",
       "arms_completed": 6,
       "arms_total": 6
@@ -9148,7 +9148,7 @@
           "timeout_note": "Reached 80-minute hard SPOT timeout (exit_code=124 on formalrl-f2-llm-toolmath-20261213-113935) after completing step 16/32; all 16 training steps and eval checkpoints (steps 0, 8, 16) are preserved verbatim."
         }
       },
-      "status": "running",
+      "status": "completed_with_mc100_partial",
       "gpu_name": "NVIDIA H100 80GB HBM3",
       "arms_completed": 3,
       "arms_partial": 1,

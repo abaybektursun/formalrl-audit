@@ -14,7 +14,7 @@ Cooperative Theory-Meets-Practice Verification Suite for ExGRPO (Zhan et al., IC
 2. EXACT FINITE WITNESSES, K-DEPENDENCE & PROPOSITION 3 UNFILTERED VS. FILTERED SCOPING:
    - Unfiltered std-normalized reversal (ExGRPO note Thm 1): R=(0,1,10), p=(2,97,1)/100, q=(98,1,1)/100:
      exact Fraction K=2 <E_pure, grad J> = +8061/12500000 vs <E_mixed, grad J> = -15261/156250000 < 0;
-     exact eps thresholds (0.0356 pop / 0.0503 Bessel); exact K-dependence showing K=3 flips back to
+     exact eps thresholds (< 0.03556 pop / < 0.05029 Bessel); exact K-dependence showing K=3 flips back to
      positive ascent (+2.23e-4) and K=8 retains ~94% of on-policy ascent.
    - Filtered mean-centered graded non-collinearity & reversal (ExGRPO note Prop. 2):
      R=(0,1,2) det(g, grad J) = -3/500 != 0; AND graded filtered reversal witness R=(0,203,309) at
@@ -303,8 +303,8 @@ def verify_exact_witnesses_and_k_dependence() -> dict[str, Any]:
     # Exact eps thresholds at K=2 (population ddof=0 & Bessel ddof=1)
     eps_pop = float(brentq(lambda e: eval_std_grpo_k(2, eps=e, ddof=0)[1], 0.0, 0.2, xtol=1e-12))
     eps_bessel = float(brentq(lambda e: eval_std_grpo_k(2, eps=e, ddof=1)[1], 0.0, 0.2, xtol=1e-12))
-    assert abs(eps_pop - 0.0356) < 5e-4
-    assert abs(eps_bessel - 0.0503) < 5e-4
+    assert abs(eps_pop - 0.03556) < 1e-4
+    assert abs(eps_bessel - 0.05029) < 1e-4
 
     # --- Witness 2a: Graded non-collinearity at R=(0, 1, 2), p=(1/2, 2/5, 1/10), q=(1/2, 1/10, 2/5) ---
     R2a = [Fraction(0), Fraction(1), Fraction(2)]

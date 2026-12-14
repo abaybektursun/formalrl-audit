@@ -4,7 +4,8 @@
   "theorem_names": [
     "ComparatorChallenges.GumbelMuZero.vmix_violates_interior_monotonicity",
     "ComparatorChallenges.GumbelMuZero.v_monotone_interior_dominates_both",
-    "ComparatorChallenges.GumbelMuZero.v_monotone_interior_preserves_policy_improvement_lower_bound"
+    "ComparatorChallenges.GumbelMuZero.v_monotone_interior_scalar_lower_bound",
+    "ComparatorChallenges.GumbelMuZero.v_monotone_interior_violates_policy_improvement"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]

@@ -76,7 +76,7 @@
     },
     {
       "declaration": "HaloUnified.Wave3.Proofs.Q2.Q2_TruncationFrontierAndGuardImpossibility",
-      "module": "HaloUnified.Wave3.Proofs.Q2",
+      "module": "HaloUnified.Wave3.Proofs.Q2_ReweightedScoreFields",
       "status": "PROVEN_LEAN",
       "summary": "Sharp two-branch Scarf/Lo upper bound B(c, V) on the V-trace mass deficit 1 - Z_cbar = E_mu[(pi/mu - c_bar)^+]."
     }

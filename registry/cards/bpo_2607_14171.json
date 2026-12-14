@@ -39,19 +39,19 @@
   "lean_theorems": [
     {
       "declaration": "HaloUnified.Wave3.Proofs.Q3.Q3_BLUPExactUnbiasednessAndRiskDecomposition",
-      "module": "HaloUnified.Wave3.Proofs.Q3",
+      "module": "HaloUnified.Wave3.Proofs.Q3_ShrinkageImpossibility",
       "status": "PROVEN_LEAN",
       "summary": "Exact unbiasedness and score-energy risk decomposition for our THM-E11 Bühlmann-GLS credibility family BLUP(k) bridging Tree-TD (k=0) and LOO (k=inf)."
     },
     {
       "declaration": "HaloUnified.Wave3.Proofs.Q3.Q3_UniformShrinkageImpossibility",
-      "module": "HaloUnified.Wave3.Proofs.Q3",
+      "module": "HaloUnified.Wave3.Proofs.Q3_ShrinkageImpossibility",
       "status": "PROVEN_LEAN",
       "summary": "Universal impossibility (all G >= 3, all finite k >= 0): BLUP(k) strictly increases policy-gradient MSE over LOO on the symmetric 2-level binary tree, proving scalar-advantage variance bounds like BPO Thm 4.3 do not transfer to gradient MSE."
     },
     {
       "declaration": "HaloUnified.Wave3.Proofs.Q3.Q3_RadixFutureLeakageBias",
-      "module": "HaloUnified.Wave3.Proofs.Q3",
+      "module": "HaloUnified.Wave3.Proofs.Q3_ShrinkageImpossibility",
       "status": "PROVEN_LEAN",
       "summary": "Certifies exact unbiasedness for prefix-predictable baselines (confirming BPO Thm 4.1 under i.i.d. prefix-predictable siblings) AND proves exact -1/54 bias when branch parameters leak realized future-split information (illuminating the backbone-entropy fork leakage mechanism in BPO / TreeRL)."
     },

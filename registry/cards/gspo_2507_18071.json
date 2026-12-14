@@ -71,7 +71,7 @@
     },
     {
       "declaration": "HaloUnified.Wave3.Proofs.Q2.Q2_TruncationFrontierAndGuardImpossibility",
-      "module": "HaloUnified.Wave3.Proofs.Q2",
+      "module": "HaloUnified.Wave3.Proofs.Q2_ReweightedScoreFields",
       "status": "PROVEN_LEAN",
       "summary": "Establishes the sharp two-branch Scarf/Lo truncation bias frontier for clipped importance ratios."
     }

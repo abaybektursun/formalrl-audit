@@ -70,7 +70,7 @@
     },
     {
       "declaration": "Wave4GRPOContact.W4_2c_UniversalSymmetricRLVRExactness",
-      "module": "HaloUnified.Wave4.Wave4GRPOContact",
+      "module": "HaloUnified.Wave4.GRPOContact.W4_2c_UniversalSymmetricRLVRExactness",
       "status": "PROVEN_LEAN",
       "summary": "Certifies that unfiltered length-free symmetric/LOO group advantages (Dr. GRPO baseline) remain exact Level-0 gradients."
     }

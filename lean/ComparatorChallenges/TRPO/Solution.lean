@@ -123,7 +123,7 @@ theorem trpo_w2_exact_gap {γ α : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1)
   · intro s a
     have hγnn : 0 ≤ γ := le_of_lt hγ0
     fin_cases s <;> fin_cases a <;>
-      simp [advantage, T2, r2, abs_of_nonneg hγnn, abs_neg] <;> ring
+      simp [advantage, T2, r2, abs_of_nonneg hγnn, abs_neg]
   · simp only [surrogateL, advantage, Fin.sum_univ_four, Fin.sum_univ_three,
       T2, r2, ρ02, π2_new, vH, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
     field_simp [h1γ, hden]

@@ -1,5 +1,8 @@
 # Online Priority & Prior-Art Novelty Audit Report (2020–December 2026)
 
+> [!NOTE]
+> **Historical Snapshot (`v0.9.1`):** This archival dossier preserves an earlier priority/novelty audit snapshot (`286` Lean theorems) prior to splitting out the standalone arXiv manuscripts and tightening scope, prior-art attributions, and retired confounds across `v0.6.0–v0.9.1`. For authoritative current claims and scope calibrations, see Papers 1–2 ([`../papers/graded_grpo_contact.tex`](../papers/graded_grpo_contact.tex), [`../papers/exgrpo_counterexample_note.tex`](../papers/exgrpo_counterexample_note.tex)) and [`../ERRATA.md`](../ERRATA.md).
+
 **Audit Scope:** Exhaustive live web-search audit (arXiv, OpenReview, NeurIPS/ICML/ICLR 2025–2026 proceedings, Semantic Scholar, GitHub, and Lean 4 / Coq / Isabelle formal-math repositories through December 2026) across all **8 core findings** of the `halo_lean_unified` Lean 4.36 library (`286` kernel-verified theorems across `P1–P7`).
 
 **Audit Standard:** Adversarial peer-review calibration. Every finding and sub-claim is graded on a four-tier priority scale:

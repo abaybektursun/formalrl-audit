@@ -6,7 +6,9 @@ Checks:
 2. Every registry/cards/*.json against schema.json (types, required keys,
    additionalProperties, patterns, enums, numeric bounds, Governance invariants).
 3. Lean certificate cross-check: every lean_theorems entry with status
-   PROVEN_LEAN must exist verbatim in lean/certificates.json.
+   PROVEN_LEAN must exist verbatim in lean/certificates.json, and EVERY
+   lean_theorems[*].module must resolve to an existing .lean file under lean/
+   matching its proof_file in lean/certificates.json.
 4. Reproducer path syntax check (and on-disk existence when reproducers/
    is present or --require-reproducers is specified).
 5. registry/index.json integrity: exact 36-paper closed corpus (35 core + #36
@@ -30,7 +32,8 @@ REGISTRY_DIR = REPO_ROOT / "registry"
 SCHEMA_PATH = REGISTRY_DIR / "schema.json"
 INDEX_PATH = REGISTRY_DIR / "index.json"
 CARDS_DIR = REGISTRY_DIR / "cards"
-LEAN_CERTS_PATH = REPO_ROOT / "lean" / "certificates.json"
+LEAN_DIR = REPO_ROOT / "lean"
+LEAN_CERTS_PATH = LEAN_DIR / "certificates.json"
 REPRODUCERS_DIR = REPO_ROOT / "reproducers"
 
 
@@ -111,6 +114,26 @@ def load_lean_declarations(certs_path: Path) -> set[str]:
     return {entry["declaration"] for entry in data.get("certificates", []) if "declaration" in entry}
 
 
+def load_lean_module_map(certs_path: Path) -> dict[str, str]:
+    if not certs_path.is_file():
+        return {}
+    data = json.loads(certs_path.read_text(encoding="utf-8"))
+    mapping: dict[str, str] = {}
+    for entry in data.get("certificates", []):
+        decl = entry.get("declaration")
+        proof_file = entry.get("proof_file")
+        if isinstance(decl, str) and isinstance(proof_file, str) and proof_file.endswith(".lean"):
+            mapping[decl] = proof_file[:-5].replace("/", ".")
+    return mapping
+
+
+def lean_module_to_rel_path(module_name: str) -> Path | None:
+    parts = module_name.split(".")
+    if not parts or any(not p or p in (".", "..") or "/" in p or "\\" in p for p in parts):
+        return None
+    return Path(*parts).with_suffix(".lean")
+
+
 def load_declared_reproducer_modules() -> set[str]:
     init_path = REPRODUCERS_DIR / "__init__.py"
     if not init_path.is_file():
@@ -126,6 +149,7 @@ def validate_card(
     declared_repro_mods: set[str],
     require_reproducers: bool,
     warnings: list[str],
+    lean_modules_by_decl: dict[str, str] | None = None,
 ) -> tuple[dict[str, Any] | None, list[str]]:
     errors: list[str] = []
     rel = card_path.relative_to(REPO_ROOT).as_posix()
@@ -166,14 +190,38 @@ def validate_card(
             f"{rel}: CERTIFIED_LEAN badge cannot carry LITERAL_THEOREM_REFUTED, REMARK_REFUTED, or REMARK_OVERSCOPED tag"
         )
 
-    # Lean theorem cross-check against lean/certificates.json
-    if lean_decls:
-        for idx, thm in enumerate(card["lean_theorems"]):
-            if thm["status"] == "PROVEN_LEAN" and thm["declaration"] not in lean_decls:
+    # Lean theorem cross-check against lean/certificates.json & on-disk .lean modules
+    lean_dir = REPO_ROOT / "lean" if (REPO_ROOT / "lean").is_dir() else LEAN_DIR
+    for idx, thm in enumerate(card["lean_theorems"]):
+        decl = thm["declaration"]
+        mod = thm["module"]
+        if lean_decls and thm["status"] == "PROVEN_LEAN" and decl not in lean_decls:
+            errors.append(
+                f"{rel}.lean_theorems[{idx}]: PROVEN_LEAN declaration "
+                f"{decl!r} not found in lean/certificates.json"
+            )
+        mod_rel = lean_module_to_rel_path(mod)
+        if mod_rel is None:
+            errors.append(
+                f"{rel}.lean_theorems[{idx}].module: invalid Lean module path {mod!r}"
+            )
+        else:
+            mod_abs = lean_dir / mod_rel
+            if not mod_abs.is_file():
                 errors.append(
-                    f"{rel}.lean_theorems[{idx}]: PROVEN_LEAN declaration "
-                    f"{thm['declaration']!r} not found in lean/certificates.json"
+                    f"{rel}.lean_theorems[{idx}].module: Lean module {mod!r} "
+                    f"does not resolve to an existing file at lean/{mod_rel.as_posix()}"
                 )
+        if (
+            lean_modules_by_decl
+            and thm["status"] == "PROVEN_LEAN"
+            and decl in lean_modules_by_decl
+            and mod != lean_modules_by_decl[decl]
+        ):
+            errors.append(
+                f"{rel}.lean_theorems[{idx}].module: module {mod!r} does not match "
+                f"lean/certificates.json proof_file module {lean_modules_by_decl[decl]!r}"
+            )
 
     # Reproducer path safety & existence check
     script_rel = card["reproducer"]["script"]
@@ -359,6 +407,42 @@ def validate_index(
             f"{rel}.counts_by_badge {index['counts_by_badge']} != actual {dict(badge_counts)}"
         )
 
+    # Optional ComparatorChallenges metadata summary check
+    if "comparator_challenges" in index:
+        cc = index["comparator_challenges"]
+        lean_dir = REPO_ROOT / "lean" if (REPO_ROOT / "lean").is_dir() else LEAN_DIR
+        if not isinstance(cc, dict) or not isinstance(cc.get("specs"), list):
+            errors.append(f"{rel}.comparator_challenges: must be an object with a 'specs' list")
+        else:
+            specs = cc["specs"]
+            if cc.get("total_specs") != len(specs):
+                errors.append(
+                    f"{rel}.comparator_challenges.total_specs ({cc.get('total_specs')}) != len(specs) ({len(specs)})"
+                )
+            total_thms = 0
+            for sidx, spec in enumerate(specs):
+                sp = f"{rel}.comparator_challenges.specs[{sidx}]"
+                if not isinstance(spec, dict):
+                    errors.append(f"{sp}: must be an object")
+                    continue
+                cfg_rel = spec.get("config_path", "")
+                if not isinstance(cfg_rel, str) or not (lean_dir / cfg_rel).is_file():
+                    errors.append(f"{sp}.config_path: missing file lean/{cfg_rel}")
+                for mkey in ("challenge_module", "solution_module"):
+                    mval = spec.get(mkey, "")
+                    mrel = lean_module_to_rel_path(mval) if isinstance(mval, str) else None
+                    if mrel is None or not (lean_dir / mrel).is_file():
+                        errors.append(f"{sp}.{mkey}: module {mval!r} missing under lean/")
+                thms = spec.get("theorem_names", [])
+                if not isinstance(thms, list) or spec.get("theorem_count") != len(thms):
+                    errors.append(f"{sp}.theorem_count mismatch with theorem_names")
+                else:
+                    total_thms += len(thms)
+            if cc.get("total_theorems") != total_thms:
+                errors.append(
+                    f"{rel}.comparator_challenges.total_theorems ({cc.get('total_theorems')}) != actual ({total_thms})"
+                )
+
     return errors
 
 
@@ -371,6 +455,7 @@ def validate_registry(require_reproducers: bool = False) -> tuple[bool, list[str
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
 
     lean_decls = load_lean_declarations(LEAN_CERTS_PATH)
+    lean_modules_by_decl = load_lean_module_map(LEAN_CERTS_PATH)
     if not lean_decls:
         warnings.append("lean/certificates.json not found or empty; Lean declaration cross-check skipped")
 
@@ -384,10 +469,19 @@ def validate_registry(require_reproducers: bool = False) -> tuple[bool, list[str
     seen_card_arxiv: dict[str, str] = {}
     proven_lean_refs = 0
     wave6_refs = 0
+    total_lean_refs = 0
+    lean_module_paths_verified = 0
+    lean_dir = REPO_ROOT / "lean" if (REPO_ROOT / "lean").is_dir() else LEAN_DIR
 
     for cpath in card_files:
         card, card_errs = validate_card(
-            cpath, schema, lean_decls, declared_repro_mods, require_reproducers, warnings
+            cpath,
+            schema,
+            lean_decls,
+            declared_repro_mods,
+            require_reproducers,
+            warnings,
+            lean_modules_by_decl=lean_modules_by_decl,
         )
         errors.extend(card_errs)
         if isinstance(card, dict) and "slug" in card:
@@ -405,6 +499,10 @@ def validate_registry(require_reproducers: bool = False) -> tuple[bool, list[str
                 else:
                     seen_card_arxiv[aid] = slug
             for thm in card.get("lean_theorems", []):
+                total_lean_refs += 1
+                mod_rel = lean_module_to_rel_path(thm.get("module", ""))
+                if mod_rel is not None and (lean_dir / mod_rel).is_file():
+                    lean_module_paths_verified += 1
                 if thm.get("status") == "PROVEN_LEAN":
                     proven_lean_refs += 1
                 elif thm.get("status") == "WAVE6_PENDING_SYNC":
@@ -419,6 +517,8 @@ def validate_registry(require_reproducers: bool = False) -> tuple[bool, list[str
         "cards_checked": len(card_files),
         "lean_certs_loaded": len(lean_decls),
         "proven_lean_refs_verified": proven_lean_refs,
+        "total_lean_refs": total_lean_refs,
+        "lean_module_paths_verified": lean_module_paths_verified,
         "wave6_refs_tracked": wave6_refs,
     }
     return len(errors) == 0, errors, warnings, stats
@@ -451,6 +551,7 @@ def main(argv: list[str] | None = None) -> int:
         f"{stats['cards_checked']} audit cards, "
         f"{stats['proven_lean_refs_verified']} PROVEN_LEAN theorem refs verified against "
         f"{stats['lean_certs_loaded']} certificates, "
+        f"{stats['lean_module_paths_verified']}/{stats['total_lean_refs']} Lean module paths verified on disk, "
         f"{stats['wave6_refs_tracked']} pending refs tracked."
     )
     return 0

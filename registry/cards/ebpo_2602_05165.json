@@ -61,7 +61,7 @@
     },
     {
       "declaration": "HaloUnified.Wave3.Proofs.Q3.Q3_UniformShrinkageImpossibility",
-      "module": "HaloUnified.Wave3.Proofs.Q3",
+      "module": "HaloUnified.Wave3.Proofs.Q3_ShrinkageImpossibility",
       "status": "PROVEN_LEAN",
       "summary": "Companion prefix-tree shrinkage impossibility proving no finite credibility k >= 0 uniformly beats LOO in gradient MSE for any G >= 3."
     }

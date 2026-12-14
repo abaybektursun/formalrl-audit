@@ -72,7 +72,7 @@
     },
     {
       "declaration": "Wave4GRPOContact.W4_2c_UniversalSymmetricRLVRExactness",
-      "module": "HaloUnified.Wave4.Wave4GRPOContact",
+      "module": "HaloUnified.Wave4.GRPOContact.W4_2c_UniversalSymmetricRLVRExactness",
       "status": "PROVEN_LEAN",
       "summary": "Certifies universal Level-0 exactness for unnormalized symmetric/LOO RLVR objectives on graded and binary rewards."
     }

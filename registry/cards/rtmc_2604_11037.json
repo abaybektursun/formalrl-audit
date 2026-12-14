@@ -37,25 +37,25 @@
   "lean_theorems": [
     {
       "declaration": "HaloUnified.Wave3.Proofs.Q3.Q3_BLUPExactUnbiasednessAndRiskDecomposition",
-      "module": "HaloUnified.Wave3.Proofs.Q3",
+      "module": "HaloUnified.Wave3.Proofs.Q3_ShrinkageImpossibility",
       "status": "PROVEN_LEAN",
       "summary": "Proves exact unbiasedness and risk decomposition for the exclusive LOO Bühlmann-GLS repair of RTMC Eq. (11)."
     },
     {
       "declaration": "HaloUnified.Wave3.Proofs.Q3.Q3_UniformShrinkageImpossibility",
-      "module": "HaloUnified.Wave3.Proofs.Q3",
+      "module": "HaloUnified.Wave3.Proofs.Q3_ShrinkageImpossibility",
       "status": "PROVEN_LEAN",
       "summary": "Proves that even after fixing self-inclusion, NO finite k >= 0 (including k=2) uniformly beats LOO in gradient MSE for any G >= 3."
     },
     {
       "declaration": "HaloUnified.Wave3.Proofs.Q3.Q3_RadixFutureLeakageBias",
-      "module": "HaloUnified.Wave3.Proofs.Q3",
+      "module": "HaloUnified.Wave3.Proofs.Q3_ShrinkageImpossibility",
       "status": "PROVEN_LEAN",
       "summary": "Proves exact -1/54 leakage bias when credibility weight k depends on realized tree splits."
     },
     {
       "declaration": "Wave5THME2.E2_1_InclusiveSubtreeMeanWeightBias",
-      "module": "HaloUnified.Wave5.Wave5THME2",
+      "module": "HaloUnified.Wave5.THME2.E2_1_InclusiveSubtreeMeanWeightBias",
       "status": "PROVEN_LEAN",
       "summary": "Exact closed-form attenuation w_G(pi) < 1 of self-inclusive subtree baselines."
     }

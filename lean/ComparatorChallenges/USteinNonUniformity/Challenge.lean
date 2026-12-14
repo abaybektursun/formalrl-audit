@@ -11,14 +11,21 @@ Han et al., arXiv:2602.05165):
 1. Sample-split requirement: finite-sample MSE identities require shrinking an independent
    hold-out base estimator (`Z` on `(Ω₂, π₂)` under product measure `pairProb`), NOT an
    in-sample shard average `X̄_K` coupled to the estimated shrinkage weight.
-2. Noise-trace assumptions: `E2` (Theorem 2) treats the metric variance trace `τ` as known,
-   whereas `X3` (Theorem 3) allows an estimated noise trace via single-observation unbiased
-   samples `Y` satisfying `E[Y] = τ` and a strict pointwise floor `Y ≥ tMin > 0`.
+2. Noise-trace assumptions and decoupled-variance disclosure: `E2` (Theorem 2) treats the metric
+   variance trace `τ` as known; Theorem 2(i) evaluates the matched-variance witness
+   (`s2 = Var(cexX) = 3`, `K = 2`, exact `MSE = 1899/361 > 3`), whereas Theorem 2(ii) decouples
+   the hold-out noise variance `s2 < 9 * (1/4)^K` from the fixed shard variance `Var(cexX) = 3`.
+   `X3` (Theorem 3) allows an estimated noise trace via single-observation unbiased samples `Y`
+   satisfying `E[Y] = τ` and a strict pointwise floor `Y ≥ tMin > 0`.
 3. Consistency of non-uniformity and instance-dependent dominance: `E2_B7` (Theorem 2) refutes
-   any uniform finite shard count `K` valid across all `(B, τ)` (as `τ → 0+` or `B → 0+`),
+   any uniform finite shard count `K` valid across all `(B, τ)` (as decoupled hold-out `τ → 0+`),
    while `X3` (Theorem 3) shows that every fixed instance `(B > 0, τ > 0)` admits strict
    sample-split MSE dominance over both unshrunk and zero baselines once `n` exceeds the
    explicit instance-dependent threshold `sampleThreshold B τ tMin Var(X) Var(Y)`.
+4. Formal-to-deployed scope gap: `X3` (Theorem 3) formalizes shrinking an unbiased hold-out
+   estimator `Z` toward `0` (equivalently, toward a zero-variance / orthogonal-innovation baseline
+   with zero cross-covariance), whereas deployed `U-Stein RL v2` blends correlated estimators with
+   estimated cross-covariance `C = Cov(r, d)`, temporal EMA smoothing, and `z`-score gates.
 -/
 
 /-- Finite probability mass function predicate on a finite sample space `Ω`. -/
@@ -150,14 +157,15 @@ theorem multi_stratum_cauchy_schwarz_dominance_iff {ι : Type} [Fintype ι] [Non
 
 /-- 2. `E2_B7` exact finite-sample non-uniformity refutation (`1899 / 361 > 3`):
     on the 1D witness `X ∈ {0, 4}` with probabilities `(1/4, 3/4)` (`M = 1`, `b = 3`, `B = 9`,
-    `τ = 3`), even with EXACT known `τ = 3` and an independent hold-out shard `Y ~ X`:
-    (i) the unshrunk hold-out baseline achieves `MSE = 3`, whereas the `K = 2` cross-shard
-        positive-part U-statistic plug-in estimator `α̂₊(X₁, X₂) • Y` incurs exact
-        `MSE = 1899 / 361 > 3` (strictly worse than unshrunk!);
-    (ii) for EVERY finite shard count `K ≥ 2` and positive noise variance `s2 > 0`, whenever the
-         hold-out noise trace satisfies `τ < 9 * (1 / 4) ^ K`, the plug-in risk strictly exceeds
-         unshrunk risk `τ`, refuting any uniform finite shard count `K ≥ 2` valid across all
-         `(B, τ > 0)`. -/
+    `Var(cexX) = 3`), even with EXACT known `τ` and an independent hold-out shard:
+    (i) at matched hold-out variance `s2 = Var(cexX) = 3` (`Y ~ X`), the unshrunk hold-out baseline
+        achieves `MSE = 3`, whereas the `K = 2` cross-shard positive-part U-statistic plug-in
+        estimator `α̂₊(X₁, X₂) • Y` incurs exact `MSE = 1899 / 361 > 3` (strictly worse than unshrunk!);
+    (ii) for EVERY finite shard count `K ≥ 2` and positive DECOUPLED hold-out noise variance
+         `s2 > 0` (keeping the weight-estimation shard variance fixed at `Var(cexX) = 3` while
+         taking hold-out `τ = s2 < 9 * (1 / 4) ^ K`), the plug-in risk strictly exceeds unshrunk
+         risk `τ`, refuting any uniform finite shard count `K ≥ 2` valid across all `(B, τ > 0)`
+         as decoupled `τ → 0+`. -/
 theorem e2_b7_finite_sample_nonuniformity_refutation :
     IsProb cexProb ∧
     meanVec cexProb cexX = (fun _ => 3) ∧
@@ -185,7 +193,10 @@ theorem e2_b7_finite_sample_nonuniformity_refutation :
     pointwise floor `Y ≥ tMin > 0`, for EVERY sample size
     `n ≥ sampleThreshold B τ tMin Var(X) Var(Y)`, the sample-split positive-part estimator
     `posShrink (sampleMean X n) (sampleMean Y n) • Z` strictly improves metric MSE over BOTH
-    the unshrunk baseline `Z` (`MSE = τ`) and the zero baseline (`MSE = B`). -/
+    the unshrunk baseline `Z` (`MSE = τ`) and the zero baseline (`MSE = B`).
+    Scope note: formalizes shrinking an unbiased estimator toward `0` (orthogonal-innovation /
+    zero-variance target), whereas deployed `U-Stein RL v2` adds estimated cross-covariance
+    `C = Cov(r, d)`, temporal EMA, and `z`-gates. -/
 theorem x3_sample_split_instance_dependent_dominance
     {Ω Ω₂ : Type} [Fintype Ω] [Fintype Ω₂] {d : ℕ}
     (p : Ω → ℝ) (X Y : Ω → ℝ)

@@ -68,7 +68,7 @@
     "wave5b_fable_theorems": 66,
     "total_audited_theorems": 432,
     "wave6_fable_theorems": 24,
-    "leanchecker_substantive_modules": 96,
+    "leanchecker_substantive_modules": 99,
     "all_gates_passed": true,
     "wave7_fable_theorems": 30,
     "wave8_fable_theorems": 33,
@@ -4935,11 +4935,7 @@
       "vault_source_file": "math_vault/theorems/THM-G1-prefix-constrained-remat-dp.md",
       "paper_target": "P1",
       "paper_title": "Combinatorial Sequence Packing, Rematerialization DP & Weight-Sync Scheduling",
-      "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
-      ],
+      "axioms": [],
       "spec_verified": null,
       "axiom_audit_passed": true,
       "halo_contracts_epistemic_tag": "PROVEN_LEAN",
@@ -4958,9 +4954,7 @@
       "paper_target": "P1",
       "paper_title": "Combinatorial Sequence Packing, Rematerialization DP & Weight-Sync Scheduling",
       "axioms": [
-        "propext",
-        "Classical.choice",
-        "Quot.sound"
+        "propext"
       ],
       "spec_verified": null,
       "axiom_audit_passed": true,

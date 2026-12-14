@@ -22,7 +22,7 @@ index 9d2793d..f72bc54 100644
  
          self.use_kl_in_reward = loss_config.use_kl_in_reward
          self.kl_coef = loss_config.reference_policy_kl_penalty
-@@ -587,13 +593,25 @@ class GeneralizedAdvantageEstimator(AdvantageEstimator):
+@@ -587,13 +593,30 @@ class GeneralizedAdvantageEstimator(AdvantageEstimator):
  
          return token_level_rewards
  
@@ -36,7 +36,12 @@ index 9d2793d..f72bc54 100644
          """
          if self.length_adaptive_alpha > 0:
              resp_lens = mask.sum(dim=1).float()  # [batch_size]
-+            if self.causal_loo_length and prompt_ids is not None:
++            if self.causal_loo_length:
++                if prompt_ids is None:
++                    raise ValueError(
++                        "causal_loo_length=True requires `prompt_ids` to compute "
++                        "prompt-group leave-one-out response lengths."
++                    )
 +                group_keys = (
 +                    prompt_ids.unsqueeze(-1) if prompt_ids.ndim == 1 else prompt_ids
 +                )
@@ -49,7 +54,7 @@ index 9d2793d..f72bc54 100644
              lam = 1.0 - 1.0 / (self.length_adaptive_alpha * resp_lens).clamp(min=1.0)
              return lam.clamp(min=0.0, max=1.0)
          if self.gae_lambda_policy is not None:
-@@ -640,7 +658,7 @@ class GeneralizedAdvantageEstimator(AdvantageEstimator):
+@@ -640,7 +663,7 @@ class GeneralizedAdvantageEstimator(AdvantageEstimator):
          )
  
          lam_value = self._resolve_lambda_value()
@@ -62,7 +67,7 @@ diff --git a/tests/unit/algorithms/test_ppo.py b/tests/unit/algorithms/test_ppo.
 index 79f8019..c7e7049 100644
 --- a/tests/unit/algorithms/test_ppo.py
 +++ b/tests/unit/algorithms/test_ppo.py
-@@ -332,6 +332,44 @@ def test_gae_length_adaptive_lambda():
+@@ -332,6 +332,48 @@ def test_gae_length_adaptive_lambda():
      assert (resolved <= 1).all()
  
  
@@ -102,6 +107,10 @@ index 79f8019..c7e7049 100644
 +    assert resolved_perturbed[1] > resolved[1]
 +    assert resolved_perturbed[2] > resolved[2]
 +    torch.testing.assert_close(resolved_perturbed[3], resolved[3], rtol=0.0, atol=0.0)
++
++    # Explicit ValueError when causal_loo_length=True and prompt_ids is None.
++    with pytest.raises(ValueError, match="causal_loo_length=True requires"):
++        estimator._resolve_lambda_policy(mask, prompt_ids=None)
 +
 +
  def test_gae_carry_forward_interior_gap():

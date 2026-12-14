@@ -165,16 +165,29 @@ if [ ! -f "${SCRIPT_DIR}/${TARGET_SCRIPT}" ]; then
   exit 1
 fi
 
+if [ ! -x "${NB_BIN}" ]; then
+  echo "ERROR: Nebius CLI binary not found or not executable: ${NB_BIN}" >&2
+  exit 1
+fi
+
+NB_SPOT_ARGS=()
+if "${NB_BIN}" up --help 2>&1 | grep -q -- '--spot'; then
+  NB_SPOT_ARGS+=(--spot)
+fi
+
 RAW_TAG="${RUN_TAG:-${TARGET}}"
 VM_TAG="$(printf '%s' "${RAW_TAG}" | tr '[:upper:]_' '[:lower:]-' | tr -cd 'a-z0-9-')"
 VM_ID="formalrl-v090-${VM_TAG}-$(date -u +%H%M%S)"
 LOG_TAG="${RUN_TAG:-${TARGET}}"
 STAGE_DIR="/tmp/formalrl_v090_stage_${VM_ID}"
 STAGE_TAR="/tmp/formalrl_v090_bundle_${VM_ID}.tar.gz"
+SMOKE_TMP=""
 VM_LAUNCHED=0
 ACTUAL_REGION=""
 VM_IP=""
 SYNC_PID=""
+SYNC_IS_PGROUP=0
+CLEANUP_DONE=0
 START_EPOCH="$(date +%s)"
 
 SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ServerAliveInterval=20 -o ServerAliveCountMax=6 -o ConnectTimeout=20"
@@ -218,17 +231,31 @@ sync_outputs() {
   fi
 }
 
+on_signal() {
+  local sig_rc="$1"
+  exit "${sig_rc}"
+}
+
 cleanup() {
   local rc=$?
+  if [ "${CLEANUP_DONE}" -eq 1 ]; then
+    return "${rc}"
+  fi
+  CLEANUP_DONE=1
   set +e
   echo ""
   echo "=== [CLEANUP] Triggered (exit_code=${rc}) at $(date -u +%Y-%m-%dT%H:%M:%SZ) ==="
   if [ -n "${SYNC_PID}" ]; then
-    kill "${SYNC_PID}" 2>/dev/null || true
+    if [ "${SYNC_IS_PGROUP:-0}" -eq 1 ]; then
+      kill -TERM -- "-${SYNC_PID}" 2>/dev/null || kill -TERM "${SYNC_PID}" 2>/dev/null || true
+    else
+      pkill -TERM -P "${SYNC_PID}" 2>/dev/null || true
+      kill -TERM "${SYNC_PID}" 2>/dev/null || true
+    fi
     wait "${SYNC_PID}" 2>/dev/null || true
   fi
   sync_outputs
-  rm -rf "${STAGE_DIR}" "${STAGE_TAR}" 2>/dev/null || true
+  rm -rf "${STAGE_DIR}" "${STAGE_TAR}" ${SMOKE_TMP:+"${SMOKE_TMP}"} 2>/dev/null || true
 
   if [ "${VM_LAUNCHED}" -eq 1 ]; then
     if [ -z "${ACTUAL_REGION}" ]; then
@@ -243,9 +270,9 @@ cleanup() {
       echo "=== [CLEANUP] Destroying SPOT VM ${VM_ID} in ${VM_REGION} ==="
       "${NB_BIN}" down --region "${VM_REGION}" --force "${VM_ID}" || true
     else
-      echo "=== [CLEANUP] Sweeping regions to destroy SPOT VM ${VM_ID} ==="
+      echo "=== [CLEANUP] Sweeping all regions to destroy SPOT VM ${VM_ID} ==="
       for r in eu-west1 us-central1 eu-north1 uk-south1; do
-        "${NB_BIN}" down --region "${r}" --force "${VM_ID}" 2>/dev/null && break || true
+        "${NB_BIN}" down --region "${r}" --force "${VM_ID}" 2>/dev/null || true
       done
     fi
   fi
@@ -253,7 +280,13 @@ cleanup() {
   local end_epoch
   end_epoch="$(date +%s)"
   local elapsed_s=$((end_epoch - START_EPOCH))
-  if [ "${DRY_RUN}" -eq 0 ] || [ "${VM_LAUNCHED}" -eq 1 ]; then
+  if [ "${VM_LAUNCHED}" -eq 1 ]; then
+    local seed_json
+    if [[ "${SEED}" =~ ^-?[0-9]+$ ]]; then
+      seed_json="${SEED}"
+    else
+      seed_json="$("${PYTHON_BIN}" -c 'import json, sys; print(json.dumps(sys.argv[1]))' "${SEED}" 2>/dev/null || printf '"%s"' "${SEED//\"/\\\"}")"
+    fi
     cat > "${OUT_LOCAL}/vm_session_receipt_${VM_ID}.json" <<EOF
 {
   "suite": "v090_wave_b_empirical",
@@ -261,7 +294,7 @@ cleanup() {
   "target": "${TARGET}",
   "target_script": "${TARGET_SCRIPT}",
   "run_tag": "${LOG_TAG}",
-  "seed": ${SEED},
+  "seed": ${seed_json},
   "gpu": "${VM_GPU}",
   "requested_region": "${VM_REGION}",
   "actual_region": "${ACTUAL_REGION}",
@@ -274,8 +307,10 @@ cleanup() {
 }
 EOF
     echo "=== [CLEANUP] Receipt -> ${OUT_LOCAL}/vm_session_receipt_${VM_ID}.json | Elapsed=${elapsed_s}s ==="
-  else
+  elif [ "${DRY_RUN}" -eq 1 ]; then
     echo "=== [CLEANUP] Dry-run complete | Elapsed=${elapsed_s}s (0 GPU dollars spent) ==="
+  else
+    echo "=== [CLEANUP] Exited before VM launch (exit_code=${rc}) | Elapsed=${elapsed_s}s (0 GPU dollars spent) ==="
   fi
 
   if [ "${VM_LAUNCHED}" -eq 1 ]; then
@@ -284,6 +319,8 @@ EOF
   fi
   exit "${rc}"
 }
+trap 'on_signal 130' INT
+trap 'on_signal 143' TERM
 trap cleanup EXIT
 
 # ------------------------------------------------------------------------------
@@ -310,6 +347,7 @@ if [ "${SKIP_LOCAL_SMOKE}" -eq 0 ]; then
   esac
   ls -lh "${SMOKE_TMP}"/*.json
   rm -rf "${SMOKE_TMP}"
+  SMOKE_TMP=""
   echo "CPU-SMOKE PREFLIGHT: 100% PASS"
 else
   echo "=== [1/4] Skipping local CPU smoke (--skip-local-smoke) ==="
@@ -343,6 +381,7 @@ if [ "${DRY_RUN}" -eq 1 ]; then
   tar -tzf "${STAGE_TAR}"
   echo "=== [DRY-RUN] Verifying Nebius SPOT price & region guard without launching ==="
   "${NB_BIN}" up "${VM_ID}" \
+    ${NB_SPOT_ARGS[@]+"${NB_SPOT_ARGS[@]}"} \
     --gpu "${VM_GPU}" --count 1 --region "${VM_REGION}" \
     --max-price "${MAX_PRICE}" --force-high-price \
     --require-zero-setup --dry-run
@@ -358,6 +397,7 @@ ls -lh "${STAGE_TAR}"
 echo "=== [2/4] Launching 1x Nebius SPOT ${VM_GPU} (region=${VM_REGION}, cap \$${MAX_PRICE}/hr, zero-setup) ==="
 VM_LAUNCHED=1
 "${NB_BIN}" up "${VM_ID}" \
+  ${NB_SPOT_ARGS[@]+"${NB_SPOT_ARGS[@]}"} \
   --gpu "${VM_GPU}" --count 1 --region "${VM_REGION}" \
   --max-price "${MAX_PRICE}" --force-high-price \
   --require-zero-setup --wait-ssh
@@ -376,20 +416,44 @@ scp -q ${SSH_OPTS} "${STAGE_TAR}" "ubuntu@${VM_IP}:/workspace/v090_empirical_run
 ssh ${SSH_OPTS} "ubuntu@${VM_IP}" "tar -xzf /workspace/v090_empirical_run/bundle.tar.gz -C /workspace/v090_empirical_run/scripts && rm -f /workspace/v090_empirical_run/bundle.tar.gz"
 
 # Start 30s background preemption-safe rsync of incremental JSON receipts & logs
-(
-  while true; do
-    sleep 30
-    sync_outputs
-  done
-) &
-SYNC_PID=$!
+# in its own process group so cleanup kills sleep/rsync children cleanly.
+if command -v setsid >/dev/null 2>&1; then
+  setsid bash -c '
+    trap "exit 0" TERM INT
+    while true; do
+      sleep 30 &
+      wait $! || exit 0
+      rsync -az --include="*.json" --include="*.jsonl" --include="*.log" --include="*.md" --exclude="*" \
+        -e "ssh $1" \
+        "ubuntu@$2:/workspace/v090_empirical_run/out/" "$3/" 2>/dev/null || true
+    done
+  ' _ "${SSH_OPTS}" "${VM_IP}" "${OUT_LOCAL}" &
+  SYNC_PID=$!
+  SYNC_IS_PGROUP=1
+else
+  (
+    trap 'kill 0 2>/dev/null || true; exit 0' TERM INT
+    while true; do
+      sleep 30 &
+      wait $! || exit 0
+      sync_outputs
+    done
+  ) &
+  SYNC_PID=$!
+  SYNC_IS_PGROUP=0
+fi
 
 # ------------------------------------------------------------------------------
 # Step 4: Execute Wave B Target inside halo-docker via Script File (Timeout Guarded)
 # ------------------------------------------------------------------------------
 echo "=== [4/4] Running Wave B Target=${TARGET} (tag=${LOG_TAG}, seed=${SEED}, extra='${EXTRA_ARGS}', timeout=${HARD_TIMEOUT_S}s) ==="
+Q_TARGET="$(printf '%q' "${TARGET}")"
+Q_TARGET_SCRIPT="$(printf '%q' "${TARGET_SCRIPT}")"
+Q_SEED="$(printf '%q' "${SEED}")"
+Q_LOG_TAG="$(printf '%q' "${LOG_TAG}")"
+Q_EXTRA_ARGS="$(printf '%q' "${EXTRA_ARGS}")"
 timeout "${HARD_TIMEOUT_S}" ssh ${SSH_OPTS} "ubuntu@${VM_IP}" \
-  "TARGET='${TARGET}' TARGET_SCRIPT='${TARGET_SCRIPT}' SEED='${SEED}' EXTRA_ARGS='${EXTRA_ARGS}' bash -s" <<'REMOTE_EOF' 2>&1 | tee "${OUT_LOCAL}/remote_${VM_ID}.log"
+  "TARGET=${Q_TARGET} TARGET_SCRIPT=${Q_TARGET_SCRIPT} SEED=${Q_SEED} LOG_TAG=${Q_LOG_TAG} EXTRA_ARGS=${Q_EXTRA_ARGS} bash -s" <<'REMOTE_EOF' 2>&1 | tee "${OUT_LOCAL}/remote_${VM_ID}.log"
 set -euo pipefail
 
 cat > /workspace/v090_empirical_run/run_inside_docker.sh <<'DOCKER_EOF'
@@ -399,7 +463,8 @@ set -euo pipefail
 TARGET="$1"
 TARGET_SCRIPT="$2"
 SEED="$3"
-EXTRA_ARGS="${4:-}"
+LOG_TAG="$4"
+EXTRA_ARGS="${5:-}"
 
 export PYTHONUNBUFFERED=1
 export OPENBLAS_NUM_THREADS=8
@@ -415,7 +480,13 @@ python3 -c 'import torch, transformers, datasets; print("torch:", torch.__versio
 
 SDIR="/workspace/v090_empirical_run/scripts"
 OUT_DIR="/workspace/v090_empirical_run/out"
-LOG_FILE="${OUT_DIR}/${TARGET}_s${SEED}.log"
+SAFE_LOG_TAG="$(printf '%s' "${LOG_TAG}" | tr -cd 'A-Za-z0-9._-')"
+SAFE_SEED="$(printf '%s' "${SEED}" | tr ',' '_' | tr -cd 'A-Za-z0-9._-')"
+if [ -n "${SAFE_LOG_TAG}" ] && [ "${SAFE_LOG_TAG}" != "${TARGET}" ]; then
+  LOG_FILE="${OUT_DIR}/${TARGET}_${SAFE_LOG_TAG}_s${SAFE_SEED}.log"
+else
+  LOG_FILE="${OUT_DIR}/${TARGET}_s${SAFE_SEED}.log"
+fi
 
 case "${TARGET}" in
   g2_s1)
@@ -454,7 +525,7 @@ ls -lh "${OUT_DIR}"/*.json
 DOCKER_EOF
 chmod +x /workspace/v090_empirical_run/run_inside_docker.sh
 
-halo-docker bash /workspace/v090_empirical_run/run_inside_docker.sh "${TARGET}" "${TARGET_SCRIPT}" "${SEED}" "${EXTRA_ARGS}"
+halo-docker bash /workspace/v090_empirical_run/run_inside_docker.sh "${TARGET}" "${TARGET_SCRIPT}" "${SEED}" "${LOG_TAG}" "${EXTRA_ARGS}"
 REMOTE_EOF
 
 echo "=== WAVE B RUN COMPLETE (${TARGET}) — FINAL SYNC & SPOT TEARDOWN ==="

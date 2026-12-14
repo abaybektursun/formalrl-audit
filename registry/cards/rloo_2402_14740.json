@@ -42,31 +42,31 @@
   "lean_theorems": [
     {
       "declaration": "Wave4QuantCurl.expectedGroupGrad_loo_exact",
-      "module": "HaloUnified.Wave4.Wave4QuantCurl",
+      "module": "HaloUnified.Wave4.QuantCurl.Core",
       "status": "PROVEN_LEAN",
       "summary": "Unquantized LOO policy-gradient expectation equals exact fderiv J for all finite spaces and G >= 2."
     },
     {
       "declaration": "Wave4QuantCurl.W4_1a_GeneralBinaryLOOQuantExact",
-      "module": "HaloUnified.Wave4.Wave4QuantCurl",
+      "module": "HaloUnified.Wave4.QuantCurl.W4_1a_BinaryExact",
       "status": "PROVEN_LEAN",
       "summary": "Binary RLOO remains Level-0 exact under every deterministic quantizer Q for all G >= 2."
     },
     {
       "declaration": "Wave4QuantCurl.W4_1b_rn8_GradedCurlObstruction",
-      "module": "HaloUnified.Wave4.Wave4QuantCurl",
+      "module": "HaloUnified.Wave4.QuantCurl.W4_1b_BF16GradedCurl",
       "status": "PROVEN_LEAN",
       "summary": "BF16-RTN (rn8) on graded RLOO R=(0,1,3), G=4 induces exact curl +1/256 (+1/6912 on softmax3)."
     },
     {
       "declaration": "Wave4QuantCurl.W4_1c_rn8_FrobeniusNonIntegrable",
-      "module": "HaloUnified.Wave4.Wave4QuantCurl",
+      "module": "HaloUnified.Wave4.QuantCurl.W4_1c_BF16Frobenius",
       "status": "PROVEN_LEAN",
       "summary": "BF16-RTN (rn8) on graded RLOO R=(0,1,3,7), G=4 induces Level-2 Frobenius obstruction +503637/16777216 != 0."
     },
     {
       "declaration": "Wave4QuantCurl.W4_1d_KeyedSRZeroCurl",
-      "module": "HaloUnified.Wave4.Wave4QuantCurl",
+      "module": "HaloUnified.Wave4.QuantCurl.W4_1d_KeyedSR",
       "status": "PROVEN_LEAN",
       "summary": "16-bit keyed SR restores exact zero curl d(omega_SR) = 0 for all graded rewards and G >= 2."
     }

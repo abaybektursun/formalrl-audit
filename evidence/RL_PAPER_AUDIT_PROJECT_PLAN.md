@@ -1,5 +1,8 @@
 # FormalRL-Audit: Online Priority Verdict, Empirical Proof of Impact & Master Project Blueprint
 
+> [!NOTE]
+> **Historical Snapshot (`v0.9.1`):** This archival planning blueprint preserves an earlier project-planning snapshot (`286` Lean theorems at planning time) prior to splitting out the standalone arXiv manuscripts and tightening scope, prior-art attributions, and retired confounds across `v0.6.0–v0.9.1`. For authoritative current claims and scope calibrations, see Papers 1–2 ([`../papers/graded_grpo_contact.tex`](../papers/graded_grpo_contact.tex), [`../papers/exgrpo_counterexample_note.tex`](../papers/exgrpo_counterexample_note.tex)) and [`../ERRATA.md`](../ERRATA.md).
+
 **Date:** December 10, 2026 *(historical planning snapshot; shipped Lean 4.36 suite expanded to `432` curated certificates in [`../lean/README.md`](../lean/README.md))*  
 **Foundation:** `halo_lean_unified` (`286/286` Lean 4.36 theorems at planning time -> `432/432` shipped, `0 sorry`, standard axioms only) + Open-Weight Halo GPU Research (`SM90`/`SM100`/`SM103`/`SM120`)  
 **Method:** Four parallel research audits (exhaustive 2020–Dec 2026 online priority search, 1992–2026 RL errata & formal-methods survey, read-only primary-JSON empirical mining of Halo runs, and verification architecture) cross-checked against [`MATH_LIBRARY_MASTER_DOSSIER.md`](./MATH_LIBRARY_MASTER_DOSSIER.md) and [`lit_redteam_REPORT.md`](./math_audit_dossiers/lit_redteam_REPORT.md).

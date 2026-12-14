@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-12-11T02:35:45Z",
-  "rl_audit_version": "0.2.0",
-  "torch_version": "2.15.0+cpu",
+  "generated_at_utc": "2026-12-14T09:35:29Z",
+  "rl_audit_version": "0.9.1",
+  "torch_version": "2.17.0.dev20261208+cpu",
   "repos": {
     "verl": {
       "url": "https://github.com/volcengine/verl",
@@ -83,7 +83,7 @@
       "github_permalink": "https://github.com/volcengine/verl/blob/9326c6ee8c988e35461a8ca9550ffa678492938f/verl/trainer/ppo/core_algos.py#L268-L331",
       "category": "SCOPE_BOUNDARY_IDENTIFIED",
       "severity": "ADVISORY",
-      "valid_scope_praise": "Faithfully implements GRPO (Shao et al., 2024), certified Level-0 exact on binary verifiable rewards (W4_2b: binary_exact=True, binary_curl=0.0), and already exposes norm_adv_by_std_in_grpo=False for Dr. GRPO exactness.",
+      "valid_scope_praise": "Faithfully implements GRPO (Shao et al., 2024), certified Level-0 exact on length-free single-prompt binary verifiable rewards (W4_2b: binary_exact=True, binary_curl=0.0), and already exposes norm_adv_by_std_in_grpo=False for Dr. GRPO exactness.",
       "obstruction_summary": "Default norm_adv_by_std_in_grpo=True divides centered advantages by sample-inclusive group std, inducing a Level-2 Frobenius non-integrable contact form (omega ^ d(omega) != 0) and Safe-vs-Jackpot ascent reversal when extrapolated from binary {0,1} verifiers to multi-level graded reward rubrics.",
       "lean_theorems": [
         "Wave4GRPOContact.W4_2a_UniversalRegularizedGRPOContactTheorem",
@@ -101,7 +101,7 @@
         "multi_prompt_frobenius": -0.99999769,
         "batch_coupled_curl": 0.0,
         "jackpot_ratio": -119.42278969,
-        "runtime_ms": 56.091
+        "runtime_ms": 69.568
       },
       "live_witness": {
         "reproduced": true,
@@ -141,12 +141,12 @@
         "dtype": "torch.float32",
         "classification": "LEVEL_0_EXACT",
         "binary_exact": true,
-        "d_omega_max_curl": 0.0,
+        "d_omega_max_curl": 9e-08,
         "omega_wedge_d_omega": 0.0,
         "multi_prompt_frobenius": 0.0,
         "batch_coupled_curl": 0.0,
         "jackpot_ratio": 0.74999931,
-        "runtime_ms": 500.496
+        "runtime_ms": 656.938
       },
       "live_witness": {
         "reproduced": true,
@@ -195,7 +195,7 @@
         "bf16_omega_wedge_d_omega": 0.02497512,
         "bf16_precision_loss_detected": true,
         "loo_cancellation_err": 1.0,
-        "runtime_ms": 137.235
+        "runtime_ms": 175.227
       },
       "live_witness": {
         "reproduced": true,
@@ -222,8 +222,8 @@
       "github_permalink": "https://github.com/volcengine/verl/blob/9326c6ee8c988e35461a8ca9550ffa678492938f/verl/trainer/ppo/core_algos.py#L536-L584",
       "category": "SCOPE_BOUNDARY_IDENTIFIED",
       "severity": "ADVISORY",
-      "valid_scope_praise": "Faithfully implements REINFORCE++-baseline (Hu, 2025), providing strong variance stabilization on homogeneous single-distribution batches while remaining exact on binary single-group rewards.",
-      "obstruction_summary": "Global batch whitening via verl_F.masked_whiten(scores, response_mask) couples independent prompts through a shared batch standard deviation, inducing cross-prompt curl (batch_coupled_curl > 0) and graded jackpot reversal on heterogeneous multi-prompt batches. The same global whitening pattern appears in compute_reinforce_plus_plus_outcome_advantage (L694-L731).",
+      "valid_scope_praise": "Faithfully implements REINFORCE++-baseline (Hu, 2025), providing strong variance stabilization on homogeneous single-distribution batches while remaining exact strictly on single-prompt (B=1) length-free binary groups.",
+      "obstruction_summary": "Global batch whitening via verl_F.masked_whiten(scores, response_mask) couples independent prompts through a shared batch standard deviation, breaking exactness even on pure equal-length binary rewards for B >= 3 (binary_exact=False, batch_coupled_curl=1.06923, Level-2 Frobenius non-integrable) and inducing graded jackpot reversal on heterogeneous multi-prompt batches. The same global whitening pattern appears in compute_reinforce_plus_plus_outcome_advantage (L694-L731).",
       "lean_theorems": [
         "reinforce_pp_vapo_2501_03262",
         "Wave4GRPOContact.W4_2a_UniversalRegularizedGRPOContactTheorem"
@@ -234,18 +234,18 @@
         "probe_mode": "upstream_import",
         "dtype": "torch.float32",
         "classification": "LEVEL_2_FROBENIUS_NON_INTEGRABLE",
-        "binary_exact": true,
+        "binary_exact": false,
         "d_omega_max_curl": 3.06438711,
         "omega_wedge_d_omega": 1.74553288,
         "multi_prompt_frobenius": -0.99999997,
-        "batch_coupled_curl": 0.24369006,
+        "batch_coupled_curl": 1.06922855,
         "jackpot_ratio": -119.4232659,
-        "runtime_ms": 39.821
+        "runtime_ms": 67.065
       },
       "live_witness": {
         "reproduced": true,
         "command": "python3 stack_audits/run_stack_audit.py --id STACK-VERL-004 --use-pinned stack_audits/pinned_commits.json",
-        "measured_error": 0.24369,
+        "measured_error": 1.069229,
         "metric": "batch_coupled_cross_prompt_curl"
       },
       "recommended_action": {
@@ -285,7 +285,7 @@
         "multi_prompt_frobenius": 0.12165674,
         "batch_coupled_curl": 0.0,
         "jackpot_ratio": 0.18749983,
-        "runtime_ms": 34.071
+        "runtime_ms": 45.183
       },
       "live_witness": {
         "reproduced": true,
@@ -312,8 +312,8 @@
       "github_permalink": "https://github.com/volcengine/verl/blob/9326c6ee8c988e35461a8ca9550ffa678492938f/verl/trainer/ppo/core_algos.py#L1573-L1646",
       "category": "SCOPE_BOUNDARY_IDENTIFIED",
       "severity": "ADVISORY",
-      "valid_scope_praise": "Faithfully implements GSPO (Zheng et al., 2025), achieving exact Level-0 on-policy gradients (d(omega) = 7.11e-12) while stabilizing sequence-level MoE router importance ratios.",
-      "obstruction_summary": "Geometric-mean sequence importance ratio s_i = exp(mean(log_ratio)) exhibits strict Jensen sub-normalization off-policy (E[w] = 0.988810 < 1, deficit = 0.011190 on L=4, shift=0.35) and permits cumulative sequence ratio drift up to (1 + eps)^L on long-CoT multi-epoch updates.",
+      "valid_scope_praise": "Faithfully implements GSPO (Zheng et al., 2025), achieving exact Level-0 on-policy gradients strictly under equal-length responses while stabilizing sequence-level MoE router importance ratios.",
+      "obstruction_summary": "Even at exact on-policy initialization (pi_theta = pi_old), GSPO with loss_agg_mode='seq-mean-token-mean' carries the per-response 1/|y_i| length divisor, inducing a Level-2 Frobenius non-integrable contact obstruction under variable lengths on both binary and graded rewards (binary_exact=False, on-policy d(omega)=2.22500, omega ^ d(omega)=-0.98750). Off-policy, the geometric-mean sequence importance ratio s_i = exp(mean(log_ratio)) additionally exhibits strict Jensen sub-normalization (E[w] = 0.988810 < 1, deficit = 0.011190 on L=4, shift=0.35) and permits cumulative sequence ratio drift up to (1 + eps)^L on long-CoT multi-epoch updates.",
       "lean_theorems": [
         "PureMathWave6.M3.M3_1",
         "PureMathWave6.M3.M3_2",
@@ -325,15 +325,15 @@
         "executed_upstream_code": true,
         "probe_mode": "upstream_import",
         "dtype": "torch.float32",
-        "classification": "LEVEL_0_EXACT",
-        "binary_exact": true,
-        "d_omega_max_curl": 0.0,
-        "omega_wedge_d_omega": -0.0,
-        "jackpot_ratio": 0.99999905,
+        "classification": "LEVEL_2_FROBENIUS_NON_INTEGRABLE",
+        "binary_exact": false,
+        "d_omega_max_curl": 2.22499996,
+        "omega_wedge_d_omega": -0.98749999,
+        "jackpot_ratio": 0.50000012,
         "off_policy_is_weight_mean": 0.98880978,
         "off_policy_jensen_deficit": 0.01119022,
         "off_policy_grad_bias_norm": 0.0158788,
-        "runtime_ms": 402.912
+        "runtime_ms": 457.309
       },
       "live_witness": {
         "reproduced": true,
@@ -342,7 +342,7 @@
         "metric": "off_policy_jensen_deficit"
       },
       "recommended_action": {
-        "user_workaround": "Keep GSPO near-on-policy (1 PPO epoch / small KL step) or monitor cumulative sequence log-ratio on long CoT.",
+        "user_workaround": "Use constant-divisor sequence aggregation (Dr. GRPO loss_agg_mode='seq-mean-token-sum-norm') to avoid 1/|y_i| on-policy curl under variable lengths, and keep GSPO near-on-policy (1 PPO epoch / small KL step) or monitor cumulative sequence log-ratio on long CoT.",
         "upstream_pr_candidate": false,
         "pr_track": null
       }
@@ -373,12 +373,12 @@
         "dtype": "torch.float32",
         "classification": "LEVEL_0_EXACT",
         "binary_exact": true,
-        "d_omega_max_curl": 0.0,
-        "omega_wedge_d_omega": -0.0,
+        "d_omega_max_curl": 9e-08,
+        "omega_wedge_d_omega": 2e-08,
         "off_policy_is_weight_mean": 0.99851804,
         "off_policy_jensen_deficit": 0.00148196,
         "off_policy_grad_bias_norm": 0.00048409,
-        "runtime_ms": 300.544
+        "runtime_ms": 300.746
       },
       "live_witness": {
         "reproduced": true,
@@ -406,7 +406,7 @@
       "category": "SCOPE_BOUNDARY_IDENTIFIED",
       "severity": "ADVISORY",
       "valid_scope_praise": "Faithfully implements GRPO, DAPO, Dr. GRPO, BNPO, CISPO, SAPO, and GSPO with explicit unscorable-completion NaN exclusion, trainer config conflict guards, and first-class scale_rewards='none' + loss_type='dr_grpo' support.",
-      "obstruction_summary": "Default scale_rewards='group' is exact on binary rewards (W4_2b) but induces Level-2 Frobenius contact-form curl (d(omega)=3.06412, omega ^ d(omega)=1.74510, jackpot=-119.38) on graded rewards; scale_rewards='batch' induces cross-prompt batch curl (1.31785); default loss_type='dapo' uses a shared active-token denominator (M2_3); importance_sampling_level='sequence' carries GSPO's off-policy Jensen sub-normalization (deficit=0.011190).",
+      "obstruction_summary": "Default scale_rewards='group' is exact strictly on length-free single-prompt binary rewards (W4_2b) but induces Level-2 Frobenius contact-form curl (d(omega)=3.06412, omega ^ d(omega)=1.74510, jackpot=-119.38) on graded rewards; scale_rewards='batch' induces cross-prompt batch curl (1.31785) and breaks binary exactness at B >= 3 (binary_exact=False); default loss_type='dapo' uses a shared active-token denominator (M2_3); importance_sampling_level='sequence' carries both GSPO's variable-length 1/|y_i| on-policy Level-2 contact obstruction (binary_exact=False, d(omega)=2.22500, omega ^ d(omega)=-0.98750) and off-policy Jensen sub-normalization (deficit=0.011190).",
       "lean_theorems": [
         "Wave4GRPOContact.W4_2a_UniversalRegularizedGRPOContactTheorem",
         "Wave4GRPOContact.W4_2b_BinaryGRPO2ExactMiracle",
@@ -427,7 +427,7 @@
         "jackpot_ratio": -119.37505015,
         "off_policy_is_weight_mean": 0.98880978,
         "off_policy_jensen_deficit": 0.01119022,
-        "runtime_ms": 116.655
+        "runtime_ms": 123.148
       },
       "live_witness": {
         "reproduced": true,
@@ -467,12 +467,12 @@
         "dtype": "torch.float32",
         "classification": "LEVEL_0_EXACT",
         "binary_exact": true,
-        "d_omega_max_curl": 0.0,
+        "d_omega_max_curl": 9e-08,
         "omega_wedge_d_omega": 0.0,
         "multi_prompt_frobenius": 0.0,
         "batch_coupled_curl": 0.0,
         "jackpot_ratio": 0.74999931,
-        "runtime_ms": 74.134
+        "runtime_ms": 86.932
       },
       "live_witness": {
         "reproduced": true,
@@ -500,7 +500,7 @@
       "category": "IMPLEMENTATION_DRIFT",
       "severity": "PRECISION_DEFECT",
       "valid_scope_praise": "Exact Level-0 RLOO mathematics in exact real arithmetic (W4_2c), defaults normalize_advantages=False, explicitly casts rewards to torch.float32 at L1343/L1368 (preventing default BF16 curl), and cleanly excludes unscorable NaN completions via scorable_counts.",
-      "obstruction_summary": "Total-minus-self subtraction baselines = (grouped_sum - grouped_rewards) / (scorable_counts - 1) leaks own reward into its own baseline under FP32 catastrophic cancellation: on r = [1e7, 1e7+3, 1e7+6, 1e7+9] (exact [-6, -2, +2, +6], sum=0), the TRL formula returns [-7, -2, +1, +5] (max_err=1.0, zero-sum drift=-3.0); on outlier r=[1e8,1,2,3], baseline[0] collapses from 2.0 to 0.0 (leak_err=2.0). Upstream trl/trainer/rloo_trainer.py casts rewards to torch.float32 at L1343/L1368 (and reward_weights at L571/L573), so BF16 curl (d(omega)=0.01494, omega ^ d(omega)=0.01758) only occurs if rewards or advantages are explicitly downcast to bfloat16. Exclusive prefix/suffix LOO in PR #1 restores exact 0.0 error on the FP32 cancellation/self-leakage witnesses. (Optional normalize_advantages=True adds batch_coupled_curl=0.24368.)",
+      "obstruction_summary": "Total-minus-self subtraction baselines = (grouped_sum - grouped_rewards) / (scorable_counts - 1) leaks own reward into its own baseline under FP32 catastrophic cancellation: on r = [1e7, 1e7+3, 1e7+6, 1e7+9] (exact [-6, -2, +2, +6], sum=0), the TRL formula returns [-7, -2, +1, +5] (max_err=1.0, zero-sum drift=-3.0); on outlier r=[1e8,1,2,3], baseline[0] collapses from 2.0 to 0.0 (leak_err=2.0). Upstream trl/trainer/rloo_trainer.py casts rewards to torch.float32 at L1343/L1368 (and reward_weights at L571/L573), so BF16 curl (d(omega)=0.01494, omega ^ d(omega)=0.01758) only occurs if rewards or advantages are explicitly downcast to bfloat16. Exclusive prefix/suffix LOO in PR #1 restores exact 0.0 error on the FP32 cancellation/self-leakage witnesses. (Optional normalize_advantages=True breaks binary exactness at B >= 3 and adds batch_coupled_curl=1.06896.)",
       "lean_theorems": [
         "THM-E9 Cor 6 (Exclusive Prefix/Suffix LOO)",
         "THM-E1 FP Thm 1.1 (IEEE-754 Self-Leakage)",
@@ -515,13 +515,13 @@
         "binary_exact": true,
         "d_omega_max_curl": 2.3e-07,
         "omega_wedge_d_omega": 4.8e-07,
-        "batch_coupled_curl": 0.24367929,
+        "batch_coupled_curl": 1.06896191,
         "jackpot_ratio": 1.00000021,
         "bf16_d_omega_max_curl": 0.01494141,
         "bf16_omega_wedge_d_omega": 0.01757866,
         "bf16_precision_loss_detected": true,
         "loo_cancellation_err": 2.0,
-        "runtime_ms": 96.644
+        "runtime_ms": 95.04
       },
       "live_witness": {
         "reproduced": true,
@@ -569,7 +569,7 @@
         "preference_grad_small_margin": -0.04875026,
         "preference_grad_large_margin": -0.02689414,
         "preference_z_shift_err": 0.56693149,
-        "runtime_ms": 1.388
+        "runtime_ms": 1.254
       },
       "live_witness": {
         "reproduced": true,
@@ -609,7 +609,7 @@
         "dtype": "torch.float32",
         "classification": "PREFERENCE_SCOPE_BOUNDARY",
         "orpo_boundary_log_odds_grad": 10000.5,
-        "runtime_ms": 0.344
+        "runtime_ms": 0.415
       },
       "live_witness": {
         "reproduced": true,
@@ -656,7 +656,7 @@
         "batch_coupled_curl": 0.0,
         "jackpot_ratio": 1.00000021,
         "loo_cancellation_err": 2.0,
-        "runtime_ms": 38.029
+        "runtime_ms": 31.906
       },
       "live_witness": {
         "reproduced": true,
@@ -683,7 +683,7 @@
       "github_permalink": "https://github.com/OpenRLHF/OpenRLHF/blob/83b31eca3a5cf17afb46263cb33d518f519cffb9/openrlhf/trainer/ppo_utils/experience_maker.py#L283-L290",
       "category": "SCOPE_BOUNDARY_IDENTIFIED",
       "severity": "ADVISORY",
-      "valid_scope_praise": "Exact Level-0 on binary verifiable rewards (W4_2b), explicitly zeroes identical-reward groups to prevent 1e-8/1e-9 float32 residue amplification (L290), and ships dr_grpo + no_std_norm options.",
+      "valid_scope_praise": "Exact Level-0 strictly on length-free single-prompt binary verifiable rewards (W4_2b), explicitly zeroes identical-reward groups to prevent 1e-8/1e-9 float32 residue amplification (L290), and ships dr_grpo + no_std_norm options.",
       "obstruction_summary": "group_norm std-division (flagged by RL-AST-001 at L286) induces Level-2 Frobenius contact curl (d(omega)=3.06439, omega ^ d(omega)=1.74553, jackpot=-119.42) on graded rewards; global batch whitening in reinforce (and reinforce_baseline when no_std_norm=False) couples independent prompts (batch_coupled_curl=3.39785).",
       "lean_theorems": [
         "Wave4GRPOContact.W4_2a_UniversalRegularizedGRPOContactTheorem",
@@ -703,7 +703,7 @@
         "multi_prompt_frobenius": -0.99999992,
         "batch_coupled_curl": 3.39784917,
         "jackpot_ratio": -119.42327278,
-        "runtime_ms": 222.565
+        "runtime_ms": 218.1
       },
       "live_witness": {
         "reproduced": true,
@@ -749,7 +749,7 @@
         "batch_coupled_curl": 0.0,
         "jackpot_ratio": 0.73242187,
         "bf16_precision_loss_detected": false,
-        "runtime_ms": 34.4
+        "runtime_ms": 31.307
       },
       "live_witness": {
         "reproduced": true,
@@ -776,8 +776,8 @@
       "github_permalink": "https://github.com/OpenRLHF/OpenRLHF/blob/83b31eca3a5cf17afb46263cb33d518f519cffb9/openrlhf/models/loss.py#L174-L259",
       "category": "SCOPE_BOUNDARY_IDENTIFIED",
       "severity": "ADVISORY",
-      "valid_scope_praise": "Clean, unified PolicyLoss supporting configurable TIS/MIS/ICEPOP gating (token/seq, clip/mask, ratio/binary_kl/tv) with exact on-policy GSPO gradients (7.11e-12), plus built-in DPOLoss label_smoothing and IPO modes.",
-      "obstruction_summary": "PolicyLoss(policy_loss_type='gspo') has no cumulative sequence log-ratio guard, exposing long-CoT multi-epoch updates to geometric-mean Jensen sub-normalization (E[w]=0.988810, deficit=0.011190) and (1+eps)^L trust-region leakage (M3_1..M3_4); IS clip/mask modes sit on the Q2 Scarf-Lo truncation frontier; DPOLoss with label_smoothing=0.0 retains unbounded margin descent (-0.026894) on deterministic pairs.",
+      "valid_scope_praise": "Clean, unified PolicyLoss supporting configurable TIS/MIS/ICEPOP gating (token/seq, clip/mask, ratio/binary_kl/tv) with exact on-policy GSPO gradients strictly under equal-length responses, plus built-in DPOLoss label_smoothing and IPO modes.",
+      "obstruction_summary": "PolicyLoss(policy_loss_type='gspo') divides per-sequence log-ratios and token losses by response length |y_i|, inducing a Level-2 Frobenius non-integrable contact obstruction under variable lengths even on-policy and on binary rewards (binary_exact=False, on-policy d(omega)=2.22500, omega ^ d(omega)=-0.98750). Off-policy, it has no cumulative sequence log-ratio guard, exposing long-CoT multi-epoch updates to geometric-mean Jensen sub-normalization (E[w]=0.988810, deficit=0.011190) and (1+eps)^L trust-region leakage (M3_1..M3_4); IS clip/mask modes sit on the Q2 Scarf-Lo truncation frontier; DPOLoss with label_smoothing=0.0 retains unbounded margin descent (-0.026894) on deterministic pairs.",
       "lean_theorems": [
         "PureMathWave6.M3.M3_1",
         "PureMathWave6.M3.M3_4",
@@ -789,15 +789,15 @@
         "executed_upstream_code": true,
         "probe_mode": "upstream_import",
         "dtype": "torch.float32",
-        "classification": "LEVEL_0_EXACT",
-        "binary_exact": true,
-        "d_omega_max_curl": 0.0,
-        "omega_wedge_d_omega": -0.0,
+        "classification": "LEVEL_2_FROBENIUS_NON_INTEGRABLE",
+        "binary_exact": false,
+        "d_omega_max_curl": 2.22499996,
+        "omega_wedge_d_omega": -0.98749999,
         "off_policy_is_weight_mean": 0.98880978,
         "off_policy_jensen_deficit": 0.01119022,
         "off_policy_grad_bias_norm": 0.0158788,
         "preference_grad_large_margin": -0.02689414,
-        "runtime_ms": 87.28
+        "runtime_ms": 61.241
       },
       "live_witness": {
         "reproduced": true,
@@ -842,7 +842,7 @@
         "multi_prompt_frobenius": 0.0,
         "batch_coupled_curl": 0.0,
         "jackpot_ratio": 0.74999931,
-        "runtime_ms": 35.94
+        "runtime_ms": 33.739
       },
       "live_witness": {
         "reproduced": true,
@@ -882,7 +882,7 @@
         "dtype": "float64",
         "classification": "MULTI_PROMPT_SELECTION_SCOPE_BOUNDARY",
         "ht_prompt_weight_ratio": 2.54508435,
-        "runtime_ms": 0.082
+        "runtime_ms": 0.116
       },
       "live_witness": {
         "reproduced": true,
@@ -923,7 +923,7 @@
         "dtype": "torch.float32",
         "classification": "TRUNCATION_BOOTSTRAP_DRIFT",
         "truncation_bootstrap_err": 9.9,
-        "runtime_ms": 0.048
+        "runtime_ms": 0.059
       },
       "live_witness": {
         "reproduced": true,
@@ -962,7 +962,7 @@
         "dtype": "torch.float32",
         "classification": "TANH_JACOBIAN_PRECISION_DRIFT",
         "tanh_jacobian_err": 4.8189621,
-        "runtime_ms": 2.622
+        "runtime_ms": 3.424
       },
       "live_witness": {
         "reproduced": true,
@@ -1002,7 +1002,7 @@
         "dtype": "torch.float32",
         "classification": "LEVEL_0_EXACT",
         "truncation_bootstrap_err": 0.0,
-        "runtime_ms": 0.11
+        "runtime_ms": 0.131
       },
       "live_witness": {
         "reproduced": true,

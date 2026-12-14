@@ -51,13 +51,13 @@
   "lean_theorems": [
     {
       "declaration": "HaloUnified.Wave3.Proofs.Q2.Q2_CovarianceGateReversal",
-      "module": "HaloUnified.Wave3.Proofs.Q2",
+      "module": "HaloUnified.Wave3.Proofs.Q2_ReweightedScoreFields",
       "status": "PROVEN_LEAN",
       "summary": "Proves general l2 detachment bound <= sqrt(2)*(m/G)*M, exact 256-tuple reversal < -10 ||grad J||^2 (exact rational -4183306709/400000000), and nonzero flat-payoff drift at grad J = 0."
     },
     {
       "declaration": "PureMathWave5.R2.R2_3_EntropyRegularizedFderiv",
-      "module": "HaloUnified.Wave5.PureMathWave5.R2",
+      "module": "HaloUnified.Wave5.FablePureMath.R2_EntropyGradientIdentity",
       "status": "PROVEN_LEAN",
       "summary": "Certifies the exact zero-curl Rao-Blackwell derivative of entropy-regularized return J + beta*H as an exact conservative alternative."
     }

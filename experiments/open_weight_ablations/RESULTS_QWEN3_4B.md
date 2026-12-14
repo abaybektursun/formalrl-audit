@@ -6,7 +6,7 @@ Every metric below is reported verbatim from the committed JSON receipts in [`re
 - [`results/qwen3_4b_spot/part2_neural_pullback_curl.json`](results/qwen3_4b_spot/part2_neural_pullback_curl.json) — Direct 3D `lm_head.weight` curl & Frobenius helicity (`5.4 s`, exact FP64 autograd)
 - [`results/qwen3_4b_spot/part1_frozen_oracle.json`](results/qwen3_4b_spot/part1_frozen_oracle.json) — `590,820,352`-parameter frozen-checkpoint gradient oracle across `16` estimators (`2,304` real `openai/gsm8k` completions) + real `layers[35].mlp.down_proj` BF16-RTN washout (`1,259.28 s`)
 - [`results/qwen3_4b_spot/vm_session_receipt.json`](results/qwen3_4b_spot/vm_session_receipt.json) — Cloud hardware, spot-session duration, exit code, and teardown receipt
-- [`results/qwen3_4b_spot/remote_gpu_run.log`](results/qwen3_4b_spot/remote_gpu_run.log) — Complete remote container execution log
+- [`results/qwen3_4b_spot/remote_gpu_run_receipt.txt`](results/qwen3_4b_spot/remote_gpu_run_receipt.txt) — Complete remote container execution log
 
 ---
 
@@ -14,7 +14,7 @@ Every metric below is reported verbatim from the committed JSON receipts in [`re
 
 Executed under the SPOT-only protocol (`scripts/launch_nebius_spot.sh`): local `$0` CPU smoke pre-flight before VM allocation, periodic `30 s` preemption-safe `rsync` of intermediate JSON receipts, hard `1,500 s` (`25 min`) wall-clock timeout, and an `EXIT` trap enforcing `nb down --force` on exit.
 
-| Field | Primary-Source Value ([`vm_session_receipt.json`](results/qwen3_4b_spot/vm_session_receipt.json) & [`remote_gpu_run.log`](results/qwen3_4b_spot/remote_gpu_run.log)) |
+| Field | Primary-Source Value ([`vm_session_receipt.json`](results/qwen3_4b_spot/vm_session_receipt.json) & [`remote_gpu_run_receipt.txt`](results/qwen3_4b_spot/remote_gpu_run_receipt.txt)) |
 | :--- | :--- |
 | **Hardware** | `1× NVIDIA H200 SXM` (`143,771 MiB` / `139.8 GiB` VRAM) |
 | **Provider / Region / Tier** | Nebius Cloud, `us-central1`, SPOT-only (`spot_only: true`) |
@@ -122,7 +122,7 @@ Three scope-boundary observations from these receipts:
    Under a shifted-temperature stale policy (`T_stale = 1.25`, clamped sequence log-ratio `∈ [-4, 4]`), decoupling fresh LOO baselines from replayed `o*` (`graded_exgrpo_decoupled_fix`) removes the directional bias of literal mixed-group ExGRPO (`graded_exgrpo_literal_is`), increasing `mean cos` from `0.58025` to `0.62837` (`+0.0481`) and `min cos` from `0.45968` to `0.57436` (`+0.1147`). However, because literal ExGRPO divides by group `std` (shrinking raw graded magnitudes by `~4.2×`) whereas raw decoupled LOO applies unclipped `W(o*)` (up to `e^4 ≈ 54.6×`) directly to unnormalized `{0, 0.49, 2, 10}` rewards, raw decoupled gradient norm reaches `7,670.03` (`920.95×` MSE vs `52.65×` for std-shrunk literal ExGRPO). Decoupling removes `W10_4` directional bias and requires `THM-E13 budget_gate` or IS-ratio clipping to bound importance-weight variance.
 
 3. **Part 3 Live On-Policy LoRA Training Hit the 25-Min Hard Timeout (`exit_code = 124`):**
-   Part 3 (`LoRA r = 16`, `33,030,144` trainable parameters, 4 paired 24-step on-policy RLVR arms on `openai/gsm8k`) reached step `6/24` of Arm 1 (`ExpA1_ExactLOO`) (`eval_bin = 0.766`, `eval_grad = 3.194`, `eval_len = 0.535`, `U_LP = 0.5610` in [`remote_gpu_run.log`](results/qwen3_4b_spot/remote_gpu_run.log)) when the `1,500 s` (`25 min`) hard wall-clock timeout triggered (`exit_code = 124`). Because each part is saved on completion and synced every `30 s`, Parts 1 & 2 were preserved intact and the Spot VM terminated at `~$1.10` total spend. No comparative claims are made for Part 3 multi-step LoRA trajectories from this session.
+   Part 3 (`LoRA r = 16`, `33,030,144` trainable parameters, 4 paired 24-step on-policy RLVR arms on `openai/gsm8k`) reached step `6/24` of Arm 1 (`ExpA1_ExactLOO`) (`eval_bin = 0.766`, `eval_grad = 3.194`, `eval_len = 0.535`, `U_LP = 0.5610` in [`remote_gpu_run_receipt.txt`](results/qwen3_4b_spot/remote_gpu_run_receipt.txt)) when the `1,500 s` (`25 min`) hard wall-clock timeout triggered (`exit_code = 124`). Because each part is saved on completion and synced every `30 s`, Parts 1 & 2 were preserved intact and the Spot VM terminated at `~$1.10` total spend. No comparative claims are made for Part 3 multi-step LoRA trajectories from this session.
 
 ---
 
@@ -160,4 +160,4 @@ bash experiments/open_weight_ablations/scripts/launch_nebius_spot.sh
 - [`results/qwen3_4b_spot/part1_frozen_oracle.json`](results/qwen3_4b_spot/part1_frozen_oracle.json)
 - [`results/qwen3_4b_spot/part2_neural_pullback_curl.json`](results/qwen3_4b_spot/part2_neural_pullback_curl.json)
 - [`results/qwen3_4b_spot/vm_session_receipt.json`](results/qwen3_4b_spot/vm_session_receipt.json)
-- [`results/qwen3_4b_spot/remote_gpu_run.log`](results/qwen3_4b_spot/remote_gpu_run.log)
+- [`results/qwen3_4b_spot/remote_gpu_run_receipt.txt`](results/qwen3_4b_spot/remote_gpu_run_receipt.txt)

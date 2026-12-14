@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "registry_name": "FormalRL-Audit-36 (Closed 35+1 Corpus)",
-  "generated_at_utc": "2026-12-13T02:00:00Z",
+  "generated_at_utc": "2026-12-14T09:27:55Z",
   "lean_toolchain": "leanprover/lean4:v4.36.0",
   "total_papers": 36,
   "detailed_cards_count": 36,
@@ -19,6 +19,219 @@
     "CERTIFIED_LEAN": 7,
     "CONDITIONALLY_VALID": 21,
     "HEURISTIC_NO_PROOF": 8
+  },
+  "comparator_challenges": {
+    "version": "v0.9.1",
+    "verifier": "lake comparator --paranoid",
+    "root_dir": "lean/ComparatorChallenges",
+    "total_specs": 14,
+    "total_theorems": 50,
+    "specs": [
+      {
+        "name": "TRPO",
+        "related_card_slug": "trpo_1502_05477",
+        "config_path": "ComparatorChallenges/TRPO/comparator.json",
+        "challenge_module": "ComparatorChallenges.TRPO.Challenge",
+        "solution_module": "ComparatorChallenges.TRPO.Solution",
+        "theorem_count": 4,
+        "theorem_names": [
+          "ComparatorChallenges.TRPO.trpo_icml_thm1_counterexample",
+          "ComparatorChallenges.TRPO.trpo_w2_exact_gap",
+          "ComparatorChallenges.TRPO.trpo_v5_constant_four_sharp",
+          "ComparatorChallenges.TRPO.trpo_alg1_kl_bound_survives"
+        ],
+        "summary": "3-state rational W1 & 4-state W2 sharpness of arXiv v5 constant 4 + Alg. 1 KL bound"
+      },
+      {
+        "name": "CQL",
+        "related_card_slug": null,
+        "config_path": "ComparatorChallenges/CQL/comparator.json",
+        "challenge_module": "ComparatorChallenges.CQL.Challenge",
+        "solution_module": "ComparatorChallenges.CQL.Solution",
+        "theorem_count": 3,
+        "theorem_names": [
+          "ComparatorChallenges.CQL.cql_thmD1_bias_free_counterexample",
+          "ComparatorChallenges.CQL.cql_linear_mdp_aggregate_nonneg",
+          "ComparatorChallenges.CQL.cql_linear_mdp_aggregate_conservative"
+        ],
+        "summary": "1-state bias-free & realizable counterexample vs Fin n 1-step d^beta-aggregate linear-MDP conservatism"
+      },
+      {
+        "name": "Retrace",
+        "related_card_slug": "vtrace_impala_1802_01561",
+        "config_path": "ComparatorChallenges/Retrace/comparator.json",
+        "challenge_module": "ComparatorChallenges.Retrace.Challenge",
+        "solution_module": "ComparatorChallenges.Retrace.Solution",
+        "theorem_count": 4,
+        "theorem_names": [
+          "ComparatorChallenges.Retrace.retrace_polygon_bound",
+          "ComparatorChallenges.Retrace.retrace_polygon_invariant_and_filippov",
+          "ComparatorChallenges.Retrace.retrace_trajectory_bounded_away_from_Qstar",
+          "ComparatorChallenges.Retrace.retrace_common_step_commutes"
+        ],
+        "summary": "Invariant polygon / Filippov balance & trajectory non-convergence vs common-effective-step commutation"
+      },
+      {
+        "name": "C51",
+        "related_card_slug": null,
+        "config_path": "ComparatorChallenges/C51/comparator.json",
+        "challenge_module": "ComparatorChallenges.C51.Challenge",
+        "solution_module": "ComparatorChallenges.C51.Solution",
+        "theorem_count": 3,
+        "theorem_names": [
+          "ComparatorChallenges.C51.c51_lemma1_w2_counterexample",
+          "ComparatorChallenges.C51.c51_lemma7_w2_counterexample",
+          "ComparatorChallenges.C51.c51_wpp_mixture_convexity_repair"
+        ],
+        "summary": "2-point W_2 refutations of Lemma 1 & Lemma 7 vs general finite W_p^p mixture-convexity repair for Lemma 7"
+      },
+      {
+        "name": "KTO",
+        "related_card_slug": "kto_2402_01306",
+        "config_path": "ComparatorChallenges/KTO/comparator.json",
+        "challenge_module": "ComparatorChallenges.KTO.Challenge",
+        "solution_module": "ComparatorChallenges.KTO.Solution",
+        "theorem_count": 5,
+        "theorem_names": [
+          "ComparatorChallenges.KTO.kto_thm43_counterexample",
+          "ComparatorChallenges.KTO.kto_tendsto_at_one",
+          "ComparatorChallenges.KTO.kto_strictly_prefers_mirror",
+          "ComparatorChallenges.KTO.kto_midpoint_not_optimal",
+          "ComparatorChallenges.KTO.kto_boundary_zero_dominated"
+        ],
+        "summary": "Exact L_KTO(1/2) < L_KTO(1^-) witness & Filter.Tendsto limits vs universal q* > 1/2 dominance"
+      },
+      {
+        "name": "OverlongMasking",
+        "related_card_slug": "dapo_2503_14476",
+        "config_path": "ComparatorChallenges/OverlongMasking/comparator.json",
+        "challenge_module": "ComparatorChallenges.OverlongMasking.Challenge",
+        "solution_module": "ComparatorChallenges.OverlongMasking.Solution",
+        "theorem_count": 4,
+        "theorem_names": [
+          "ComparatorChallenges.OverlongMasking.overlong_masking_exact_potential_algebra",
+          "ComparatorChallenges.OverlongMasking.overlong_keep_curve_potential",
+          "ComparatorChallenges.OverlongMasking.overlong_d1_ascent_reversal",
+          "ComparatorChallenges.OverlongMasking.overlong_unified_ordering_and_restoration"
+        ],
+        "summary": "Exact KEEP potential algebra & D1 ascent reversal vs rho=0 DROP restoration and log-J ordering"
+      },
+      {
+        "name": "GumbelMuZero",
+        "related_card_slug": null,
+        "config_path": "ComparatorChallenges/GumbelMuZero/comparator.json",
+        "challenge_module": "ComparatorChallenges.GumbelMuZero.Challenge",
+        "solution_module": "ComparatorChallenges.GumbelMuZero.Solution",
+        "theorem_count": 4,
+        "theorem_names": [
+          "ComparatorChallenges.GumbelMuZero.vmix_violates_interior_monotonicity",
+          "ComparatorChallenges.GumbelMuZero.v_monotone_interior_dominates_both",
+          "ComparatorChallenges.GumbelMuZero.v_monotone_interior_scalar_lower_bound",
+          "ComparatorChallenges.GumbelMuZero.v_monotone_interior_violates_policy_improvement"
+        ],
+        "summary": "3-action v_mix < v_backup interior monotonicity witness, scalar lower bound & policy-improvement refutation of v_monotone_interior (retracted in v0.9.1)"
+      },
+      {
+        "name": "USteinRL",
+        "related_card_slug": null,
+        "config_path": "ComparatorChallenges/USteinRL/comparator.json",
+        "challenge_module": "ComparatorChallenges.USteinRL.Challenge",
+        "solution_module": "ComparatorChallenges.USteinRL.Solution",
+        "theorem_count": 3,
+        "theorem_names": [
+          "ComparatorChallenges.USteinRL.ustein_optimal_blend_strictly_dominates",
+          "ComparatorChallenges.USteinRL.cross_shard_ustatistic_exact_unbiased",
+          "ComparatorChallenges.USteinRL.preconditioned_vs_euclidean_metric_separation"
+        ],
+        "summary": "Anisotropic preconditioner Euclidean excess witness vs diagonal-SPD U-Stein dominance & cross-shard U-statistic unbiasedness"
+      },
+      {
+        "name": "GradedGRPOFrobenius",
+        "related_card_slug": "grpo_2402_03300",
+        "config_path": "ComparatorChallenges/GradedGRPOFrobenius/comparator.json",
+        "challenge_module": "ComparatorChallenges.GradedGRPOFrobenius.Challenge",
+        "solution_module": "ComparatorChallenges.GradedGRPOFrobenius.Solution",
+        "theorem_count": 4,
+        "theorem_names": [
+          "ComparatorChallenges.GradedGRPOFrobenius.universal_grpo_frobenius_obstruction",
+          "ComparatorChallenges.GradedGRPOFrobenius.simplex_submersion_and_linear_statistics_lift",
+          "ComparatorChallenges.GradedGRPOFrobenius.asymptotic_vandermonde_curl_and_nonexactness",
+          "ComparatorChallenges.GradedGRPOFrobenius.batch_mean_length_curl_nondecay_and_limit"
+        ],
+        "summary": "Universal all-G >= 2 Frobenius non-integrability & C^2 submersion lift + batch-mean-length curl & G -> inf Vandermonde limit"
+      },
+      {
+        "name": "RetraceL2Frontier",
+        "related_card_slug": "vtrace_impala_1802_01561",
+        "config_path": "ComparatorChallenges/RetraceL2Frontier/comparator.json",
+        "challenge_module": "ComparatorChallenges.RetraceL2Frontier.Challenge",
+        "solution_module": "ComparatorChallenges.RetraceL2Frontier.Solution",
+        "theorem_count": 3,
+        "theorem_names": [
+          "ComparatorChallenges.RetraceL2Frontier.l2_uniform_strict_contraction_iff",
+          "ComparatorChallenges.RetraceL2Frontier.l2_uniform_all_horizons_iff",
+          "ComparatorChallenges.RetraceL2Frontier.exists_l2_expansion_with_sup_contraction"
+        ],
+        "summary": "2-state l2(d_pi) expansion with l_inf contraction vs exact finite-horizon & all-horizon (2*gamma^2 <= 1) l2(d_pi) contraction iff"
+      },
+      {
+        "name": "UnitSphereTDSharpness",
+        "related_card_slug": null,
+        "config_path": "ComparatorChallenges/UnitSphereTDSharpness/comparator.json",
+        "challenge_module": "ComparatorChallenges.UnitSphereTDSharpness.Challenge",
+        "solution_module": "ComparatorChallenges.UnitSphereTDSharpness.Solution",
+        "theorem_count": 4,
+        "theorem_names": [
+          "ComparatorChallenges.UnitSphereTDSharpness.unit_sphere_td_universal_bound_and_decay",
+          "ComparatorChallenges.UnitSphereTDSharpness.unit_sphere_td_sharpness_and_divergence",
+          "ComparatorChallenges.UnitSphereTDSharpness.stability_vs_bias_cliff",
+          "ComparatorChallenges.UnitSphereTDSharpness.proximal_anchor_outer_divergence"
+        ],
+        "summary": "3-state PhiSharp3 sharpness at gamma^2/4, 96%+ ridge bias cliff & proximal-anchor divergence vs finite-dim upper bound"
+      },
+      {
+        "name": "OverlongSoftAmplification",
+        "related_card_slug": "dapo_2503_14476",
+        "config_path": "ComparatorChallenges/OverlongSoftAmplification/comparator.json",
+        "challenge_module": "ComparatorChallenges.OverlongSoftAmplification.Challenge",
+        "solution_module": "ComparatorChallenges.OverlongSoftAmplification.Solution",
+        "theorem_count": 3,
+        "theorem_names": [
+          "ComparatorChallenges.OverlongSoftAmplification.finite_group_keep_sign_flips",
+          "ComparatorChallenges.OverlongSoftAmplification.net_keep_bias_amplification_and_f3_witness",
+          "ComparatorChallenges.OverlongSoftAmplification.drop_from_mean_unbiased_restoration"
+        ],
+        "summary": "All-G >= 2 KEEP-in-mean sign flips & 190/79 net amplification witness vs DROP-from-mean unbiased restoration"
+      },
+      {
+        "name": "PairwiseLOOLowerBound",
+        "related_card_slug": null,
+        "config_path": "ComparatorChallenges/PairwiseLOOLowerBound/comparator.json",
+        "challenge_module": "ComparatorChallenges.PairwiseLOOLowerBound.Challenge",
+        "solution_module": "ComparatorChallenges.PairwiseLOOLowerBound.Solution",
+        "theorem_count": 3,
+        "theorem_names": [
+          "ComparatorChallenges.PairwiseLOOLowerBound.deterministic_adaptive_loo_query_lower_bound",
+          "ComparatorChallenges.PairwiseLOOLowerBound.deterministic_adaptive_loo_query_tight",
+          "ComparatorChallenges.PairwiseLOOLowerBound.randomized_two_query_unbiased_separation"
+        ],
+        "summary": "Exact 2K - 3 deterministic adaptive pairwise-LOO query lower bound & tight algorithm vs 2-query randomized unbiased separation"
+      },
+      {
+        "name": "USteinNonUniformity",
+        "related_card_slug": "zeng_js_rlvr_2511_03710",
+        "config_path": "ComparatorChallenges/USteinNonUniformity/comparator.json",
+        "challenge_module": "ComparatorChallenges.USteinNonUniformity.Challenge",
+        "solution_module": "ComparatorChallenges.USteinNonUniformity.Solution",
+        "theorem_count": 3,
+        "theorem_names": [
+          "ComparatorChallenges.USteinNonUniformity.multi_stratum_cauchy_schwarz_dominance_iff",
+          "ComparatorChallenges.USteinNonUniformity.e2_b7_finite_sample_nonuniformity_refutation",
+          "ComparatorChallenges.USteinNonUniformity.x3_sample_split_instance_dependent_dominance"
+        ],
+        "summary": "Finite-sample E2_B7 non-uniformity refutation vs multi-stratum Cauchy-Schwarz dominance iff & X3 sample-split dominance"
+      }
+    ]
   },
   "entries": [
     {

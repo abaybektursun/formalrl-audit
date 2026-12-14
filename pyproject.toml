@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rl-audit"
-version = "0.9.0"
+version = "0.9.1"
 description = "Machine-checked pre-flight verification engines, differential-form (curl and Frobenius) probes, AST/quantization/recipe gates, and certified zero-overhead fixes for RLVR & post-training stacks."
 readme = "README.md"
 license = {text = "Apache-2.0"}

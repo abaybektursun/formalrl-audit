@@ -2,7 +2,7 @@ diff --git a/tests/test_kto_trainer.py b/tests/test_kto_trainer.py
 index e8a1422..7387615 100644
 --- a/tests/test_kto_trainer.py
 +++ b/tests/test_kto_trainer.py
-@@ -1789,6 +1789,78 @@ class TestKTOTrainer(TrlTestCase):
+@@ -1789,6 +1789,141 @@ class TestKTOTrainer(TrlTestCase):
          assert trainer.model.config.pad_token_id == pad_token_id
          assert trainer.model.generation_config.pad_token_id == pad_token_id
  
@@ -15,7 +15,7 @@ index e8a1422..7387615 100644
 +        """Clamp-after-EMA eliminates small-batch Jensen bias (>10x reduction) and cuts z_0 innovation variance."""
 +        trainer = KTOTrainer.__new__(KTOTrainer)
 +        trainer.kl_ema_decay = 0.9
-+        trainer._kl_ema_state = 0.0
++        trainer._kl_ema_state = None
 +        trainer._kl_ema_steps = 0
 +
 +        gen = torch.Generator().manual_seed(42)
@@ -53,11 +53,74 @@ index e8a1422..7387615 100644
 +        )
 +
 +        # Eval mode must not mutate EMA state
-+        prev_state, prev_steps = trainer._kl_ema_state, trainer._kl_ema_steps
++        prev_state = trainer._kl_ema_state.clone()
++        prev_steps = trainer._kl_ema_steps.clone()
 +        eval_val = trainer._estimate_kl(torch.tensor(-5.0), mode="eval")
 +        assert eval_val.item() == 0.0
-+        assert trainer._kl_ema_state == prev_state
-+        assert trainer._kl_ema_steps == prev_steps
++        assert isinstance(trainer._kl_ema_state, torch.Tensor)
++        assert not trainer._kl_ema_state.requires_grad
++        assert torch.equal(trainer._kl_ema_state, prev_state)
++        assert torch.equal(trainer._kl_ema_steps, prev_steps)
++
++    @pytest.mark.parametrize(
++        "bad_val,check_fn",
++        [
++            (float("nan"), lambda t: bool(torch.isnan(t))),
++            (float("-inf"), lambda t: bool(torch.isfinite(t)) and t.item() == 0.0),
++            (float("inf"), lambda t: bool(torch.isposinf(t))),
++        ],
++    )
++    def test_kl_ema_nonfinite_raw_kl_does_not_poison_state(self, bad_val, check_fn):
++        """Non-finite raw_kl (nan, -inf, +inf) matches raw_kl.clamp(min=0) and never poisons EMA state."""
++        # 1. Non-finite micro-batch occurring mid-stream after finite steps
++        trainer = KTOTrainer.__new__(KTOTrainer)
++        trainer.kl_ema_decay = 0.9
++        trainer._kl_ema_state = None
++        trainer._kl_ema_steps = 0
++
++        ref_trainer = KTOTrainer.__new__(KTOTrainer)
++        ref_trainer.kl_ema_decay = 0.9
++        ref_trainer._kl_ema_state = None
++        ref_trainer._kl_ema_steps = 0
++
++        for x in (0.4, -0.2, 0.8, 0.1):
++            t = torch.tensor(x, dtype=torch.float32)
++            trainer._estimate_kl(t, mode="train")
++            ref_trainer._estimate_kl(t, mode="train")
++
++        state_before = trainer._kl_ema_state.clone()
++        steps_before = trainer._kl_ema_steps.clone()
++
++        bad_tensor = torch.tensor(bad_val, dtype=torch.float32)
++        bad_out = trainer._estimate_kl(bad_tensor, mode="train")
++        expected_bad = bad_tensor.clamp(min=0)
++        assert check_fn(bad_out)
++        assert check_fn(expected_bad)
++        assert torch.equal(trainer._kl_ema_state, state_before)
++        assert torch.equal(trainer._kl_ema_steps, steps_before)
++
++        # Subsequent finite micro-batches must remain unpoisoned and match clean reference bit-for-bit
++        for x in (0.3, -0.5, 0.6):
++            t = torch.tensor(x, dtype=torch.float32)
++            got = trainer._estimate_kl(t, mode="train")
++            want = ref_trainer._estimate_kl(t, mode="train")
++            assert torch.isfinite(got)
++            torch.testing.assert_close(got, want, rtol=0.0, atol=0.0)
++
++        # 2. Non-finite micro-batch on the very first step (_kl_ema_steps == 0)
++        fresh = KTOTrainer.__new__(KTOTrainer)
++        fresh.kl_ema_decay = 0.9
++        fresh._kl_ema_state = None
++        fresh._kl_ema_steps = 0
++
++        first_out = fresh._estimate_kl(bad_tensor, mode="train")
++        assert check_fn(first_out)
++        assert fresh._kl_ema_steps.item() == 0
++        assert fresh._kl_ema_state.item() == 0.0
++
++        next_val = fresh._estimate_kl(torch.tensor(0.42, dtype=torch.float32), mode="train")
++        assert fresh._kl_ema_steps.item() == 1
++        torch.testing.assert_close(next_val, torch.tensor(0.42, dtype=torch.float32), rtol=1e-6, atol=1e-6)
 +
 +    def test_train_with_kl_ema_decay(self):
 +        """End-to-end smoke test for KTOTrainer with opt-in kl_ema_decay."""
@@ -134,12 +197,12 @@ index c8f2469..2426c2c 100644
          self.desirable_weight = args.desirable_weight
          self.undesirable_weight = args.undesirable_weight
 +        self.kl_ema_decay = args.kl_ema_decay
-+        self._kl_ema_state = 0.0
++        self._kl_ema_state = None
 +        self._kl_ema_steps = 0
          self.calculate_KL = calculate_kl
          if self.calculate_KL and args.train_sampling_strategy != "sequential":
              raise ValueError(
-@@ -1487,6 +1490,20 @@ class KTOTrainer(_BaseTrainer):
+@@ -1487,6 +1490,48 @@ class KTOTrainer(_BaseTrainer):
              KL_logps = KL_per_token_logps[:, -(KL_labels.size(1) - 1) :].sum(-1)
          return KL_logps
  
@@ -148,19 +211,47 @@ index c8f2469..2426c2c 100644
 +
 +        When `kl_ema_decay` is enabled during training, smooths the unclamped batch KL estimate with a
 +        bias-corrected EMA before clamping at zero ("Clamp-after-EMA") to avoid accumulating small-batch Jensen bias.
++        Maintains detached scalar tensor state on `raw_kl.device` (avoiding host-device `.item()` sync) and leaves
++        EMA state untouched on non-finite (`nan`, `-inf`, `+inf`) micro-batches.
 +        """
 +        if self.kl_ema_decay is not None and mode == "train":
 +            gamma = self.kl_ema_decay
-+            self._kl_ema_steps += 1
-+            self._kl_ema_state = gamma * self._kl_ema_state + (1.0 - gamma) * raw_kl.item()
-+            debiased = self._kl_ema_state / (1.0 - gamma**self._kl_ema_steps)
-+            return raw_kl.new_tensor(max(0.0, debiased))
++            raw_fp64 = raw_kl.detach().to(dtype=torch.float64)
++            is_finite = torch.isfinite(raw_fp64)
++            if self._kl_ema_state is None:
++                self._kl_ema_state = torch.zeros_like(raw_fp64)
++            elif (
++                not isinstance(self._kl_ema_state, torch.Tensor)
++                or self._kl_ema_state.device != raw_fp64.device
++                or self._kl_ema_state.dtype != torch.float64
++            ):
++                self._kl_ema_state = torch.as_tensor(
++                    self._kl_ema_state, dtype=torch.float64, device=raw_fp64.device
++                ).detach()
++            if self._kl_ema_steps is None or (isinstance(self._kl_ema_steps, int) and self._kl_ema_steps == 0):
++                self._kl_ema_steps = torch.zeros((), dtype=torch.long, device=raw_fp64.device)
++            elif not isinstance(self._kl_ema_steps, torch.Tensor) or self._kl_ema_steps.device != raw_fp64.device:
++                self._kl_ema_steps = torch.as_tensor(
++                    self._kl_ema_steps, dtype=torch.long, device=raw_fp64.device
++                ).detach()
++            safe_raw = torch.where(is_finite, raw_fp64, torch.zeros_like(raw_fp64))
++            new_steps = self._kl_ema_steps + is_finite.to(dtype=torch.long)
++            new_state = torch.where(
++                is_finite,
++                gamma * self._kl_ema_state + (1.0 - gamma) * safe_raw,
++                self._kl_ema_state,
++            )
++            self._kl_ema_steps = new_steps.detach()
++            self._kl_ema_state = new_state.detach()
++            denom = 1.0 - (gamma ** self._kl_ema_steps.clamp(min=1).to(dtype=torch.float64))
++            debiased = torch.clamp(self._kl_ema_state / denom, min=0.0).to(dtype=raw_kl.dtype)
++            return torch.where(is_finite, debiased, raw_kl.detach().clamp(min=0))
 +        return raw_kl.clamp(min=0)
 +
      def _compute_loss(self, model, inputs, return_outputs):
          """Compute the KTO loss and other metrics for the given batch of inputs for train or test."""
          mode = "train" if self.model.training else "eval"
-@@ -1560,8 +1577,9 @@ class KTOTrainer(_BaseTrainer):
+@@ -1560,8 +1605,9 @@ class KTOTrainer(_BaseTrainer):
              ref_rejected_logps = ref_completion_logps.index_select(0, rejected_idx)
  
          if self.calculate_KL:

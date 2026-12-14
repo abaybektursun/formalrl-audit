@@ -39,7 +39,7 @@
   "lean_theorems": [
     {
       "declaration": "HaloUnified.Wave3.Proofs.Q2.Q2_TruncationFrontierAndGuardImpossibility",
-      "module": "HaloUnified.Wave3.Proofs.Q2",
+      "module": "HaloUnified.Wave3.Proofs.Q2_ReweightedScoreFields",
       "status": "PROVEN_LEAN",
       "summary": "Proves the exact two-branch Scarf/Lo mass-loss frontier B(c, V) with two-point attainment and proves universal impossibility of log-variance and N-draw finite-sample truncation guards."
     },

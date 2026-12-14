@@ -5,7 +5,7 @@ Lean `v4.36.0` / Mathlib `v4.36.0` formal verification repository (`38,038` LOC 
 ## Verification Guarantees
 
 - **49 / 49 Frozen `SPEC PASS` (Waves 1–3):** Every frozen Wave 1–3 proof declaration remains byte-for-byte intact and is verified definitionally (`Meta.isDefEq`) and kernel-checked (`example : Spec := Proof`) in `HaloUnified/Audit/CheckSpecs.lean`.
-- **432 / 432 `AUDIT PASS` (Waves 1–10):** Every curated certificate depends strictly on the standard Lean 4 axiom set `{propext, Classical.choice, Quot.sound}` (`G3_Claim5_DoubleBufferingRefutation` and `G3_Claim7_UnimodalityRefutation` use `{propext, Quot.sound}` only).
+- **432 / 432 `AUDIT PASS` (Waves 1–10):** Every curated certificate depends strictly on the standard Lean 4 axiom set `{propext, Classical.choice, Quot.sound}` (four strict-subset certificates: `G3_Claim5_DoubleBufferingRefutation` and `G3_Claim7_UnimodalityRefutation` use `{propext, Quot.sound}`, `choiceRank_injective` uses `{propext}`, and `choiceRank_lt_three` uses `∅`).
 - **External `leanchecker` Verification (Waves 6–10):** `scripts/verify_all.sh` runs Lean's external C++ kernel checker (`lake env leanchecker`) across all `28` Waves 6–10 substantive modules (`146` RL/RLVR certificates); Waves 1–5 are verified by `lake build HaloUnified` and the `CheckSpecs.lean` kernel audit.
 - **Zero Forbidden Tokens:** Automated static hygiene gate rejects `sorry`, `admit`, `axiom `, `unsafe`, `partial`, `implemented_by`, `native_decide`, `ofReduceBool`, `trustCompiler`, and `sorryAx` across `HaloUnified.lean` and `Wave1/`..`Wave10/`.
 - **Prebuilt Mathlib Cache:** Run `lake exe cache get` inside `lean/` to fetch the prebuilt Mathlib `v4.36.0` `.olean` cache into `.lake/packages` (zero Mathlib recompilation required).

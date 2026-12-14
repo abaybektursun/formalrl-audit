@@ -1101,6 +1101,64 @@ def _coupled_batch_b2_curl(
     return float(cross.abs().max().item())
 
 
+def _coupled_batch_b3_binary_geometry(
+    caller: _AdvantageCaller,
+) -> tuple[float, float]:
+    """Exact coupled-batch `B = 3, G = 2` equal-length binary `{0, 1}` curl & Frobenius 3-form.
+
+    Detects cross-prompt binary batch-whitening obstructions (e.g., REINFORCE++-Baseline and
+    TRL `scale_rewards='batch'`), which are strictly Level-2 Frobenius non-integrable at every
+    finite batch `B >= 3, G >= 2` even on equal-length binary `{0, 1}` rewards.
+    """
+    if not caller.supports_2d or caller.row_independent:
+        return 0.0, 0.0
+    dev = caller.device
+    gdev = _geom_device(dev)
+
+    T = torch.cartesian_prod(*[torch.tensor([0, 1], device=dev)] * 6)  # (64, 6)
+    R_all = T.reshape(64, 3, 2).to(dtype=caller.dtype)
+    L_ones = torch.ones((3, 2), dtype=caller.dtype, device=dev)
+
+    A_list: list[torch.Tensor] = []
+    try:
+        with torch.no_grad():
+            for k in range(64):
+                out = caller.eval_coupled_batch(R_all[k], L_ones).detach().to(device=gdev, dtype=torch.float64)
+                if out.shape != (3, 2):
+                    return 0.0, 0.0
+                A_list.append(out)
+    except Exception:
+        return 0.0, 0.0
+
+    A = torch.stack(A_list, dim=0)  # (64, 3, 2)
+    T_g = T.reshape(64, 3, 2).to(device=gdev)
+
+    def omega_b3(p: torch.Tensor) -> torch.Tensor:
+        p_exp = p.unsqueeze(0).unsqueeze(-1).expand(64, 3, 2)
+        prob_each = torch.where(T_g == 1, p_exp, 1.0 - p_exp)
+        P_all = prob_each.reshape(64, 6).prod(dim=1)
+        w_parts: list[torch.Tensor] = []
+        for b in range(3):
+            score_b = torch.where(T_g[:, b, :] == 1, 1.0 / p[b], -1.0 / (1.0 - p[b]))
+            w_parts.append((P_all * (A[:, b, :] * score_b).mean(dim=1)).sum())
+        return torch.stack(w_parts, dim=0)
+
+    max_curl = 0.0
+    best_frob = 0.0
+    for pt in ((0.1, 0.5, 0.9), (0.15, 0.4, 0.8)):
+        p_t = torch.tensor(pt, dtype=torch.float64, device=gdev)
+        w = omega_b3(p_t)
+        J = torch.func.jacrev(omega_b3)(p_t)
+        Om = J.T - J
+        c_val = float(Om.abs().max().item())
+        f_val = float((w[0] * Om[1, 2] + w[1] * Om[2, 0] + w[2] * Om[0, 1]).item())
+        if c_val > max_curl:
+            max_curl = c_val
+        if abs(f_val) > abs(best_frob):
+            best_frob = f_val
+    return max_curl, best_frob
+
+
 def _select_torch_provenance_and_fix(
     *,
     name: str,
@@ -1254,8 +1312,9 @@ def probe_torch_advantage(
         float(f_bin_gt.omega_and_domega(u3_unif)[1][0, 1].item()),
         float(f_bin_gt.omega_and_domega(u3_asym)[1][0, 1].item()),
     ]
-    bin_curl = max(bin_curls, key=abs)
-    binary_exact = abs(bin_curl) <= atol_curl
+    single_bin_curl = max(bin_curls, key=abs)
+    bin_curl = single_bin_curl
+    binary_exact = abs(single_bin_curl) <= atol_curl
 
     # 2. Graded 3-level simplex Δ₂°: R = (0, 1, 3), L = (1, 4, 2)
     r3 = (0.0, 1.0, 3.0)
@@ -1321,18 +1380,28 @@ def probe_torch_advantage(
         ]
         mp_frob = next((v for v in mp_candidates if abs(v) > atol_frobenius), 0.0)
 
-    # 4b. Coupled-batch B=2 joint 4D curl (REINFORCE++ / TRL scale_rewards="batch")
+    # 4b. Coupled-batch B=2 joint 4D curl & B=3 binary Frobenius (REINFORCE++ / REINFORCE++-Baseline / TRL batch)
     batch_coupled = 0.0
     binary_batch_coupled = 0.0
+    binary_batch_frob = 0.0
     if check_batch_coupling and caller.supports_2d and not caller.row_independent:
         batch_coupled = _coupled_batch_b2_curl(
             caller, (0.0, 1.0, 3.0), (0.0, 2.0, 5.0), (1.0, 4.0, 2.0), (3.0, 1.0, 2.0)
         )
-        if regime.lower() == "binary":
-            binary_batch_coupled = _coupled_batch_b2_curl(
+        b3_bin_curl, b3_bin_frob = _coupled_batch_b3_binary_geometry(caller)
+        binary_batch_coupled = b3_bin_curl
+        binary_batch_frob = b3_bin_frob
+        if regime.lower() == "binary" or caller.length_sensitive:
+            b2_bin_curl = _coupled_batch_b2_curl(
                 caller, (0.0, 1.0, 1.0), (0.0, 1.0, 1.0), (1.0, 4.0, 2.0), (3.0, 1.0, 2.0)
             )
-            batch_coupled = max(batch_coupled, binary_batch_coupled)
+            binary_batch_coupled = max(binary_batch_coupled, b2_bin_curl)
+        batch_coupled = max(batch_coupled, binary_batch_coupled)
+        if abs(binary_batch_coupled) > abs(bin_curl):
+            bin_curl = binary_batch_coupled
+        binary_exact = (abs(bin_curl) <= atol_curl) and (abs(binary_batch_frob) <= atol_frobenius)
+        if abs(mp_frob) <= atol_frobenius and abs(binary_batch_frob) > atol_frobenius:
+            mp_frob = binary_batch_frob
 
     # 5. Canonical Safe-vs-Jackpot ascent projection (0.49 vs 10 @ 5%, q = 0.5, canonical G = 4)
     safe_r, jackpot_r, jackpot_p, q_prob = 0.49, 10.0, 0.05, 0.5
@@ -1349,7 +1418,7 @@ def probe_torch_advantage(
     jackpot_ratio = eu_q / dj_q
 
     # 6. Classification & BF16 diagnostics
-    single_max_curl = max(abs(c3_g2), abs(c3_gt), max_curl4, abs(bin_curl))
+    single_max_curl = max(abs(c3_g2), abs(c3_gt), max_curl4, abs(single_bin_curl))
     max_curl = max(single_max_curl, batch_coupled)
     max_frob = max(abs(frob_g2), abs(frob_gt))
 
@@ -1360,7 +1429,11 @@ def probe_torch_advantage(
     else:
         classification = LEVEL_2_FROBENIUS_NON_INTEGRABLE
 
-    if classification == LEVEL_2_FROBENIUS_NON_INTEGRABLE or abs(mp_frob) > atol_frobenius:
+    if (
+        classification == LEVEL_2_FROBENIUS_NON_INTEGRABLE
+        or abs(mp_frob) > atol_frobenius
+        or abs(binary_batch_frob) > atol_frobenius
+    ):
         multi_cls = LEVEL_2_FROBENIUS_NON_INTEGRABLE
     elif classification == LEVEL_1_CONFORMALLY_EXACT or batch_coupled > atol_curl:
         multi_cls = LEVEL_1_CONFORMALLY_EXACT
@@ -1546,13 +1619,24 @@ class _LossCaller:
         elif "lengths" in pnames:
             self.accepts_lengths = True
 
-        # Dry-run Signature B detection if mask name matched OR 4-arg call works with mask
+        # Dry-run Signature B detection if mask name matched OR 4-arg call works with mask.
+        # Use non-square (2, 3) tensors so 1D (2,) advantages cannot accidentally broadcast
+        # against (2, 2) token-level tensors when the loss expects 2D (B, L) advantages.
         if self.is_seq_mask or pos_count >= 4:
-            lp_2d = torch.tensor([[-0.7, -0.7], [-0.5, -0.9]], dtype=self.dtype, device=self.device, requires_grad=True)
+            lp_2d = torch.tensor(
+                [[-0.7, -0.7, -0.6], [-0.5, -0.9, -0.4]],
+                dtype=self.dtype,
+                device=self.device,
+                requires_grad=True,
+            )
             old_2d = lp_2d.detach().clone()
             mask_2d = torch.ones_like(old_2d)
             adv_1d = torch.tensor([1.0, -1.0], dtype=self.dtype, device=self.device)
-            adv_2d = torch.tensor([[1.0, 1.0], [-1.0, -1.0]], dtype=self.dtype, device=self.device)
+            adv_2d = torch.tensor(
+                [[1.0, 1.0, 1.0], [-1.0, -1.0, -1.0]],
+                dtype=self.dtype,
+                device=self.device,
+            )
             if not self.accepts_lengths:
                 for is_2d_adv, adv_try in ((False, adv_1d), (True, adv_2d)):
                     try:
@@ -1620,6 +1704,30 @@ class _LossCaller:
             adv = adv[:, 0]
         return self.loss_fn(lp, old_lp, adv, mask)
 
+    def _seq_mask_tensors(
+        self,
+        R: torch.Tensor,
+        L: torch.Tensor | None,
+        *,
+        dtype: torch.dtype,
+        device: torch.device,
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Build variable-length `(mask_n, inv_lens, adv_n)` matching `L` for Signature B losses.
+
+        Constructs `mask_n[k, i, :L_i] = 1.0` over `L_max = max(L)` and scales per-token log-probs
+        by `1 / L_i` so the sequence log-prob sum equals `lp[k, i]` while per-token `1 / |o_i|`
+        averaging receives the true variable lengths `L_i`. Advantages are exact Level-0
+        group-centered (`R - mean(R)`) so length-free constant-divisor losses remain Level-0 exact
+        while `1 / |o_i|` and `1 / sum_j |o_j|` aggregations expose their true contact curl.
+        """
+        lens = L.round().long().clamp(min=1) if L is not None else torch.ones_like(R, dtype=torch.long)
+        l_max = int(lens.max().item())
+        mask_n = (torch.arange(l_max, device=device).view(1, 1, l_max) < lens.unsqueeze(-1)).to(dtype=dtype)
+        inv_lens = (1.0 / lens.to(dtype=dtype)).unsqueeze(-1) * mask_n
+        adv_base = R - R.mean(dim=-1, keepdim=True)
+        adv_n = (adv_base.unsqueeze(-1) * mask_n) if self.seq_adv_2d else adv_base
+        return mask_n, inv_lens, adv_n
+
     def per_tuple_loss_sum(
         self,
         lp: torch.Tensor,
@@ -1630,16 +1738,15 @@ class _LossCaller:
         """Compute exact sum_k L(tau_k) for `(N, G)` table of rollouts."""
         n, g = R.shape
         if self.is_seq_mask:
-            # Map each tuple of G outcomes to shape (G, 1) single-token sequences per tuple
-            mask_n = torch.ones((n, g, 1), dtype=lp.dtype, device=lp.device)
-            adv_n = R.unsqueeze(-1) if self.seq_adv_2d else R
+            mask_n, inv_lens, adv_n = self._seq_mask_tensors(R, L, dtype=lp.dtype, device=lp.device)
+            lp_tok = lp.unsqueeze(-1) * inv_lens
+            old_tok = old_lp.unsqueeze(-1) * inv_lens
             try:
-                per_row = torch.vmap(self._call_b)(lp.unsqueeze(-1), old_lp.unsqueeze(-1), adv_n, mask_n)
+                per_row = torch.vmap(self._call_b)(lp_tok, old_tok, adv_n, mask_n)
                 return per_row.sum()
             except Exception:
-                mask1 = torch.ones((g, 1), dtype=lp.dtype, device=lp.device)
                 losses = [
-                    self._call_b(lp[k].unsqueeze(-1), old_lp[k].unsqueeze(-1), adv_n[k], mask1)
+                    self._call_b(lp_tok[k], old_tok[k], adv_n[k], mask_n[k])
                     for k in range(n)
                 ]
                 return torch.stack(losses).sum()
@@ -1792,8 +1899,12 @@ def _loss_simplex_geometry(
     if not force_fd4:
         try:
             P_w = P_tau.to(device=dev, dtype=dtype)
-            mask_n = torch.ones((T.shape[0], group_size, 1), dtype=dtype, device=dev) if lcaller.is_seq_mask else None
-            adv_n = (R.unsqueeze(-1) if lcaller.seq_adv_2d else R) if lcaller.is_seq_mask else None
+            if lcaller.is_seq_mask:
+                mask_n, inv_lens, adv_n = lcaller._seq_mask_tensors(R, L, dtype=dtype, device=dev)
+            else:
+                mask_n = None
+                inv_lens = None
+                adv_n = None
 
             def expected_g_ad(th: torch.Tensor) -> torch.Tensor:
                 lg = torch.cat([th, torch.zeros(1, dtype=th.dtype, device=th.device)], dim=0)
@@ -1806,8 +1917,13 @@ def _loss_simplex_geometry(
                     lp1 = lpi1[T]
                     old_lp1 = lpi[T]
                     if lcaller.is_seq_mask:
-                        assert mask_n is not None and adv_n is not None
-                        per_row = torch.vmap(lcaller._call_b)(lp1.unsqueeze(-1), old_lp1.unsqueeze(-1), adv_n, mask_n)
+                        assert mask_n is not None and inv_lens is not None and adv_n is not None
+                        per_row = torch.vmap(lcaller._call_b)(
+                            lp1.unsqueeze(-1) * inv_lens,
+                            old_lp1.unsqueeze(-1) * inv_lens,
+                            adv_n,
+                            mask_n,
+                        )
                         return -(P_w * per_row).sum()
                     if lcaller.accepts_lengths and l_vals is not None:
                         per_row = torch.vmap(lcaller._call_a)(lp1, old_lp1, R, L)
@@ -2133,6 +2249,8 @@ def probe_torch_loss(
         refs.append("W4_2c_UniversalSymmetricRLVRExactness (on-policy dω == 0)")
     elif classification == LEVEL_1_CONFORMALLY_EXACT:
         refs.append("E9_NonExactOneForm (on-policy dω != 0, ω ∧ dω == 0)")
+    elif lcaller.is_seq_mask and not binary_exact:
+        refs.append("GSPO / DeepSeekMath Eq. (3) 1/|y_i| variable-length on-policy contact obstruction (binary & graded ω ∧ dω != 0)")
     else:
         refs.append("W4_2a_UniversalRegularizedGRPOContactTheorem (on-policy ω ∧ dω != 0)")
 
@@ -2159,6 +2277,11 @@ def probe_torch_loss(
         fix_hint = (
             "On-policy exact; off-policy sub-normalization detected (E[w] < 1). "
             "Bound sequence staleness or cap cumulative sequence log-ratio."
+        )
+    elif lcaller.is_seq_mask and not binary_exact:
+        fix_hint = (
+            "Replace variable-length 1/|y_i| or 1/sum|y_j| loss normalization with constant-divisor "
+            "sequence aggregation (Dr. GRPO `seq-mean-token-sum-norm`) to restore Level-0 exactness."
         )
     else:
         fix_hint = (

@@ -218,7 +218,9 @@ def validate_recipe(
         )
     elif norm_std and reward_regime == "binary":
         notes.append(
-            "RL-LAW-01 NOTE: normalize_std=True is exact on binary rewards [W4_2b_BinaryGRPO2ExactMiracle]."
+            "RL-LAW-01 NOTE: normalize_std=True is exact strictly on length-free single-prompt "
+            "binary rewards (const_len, B = 1) [W4_2b / W10_2 M2_1]; variable-length 1/|o_i| "
+            "or token-level aggregation breaks binary exactness."
         )
 
     # ------------------------------------------------------------------
@@ -284,12 +286,15 @@ def validate_recipe(
                 law_id="RL-LAW-03",
                 name="No Naive-IS Mixed-Group Stale Replay",
                 severity="BLOCKING",
-                theorem_ref="ExGRPO App. D Thm 1 Refutation / THM-E3 / THM-E13",
+                theorem_ref="W10_4 Mixed-Group IS Scope Boundary (ExGRPO App. D.2 Remark) / THM-E3 / THM-E13",
                 message=(
-                    "stale_replay=True with naive_is fails mixed-group unbiasedness (refuting ExGRPO App. D Thm 1) "
-                    "and blows up median MSE/LOO up to 4.80x even at staleness k=0."
+                    "stale_replay=True with naive_is induces mixed-group coupling bias and literal "
+                    "R_i / p_i graded-reward ascent reversal under coupled group normalization (scoping "
+                    "the ExGRPO App. D.2 Remark on graded rewards, not refuting App. D.2 Thm 1 or "
+                    "binary-reward Eq. 6 W(o*) exact potential ascent) and inflates MSE/LOO variance "
+                    "up to 4.80x even at staleness k=0."
                 ),
-                fix_hint="Enable THM-E13 `budget_gate=True` (rho <= 0.1) or use `adv_only` binary freshest-first replay.",
+                fix_hint="Enable THM-E13 `budget_gate=True` (rho <= 0.1) or use SQ-ExGRPO-Clip / calibrated decoupled replay.",
             )
         )
     elif stale_replay and not budget_gate and not valid_is:

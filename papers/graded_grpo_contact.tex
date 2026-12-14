@@ -40,14 +40,14 @@
 \maketitle
 
 \begin{abstract}
-GRPO normalizes rollout rewards by empirical group standard deviation and, in its original objective and in on-policy GSPO, scales each sequence score by inverse response length $1/|o_i|$.
-We ask whether the resulting expected on-policy update 1-form $\omega$ is a gradient ($dU = \omega$) or even a rescaled gradient ($dU = \mu\omega$, admitting an integrating factor).
-Under length-free sequence-level aggregation on binary rewards, $\omega$ is globally exact ($d\omega = 0$) for every group size $G \ge 2$, recovering the finite-$G$ Bernstein potential.
-At three graded reward levels ($G = 2$), exactness fails ($d\omega \neq 0$), yet an explicit global positive integrating factor $\mu_\varepsilon$ still exists.
-At four or more levels, $\omega$ becomes Frobenius non-integrable ($\omega \wedge d\omega \neq 0$) on an open dense subset of the simplex for $G = 2$ (all $\varepsilon \ge 0$, via a strictly positive Pfaffian) and explicitly for Bessel-normalized $G \in \{3, 4\}$ on $R=(0,1,2,3)$; for length-free graded std-GRPO this helicity obstruction is a finite-$G$ effect decaying at rate $O(1/G)$ as $G \to \infty$, where the limiting 1-form $\omega_\varepsilon^{(\infty)} = (\mathrm{Var}_p(R) + \varepsilon)^{-1/2}dJ$ satisfies an exact Vandermonde curl identity ($d\omega_\varepsilon^{(\infty)} \neq 0$ if and only if $R$ takes at least three distinct values) while remaining conformally integrable with integrating factor $\sqrt{\mathrm{Var}_p(R) + \varepsilon}$.
-With per-sequence $1/|o_i|$ length normalization, by contrast, even binary rewards induce a contact obstruction $\omega \wedge d\omega = Q_G(p)^2\,dp \wedge dA \wedge dC \neq 0$ across all zero-sum group advantages (and more generally across every $G \ge 2$ and every strictly antitone peer-count advantage profile $\psi$ with $\psi_{G-1} \ge 0$, covering population, Bessel, and $\varepsilon$-regularized standard deviations and lifting onto $m \ge 4$ simplex charts via surjective linear statistics) whenever both reward classes contain heterogeneous lengths, and this obstruction does not decay as $G \to \infty$; replacing $1/|o_i|$ by empirical batch-mean-length normalization likewise leaves a non-decaying curl converging to $(L_2 - L_0)/\bar{L}(p)^2$.
-Both obstructions pull back into neural parameter space under rank-3 parameterizations, ruling out any scalar objective preserved across reparameterizations or positive-definite preconditioners.
-Dropping the standard-deviation divisor on graded rewards and replacing $1/|o_i|$ by a constant normalizer restore exactness.
+GRPO divides rollout rewards by empirical group standard deviation and, in DeepSeekMath and on-policy GSPO, scales sequence scores by $1/|o_i|$.
+We ask whether the expected on-policy update 1-form $\omega$ is exact ($dU = \omega$) or conformally integrable ($dU = \mu\omega$).
+For length-free binary rewards, $\omega$ is globally exact ($d\omega = 0$) for all $G \ge 2$ via a Bernstein potential.
+At three graded levels ($G = 2$), $d\omega \neq 0$, yet an explicit global positive integrating factor $\mu_\varepsilon$ exists.
+At four or more levels, $\omega \wedge d\omega \neq 0$ on an open dense simplex subset for $G = 2$ (all $\varepsilon \ge 0$, via positive Pfaffian) and Bessel $G \in \{3,4\}$ on $R=(0,1,2,3)$; this length-free helicity decays at $O(1/G)$, while the limit $\omega_\varepsilon^{(\infty)} = (\mathrm{Var}_p(R)+\varepsilon)^{-1/2}dJ$ has exact Vandermonde curl ($d\omega_\varepsilon^{(\infty)} \neq 0$ iff $R$ takes $\ge 3$ values) yet integrating factor $\sqrt{\mathrm{Var}_p(R)+\varepsilon}$.
+With $1/|o_i|$ normalization, even binary rewards with heterogeneous lengths in both classes induce a non-decaying contact obstruction ($\omega \wedge d\omega = Q_G(p)^2\,dp \wedge dA \wedge dC \neq 0$ for zero-sum advantages, extending to all $G \ge 2$ and strictly antitone profiles with $\psi_{G-1} \ge 0$ on $m \ge 4$ charts); batch-mean-length normalization leaves non-decaying curl $(L_2-L_0)/\bar{L}(p)^2$.
+Pullback transfers both obstructions to rank-3 neural parameterizations, ruling out reparameterization- or preconditioner-invariant objectives.
+Dropping std division on graded rewards and using a constant normalizer restore exactness; core proofs are verified in Lean~4 (\texttt{ComparatorChallenges/GradedGRPOFrobenius}).
 \end{abstract}
 
 \section{Setup and Graded Contact-Form Theorem}
@@ -358,8 +358,13 @@ Removing $1/L_y$ in the same witness gives $d\omega \equiv 0$, confirming Propos
 
 \begin{remark}[Batch-mean-length normalization has non-decaying curl]
   \label{rem:batch-mean-curl}
-  Replacing per-sequence $1/|o_i|$ by empirical batch-mean-length (token-level) normalization $\bigl(\frac{1}{G}\sum_{g=1}^G L_{y_g}\bigr)^{-1}$ \citep[as in DAPO,][]{yu2025dapo} also fails exactness and does not decay at $O(1/G)$.
-  On the 3-outcome open simplex $\Delta_2^\circ$ with coordinates $(p_0, p_1)$, $p_2 = 1 - p_0 - p_1$, binary payoff $R = (0, 1, 0)$, and positive lengths $(L_0, L_1, L_2)$ bounded in $[\ell_{\min}, \ell_{\max}]$, the expected batch-mean-length-normalized score field $F^{(G)}_k(p) := \mathbb{E}_{y_{1:G}\sim p^{\otimes G}}\!\bigl[(\frac{1}{G}\sum_{g=1}^G R(y_g)\,\partial_{p_k}\log p_{y_g})/(\frac{1}{G}\sum_{g=1}^G L_{y_g})\bigr]$ satisfies $F^{(G)}_0 \equiv 0$, $F^{(G)}_1(p) = G\,\mathbb{E}[(L_1 + S_{G-1})^{-1}]$ (where $S_n$ is the sum of $n$ i.i.d.\ lengths), and exact curl
+  Replacing per-sequence $1/|o_i|$ by empirical batch-mean-length (token-level) normalization $\bigl(\frac{1}{G}\sum_{g=1}^G L_{y_g}\bigr)^{-1}$ \citep[cf.\ DAPO,][]{yu2025dapo} also fails exactness and does not decay at $O(1/G)$.
+  On the 3-outcome open simplex $\Delta_2^\circ$ with coordinates $(p_0, p_1)$, $p_2 = 1 - p_0 - p_1$, binary payoff $R = (0, 1, 0)$, and positive lengths $(L_0, L_1, L_2)$ bounded in $[\ell_{\min}, \ell_{\max}]$, define the uncentered binary REINFORCE score field under empirical batch-mean-length division,
+  \[
+    F^{(G)}_k(p)
+    := \mathbb{E}_{y_{1:G}\sim p^{\otimes G}}\!\left[\frac{\frac{1}{G}\sum_{g=1}^G R(y_g)\,\partial_{p_k}\log p_{y_g}}{\frac{1}{G}\sum_{g=1}^G L_{y_g}}\right].
+  \]
+  It satisfies $F^{(G)}_0 \equiv 0$, $F^{(G)}_1(p) = G\,\mathbb{E}[(L_1 + S_{G-1})^{-1}]$ (where $S_n$ is the sum of $n$ i.i.d.\ lengths), and exact curl
   \[
     (dF^{(G)})_{01}(p)
     = G(G-1)(L_2 - L_0)\,\mathbb{E}\!\left[\frac{1}{(L_0 + L_1 + S_{G-2})(L_1 + L_2 + S_{G-2})}\right]
@@ -371,7 +376,8 @@ Removing $1/L_y$ in the same witness gives $d\omega \equiv 0$, confirming Propos
     \le \frac{7\,|L_2 - L_0|\,\ell_{\max}^2}{\ell_{\min}^4\,G},
   \]
   matching the curl of the limiting non-exact 1-form $\bar L(p)^{-1}\,dJ$.
-  Thus only a policy-independent constant normalizer $1/L_{\max}$ (Remark~\ref{rem:length-one-class}), not empirical batch-mean length, restores exactness.
+  Thus $F^{(G)}$ formalizes the uncentered binary REINFORCE field under empirical batch-mean-length division, sharing the $\bar L(p)^{-1}\,dJ$ large-$G$ limit with mean-centered (Dr.-GRPO-style) token-level normalization; by contrast, full std-normalized DAPO Eq.~(8) uses centered std-normalized advantages that vanish at $G = 1$, converges as $G \to \infty$ to $\bigl(\bar L(p)\,\sigma_p(R)\bigr)^{-1}\,dJ$ (with $\sigma_p(R) := \SD_p(R)$), and has a distinct finite-$G$ curl.
+  Only a policy-independent constant normalizer $1/L_{\max}$ (Remark~\ref{rem:length-one-class}), not empirical batch-mean length, restores exactness.
 \end{remark}
 
 \section{Transfer to Neural Parameter Space via Pullback}
@@ -422,9 +428,10 @@ Likewise, for binary $1/|o_i|$ length-normalized GRPO and GSPO, \eqref{eq:length
   The nontrivial content is that graded std-GRPO attains the generic Pfaffian bound $\Pf(M_\varepsilon) > 0$ for all ordered rewards and all $\varepsilon \ge 0$ (with an explicit global positive factor $\mu_\varepsilon$ at $m = 3$) and persists at Bessel $G \in \{3,4\}$, while length-normalized binary GRPO/GSPO attains $Q_G(p)^2\,dp \wedge dA \wedge dC \neq 0$ universally without decaying in $G$.
   At the same time, Frobenius non-integrability is a covector obstruction rather than a claim that expected reward $J$ cannot ascend in a particular chart: for $G = 2$, $\varepsilon = 0$ in Euclidean simplex coordinates, $J$ still increases monotonically along the expected update for ordered graded rewards (acting as a chart-dependent Lyapunov function).
   What $\omega \wedge d\omega \neq 0$ rules out is any scalar objective $U$ satisfying $dU = \mu\,\omega$ ($\mu > 0$) across reparameterizations or positive-definite preconditioners such as Adam or natural gradient: for any $C^2$ candidate $U$, near any regular point of $U$ ($dU \neq 0$) there exist points where $dU$ is not a positive scalar multiple of $\omega$, and at any such point there exist local linear reparameterizations and positive-definite preconditioners $P \succ 0$ under which $dU(P\omega) < 0$.
-  Dynamically, a pure contact form $\omega$ ($\omega \wedge d\omega \neq 0$) cannot vanish at any point, so interior equilibria arise only for the KL-anchored field $\tilde\omega := \omega - \beta\,d\mathrm{KL}$ ($\beta > 0$, which preserves $d\tilde\omega = d\omega$).
+  Dynamically, a pure contact form $\omega$ ($\omega \wedge d\omega \neq 0$) cannot vanish at any point, so interior equilibria arise only for the KL-anchored field $\tilde\omega := \omega - \beta\,d\mathrm{KL}$ ($\beta > 0$, which preserves $d\tilde\omega = d\omega$; note that adding $-\beta\,d\mathrm{KL}$ already breaks Level-1 conformally exact integrability $\mu\,\omega = dU$ whenever $d\mu \wedge dU \wedge d\mathrm{KL} \neq 0$).
   At any stationary point $\theta^*$ of an integrable KL-anchored field $d\widetilde{U} = \mu\,\tilde\omega$ ($\mu > 0$; in particular, whenever $\omega = dU$ is exact), $\tilde\omega(\theta^*) = 0$ forces $D\tilde\omega(\theta^*) = \mu(\theta^*)^{-1}D^2\widetilde{U}(\theta^*)$ to be symmetric, so every symmetric positive-definite preconditioner $P \succ 0$ yields strictly real eigenvalues with invariant inertia (forbidding preconditioner-induced spiraling or Hopf $D$-instability, and ensuring all SPD preconditioners share the same local stability at every equilibrium).
-  For the KL-anchored field $\tilde\omega = \omega - \beta\,d\mathrm{KL}$ of a contact form $\omega$, by contrast, $(\omega\wedge d\omega)_{\theta^*} \neq 0$ forces $d\tilde\omega(\theta^*) = d\omega(\theta^*) \neq 0$, so the nonzero skew part $\frac{1}{2}d\tilde\omega(\theta^*)$ breaks this spectral invariance: diagonal-SPD preconditioning can alter local stability and induce spiraling or Hopf $D$-instability (flipping real negative SGD eigenvalues into an unstable complex conjugate pair).
+  For the KL-anchored field $\tilde\omega = \omega - \beta\,d\mathrm{KL}$ of a contact form $\omega$, by contrast, $(\omega\wedge d\omega)_{\theta^*} \neq 0$ forces $d\tilde\omega(\theta^*) = d\omega(\theta^*) \neq 0$, so the nonzero skew part $\frac{1}{2}d\tilde\omega(\theta^*)$ breaks this spectral invariance and allows SPD preconditioning to introduce complex eigenvalues and spiraling.
+  Diagonal-SPD Hopf $D$-instability (flipping real negative SGD eigenvalues into an unstable complex conjugate pair) additionally requires an indefinite symmetric Jacobian part $S := \frac{1}{2}\bigl(D\tilde\omega(\theta^*) + D\tilde\omega(\theta^*)^\top\bigr)$ alongside this nonzero skew part, since a negative-definite symmetric part $S \prec 0$ forbids $D$-instability for every SPD preconditioner $P \succ 0$ (and indefiniteness of $S$ is not proved generically for KL-anchored GRPO).
 \end{remark}
 
 \section{Neural Pullback Illustration on \texorpdfstring{\texttt{Qwen3-4B-Base}}{Qwen3-4B-Base}}
@@ -433,6 +440,7 @@ To instantiate Theorem~\ref{thm:submersion-pullback} in a pretrained weight spac
 On an \texttt{openai/gsm8k} \citep{cobbe2021gsm8k} prompt, we pair four fixed template candidate completions (one incorrect and three correct responses of increasing conciseness) with either binary rewards $(0,1,1,1)$ or conciseness-graded rewards $(0, 0.49, 2, 10)$.
 Because evaluating \eqref{eq:omega-def} exactly sums over all $m^{G-1}$ peer tuples, restricting to $m = 4$ candidates keeps the expectation exact.
 To keep all four candidates in the interior of $\Delta_3^\circ$ despite unequal lengths, we define $p(\alpha) \in \Delta_3^\circ$ as the double-precision softmax of the candidates' per-token mean log-probabilities along three Frobenius-orthonormal rank-1 perturbations $W(\alpha) = W_0 + \sum_{k=1}^3 \alpha_k(u_k \otimes w_k)$ aligned with active response tokens and final-layer hidden states.
+Note that per-token mean log-probability averaging rescales each candidate's Jacobian by $1/|y_i|$ relative to exact conditional sequence probabilities, making $p(\alpha)$ a length-tempered surrogate chart rather than the unaveraged sequence distribution.
 Pulling back the length-free 1-form $\omega(\alpha) \in \mathbb{R}^3$ at $\alpha = 0$ under population standard deviation ($\mathrm{ddof}=0$, $\varepsilon = 10^{-6}$), we compute exact second-order PyTorch autograd curl $\|d\omega\|_2 = \|\nabla\times\omega\|_2$, Frobenius scalar $\omega\cdot(\nabla\times\omega)$, and normalized helicity $\widehat{h} := \omega\cdot(\nabla\times\omega)/(\|\omega\|_2\|\nabla\times\omega\|_2) \in [-1,1]$ (invariant under positive uniform rescaling of $\alpha$ or $\omega$).
 
 \begin{table}[htb]

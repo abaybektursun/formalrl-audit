@@ -8206,6 +8206,31 @@
         "verified_zero_train_eval_text_overlap": true,
         "verified_zero_math500_test_in_train": true
       },
+      "step0_scale_matched": {
+        "pass": true,
+        "max_relative_match_err": 0.0,
+        "alpha_clamp_bound_hit_by_G": {
+          "G=8": false,
+          "G=32": false
+        },
+        "any_alpha_clamp_bound_hit": false
+      },
+      "matched_b_prompts_across_G": {
+        "pass": true,
+        "prompts_per_step_values": [
+          4
+        ],
+        "n_pilot_prompts_values": [
+          8
+        ],
+        "identical_prompt_schedule_across_G_and_arms": true,
+        "pilot_train_prompts_disjoint": true
+      },
+      "matched_rollout_checkpoint_verified": {
+        "pass": true,
+        "matched_total_completions": 384,
+        "G_large_checkpoint_step": 3
+      },
       "part_b_exact_loo_zero_curl": {
         "pass": true,
         "curl_G_small": 2.5359568477e-20,
@@ -8249,9 +8274,8 @@
         "pass": true,
         "max_err": 3.63e-11
       }
-    },
-    "part_a_completed": true,
-    "part_b_completed": true,
-    "total_nan_steps_zero": true
-  }
+    }
+  },
+  "total_nan_steps": 0,
+  "total_runtime_seconds": 1332.64
 }

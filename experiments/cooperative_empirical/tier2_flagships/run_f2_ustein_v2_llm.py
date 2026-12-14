@@ -334,12 +334,15 @@ def compute_within_prompt_cov_bias(
     group_size: int,
     max_k_cap: int = 64,
 ) -> float:
-    """Exact WITHIN-PROMPT empirical future-length covariance bias estimator.
+    """Exact leave-prompt-out centered empirical future-length covariance bias estimator.
 
-    Centers cumulative GAE weights `W_{i, k}` strictly WITHIN each prompt group `g = 0..B-1`
-    so cross-prompt difficulty/length heterogeneity never leaks into LOO's covariance audit!
-    Exact expectation == 0.0 for `causal_loo_lambda`, strictly negative for VAPO `lambda(l_i)`
-    when failure trajectories are longer than success trajectories.
+    Centers cumulative GAE weights `W_{i, k}` for prompt group `g` using the strictly
+    independent leave-prompt-out mean across all OTHER prompt groups `g' != g` (never the
+    in-group sample mean, whose `W_{j, k}^{LOO}` for `j != i` depends on `L_i` and would
+    inject a `-(1/G) Cov_VAPO` coupling bias!).
+    Exact expectation == 0.0 for `causal_loo_lambda` for every `G >= 2` (and exact 0.0
+    sample-by-sample for constant `lambda` whenever `n_groups >= 2`), while strictly
+    negative for VAPO `lambda(l_i)` when failure trajectories are longer than successes.
     """
     n_seq = len(lengths)
     if n_seq == 0 or group_size <= 1:
@@ -350,26 +353,32 @@ def compute_within_prompt_cov_bias(
     if max_k <= 1:
         return 0.0
 
-    cov_sum = 0.0
+    w_all = np.zeros((n_groups, group_size, max_k), dtype=np.float64)
+    d_all = np.zeros((n_groups, group_size, max_k), dtype=np.float64)
+    v_all = np.zeros((n_groups, group_size, max_k), dtype=np.float64)
     for g in range(n_groups):
         s0 = g * group_size
-        s1 = s0 + group_size
-        w_grp = np.zeros((group_size, max_k), dtype=np.float64)
-        d_grp = np.zeros((group_size, max_k), dtype=np.float64)
-        v_grp = np.zeros((group_size, max_k), dtype=np.float64)
-        for j, i in enumerate(range(s0, s1)):
+        for j in range(group_size):
+            i = s0 + j
             L_i = min(lengths[i], max_k)
             cum = 1.0
             for k in range(L_i):
-                w_grp[j, k] = cum
-                d_grp[j, k] = seq_deltas[i][k]
-                v_grp[j, k] = 1.0
+                w_all[g, j, k] = cum
+                d_all[g, j, k] = seq_deltas[i][k]
+                v_all[g, j, k] = 1.0
                 cum *= seq_lams[i][k]
-        for k in range(1, max_k):
-            cnt = v_grp[:, k].sum()
-            if cnt >= 2.0:
-                w_mean_gk = (w_grp[:, k] * v_grp[:, k]).sum() / cnt
-                cov_sum += float(((w_grp[:, k] - w_mean_gk) * d_grp[:, k] * v_grp[:, k]).sum())
+
+    grp_w_sum = (w_all * v_all).sum(axis=1)  # [n_groups, max_k]
+    grp_v_cnt = v_all.sum(axis=1)            # [n_groups, max_k]
+    tot_w_sum = grp_w_sum.sum(axis=0)        # [max_k]
+    tot_v_cnt = grp_v_cnt.sum(axis=0)        # [max_k]
+
+    cov_sum = 0.0
+    for g in range(n_groups):
+        other_cnt = tot_v_cnt[1:] - grp_v_cnt[g, 1:]
+        other_w = tot_w_sum[1:] - grp_w_sum[g, 1:]
+        w_lpo = np.where(other_cnt > 0.0, other_w / np.maximum(other_cnt, 1.0), 0.0)
+        cov_sum += float(((w_all[g, :, 1:] - w_lpo[None, :]) * d_all[g, :, 1:] * v_all[g, :, 1:]).sum())
     return cov_sum / float(n_seq)
 
 
@@ -1468,6 +1477,7 @@ def run_f2_llm_unit_tests(seed: int = 42) -> dict[str, Any]:
         loo_covs.append(compute_within_prompt_cov_bias(dels_l, lams_l, lens_s, G_g))
     mean_vapo_cov = float(np.mean(vapo_covs))
     mean_loo_cov = float(np.mean(loo_covs))
+    se_loo_cov = float(np.std(loo_covs, ddof=1) / math.sqrt(len(loo_covs)))
     # Also check exact uncentered E[sum_{k>=1} W_{i,k} * delta_{i,k}] (exact 0.0 for LOO at any G >= 2!)
     vapo_td_bias, loo_td_bias = [], []
     for _ in range(80):
@@ -1499,9 +1509,9 @@ def run_f2_llm_unit_tests(seed: int = 42) -> dict[str, Any]:
     se_loo_td = float(np.std(loo_td_bias, ddof=1) / math.sqrt(len(loo_td_bias)))
     mean_vapo_td = float(np.mean(vapo_td_bias))
     assert mean_vapo_cov < -0.01, f"Within-prompt VAPO cov must be strongly negative, got {mean_vapo_cov}"
-    # Finite-G within-group sample covariance of LOO equals exact -(1/G)*Cov_VAPO -> |LOO| <= (1.6/G)*|VAPO|
-    assert abs(mean_loo_cov) <= (1.6 / float(G_g)) * abs(mean_vapo_cov) + 1e-3, (
-        f"Within-prompt LOO cov should match finite-G bound: loo={mean_loo_cov}, vapo={mean_vapo_cov}"
+    # Leave-prompt-out centering gives EXACT E[cov_LOO] == 0.0 for all G >= 2!
+    assert abs(mean_loo_cov) < 3.5 * max(se_loo_cov, 1e-4), (
+        f"Leave-prompt-out LOO cov must have exact 0 expectation (got {mean_loo_cov:.5f} +/- {se_loo_cov:.5f}) vs VAPO {mean_vapo_cov:.5f}"
     )
     assert abs(mean_loo_td) < 3.5 * max(se_loo_td, 1e-4) and mean_vapo_td < -0.02, (
         f"Exact LOO future-len TD bias must be ~0 (got {mean_loo_td:.5f} +/- {se_loo_td:.5f}) vs VAPO {mean_vapo_td:.5f}"

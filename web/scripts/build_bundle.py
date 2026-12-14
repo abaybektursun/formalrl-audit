@@ -106,9 +106,9 @@ def build_bundle(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
 
         bundled_entries.append(item)
 
-    return {
+    bundle: dict[str, Any] = {
         "bundle_schema_version": "1.0.0",
-        "registry_name": index_data.get("registry_name", "FormalRL-Audit-35"),
+        "registry_name": index_data.get("registry_name", "FormalRL-Audit-36"),
         "generated_at_utc": index_data.get("generated_at_utc", ""),
         "lean_toolchain": index_data.get("lean_toolchain", "leanprover/lean4:v4.36.0"),
         "lean_summary": lean_summary,
@@ -120,6 +120,9 @@ def build_bundle(repo_root: Path = REPO_ROOT) -> dict[str, Any]:
         "counts_by_badge": index_data.get("counts_by_badge", {}),
         "entries": bundled_entries,
     }
+    if "comparator_challenges" in index_data:
+        bundle["comparator_challenges"] = index_data["comparator_challenges"]
+    return bundle
 
 
 def main(argv: list[str] | None = None) -> int:

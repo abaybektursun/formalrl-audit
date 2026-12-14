@@ -3,7 +3,7 @@
 - **Target repository:** `https://github.com/huggingface/trl`
 - **Base commit (`HEAD`):** `0ddb8f9d162c18faf0ac8de3960bccd916e7c758`
 - **Patch file:** [`patches/trl_overlong_masking.patch`](patches/trl_overlong_masking.patch)
-- **Proposed PR Title:** `docs(grpo): avoid combining mask_truncated_completions with soft overlong punishment and add warning`
+- **Proposed PR Title:** `docs(grpo): clarify mask_truncated_completions bias and warn when combined with soft overlong punishment`
 
 ---
 
@@ -21,26 +21,14 @@ Currently, both the DAPO and 80/20 Rule recipes in `docs/source/paper_index.md` 
 
 As also noted in `verl`'s DAPO documentation (`verl/docs/algo/dapo.md`), overlong filtering and soft overlong punishment are intended as alternatives rather than simultaneous settings:
 
-1. **Mechanism:** In `GRPOTrainer`, `mask_truncated_completions=True` zeroes `completion_mask` for truncated rollouts (removing their policy gradient), while their rewards—including the `-1.0` penalty from `get_soft_overlong_punishment`—still enter `mean_grouped_rewards` and `std_rewards`.
-2. **Formal analysis:** Under zero-sum group advantages $J a_1 + (1 - J) a_0 = 0$, masking truncated rollouts from the policy gradient while keeping them in the group baseline (`KEEP` masking) shifts the expected policy-gradient direction from $Q \nabla J$ to $Q J \nabla(\log J + P_{\text{trunc}})$ (machine-checked in Lean 4: [`ComparatorChallenges.OverlongMasking`](https://github.com/abaybektursun/formalrl-audit/blob/main/lean/ComparatorChallenges/OverlongMasking/Challenge.lean), pairing exact potential identities with the unmasked $\rho = 0$ restoration and `DROP` identity). Adding `-1.0` soft-overlong penalties to truncated rollouts lowers the group mean further while zeroing those rollouts' own gradients, amplifying advantage distortion and length/accuracy drift.
+1. **Mechanism:** In `GRPOTrainer`, `mask_truncated_completions=True` zeroes `completion_mask` for truncated rollouts (removing their policy gradient), while their rewards—including any `-c` penalty from `get_soft_overlong_punishment`—still enter `mean_grouped_rewards` and `std_rewards`.
+2. **Formal analysis (`c = 0` alone vs `+ SOP`):** Under zero-sum group advantages $J a_1 + (1 - J) a_0 = 0$, `mask_truncated_completions=True` alone (`c = 0`) already shifts the expected policy-gradient direction from $Q \nabla J$ to $Q J \nabla(\log J + P_{\text{trunc}})$ (machine-checked in Lean 4: [`ComparatorChallenges.OverlongMasking`](https://github.com/abaybektursun/formalrl-audit/blob/main/lean/ComparatorChallenges/OverlongMasking/Challenge.lean), pairing exact potential identities with the unmasked $\rho = 0$ restoration and `DROP` identity). This matches both Tier-2 `F3` (`A2` `KEEP` only: `0.78%` Pass@1, `81.25%` truncation) and `G2-S1 s43` (`A2` `KEEP` only: `31.25%` Pass@1 vs `44.53%` unmasked). Adding `-c` soft-overlong penalties to truncated rollouts lowers the group mean further while zeroing those rollouts' own gradients, amplifying surviving-mass drift and KL/length collapse further.
 3. **Finite-$G$ soft-penalty amplification (scoped model):** Scoped to `scale_rewards="none"` (mean-centered advantages without standard-deviation division) and a hard truncation cutoff $L_{\text{cache}} = 0$ (three classes: success $p_s$ with reward $1$, failure $p_f$ with reward $0$, truncated $p_{\text{tr}}$ with penalty $-c$, $c \ge 0$), [`ComparatorChallenges.OverlongSoftAmplification`](https://github.com/abaybektursun/formalrl-audit/blob/main/lean/ComparatorChallenges/OverlongSoftAmplification/Challenge.lean) proves exact finite-$G$ ($G \ge 2$) sign-reversal and amplification laws under `KEEP` masking: (i) failed non-truncated rollouts have strictly positive expected weight iff $c > p_s / p_{\text{tr}}$; (ii) for $0 < c < p_s / p_{\text{tr}}$, the failure-vs-truncation boundary score reverses sign relative to unmasked updates; and (iii) the net active expected weight $\mathbb{E}[w_{\text{KEEP}}] = \frac{G-1}{G}\,p_{\text{tr}}(p_s + c(1 - p_{\text{tr}}))$ is amplified by exact factor $1 + c(1 - p_{\text{tr}})/p_s$ relative to $c = 0$ at every finite $G \ge 2$ (and in the $G \to \infty$ limit for the class-conditional KEEP-minus-DROP shift). At Step-0 `F3` rates ($p_s = 79/128 = 0.6172$, $p_{\text{tr}} = 17/128 = 0.1328$, $c = 1$), this net amplification factor is $190/79 = 2.405\times$, with $0 < c < p_s / p_{\text{tr}} = 4.647$ already in the boundary sign-flip regime.
-4. **Unmasked baseline:** Standard unmasked RLVR (`mask_truncated_completions=False`, optionally paired with `get_soft_overlong_punishment` when smooth length shaping is desired) preserves exact alignment with unconditioned accuracy $J$ and drives truncation to zero.
+4. **Recommended default (`mask_truncated_completions=False`):** Keep `mask_truncated_completions=False` as the unbiased default (optionally paired with `get_soft_overlong_punishment` when smooth length shaping is desired) to preserve alignment with unconditioned accuracy $J$.
 
 ### Empirical Summary
 
-#### Tier-1 Canary (`Qwen/Qwen2.5-1.5B-Instruct`, LoRA, GSM8K, `L_max=448`, `L_cache=112`, 48 steps, `seed=42`)
-
-Receipt: [`results/e1_rlvr/e1_1_overlong_masking.json`](https://github.com/abaybektursun/formalrl-audit/blob/main/experiments/cooperative_empirical/results/e1_rlvr/e1_1_overlong_masking.json)
-
-| Arm | Step-0 Pass@1 | Step-48 Pass@1 (`Δ`) | Eval `P_trunc` | Eval Mean Len | Train-Tail `J` |
-| :--- | --: | --: | --: | --: | --: |
-| `unmasked` (`mask_truncated_completions=False`) | `0.6875` | **`0.7917`** (`+10.42 pp`) | `0.0000` | `230.4` | `0.7844` |
-| `unmasked_sop` (`mask_truncated_completions=False` + SOP) | `0.6875` | **`0.7083`** (`+2.08 pp`) | `0.0000` | `208.8` | `0.7766` |
-| `trl_keep` (`mask_truncated_completions=True`) | `0.6875` | `0.5833` (`-10.42 pp`) | `0.0208` | `245.4` | `0.3141` |
-| `trl_keep_sop` (`mask_truncated_completions=True` + SOP) | `0.6875` | `0.3958` (`-29.17 pp`) | `0.0000` | `87.0` | `0.3125` |
-| `drop` (exclude truncated from group baseline) | `0.6875` | `0.7500` (`+6.25 pp`) | `0.0833` | `300.5` | `0.7188` |
-
-Setting `mask_truncated_completions=False` when using `get_soft_overlong_punishment` (`unmasked_sop`) recovers `+31.25 pp` eval Pass@1 and `+46.41 pp` train-tail `J` over `trl_keep_sop` while maintaining `0.0%` truncation.
+*(Note: All full-weight LLM runs below are single-seed directional probes at `n = 128` eval prompts. Earlier Tier-1 `E1.1` LoRA measurements were retired in `ERRATA.md` `v0.8.0` due to 3-way denominator/scale and tight-`L_cache` confounds and are omitted here.)*
 
 #### Tier-2 Full-Weight Validation (`F3`: 7-Arm Confound-Free Full-Weight BF16 `Qwen/Qwen2.5-1.5B-Instruct`, GSM8K)
 
@@ -80,10 +68,10 @@ Receipts: [`g2_s0_overlong_phase.json`](https://github.com/abaybektursun/formalr
 
 ### Changes Included
 
-- `docs/source/paper_index.md`: Update DAPO and 80/20 Rule snippets to set `mask_truncated_completions=False` alongside `get_soft_overlong_punishment`, add the missing `get_soft_overlong_punishment` import in the DAPO example, and add a brief warning explaining the interaction.
-- `trl/trainer/grpo_config.py` & `trl/rewards/other_rewards.py`: Clarify the baseline-inclusion semantics of `mask_truncated_completions` and note not to combine it with `get_soft_overlong_punishment`.
-- `trl/trainer/grpo_trainer.py`: Emit a `UserWarning` in `__init__` when both `mask_truncated_completions=True` and `get_soft_overlong_punishment` are active.
-- `tests/test_grpo_trainer.py`: Add `test_mask_truncated_completions_warns_with_soft_overlong_punishment` covering both the warning path and the silent `mask_truncated_completions=False` path.
+- `docs/source/paper_index.md`: Update DAPO and 80/20 Rule snippets to set `mask_truncated_completions=False` alongside `get_soft_overlong_punishment`, add the missing `get_soft_overlong_punishment` import in the DAPO example, and add a warning stating that `mask_truncated_completions=True` alone (`c = 0`) shifts the objective to `log J + P_trunc`, adding `-c` soft shaping amplifies surviving-mass drift further (`1 + c(1 - p_tr)/p_s` under mean-centered GRPO), and `mask_truncated_completions=False` should be kept as the unbiased default.
+- `trl/trainer/grpo_config.py` & `trl/rewards/other_rewards.py`: Clarify that `mask_truncated_completions=True` alone shifts `log J` to `log J + P_trunc`, that soft overlong shaping amplifies surviving-mass drift further, and recommend keeping `mask_truncated_completions=False`.
+- `trl/trainer/grpo_trainer.py`: Emit a `UserWarning` in `__init__` when both `mask_truncated_completions=True` and `get_soft_overlong_punishment` are active (documenting `log J + P_trunc`, the `1 + c(1 - p_tr)/p_s` amplification factor, and recommending `mask_truncated_completions=False`).
+- `tests/test_grpo_trainer.py`: Add `test_mask_truncated_completions_warns_with_soft_overlong_punishment` verifying the warning text (`log J + P_trunc`, `1 + c(1 - p_tr)/p_s`, `mask_truncated_completions=False`) and the silent `mask_truncated_completions=False` path.
 
 ### Verification
 

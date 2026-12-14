@@ -35,7 +35,7 @@
     "formal_claim_exists": false
   },
   "valid_scope": "Strictly for length-free / sequence-level (or equal-length) aggregation on single-prompt binary verifiable rewards R in {0, 1}, Lean 4.36 certifies universal Level-0 binary exactness for ALL group sizes G >= 2, ALL finite outcome spaces, BOTH population std and Bessel-corrected sample std (torch.std), and EVERY stabilizer eps >= 0 via an explicit degree-G polynomial potential (PureMathWave10.M2.M2_1_UniversalBinaryExactPotential, M2_1_StdNormalizedBinaryExact, extending Wave 4 W4_2b G in {2, 3}; formally certifying Davis & Recht 2510.13651 and consistent with Mroueh 2503.06639, Vojnovic & Yun 2502.18548, and Bay & Yearick 2607.00152). At m=3 reward levels (length-free, G=2), exactness fails (d(omega) != 0) yet an explicit global positive integrating factor still exists.",
-  "obstruction_summary": "Two distinct Level-2 Frobenius contact obstructions (ruling out any local C^2 scalar objective U and any smooth nonvanishing integrating factor / Lyapunov function): (1) Literal DeepSeekMath Eq. (3) 1/|o_i| length normalization on pure binary rewards: whenever both correct and wrong reward classes contain at least two distinct response lengths, the on-policy expected update satisfies omega ^ d(omega) = Q_G(p)^2 dp ^ dA ^ dC != 0 for every zero-sum advantage normalization (population std, Bessel std, eps >= 0, mean-centered, RLOO), with NO decay in G (exact witness r=(1,1,0,0), |y|=(1,2,1,3), pi=(1/5,1/5,3/10,3/10) yields -1/3 at G=2, -2/3 at G=3, -1/6 for G=2 Bessel, and -25/18 in the G -> inf population limit; control without 1/|o_i| gives d(omega) = 0). (2) Length-free graded std-normalized GRPO (m >= 4 reward levels): at G=2 (W4_2a), for EVERY strictly ordered 4-level graded reward R0 < R1 < R2 < R3 and EVERY stabilizer eps >= 0, omega_eps ^ d(omega_eps) = -2 * Pf(M_eps) < 0 everywhere on the interior simplex Delta_3^o (exact rational witness -143/210 at eps = 1/2, R = (0,1,3,7); identically -2 at eps = 0). At practical G=3 and G=4 with Bessel-corrected torch.std on R = (0,1,2,3) (Wave 10 W10_2), exact Frobenius 3-forms are strictly negative at the barycenter: -9/14 - (2/7)*sqrt(7) - (1/14)*sqrt(21) < -9/14 < 0 at G=3 (M2_2..M2_4) and < -1 < 0 at G=4 (M2_5..M2_6). (3) Neural-space transfer (Wave 10 W10_1, M1_6_ExpSimplexTransfersFrobeniusObstruction): every simplex Frobenius obstruction pulls back through the surjective exponential softmax map expSimplex (and any C^2 surjective submersion) into unconstrained logit/neural parameter space. Python-numeric witnesses: at G=3, R=(1, 1/2, 0), curl = -2*sqrt(2)/27 = -0.1048; on a graded jackpot bandit (0.49 safe vs 10 @ 5%, G=4), GRPO reverses ascent to -137.8981 ||grad J||^2.",
+  "obstruction_summary": "Two distinct Level-2 Frobenius contact obstructions (ruling out any scalar objective or integrating factor; note strict Lyapunov functions can still exist for dissipative dynamics, see Paper 1 Remark 5): (1) Literal DeepSeekMath Eq. (3) 1/|o_i| length normalization on pure binary rewards: whenever both correct and wrong reward classes contain at least two distinct response lengths, the on-policy expected update satisfies omega ^ d(omega) = Q_G(p)^2 dp ^ dA ^ dC != 0 for every zero-sum advantage normalization (population std, Bessel std, eps >= 0, mean-centered, RLOO), with NO decay in G (exact witness r=(1,1,0,0), |y|=(1,2,1,3), pi=(1/5,1/5,3/10,3/10) yields -1/3 at G=2, -2/3 at G=3, -1/6 for G=2 Bessel, and -25/18 in the G -> inf population limit; control without 1/|o_i| gives d(omega) = 0). (2) Length-free graded std-normalized GRPO (m >= 4 reward levels): at G=2 (W4_2a), for EVERY strictly ordered 4-level graded reward R0 < R1 < R2 < R3 and EVERY stabilizer eps >= 0, omega_eps ^ d(omega_eps) = -2 * Pf(M_eps) < 0 everywhere on the interior simplex Delta_3^o (exact rational witness -143/210 at eps = 1/2, R = (0,1,3,7); identically -2 at eps = 0). At practical G=3 and G=4 with Bessel-corrected torch.std on R = (0,1,2,3) (Wave 10 W10_2), exact Frobenius 3-forms are strictly negative at the barycenter: -9/14 - (2/7)*sqrt(7) - (1/14)*sqrt(21) < -9/14 < 0 at G=3 (M2_2..M2_4) and < -1 < 0 at G=4 (M2_5..M2_6). (3) Neural-space transfer (Wave 10 W10_1, M1_6_ExpSimplexTransfersFrobeniusObstruction): every simplex Frobenius obstruction pulls back through the surjective exponential softmax map expSimplex (and any C^2 surjective submersion) into unconstrained logit/neural parameter space. Python-numeric witnesses: at G=3, R=(1, 1/2, 0), curl = -2*sqrt(2)/27 = -0.1048; on a graded jackpot bandit (0.49 safe vs 10 @ 5%, G=4), GRPO reverses ascent to -137.8981 ||grad J||^2.",
   "zero_overhead_fix": {
     "name": "Length-Free Unbiased LOO / Dr. GRPO (drop 1/|o_i| and std-normalization)",
     "description": "Remove both per-response 1/|o_i| length normalization (replacing it with a constant length normalizer) and group standard-deviation division (normalize_std=False), using exact leave-one-out centering A_g = R_g - mean(R_{-g}) via exclusive prefix/suffix sums (THM-E9 Cor. 6). Universally Level-0 exact (d(omega) = 0, omega = dJ) for all binary and graded rewards and all G >= 2.",
@@ -93,37 +93,37 @@
     },
     {
       "declaration": "Wave4GRPOContact.W4_2a_GradedGRPOContactFormTheorem",
-      "module": "HaloUnified.Wave4.Wave4GRPOContact",
+      "module": "HaloUnified.Wave4.GRPOContact.W4_2a_GradedGRPOContactForm",
       "status": "PROVEN_LEAN",
       "summary": "At G=2, eps=0 for any R0 < R1 < R2 < R3, omega_GRPO ^ d(omega_GRPO) = -2 dp0^dp1^dp2 everywhere on Delta_3^o."
     },
     {
       "declaration": "Wave4GRPOContact.W4_2a_UniversalRegularizedGRPOContactTheorem",
-      "module": "HaloUnified.Wave4.Wave4GRPOContact",
+      "module": "HaloUnified.Wave4.GRPOContact.W4_2a_GradedGRPOContactForm",
       "status": "PROVEN_LEAN",
       "summary": "At G=2, for EVERY stabilizer eps >= 0 and EVERY R0 < R1 < R2 < R3, Pf(M_eps) > 0 and omega_eps ^ d(omega_eps) < 0 everywhere on Delta_3^o, ruling out any potential or smooth integrating factor."
     },
     {
       "declaration": "Wave4GRPOContact.W4_2a_PositiveEpsWitness",
-      "module": "HaloUnified.Wave4.Wave4GRPOContact",
+      "module": "HaloUnified.Wave4.GRPOContact.W4_2a_GradedGRPOContactForm",
       "status": "PROVEN_LEAN",
       "summary": "Explicit exact rational witness at G=2: eps=1/2, R=(0,1,3,7) yields omega_eps ^ d(omega_eps) = -143/210 != 0."
     },
     {
       "declaration": "Wave4GRPOContact.W4_2b_BinaryGRPO2ExactMiracle",
-      "module": "HaloUnified.Wave4.Wave4GRPOContact",
+      "module": "HaloUnified.Wave4.GRPOContact.W4_2b_BinaryGRPOExactMiracle",
       "status": "PROVEN_LEAN",
       "summary": "Certifies length-free binary G=2 GRPO with exact Real.sqrt is Level-0 exact for every eps >= 0."
     },
     {
       "declaration": "Wave4GRPOContact.W4_2b_BinaryGRPO3ExactMiracle",
-      "module": "HaloUnified.Wave4.Wave4GRPOContact",
+      "module": "HaloUnified.Wave4.GRPOContact.W4_2b_BinaryGRPOExactMiracle",
       "status": "PROVEN_LEAN",
       "summary": "Certifies length-free binary G=3 GRPO with exact Real.sqrt is Level-0 exact for every eps >= 0."
     },
     {
       "declaration": "Wave4GRPOContact.W4_2c_UniversalSymmetricRLVRExactness",
-      "module": "HaloUnified.Wave4.Wave4GRPOContact",
+      "module": "HaloUnified.Wave4.GRPOContact.W4_2c_UniversalSymmetricRLVRExactness",
       "status": "PROVEN_LEAN",
       "summary": "Certifies universal Level-0 exactness for length-free symmetric-plus-peer advantages including LOO and Dr. GRPO for all G >= 2."
     }

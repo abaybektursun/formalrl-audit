@@ -1,5 +1,5 @@
 /**
- * Widget 4: Interactive `FormalRL-Audit-35` Registry Explorer.
+ * Widget 4: Interactive `FormalRL-Audit-36` Registry Explorer.
  *
  * Loads `./data/registry_bundle.json` (auto-built by `web/scripts/build_bundle.py`)
  * with automatic fallback to `../registry/index.json` + lazy `../registry/cards/*.json`.
@@ -23,6 +23,15 @@ const BADGE_META = {
   COUNTEREXAMPLE_REFUTED: { label: "COUNTEREXAMPLE_REFUTED", cls: "badge-l2" },
   HEURISTIC_NO_PROOF: { label: "HEURISTIC_NO_PROOF", cls: "badge-slate" },
   QUEUED: { label: "QUEUED", cls: "badge-queued" },
+};
+
+const CODE_BRIDGE_BADGE = {
+  EXACT: "badge-l0",
+  FIXED_UPSTREAM: "badge-l0",
+  MINOR_DRIFT: "badge-l1",
+  NOT_AUDITED: "badge-slate",
+  BUG: "badge-l2",
+  AFFECTED: "badge-l2",
 };
 
 function esc(s) {
@@ -76,7 +85,7 @@ export async function mountRegistryWidget(container, helpers) {
       <div class="widget-header">
         <div>
           <div class="eyebrow">WIDGET 4 · LIVING VERIFICATION CORPUS · 36/36 LEAN-VERIFIED</div>
-          <h2 class="widget-title"><code>FormalRL-Audit-35</code> Paper Verification Registry</h2>
+          <h2 class="widget-title"><code>FormalRL-Audit-36</code> Paper Verification Registry</h2>
           <p class="widget-subtitle">
             Every Audit Card certifies <strong>where the paper DOES work first</strong> (Emerald Valid Scope), separates literal theorem refutations from heuristic gaps, and pairs every obstruction with a Lean 4.36 SHA-256 certificate, zero-overhead fix, and <code>&lt;1s</code> reproducer.
           </p>
@@ -127,7 +136,7 @@ export async function mountRegistryWidget(container, helpers) {
   };
 
   // Summary HUD
-  const leanCount = bundle.lean_summary?.total_audited_theorems || "310";
+  const leanCount = bundle.lean_summary?.total_audited_theorems || "432";
   hudEl.innerHTML = `
     <div class="hud-item"><span class="hud-k">Total Corpus</span><span class="hud-v mono">${bundle.total_papers} Papers (1992–2026)</span></div>
     <div class="hud-item"><span class="hud-k">Detailed Audit Cards</span><span class="hud-v mono txt-emerald">${bundle.detailed_cards_count} Complete</span></div>
@@ -157,6 +166,7 @@ export async function mountRegistryWidget(container, helpers) {
   tagPillsEl.innerHTML = [
     `<button class="pill-btn active" data-tag="all">All Finding Tags</button>`,
     `<button class="pill-btn" data-tag="LITERAL_THEOREM_REFUTED">LITERAL_THEOREM_REFUTED</button>`,
+    `<button class="pill-btn" data-tag="REMARK_OVERSCOPED">REMARK_OVERSCOPED</button>`,
     `<button class="pill-btn" data-tag="IMPLICIT_GUARANTEE_BROKEN">IMPLICIT_GUARANTEE_BROKEN</button>`,
     `<button class="pill-btn" data-tag="SCOPE_BOUNDARY_IDENTIFIED">SCOPE_BOUNDARY_IDENTIFIED</button>`,
     `<button class="pill-btn" data-tag="IMPLEMENTATION_DRIFT">IMPLEMENTATION_DRIFT</button>`,
@@ -223,7 +233,7 @@ export async function mountRegistryWidget(container, helpers) {
         (b) => `
         <div class="bridge-row">
           <span class="bridge-fw">${esc(b.framework)}</span>
-          <span class="badge ${b.status === "FIXED_UPSTREAM" || b.status === "UNAFFECTED" ? "badge-l0" : "badge-l2"}">${esc(b.status)}</span>
+          <span class="badge ${CODE_BRIDGE_BADGE[b.status] || "badge-l2"}">${esc(b.status)}</span>
           <code class="bridge-loc">${esc(b.location)}</code>
           <p class="bridge-notes">${esc(b.notes)}</p>
         </div>`

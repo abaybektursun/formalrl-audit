@@ -1,0 +1,71 @@
+
+=============
+== PyTorch ==
+=============
+
+NVIDIA Release 26.03 (build 286725635)
+PyTorch Version 2.11.0a0+a6c236b
+Container image Copyright (c) 2025, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+Copyright (c) 2014-2024 Facebook Inc.
+Copyright (c) 2011-2014 Idiap Research Institute (Ronan Collobert)
+Copyright (c) 2012-2014 Deepmind Technologies    (Koray Kavukcuoglu)
+Copyright (c) 2011-2012 NEC Laboratories America (Koray Kavukcuoglu)
+Copyright (c) 2011-2013 NYU                      (Clement Farabet)
+Copyright (c) 2006-2010 NEC Laboratories America (Ronan Collobert, Leon Bottou, Iain Melvin, Jason Weston)
+Copyright (c) 2006      Idiap Research Institute (Samy Bengio)
+Copyright (c) 2001-2004 Idiap Research Institute (Ronan Collobert, Samy Bengio, Johnny Mariethoz)
+Copyright (c) 2015      Google Inc.
+Copyright (c) 2015      Yangqing Jia
+Copyright (c) 2013-2016 The Caffe contributors
+All rights reserved.
+
+Various files include modifications (c) NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+
+GOVERNING TERMS: The software and materials are governed by the NVIDIA Software License Agreement
+(found at https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-software-license-agreement/)
+and the Product-Specific Terms for NVIDIA AI Products
+(found at https://www.nvidia.com/en-us/agreements/enterprise-software/product-specific-terms-for-ai-products/).
+
+NOTE: CUDA Forward Compatibility mode ENABLED.
+  Using CUDA 13.2 driver version 595.45.04 with kernel driver version 580.196.07.
+  See https://docs.nvidia.com/deploy/cuda-compatibility/ for details.
+
+NOTE: Mellanox network driver detected, but NVIDIA peer memory driver not
+      detected.  Multi-node communication performance may be reduced.
+
+NVIDIA H200, 143771 MiB
+torch: 2.11.0+cu130 transformers: 5.24.1 datasets: 5.0.1 cuda: True
+>>> Starting E1.3 (VAPO Causal LOO Lambda) <<<
+[E1.3 Unit Assertions] PASS (rational LOO G=2,4,8 bias=0, Prefix bias=0, VAPO flips sign on all 3 witnesses, sandbox & GAE OK)
+=== [E1.3] Loading Qwen/Qwen2.5-1.5B-Instruct on NVIDIA H200 (139.8 GiB) ===
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]
+Loading weights:  16%|█▌        | 53/338 [00:00<00:00, 430.40it/s]
+Loading weights:  33%|███▎      | 112/338 [00:00<00:00, 464.84it/s]
+Loading weights:  48%|████▊     | 163/338 [00:00<00:00, 475.66it/s]
+Loading weights:  66%|██████▌   | 222/338 [00:00<00:00, 493.45it/s]
+Loading weights:  83%|████████▎ | 280/338 [00:00<00:00, 499.72it/s]
+Loading weights: 100%|██████████| 338/338 [00:00<00:00, 522.86it/s]
+
+[gsm8k_parity] Running shared 12-step MC critic warm-start (lambda_critic=1.0)...
+[gsm8k_parity] Critic warm-start done | final_R2=0.0388
+[gsm8k_parity Step 0 Eval] pass@1=0.5556 len=220.0 tool_rate=0.000 L_fail/L_ok=0.00
+  [gsm8k_parity | const_lambda_095    ] step   8/24 | eval pass@1=0.500 tool=0.000 len=275.8 | bias_mc=-0.1280 cov_bias=-0.0000 R2=0.067
+  [gsm8k_parity | const_lambda_095    ] step  16/24 | eval pass@1=0.389 tool=0.000 len=286.1 | bias_mc=-0.0885 cov_bias=+0.0000 R2=0.212
+  [gsm8k_parity | const_lambda_095    ] step  24/24 | eval pass@1=0.333 tool=0.000 len=286.6 | bias_mc=+0.1468 cov_bias=+0.0000 R2=0.198
+  [gsm8k_parity | vapo_total_len      ] step   8/24 | eval pass@1=0.583 tool=0.000 len=276.7 | bias_mc=-0.1733 cov_bias=-0.0002 R2=0.025
+  [gsm8k_parity | vapo_total_len      ] step  16/24 | eval pass@1=0.528 tool=0.000 len=281.2 | bias_mc=-0.0821 cov_bias=-0.0039 R2=0.196
+  [gsm8k_parity | vapo_total_len      ] step  24/24 | eval pass@1=0.417 tool=0.000 len=287.4 | bias_mc=+0.2520 cov_bias=+0.0004 R2=0.187
+  [gsm8k_parity | causal_loo_lambda   ] step   8/24 | eval pass@1=0.528 tool=0.000 len=277.5 | bias_mc=-0.0340 cov_bias=+0.0001 R2=0.002
+  [gsm8k_parity | causal_loo_lambda   ] step  16/24 | eval pass@1=0.528 tool=0.000 len=282.5 | bias_mc=-0.0145 cov_bias=-0.0042 R2=0.206
+  [gsm8k_parity | causal_loo_lambda   ] step  24/24 | eval pass@1=0.444 tool=0.000 len=281.3 | bias_mc=+0.2536 cov_bias=+0.0012 R2=0.170
+  [gsm8k_parity | causal_prefix_lambda] step   8/24 | eval pass@1=0.528 tool=0.000 len=278.1 | bias_mc=-0.1163 cov_bias=-0.0000 R2=-0.009
+  [gsm8k_parity | causal_prefix_lambda] step  16/24 | eval pass@1=0.583 tool=0.000 len=267.4 | bias_mc=-0.0385 cov_bias=-0.0000 R2=0.181
+  [gsm8k_parity | causal_prefix_lambda] step  24/24 | eval pass@1=0.389 tool=0.000 len=271.6 | bias_mc=+0.2090 cov_bias=-0.0000 R2=0.208
+
+[toolmath_flaky_repl] Running shared 12-step MC critic warm-start (lambda_critic=1.0)...
+[toolmath_flaky_repl] Critic warm-start done | final_R2=-0.0515
+[toolmath_flaky_repl Step 0 Eval] pass@1=0.0278 len=206.0 tool_rate=0.667 L_fail/L_ok=2.21
+  [toolmath_flaky_repl | const_lambda_095    ] step   8/32 | eval pass@1=0.000 tool=1.000 len=130.8 | bias_mc=+0.0706 cov_bias=-0.0000 R2=0.000

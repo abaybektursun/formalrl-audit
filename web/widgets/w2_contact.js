@@ -490,7 +490,7 @@ export function mountContactWidget(container, helpers) {
       <code>ω<sub>ε</sub> ∧ dω<sub>ε</sub> = −2·Pf(M<sub>ε</sub>) = ${res.frobenius.toString()}</code> identically everywhere on <code>Δ₃°</code>.
       ${res.level === "L0"
         ? "<strong>Certified Valid Scope:</strong> Zero curl (<code>dω = 0</code>) — scalar potential exists."
-        : "<strong>No Utility &amp; No Lyapunov Function Exists:</strong> Drop <code>std</code> division (<code>normalize_std=False</code>, Dr. GRPO / Exact LOO) to restore exact <code>+1.00×</code> ascent at zero extra rollouts."}
+        : "<strong>No Scalar Potential / Integrating Factor Exists (Non-Integrable Contact Form):</strong> Drop <code>std</code> division (<code>normalize_std=False</code>, Dr. GRPO / Exact LOO) to restore exact <code>+1.00×</code> ascent at zero extra rollouts."}
     `;
   }
 

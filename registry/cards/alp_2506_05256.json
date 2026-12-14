@@ -95,7 +95,7 @@
     },
     {
       "declaration": "Wave4GRPOContact.W4_3_PolynomialLengthPrice_GAPL1",
-      "module": "HaloUnified.Wave4.Wave4GRPOContact",
+      "module": "HaloUnified.Wave4.GRPOContact.W4_3_PolynomialLengthPrice",
       "status": "PROVEN_LEAN",
       "summary": "Extends Theorem LP to exact Level-0 zero-curl U-statistic estimators for arbitrary degree-d polynomial solve-rate length prices P(J) when G >= d+1."
     }

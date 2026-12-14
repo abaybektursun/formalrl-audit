@@ -289,12 +289,33 @@ class TestCoupledBatchWhitening:
 
         rep = probe_torch_advantage(batch_only_scale, dtype="float32")
         assert rep.classification == LEVEL_0_EXACT  # single prompt B=1 is Dr. GRPO
-        assert rep.batch_coupled_curl > 1e-2  # caught on B=2 joint 4D curl!
-        assert rep.multi_prompt_classification != LEVEL_0_EXACT
+        assert rep.batch_coupled_curl > 1e-2  # caught on B=2/B=3 coupled-batch curl!
+        assert rep.binary_exact is False  # B=3 binary batch whitening breaks exactness!
+        assert rep.multi_prompt_classification == LEVEL_2_FROBENIUS_NON_INTEGRABLE
         assert rep.blocking is True
         with pytest.raises(RLAuditAssertionError) as exc_info:
             assert_exact_gradient(batch_only_scale, dtype="float32")
         assert exc_info.value.report.batch_coupled_curl > 1e-2
+
+        # Also caught explicitly under regime="binary" (REINFORCE++-Baseline B=3 obstruction)
+        rep_bin = probe_torch_advantage(batch_only_scale, regime="binary", dtype="float32")
+        assert rep_bin.binary_exact is False
+        assert rep_bin.blocking is True
+
+    def test_reinforce_pp_baseline_breaks_binary_exactness_at_b3(self) -> None:
+        def reinforce_pp_baseline(rewards: torch.Tensor) -> torch.Tensor:
+            centered = rewards - rewards.mean(dim=-1, keepdim=True)
+            return (centered - centered.mean()) / (centered.std(unbiased=True) + 1e-6)
+
+        rep = probe_torch_advantage(reinforce_pp_baseline, dtype="float32")
+        assert rep.binary_exact is False
+        assert rep.batch_coupled_curl > 0.5
+        assert rep.multi_prompt_classification == LEVEL_2_FROBENIUS_NON_INTEGRABLE
+        assert rep.blocking is True
+
+        rep_trl_batch = probe_torch_advantage(adapt_trl_grpo_rewards("batch"), dtype="float32")
+        assert rep_trl_batch.binary_exact is False
+        assert rep_trl_batch.multi_prompt_classification == LEVEL_2_FROBENIUS_NON_INTEGRABLE
 
 
 # ===========================================================================
@@ -395,15 +416,61 @@ class TestTorchLossProbe:
             return -(rho_i * advantages).mean()
 
         rep_gspo = probe_torch_loss(gspo_loss, dtype="float64", seq_length=4, off_policy_shift=0.35)
-        assert rep_gspo.classification == LEVEL_0_EXACT  # exact on-policy
+        # Under variable-length response masks, on-policy GSPO carries 1/|y_i| and is Level-2 non-integrable
+        assert rep_gspo.classification == LEVEL_2_FROBENIUS_NON_INTEGRABLE
+        assert rep_gspo.binary_exact is False
+        assert rep_gspo.on_policy_max_curl > 1.0
+        assert abs(rep_gspo.on_policy_frobenius) > 0.5
         assert rep_gspo.off_policy_is_weight_mean < 1.0
         assert rep_gspo.off_policy_jensen_deficit > 0.005  # strict Jensen deficit M3_1/M3_2!
         assert any("M3" in ref for ref in rep_gspo.lean_provenance)
 
         rep_exact = probe_torch_loss(exact_seq_is_loss, dtype="float64", seq_length=4, off_policy_shift=0.35)
         assert rep_exact.classification == LEVEL_0_EXACT
+        assert rep_exact.binary_exact is True
+        assert rep_exact.on_policy_max_curl < 1e-10
+        assert abs(rep_exact.on_policy_frobenius) < 1e-10
         assert math.isclose(rep_exact.off_policy_is_weight_mean, 1.0, abs_tol=1e-10)
         assert abs(rep_exact.off_policy_jensen_deficit) < 1e-10
+
+    def test_seq_mask_variable_length_2d_adv_gspo_vs_constant_divisor(self) -> None:
+        # 2D (B, L) advantage signature mirroring verl / OpenRLHF sequence losses
+        def gspo_2d_seq_mean_token_mean(
+            token_log_probs: torch.Tensor,
+            old_token_log_probs: torch.Tensor,
+            advantages: torch.Tensor,
+            response_mask: torch.Tensor,
+        ) -> torch.Tensor:
+            lengths = response_mask.sum(dim=-1).clamp(min=1.0)
+            seq_log_ratio = ((token_log_probs - old_token_log_probs) * response_mask).sum(dim=-1) / lengths
+            ratio = torch.exp(seq_log_ratio).unsqueeze(-1) * response_mask
+            per_tok = -advantages * ratio
+            return ((per_tok * response_mask).sum(dim=-1) / lengths).mean()
+
+        def dr_grpo_2d_constant_divisor(
+            token_log_probs: torch.Tensor,
+            old_token_log_probs: torch.Tensor,
+            advantages: torch.Tensor,
+            response_mask: torch.Tensor,
+        ) -> torch.Tensor:
+            ratio = torch.exp(token_log_probs - old_token_log_probs)
+            per_tok = -advantages * ratio
+            return (per_tok * response_mask).sum() / (per_tok.shape[0] * response_mask.shape[-1])
+
+        rep_gspo_2d = probe_torch_loss(gspo_2d_seq_mean_token_mean, dtype="float64", group_size=2)
+        assert rep_gspo_2d.classification == LEVEL_2_FROBENIUS_NON_INTEGRABLE
+        assert rep_gspo_2d.binary_exact is False
+        assert math.isclose(abs(rep_gspo_2d.binary_curl), 0.125, rel_tol=1e-5)
+        assert math.isclose(rep_gspo_2d.on_policy_max_curl, 2.225, rel_tol=1e-5)
+        assert math.isclose(rep_gspo_2d.on_policy_frobenius, -0.9875, rel_tol=1e-5)
+        assert rep_gspo_2d.blocking is True
+
+        rep_dr_2d = probe_torch_loss(dr_grpo_2d_constant_divisor, dtype="float64", group_size=2)
+        assert rep_dr_2d.classification == LEVEL_0_EXACT
+        assert rep_dr_2d.binary_exact is True
+        assert rep_dr_2d.on_policy_max_curl < 1e-10
+        assert abs(rep_dr_2d.on_policy_frobenius) < 1e-10
+        assert rep_dr_2d.blocking is False
 
 
 # ===========================================================================

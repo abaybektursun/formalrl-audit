@@ -483,6 +483,23 @@ class TestRecipeContracts:
         rep = validate_recipe({"reward_regime": "binary", "normalize_std": True, "dtype": "fp32"})
         assert rep.blocking is False
         assert any("W4_2b" in n for n in rep.notes)
+        note_text = " ".join(rep.notes)
+        assert "length-free" in note_text.lower()
+        assert "const_len" in note_text
+        assert "B = 1" in note_text
+        assert "miracle" not in note_text.lower()
+
+    def test_naive_is_recipe_contract_scoping_wording(self) -> None:
+        rep = validate_recipe({"stale_replay": True, "is_correction": "naive_is"})
+        assert rep.blocking is True
+        law03 = next(v for v in rep.violations if v.law_id == "RL-LAW-03")
+        combined = f"{law03.theorem_ref} {law03.message}"
+        assert "ExGRPO App. D Thm 1 Refutation" not in combined
+        assert "refuting ExGRPO App. D Thm 1" not in combined
+        assert "R_i / p_i" in combined
+        assert "App. D.2 Remark" in combined
+        assert "not refuting App. D.2 Thm 1" in combined
+        assert "W(o*)" in combined
 
     @pytest.mark.parametrize(
         ("cfg", "expected_law"),
@@ -672,3 +689,31 @@ def bad_grpo(rewards):
                 encoding="utf-8",
             )
             assert cli_main(["registry", "--path", str(synth)]) == 0
+
+    def test_python_dash_m_rl_audit_help_and_version(self) -> None:
+        import os
+
+        env = {**os.environ, "COLUMNS": "120"}
+        res_help = subprocess.run(
+            [sys.executable, "-m", "rl_audit", "--help"],
+            cwd=str(REPO_ROOT),
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert res_help.returncode == 0, res_help.stderr
+        assert "rl-audit" in res_help.stdout
+        assert "FormalRL-Audit-36" in res_help.stdout
+        assert "FormalRL-Audit-35" not in res_help.stdout
+
+        res_ver = subprocess.run(
+            [sys.executable, "-m", "rl_audit", "--version"],
+            cwd=str(REPO_ROOT),
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert res_ver.returncode == 0, res_ver.stderr
+        assert "0.9.1" in res_ver.stdout
