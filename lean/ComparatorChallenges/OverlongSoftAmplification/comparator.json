@@ -1,0 +1,11 @@
+{
+  "challenge_module": "ComparatorChallenges.OverlongSoftAmplification.Challenge",
+  "solution_module": "ComparatorChallenges.OverlongSoftAmplification.Solution",
+  "theorem_names": [
+    "ComparatorChallenges.OverlongSoftAmplification.finite_group_keep_sign_flips",
+    "ComparatorChallenges.OverlongSoftAmplification.net_keep_bias_amplification_and_f3_witness",
+    "ComparatorChallenges.OverlongSoftAmplification.drop_from_mean_unbiased_restoration"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

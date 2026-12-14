@@ -1,0 +1,11 @@
+{
+  "challenge_module": "ComparatorChallenges.USteinNonUniformity.Challenge",
+  "solution_module": "ComparatorChallenges.USteinNonUniformity.Solution",
+  "theorem_names": [
+    "ComparatorChallenges.USteinNonUniformity.multi_stratum_cauchy_schwarz_dominance_iff",
+    "ComparatorChallenges.USteinNonUniformity.e2_b7_finite_sample_nonuniformity_refutation",
+    "ComparatorChallenges.USteinNonUniformity.x3_sample_split_instance_dependent_dominance"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

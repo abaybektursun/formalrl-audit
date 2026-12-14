@@ -1,0 +1,12 @@
+{
+  "challenge_module": "ComparatorChallenges.GradedGRPOFrobenius.Challenge",
+  "solution_module": "ComparatorChallenges.GradedGRPOFrobenius.Solution",
+  "theorem_names": [
+    "ComparatorChallenges.GradedGRPOFrobenius.universal_grpo_frobenius_obstruction",
+    "ComparatorChallenges.GradedGRPOFrobenius.simplex_submersion_and_linear_statistics_lift",
+    "ComparatorChallenges.GradedGRPOFrobenius.asymptotic_vandermonde_curl_and_nonexactness",
+    "ComparatorChallenges.GradedGRPOFrobenius.batch_mean_length_curl_nondecay_and_limit"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

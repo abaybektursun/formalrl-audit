@@ -1,0 +1,12 @@
+{
+  "challenge_module": "ComparatorChallenges.UnitSphereTDSharpness.Challenge",
+  "solution_module": "ComparatorChallenges.UnitSphereTDSharpness.Solution",
+  "theorem_names": [
+    "ComparatorChallenges.UnitSphereTDSharpness.unit_sphere_td_universal_bound_and_decay",
+    "ComparatorChallenges.UnitSphereTDSharpness.unit_sphere_td_sharpness_and_divergence",
+    "ComparatorChallenges.UnitSphereTDSharpness.stability_vs_bias_cliff",
+    "ComparatorChallenges.UnitSphereTDSharpness.proximal_anchor_outer_divergence"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

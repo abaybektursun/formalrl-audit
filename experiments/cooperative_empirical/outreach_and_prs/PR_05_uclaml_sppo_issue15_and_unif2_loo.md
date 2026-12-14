@@ -25,6 +25,7 @@ All existing defaults (`--scoring_mode scalar`, `--prob_mode auto`, `--selection
 3. **Opt-in fix — `Unif-2 Full-K LOO` (`--scoring_mode unif2_loo` + `--selection_mode unif2_loo`):**
    - Because the two training responses $(y_{i_0}, y_{i_1})$ are chosen independently of PairRM scores (e.g., indices `(0, 1)` for i.i.d. generations) **before** PairRM inference, the $\binom{K-2}{2}$ comparisons strictly among unselected opponents are never needed.
    - At $K = 5$, only $2K - 3 = 7$ unordered pairs (instead of $\binom{5}{2} = 10$) are scored in **one single parallel `blender.compare(..., return_logits=True)` batch** (**`-30%` PairRM inference calls**), while yielding the **exact** full-$K$ LOO win rates for both selected responses and bit-for-bit All-$K$ LOO population loss at the exact same `2` responses/prompt (`0.4×` All-$K$) policy training cost.
+   - **Query-complexity optimality (machine-checked in Lean 4):** [`ComparatorChallenges.PairwiseLOOLowerBound`](https://github.com/abaybektursun/formalrl-audit/blob/main/lean/ComparatorChallenges/PairwiseLOOLowerBound/Challenge.lean) proves that for any fixed pair $i \neq j$ on valid skew-symmetric tournaments, $2K - 3$ exact entry queries are both necessary and sufficient for any deterministic (non-adaptive or adaptive decision-tree) algorithm computing the exact LOO differential $\bar{P}_i - \bar{P}_j$ (on every valid input, not only worst-case), sharply separated from randomized estimators where 2 random comparisons already suffice for unbiasedness. Thus `unif2_loo`'s $2K - 3$ budget is tight for exact deterministic full-$K$ LOO differentials.
    - An optional `--selection_mode split32_maxmin` cross-fit mode (disjoint selection pool $S = \{0,1,2\}$ and opponent evaluation pool $E = \{3,4\}$) is also included for users who want contrast-filtered pairs with exact unbiasedness.
 
 ### Empirical Receipt (Tier-1 `E2.1`: Exact Rational KKT + 5-Seed Neural Softmax Benchmarks)
@@ -65,4 +66,4 @@ python scripts/compute_prob.py --output_dir $OUT --prompts $PROMPTS --pairs 5 \
 
 ### Disclosure
 
-Prepared as part of the FormalRL-Audit project with AI-assisted drafting (Gemini); all code changes and unit tests were executed and reviewed directly against upstream `HEAD`.
+Prepared as part of the FormalRL-Audit project with AI-assisted drafting (Gemini) and machine-checked Lean 4 verification (`ComparatorChallenges.PairwiseLOOLowerBound`); all code changes and unit tests were executed and reviewed directly against upstream `HEAD`.

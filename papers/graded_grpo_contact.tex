@@ -44,8 +44,8 @@ GRPO normalizes rollout rewards by empirical group standard deviation and, in it
 We ask whether the resulting expected on-policy update 1-form $\omega$ is a gradient ($dU = \omega$) or even a rescaled gradient ($dU = \mu\omega$, admitting an integrating factor).
 Under length-free sequence-level aggregation on binary rewards, $\omega$ is globally exact ($d\omega = 0$) for every group size $G \ge 2$, recovering the finite-$G$ Bernstein potential.
 At three graded reward levels ($G = 2$), exactness fails ($d\omega \neq 0$), yet an explicit global positive integrating factor $\mu_\varepsilon$ still exists.
-At four or more levels, $\omega$ becomes Frobenius non-integrable ($\omega \wedge d\omega \neq 0$) on an open dense subset of the simplex for $G = 2$ (all $\varepsilon \ge 0$, via a strictly positive Pfaffian) and explicitly for Bessel-normalized $G \in \{3, 4\}$ on $R=(0,1,2,3)$; crucially, for length-free graded std-GRPO this helicity obstruction is a finite-$G$ effect decaying at rate $O(1/G)$ as $G \to \infty$, where $\omega^{(G)} \to \sigma_p^{-1}dJ$ remains non-exact while $\sigma_p$ becomes an asymptotic integrating factor.
-With per-sequence $1/|o_i|$ length normalization, by contrast, even binary rewards induce a contact obstruction $\omega \wedge d\omega = Q_G(p)^2\,dp \wedge dA \wedge dC \neq 0$ across all zero-sum group advantages (population or Bessel standard deviation for any $\varepsilon \ge 0$, as well as mean-centering and RLOO paired with $1/|o_i|$) whenever both reward classes contain heterogeneous lengths, and this obstruction does not decay as $G \to \infty$.
+At four or more levels, $\omega$ becomes Frobenius non-integrable ($\omega \wedge d\omega \neq 0$) on an open dense subset of the simplex for $G = 2$ (all $\varepsilon \ge 0$, via a strictly positive Pfaffian) and explicitly for Bessel-normalized $G \in \{3, 4\}$ on $R=(0,1,2,3)$; for length-free graded std-GRPO this helicity obstruction is a finite-$G$ effect decaying at rate $O(1/G)$ as $G \to \infty$, where the limiting 1-form $\omega_\varepsilon^{(\infty)} = (\mathrm{Var}_p(R) + \varepsilon)^{-1/2}dJ$ satisfies an exact Vandermonde curl identity ($d\omega_\varepsilon^{(\infty)} \neq 0$ if and only if $R$ takes at least three distinct values) while remaining conformally integrable with integrating factor $\sqrt{\mathrm{Var}_p(R) + \varepsilon}$.
+With per-sequence $1/|o_i|$ length normalization, by contrast, even binary rewards induce a contact obstruction $\omega \wedge d\omega = Q_G(p)^2\,dp \wedge dA \wedge dC \neq 0$ across all zero-sum group advantages (and more generally across every $G \ge 2$ and every strictly antitone peer-count advantage profile $\psi$ with $\psi_{G-1} \ge 0$, covering population, Bessel, and $\varepsilon$-regularized standard deviations and lifting onto $m \ge 4$ simplex charts via surjective linear statistics) whenever both reward classes contain heterogeneous lengths, and this obstruction does not decay as $G \to \infty$; replacing $1/|o_i|$ by empirical batch-mean-length normalization likewise leaves a non-decaying curl converging to $(L_2 - L_0)/\bar{L}(p)^2$.
 Both obstructions pull back into neural parameter space under rank-3 parameterizations, ruling out any scalar objective preserved across reparameterizations or positive-definite preconditioners.
 Dropping the standard-deviation divisor on graded rewards and replacing $1/|o_i|$ by a constant normalizer restore exactness.
 \end{abstract}
@@ -65,13 +65,13 @@ Under the Euclidean inner product on parameter space, this expected update vecto
 \end{equation}
 and is a parameter-space gradient $\nabla_\theta U$ if and only if $p^*\omega = dU$.
 
-GRPO \citep{shao2024deepseekmath} and GSPO \citep{zheng2025gspo} divide centered group rewards by their empirical standard deviation and normalize sequence updates by $1/|o_i|$, whereas RLOO \citep{kool2019rloo,ahmadian2024backtobasics} and Dr.\ GRPO \citep{liu2025drgrpo} drop the standard-deviation divisor (and Dr.\ GRPO replaces $1/|o_i|$ by a constant).
-DeepSeekMath maximizes a per-iteration surrogate anchored at the sampling policy $\pi_{\mathrm{old}}$ \citep{vojnovic2025grpo}.
+GRPO \citep{shao2024deepseekmath} and GSPO \citep{zheng2025gspo} divide centered group rewards by their empirical standard deviation and normalize sequence updates by $1/|o_i|$, whereas RLOO \citep{kool2019rloo,ahmadian2024backtobasics} and Dr.\ GRPO \citep{liu2025drgrpo} drop the standard-deviation divisor (and Dr.\ GRPO replaces $1/|o_i|$ by a constant normalizer).
+Under KL-regularized preference aggregation anchored at $\pi_{\mathrm{old}}$, \citet{vojnovic2025grpo} characterize the stationary policies of GRPO, while \citet{mroueh2025grpo} analyzes GRPO's effective loss and success-amplification dynamics for binary RLVR.
 Following \citet{nota2020policy}, who showed that omitting state-visitation discounting makes episodic policy gradients non-conservative, we ask whether the expected on-policy update \eqref{eq:omega-def} is a gradient or even a rescaled gradient ($\mu\,\omega = dU$) on $\Delta_{m-1}^\circ$ in a one-step bandit.
 
 Recent analyses establish non-conservativeness ($d\omega \neq 0$) for three related mechanisms: \citet{hernandez2026softmaxgrpo} show that softmax group advantages are exact on binary rewards but generically non-conservative ($d\omega \neq 0$) at three or more reward levels; \citet{schwab2026ascent} derives an exterior-calculus potential criterion ($d\alpha = -dJ \wedge dH$) and descent witnesses for mean-centered length-normalized updates; and \citet{gao2026tournament} show non-conservativeness for mean-centered GRPO under group-dependent rewards.
-Meanwhile, \citet{davis2025objective} prove exactness of length-free binary std-GRPO for finite $G$ ($\varepsilon \ge 0$) via a Bernstein-polynomial potential (converging to $\arcsin\sqrt{p}$).
-Here rewards are fixed per outcome, and we advance beyond $d\omega \neq 0$ to the integrating-factor and Frobenius contact levels: an explicit global positive integrating factor at $m=3$, universal Frobenius non-integrability ($\omega \wedge d\omega \neq 0$) for graded std-GRPO at $m \ge 4$ (all $\varepsilon \ge 0$ at $G=2$ and Bessel $G \in \{3,4\}$), its non-exact yet integrable $C^1_{\mathrm{loc}}$ large-$G$ limit, and a non-decaying contact obstruction for binary $1/|o_i|$ length-normalized GRPO and on-policy GSPO across all zero-sum normalizations.\footnote{The length-free graded and binary std-GRPO results (Theorem~\ref{thm:contact-g2}, Proposition~\ref{prop:binary-exact}, the Bessel $\varepsilon = 0$ and $C^1$-integrating-factor core of Theorem~\ref{thm:bessel-g3-g4}, pullback naturality and softmax transfer in Theorem~\ref{thm:submersion-pullback}, and Remark~\ref{rem:exactness-fix}) are formally verified in Lean~4.36 (\url{https://github.com/abaybektursun/formalrl-audit}). The binary $1/|o_i|$ length-normalization results of Section~\ref{sec:length-contact} (Theorem~\ref{thm:length-contact} and Remark~\ref{rem:length-one-class}) are proved directly in the text and verified symbolically in SymPy (not formalized in Lean).}
+Meanwhile, \citet{davis2025objective} prove 1D exactness of length-free binary $\{0,1\}$ std-GRPO for finite $G$ ($\varepsilon \ge 0$) via a Bernstein-polynomial potential (converging to $\arcsin\sqrt{p}$).
+Here rewards are fixed per outcome, and we advance beyond $d\omega \neq 0$ to the integrating-factor and Frobenius contact levels: an explicit global positive integrating factor at $m=3$, universal Frobenius non-integrability ($\omega \wedge d\omega \neq 0$) for graded std-GRPO at $m \ge 4$ (all $\varepsilon \ge 0$ at $G=2$ and Bessel $G \in \{3,4\}$), an exact Vandermonde characterization of non-exactness in the conformally integrable large-$G$ limit, a non-decaying contact obstruction for binary $1/|o_i|$ length-normalized GRPO and on-policy GSPO generalized to all $G \ge 2$ and all strictly antitone peer-count profiles with $\psi_{G-1} \ge 0$ on $m \ge 4$ simplex charts, and a non-decaying curl obstruction for batch-mean-length normalization.\footnote{Formally verified in Lean~4.36 (\url{https://github.com/abaybektursun/formalrl-audit}, including \nolinkurl{lean/ComparatorChallenges/GradedGRPOFrobenius/Challenge.lean}): Theorem~\ref{thm:contact-g2}, Proposition~\ref{prop:binary-exact}, the Bessel $\varepsilon = 0$ and $C^1$-integrating-factor core of Theorem~\ref{thm:bessel-g3-g4}, the asymptotic Vandermonde curl characterization (Proposition~\ref{prop:vandermonde-curl}), the universal strictly antitone profile obstruction and $m \ge 4$ simplex submersion / linear-statistics lift (Proposition~\ref{prop:e1-universal}), the batch-mean-length curl limit (Remark~\ref{rem:batch-mean-curl}), pullback naturality and softmax transfer (Theorem~\ref{thm:submersion-pullback}), and Remark~\ref{rem:exactness-fix}. The general non-symmetric zero-sum factorization of Theorem~\ref{thm:length-contact}, Remark~\ref{rem:length-one-class}, and the $O(1/G)$ delta-method expansion of Remark~\ref{rem:large-g} are proved directly in the text and checked symbolically in SymPy (not formalized in Lean).}
 
 Recall that a smooth 1-form $\alpha = \sum_a \alpha_a\,dx_a$ on $\mathbb{R}^n$ is locally exact ($dU = \alpha$) only if its exterior derivative $d\alpha = \sum_{a<b}(\partial_a\alpha_b - \partial_b\alpha_a)\,dx_a\wedge dx_b$ vanishes.
 In three dimensions (such as $\Delta_3^\circ$), the 3-form $\alpha\wedge d\alpha = \bigl(\alpha\cdot(\nabla\times\alpha)\bigr)\,dp_0\wedge dp_1\wedge dp_2 = \bigl(\alpha_0(\partial_1\alpha_2 - \partial_2\alpha_1) + \alpha_1(\partial_2\alpha_0 - \partial_0\alpha_2) + \alpha_2(\partial_0\alpha_1 - \partial_1\alpha_0)\bigr)\,dp_0\wedge dp_1\wedge dp_2$ measures helicity.
@@ -134,7 +134,7 @@ For any $m \ge 4$ with at least four distinct reward levels, the polynomial 3-fo
 \section{Binary Exactness, Higher Group Sizes, and Large-\texorpdfstring{$G$}{G} Limit}
 
 We first record the length-free binary baseline of the graded-reward trichotomy.
-Finite-$G$ exactness of length-free binary std-GRPO ($\varepsilon \ge 0$) via a Bernstein-polynomial potential (with $\arcsin\sqrt{p}$ large-$G$ limit) was proved by \citet{davis2025objective}, complementing binary effective-loss analyses \citep{mroueh2025grpo,vojnovic2025grpo}, the group-standard-deviation identity of \citet{bay2026identity}, the binary softmax potential of \citet{hernandez2026softmaxgrpo}, and the implied-objective calculus for reward-dependent sampling of \citet{zhang2026implied}.
+Finite-$G$ 1D exactness of length-free binary $\{0,1\}$ std-GRPO ($\varepsilon \ge 0$) via a Bernstein-polynomial potential (with $\arcsin\sqrt{p}$ large-$G$ limit) was proved by \citet{davis2025objective}, complementing binary RLVR effective-loss dynamics \citep{mroueh2025grpo}, stationary-policy analyses of KL-regularized GRPO \citep{vojnovic2025grpo}, the group-standard-deviation identity of \citet{bay2026identity}, the binary softmax potential of \citet{hernandez2026softmaxgrpo}, and the implied-objective calculus for reward-dependent sampling of \citet{zhang2026implied}.
 The proposition below places both population-std and Bessel-std GRPO (for all $\varepsilon \ge 0$) inside the same simplex 1-form framework \eqref{eq:omega-def}; Section~\ref{sec:length-contact} shows that adding per-sequence $1/|o_i|$ normalization breaks this exactness.
 
 \begin{proposition}[Binary exactness under length-free aggregation]
@@ -209,19 +209,40 @@ Let $s_G(r) := \sqrt{\frac{1}{G-1}\sum_{g=1}^G (r_g - \bar r)^2}$ ($\bar r := \f
   Leave-one-out centering $A_1^{\mathrm{LOO}}(\tau) = R(\tau_1) - \frac{1}{G-1}\sum_{j=2}^G R(\tau_j)$ \citep{kool2019rloo,ahmadian2024backtobasics} takes $H(\tau) = \sum_{g=1}^G R(\tau_g)$ and $\beta(\tau_{-1}) = \frac{G}{G-1}\sum_{j=2}^G R(\tau_j)$, giving $\omega = dJ$ for $J(p) = \mathbb{E}_p[R]$, while mean-centered Dr.\ GRPO \citep{liu2025drgrpo} equals $\frac{G-1}{G}A_1^{\mathrm{LOO}}$ and gives $\omega = \frac{G-1}{G}\,dJ$.
 \end{remark}
 
+\begin{proposition}[Exact asymptotic Vandermonde curl]
+  \label{prop:vandermonde-curl}
+  Let $d = m - 1 \ge 2$, $R \in \mathbb{R}^{d+1}$, and $\varepsilon > 0$.
+  On $\Delta_d^\circ$, define the variance-regularized limiting 1-form
+  $\omega^{(\infty)}_\varepsilon(p) := (\mathrm{Var}_p(R) + \varepsilon)^{-1/2}\,dJ(p)$, where $\mathrm{Var}_p(R) := \sum_{i=0}^d p_i(R_i - J(p))^2$ (using the inside-square-root regularizer $\sqrt{\mathrm{Var}_p(R) + \varepsilon}$ rather than $\SD_p(R) + \varepsilon$).
+  Then for every $p \in \Delta_d^\circ$ and all $a, b \in \{0, \dots, d-1\}$:
+  \begin{enumerate}
+    \item[(i)] $(d\omega^{(\infty)}_\varepsilon)_{ab}(p) = -\dfrac{(R_a - R_d)(R_b - R_d)(R_a - R_b)}{2(\mathrm{Var}_p(R) + \varepsilon)^{3/2}}$.
+    \item[(ii)] $d\omega^{(\infty)}_\varepsilon(p) \neq 0$ if and only if $R$ takes at least three distinct values; in that case $\omega^{(\infty)}_\varepsilon$ admits no local $C^2$ potential around any $p \in \Delta_d^\circ$, whereas if $R$ takes at most two values then $d\omega^{(\infty)}_\varepsilon \equiv 0$.
+    \item[(iii)] Globally on $\Delta_d^\circ$, $\mu_\varepsilon(p) := \sqrt{\mathrm{Var}_p(R) + \varepsilon} > 0$ satisfies $\mu_\varepsilon\,\omega^{(\infty)}_\varepsilon = dJ$; in particular, $\omega^{(\infty)}_\varepsilon \wedge d\omega^{(\infty)}_\varepsilon \equiv 0$ identically (on $\Delta_3^\circ$ and on every 3D face).
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  In free coordinates $(p_0,\dots,p_{d-1})$ with $p_d = 1 - \sum_{k=0}^{d-1} p_k$, we have $(\omega^{(\infty)}_\varepsilon)_b = (\mathrm{Var}_p(R) + \varepsilon)^{-1/2}(R_b - R_d)$ and $\partial_a \mathrm{Var}_p(R) = (R_a^2 - R_d^2) - 2J(p)(R_a - R_d) = (R_a - R_d)(R_a + R_d - 2J(p))$.
+  Differentiating gives
+  \[
+    (d\omega^{(\infty)}_\varepsilon)_{ab}(p)
+    = -\frac{(R_a - R_d)(R_b - R_d)\bigl[(R_a + R_d - 2J(p)) - (R_b + R_d - 2J(p))\bigr]}{2(\mathrm{Var}_p(R) + \varepsilon)^{3/2}},
+  \]
+  which simplifies to (i).
+  For (ii), if $R$ takes at most two values then at least two of $\{R_a, R_b, R_d\}$ coincide for every $(a,b)$, forcing $(d\omega^{(\infty)}_\varepsilon)_{ab} \equiv 0$.
+  Conversely, if $R_i, R_j, R_k$ are pairwise distinct, at least two of $\{i, j, k\}$ lie in $\{0,\dots,d-1\}$ with reward values distinct from $R_d$, giving $(d\omega^{(\infty)}_\varepsilon)_{ab}(p) \neq 0$ and excluding any local $C^2$ potential by Schwarz symmetry.
+  Part (iii) follows directly from $\mu_\varepsilon\,\omega^{(\infty)}_\varepsilon = dJ$, which gives $d\omega^{(\infty)}_\varepsilon = d(\mu_\varepsilon^{-1}) \wedge dJ$ and hence $\omega^{(\infty)}_\varepsilon \wedge d\omega^{(\infty)}_\varepsilon = \mu_\varepsilon^{-1}\,dJ \wedge d(\mu_\varepsilon^{-1}) \wedge dJ = 0$.
+\end{proof}
+
 \begin{remark}[Large-$G$ asymptotics for length-free graded GRPO]
   \label{rem:large-g}
   As $G \to \infty$ with $\varepsilon = 0$, zero- and small-variance groups have exponentially small probability on any compact subset $K \subset \Delta_{m-1}^\circ$ where $\sigma_p := \SD_p(R) > 0$, while $|A_1^{(G)}| \le \sqrt{G}$.
   Differentiating $\widetilde{R}_i^{(G)}(p) = \mathbb{E}_{\tau_{-1}}[A_1^{(G)}(i;\tau_{-1})]$ in $p_a$ introduces the $(G-1)$-peer score factor $\sum_{j=2}^G (\mathbf{1}_{\tau_j=a}/p_a - \mathbf{1}_{\tau_j=m-1}/p_{m-1}) = O(G)$ on $K$; paired with $|A_1^{(G)}| \le \sqrt{G}$, this gives $|\partial_{p_a}\widetilde{R}_i^{(G)}| = O(G^{3/2})$ uniformly (and $O(G^{3/2})$ pointwise on the differentiated integrand), so exponentially rare small-variance groups contribute negligibly and $\omega^{(G)} \to \omega^{(\infty)} := \sigma_p^{-1}\,dJ$ in $C^1_{\mathrm{loc}}(\Delta_{m-1}^\circ)$.
-  Since $d(\sigma_p^2) = d(\mathbb{E}_p[R^2]) - 2J\,dJ$, we have
-  \[
-    d\omega^{(\infty)} = d(\sigma_p^{-1})\wedge dJ = -\tfrac{1}{2}\sigma_p^{-3}\,d(\mathbb{E}_p[R^2])\wedge dJ,
-  \]
-  whose $dp_a\wedge dp_b$ coefficient is $-\frac{1}{2}\sigma_p^{-3}(R_a - R_{m-1})(R_b - R_{m-1})(R_a - R_b)$.
-  Whenever $R$ takes at least three distinct values, $d\omega^{(\infty)} \neq 0$ everywhere on $\Delta_{m-1}^\circ$, so non-existence of an unscaled scalar potential persists in the large-$G$ limit and hence for all sufficiently large $G$.
+  The same Vandermonde calculation as Proposition~\ref{prop:vandermonde-curl}(i) (at $\varepsilon = 0$ where $\sigma_p > 0$) gives $(d\omega^{(\infty)})_{ab}(p) = -\frac{1}{2}\sigma_p^{-3}(R_a - R_{m-1})(R_b - R_{m-1})(R_a - R_b)$, so non-existence of an unscaled scalar potential persists in the large-$G$ limit whenever $R$ takes at least three distinct values, and hence for all sufficiently large $G$.
   By contrast, $\sigma_p$ becomes an asymptotic integrating factor ($\omega^{(\infty)}\wedge d\omega^{(\infty)} = 0$), so for single-prompt length-free graded GRPO the stronger Frobenius obstruction $\omega^{(G)}\wedge d\omega^{(G)} \neq 0$ is a finite-$G$ phenomenon that decays as $G$ grows.
-  More quantitatively, expanding $(R_i - \bar r)/s_G$ (and identically for population $\sigma_G$) by the delta method around $(J, \sigma_p^2)$ on the high-probability event $\{s_G > \sigma_p/2\}$ yields $\omega^{(G)} = \omega^{(\infty)} + G^{-1}\eta_1 + O(G^{-3/2})$ in $C^1(K)$ for a smooth $G$-independent 1-form $\eta_1$: centered $O(G^{-1/2})$ peer fluctuations have zero expectation, leaving only $O(1/G)$ conditioning shifts and second-moment variance/covariance terms (with Cauchy--Schwarz bounding the $p$-differentiated fourth-order remainder by $O(G^{1/2})\cdot O(G^{-2}) = O(G^{-3/2})$).
-  Substituting this expansion into $\omega^{(G)}\wedge d\omega^{(G)}$ and using $\omega^{(\infty)}\wedge d\omega^{(\infty)} = 0$ yields the $O(1/G)$ decay rate $\omega^{(G)}\wedge d\omega^{(G)} = G^{-1}(\omega^{(\infty)}\wedge d\eta_1 + \eta_1\wedge d\omega^{(\infty)}) + O(G^{-3/2})$ uniformly on $K$.
+  Quantitatively, expanding $(R_i - \bar r)/s_G$ (and identically for population $\sigma_G$) by the delta method around $(J, \sigma_p^2)$ on the high-probability event $\{s_G > \sigma_p/2\}$ yields $\omega^{(G)} = \omega^{(\infty)} + G^{-1}\eta_1 + O(G^{-3/2})$ in $C^1(K)$ for a smooth $G$-independent 1-form $\eta_1$: centered $O(G^{-1/2})$ peer fluctuations have zero expectation, leaving only $O(1/G)$ conditioning shifts and second-moment variance/covariance terms (with Cauchy--Schwarz bounding the $p$-differentiated fourth-order remainder by $O(G^{1/2})\cdot O(G^{-2}) = O(G^{-3/2})$).
+  Substituting this expansion into $\omega^{(G)}\wedge d\omega^{(G)}$ and using $\omega^{(\infty)}\wedge d\omega^{(\infty)} = 0$ yields $\omega^{(G)}\wedge d\omega^{(G)} = G^{-1}(\omega^{(\infty)}\wedge d\eta_1 + \eta_1\wedge d\omega^{(\infty)}) + O(G^{-3/2})$ uniformly on $K$.
 \end{remark}
 
 \section{Length-Normalized Binary GRPO and On-Policy GSPO}
@@ -299,6 +320,33 @@ By \eqref{eq:length-face-det}, $dp \wedge dA \wedge dC = (\frac{1}{2} - 1)(1 - \
 Since $Q_2 = 1$ and $Q_3 = \sqrt{2}$ for population-std ($\varepsilon = 0$), $Q_2 = 1/\sqrt{2}$ for Bessel-std ($\varepsilon = 0$), $Q_G = (G-1)/G$ for mean-centering, and $Q_G = 1$ for RLOO, this coefficient evaluates to $-\frac{1}{3}$ ($G=2$ population-std), $-\frac{2}{3}$ ($G=3$ population-std), $-\frac{1}{6}$ ($G=2$ Bessel-std), $-\frac{4}{27}$ ($G=3$ mean-centered), $-\frac{1}{3}$ (RLOO for every $G \ge 2$), and the non-decaying $G \to \infty$ population-std limit $-\frac{1}{3p(1-p)} = -\frac{25}{18}$ (at DeepSeekMath's $G = 64$, $Q_{64}(\frac{2}{5}) \approx 2.0244$ with population standard deviation and $2.0085$ with Bessel standard deviation, versus $\sigma(\frac{2}{5})^{-1} = 5/\sqrt{6} \approx 2.0412$).
 Removing $1/L_y$ in the same witness gives $d\omega \equiv 0$, confirming Proposition~\ref{prop:binary-exact}.
 
+\begin{proposition}[Universal strictly antitone profile obstruction and simplex lift]
+  \label{prop:e1-universal}
+  Fix $G \ge 2$ and let $\psi : \{0,\dots,G-1\} \to \mathbb{R}$ be any strictly antitone peer-count advantage profile ($\psi_{k+1} < \psi_k$) with $\psi_{G-1} \ge 0$.
+  Define the degree-$(G-1)$ Bernstein average $\alpha_{G,\psi}(p) := \sum_{k=0}^{G-1}\binom{G-1}{k} p^k (1-p)^{G-1-k}\psi_k$ and the reflection-antisymmetric 1-form $\omega_{G,\psi}(p,A,C) := \alpha_{G,\psi}(p)\,dA - \alpha_{G,\psi}(1-p)\,dC$ on $\mathbb{R}^3$.
+  Then (verified on $p \in (0,1)$ and for \texttt{popStdProfile}, \texttt{besselStdProfile}, \texttt{epsVarStdProfile}, and \texttt{epsAddStdProfile} in Lean~4.36 in \nolinkurl{lean/ComparatorChallenges/GradedGRPOFrobenius/Challenge.lean}):
+  \begin{enumerate}
+    \item[(i)] Everywhere on $\mathbb{R}^3$,
+    \[
+      \omega_{G,\psi} \wedge d\omega_{G,\psi}
+      = -\bigl(\alpha_{G,\psi}(1-p)\,\alpha'_{G,\psi}(p) + \alpha_{G,\psi}(p)\,\alpha'_{G,\psi}(1-p)\bigr)\,dp \wedge dA \wedge dC,
+    \]
+    whose coefficient is strictly positive for all $p \in [0,1]$ (formalized on $p \in (0,1)$ in \nolinkurl{universal_grpo_frobenius_obstruction}), excluding any local $C^2$ potential or nonvanishing differentiable integrating factor near $(p,A,C)$.
+    This covers population-std ($\psi_k = \sqrt{(G-1-k)/(k+1)}$), Bessel-std ($\psi_k = \sqrt{\frac{G-1}{G}\frac{G-1-k}{k+1}}$), both $\varepsilon$-regularized std variants ($\sigma_G + \varepsilon$ and $\sqrt{\widehat{\mathrm{Var}}_G + \varepsilon}$, $\varepsilon > 0$), mean-centering, and RLOO without requiring zero-sum advantages (whereas $\psi = (1,-1)$ at $G=2$ gives $\omega_{2,\psi}\wedge d\omega_{2,\psi} \equiv 0$, showing $\psi_{G-1} \ge 0$ cannot be dropped unconditionally).
+    \item[(ii)] On the open chart domain $U_{m-1} := \{u \in (0,1)^{m-1} : \sum_{i=0}^{m-2} u_i < 1\}$ of $\Delta_{m-1}^\circ$, a $C^2$ submersion $\phi : U_{m-1} \to (0,1) \times \mathbb{R}^2$ exists if and only if $m \ge 4$.
+    For every such submersion---and in particular every surjective linear-statistics map $L = (p, A, C) : \mathbb{R}^{m-1} \to \mathbb{R}^3$ whose first coordinate is a nonempty subset mass $p = \sum_{i \in I} u_i$, without requiring disjoint supports across $p$, $A$, and $C$ (exported jointly in \nolinkurl{simplex_submersion_and_linear_statistics_lift})---the pullback $\phi^*\omega_{G,\psi}$ has a strictly positive Frobenius value on some tangent triple at every $u \in U_{m-1}$ and admits neither a local $C^2$ potential nor a local nonvanishing differentiable integrating factor.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  Since $d\omega_{G,\psi} = \alpha'_{G,\psi}(p)\,dp \wedge dA + \alpha'_{G,\psi}(1-p)\,dp \wedge dC$, antisymmetry of the wedge product yields the identity in (i).
+  Strict antitonicity and $\psi_{G-1} \ge 0$ imply $\psi_k > 0$ for $k < G-1$ and $\psi_{k+1} - \psi_k < 0$ for $k \le G-2$.
+  Hence $\alpha_{G,\psi} \ge 0$ on $[0,1]$ (strictly positive on $[0,1)$), while the Bernstein forward-difference identity $\alpha'_{G,\psi}(p) = (G-1)\sum_{k=0}^{G-2}\binom{G-2}{k}p^k(1-p)^{G-2-k}(\psi_{k+1}-\psi_k)$ is strictly negative on $[0,1]$, making the Frobenius coefficient strictly positive on $[0,1]$.
+  For population std with additive or inside-square-root $\varepsilon \ge 0$, setting $q_k = (k+1)/G$ writes $\psi_k = \bigl(\sqrt{q_k/(1-q_k)} + \varepsilon/(1-q_k)\bigr)^{-1}$ (resp.\ $\bigl(q_k/(1-q_k) + \varepsilon/(1-q_k)^2\bigr)^{-1/2}$) for $k < G-1$ and $\psi_{G-1} = 0$, which is strictly antitone because $q_k$ increases and $1-q_k$ decreases in $k$ (Bessel std scales the variance term by $G/(G-1) > 0$, preserving strict antitonicity).
+  For (ii), surjectivity of $D\phi(u) : \mathbb{R}^{m-1} \to \mathbb{R}^3$ forces $m - 1 \ge 3$ ($m \ge 4$), and for $m \ge 4$ the coordinate projection $(u_0, u_1, u_2)$ witnesses existence.
+  For any $C^2$ submersion $\phi$ with $\phi(u)_0 \in (0,1)$ (including any surjective linear map $L$ with $L(u)_0 = \sum_{i \in I} u_i \in (0,1)$), Theorem~\ref{thm:submersion-pullback}(ii)--(iii) transfers positivity of $\omega_{G,\psi}\wedge d\omega_{G,\psi}$ and both obstructions to $\phi^*\omega_{G,\psi}$ at every $u \in U_{m-1}$.
+\end{proof}
+
 \begin{remark}[One-class length heterogeneity and constant-denominator repair]
   \label{rem:length-one-class}
   When only one reward class varies in length, \eqref{eq:length-normal-form} lands on the intermediate integrable rung.
@@ -308,9 +356,27 @@ Removing $1/L_y$ in the same witness gives $d\omega \equiv 0$, confirming Propos
   For GSPO, keeping $s_i(\theta)$ for clipping while multiplying the sequence log-likelihood gradient by $|y_i|$ yields the same on-policy exactness.
 \end{remark}
 
+\begin{remark}[Batch-mean-length normalization has non-decaying curl]
+  \label{rem:batch-mean-curl}
+  Replacing per-sequence $1/|o_i|$ by empirical batch-mean-length (token-level) normalization $\bigl(\frac{1}{G}\sum_{g=1}^G L_{y_g}\bigr)^{-1}$ \citep[as in DAPO,][]{yu2025dapo} also fails exactness and does not decay at $O(1/G)$.
+  On the 3-outcome open simplex $\Delta_2^\circ$ with coordinates $(p_0, p_1)$, $p_2 = 1 - p_0 - p_1$, binary payoff $R = (0, 1, 0)$, and positive lengths $(L_0, L_1, L_2)$ bounded in $[\ell_{\min}, \ell_{\max}]$, the expected batch-mean-length-normalized score field $F^{(G)}_k(p) := \mathbb{E}_{y_{1:G}\sim p^{\otimes G}}\!\bigl[(\frac{1}{G}\sum_{g=1}^G R(y_g)\,\partial_{p_k}\log p_{y_g})/(\frac{1}{G}\sum_{g=1}^G L_{y_g})\bigr]$ satisfies $F^{(G)}_0 \equiv 0$, $F^{(G)}_1(p) = G\,\mathbb{E}[(L_1 + S_{G-1})^{-1}]$ (where $S_n$ is the sum of $n$ i.i.d.\ lengths), and exact curl
+  \[
+    (dF^{(G)})_{01}(p)
+    = G(G-1)(L_2 - L_0)\,\mathbb{E}\!\left[\frac{1}{(L_0 + L_1 + S_{G-2})(L_1 + L_2 + S_{G-2})}\right]
+  \]
+  for every $G \ge 2$ (vanishing at $G = 1$ or iff $L_0 = L_2$, and excluding any local $C^2$ potential whenever $L_0 \neq L_2$).
+  With $\bar L(p) := \mathbb{E}_p[L]$, this curl converges at rate $O(1/G)$ to a nonzero limit rather than to zero:
+  \[
+    \left|(dF^{(G)})_{01}(p) - \frac{L_2 - L_0}{\bar L(p)^2}\right|
+    \le \frac{7\,|L_2 - L_0|\,\ell_{\max}^2}{\ell_{\min}^4\,G},
+  \]
+  matching the curl of the limiting non-exact 1-form $\bar L(p)^{-1}\,dJ$.
+  Thus only a policy-independent constant normalizer $1/L_{\max}$ (Remark~\ref{rem:length-one-class}), not empirical batch-mean length, restores exactness.
+\end{remark}
+
 \section{Transfer to Neural Parameter Space via Pullback}
 
-A natural question is whether parameterizing policies through unconstrained neural weights or logits $\theta \mapsto p(\theta)$ removes the simplex obstructions of Theorems~\ref{thm:contact-g2}, \ref{thm:bessel-g3-g4}, and \ref{thm:length-contact}.
+A natural question is whether parameterizing policies through unconstrained neural weights or logits $\theta \mapsto p(\theta)$ removes the simplex obstructions of Theorems~\ref{thm:contact-g2}, \ref{thm:bessel-g3-g4}, and \ref{thm:length-contact} and Proposition~\ref{prop:e1-universal}.
 It does not, because exterior differentiation commutes with pullback.
 Let $E, F$ be real normed spaces (representing parameter or logit space and simplex coordinate space), $\phi : E \to F$ of class $C^2$ at $\theta_0 \in E$, and $\omega : F \to F^*$ Fr\'echet differentiable at $p_0 := \phi(\theta_0)$, with pullback $(\phi^*\omega)_\theta := \omega_{\phi(\theta)} \circ D\phi(\theta)$.
 For a differentiable 1-form $\alpha : E \to E^*$ at $\theta_0$, define $(d\alpha)_{\theta_0}(u,v) := D\alpha(\theta_0)(u)(v) - D\alpha(\theta_0)(v)(u)$ and $(\alpha\wedge d\alpha)_{\theta_0}(u,v,w) := \alpha_{\theta_0}(u)(d\alpha)_{\theta_0}(v,w) + \alpha_{\theta_0}(v)(d\alpha)_{\theta_0}(w,u) + \alpha_{\theta_0}(w)(d\alpha)_{\theta_0}(u,v)$.
@@ -395,11 +461,11 @@ The positive helicity sign reflects the negative orientation determinant $\det(\
 \paragraph*{Scope and Limitations.}
 Our analysis addresses the exact on-policy expected update field of a single-prompt bandit without PPO ratio clipping or KL regularization (since $\omega \wedge d\omega \neq 0$ is an open condition, small KL weights $\beta > 0$ preserve contact near any witness, and dynamic filtering of unanimous groups merely rescales $\omega$ by a positive scalar function of $p$).
 For length-free graded std-GRPO, the single-prompt Frobenius obstruction weakens at large $G$ toward the non-exact yet integrable limit $\sigma_p^{-1}dJ$ (Remark~\ref{rem:large-g}), and minibatch noise can mask rotational components in practice.
-For binary $1/|o_i|$ length-normalized GRPO and on-policy GSPO, however, the contact obstruction persists for all $G$ and survives $G \to \infty$ even without standard-deviation division (Theorem~\ref{thm:length-contact}).
+For binary $1/|o_i|$ length-normalized GRPO and on-policy GSPO, however, the contact obstruction persists for all $G$ and survives $G \to \infty$ even without standard-deviation division (Theorem~\ref{thm:length-contact} and Proposition~\ref{prop:e1-universal}), and empirical batch-mean-length normalization likewise retains nonzero limiting curl $(L_2 - L_0)/\bar{L}(p)^2$ (Remark~\ref{rem:batch-mean-curl}).
 Whenever a global scalar objective is desired, omitting the standard-deviation divisor on graded rewards (Remark~\ref{rem:exactness-fix}) and replacing $1/|o_i|$ by a constant normalizer (Remark~\ref{rem:length-one-class}) restore exactness at zero extra rollout or compute cost.
 
 \paragraph*{Acknowledgments.}
-The author used Gemini Neon as an AI assistant for mathematical exploration, experiment engineering, and manuscript drafting, and Claude (paired with an air-gapped Lean~4 prover) for Lean~4 formalization and independent verification audits. All mathematical arguments, proofs, and reported numbers were checked by the author, Abay Bektursun, who takes full responsibility for all claims and proofs in this paper.
+The author used Gemini as an AI assistant for mathematical exploration, experiment engineering, and manuscript drafting, and Claude and Fable~5.2 (paired with an air-gapped Lean~4.36 prover) for Lean~4 formalization and independent verification audits. All mathematical arguments, proofs, and reported numbers were checked by the author, Abay Bektursun, who takes full responsibility for all claims and proofs in this paper.
 
 {\footnotesize
 \bibliographystyle{abbrvnat}
