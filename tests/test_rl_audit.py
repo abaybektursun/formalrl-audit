@@ -1,4 +1,4 @@
-"""Comprehensive verification test suite for the `rl-audit` package and pure-math sanitizer."""
+"""Verification test suite for the `rl-audit` package."""
 
 from __future__ import annotations
 
@@ -50,7 +50,6 @@ from rl_audit.quant_voronoi import (
 from rl_audit.recipe_contracts import _simple_yaml_load, validate_recipe
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SANITIZER_PATH = REPO_ROOT / "tools" / "pure_math_sanitizer.py"
 
 
 # ===========================================================================
@@ -553,63 +552,7 @@ precision:
 
 
 # ===========================================================================
-# 6. Fail-Closed Pure-Math Sanitizer (`tools/pure_math_sanitizer.py`)
-# ===========================================================================
-
-
-class TestPureMathSanitizer:
-    def test_sanitizer_strips_domain_tokens_and_passes_fail_closed(self, tmp_path: Path) -> None:
-        dirty = tmp_path / "dirty_rlvr.lean"
-        clean = tmp_path / "clean_math.lean"
-        dirty.write_text(
-            """-- Formalization of GRPO (arXiv:2402.03300) and ALP (2506.05256) by DeepSeek / Kool
--- Ref: THM-E9, KILL-H9-3, HaloUnified BF16 policy gradient reward advantage rollout
-theorem softmax3_curl : True := by
-  trivial
-""",
-            encoding="utf-8",
-        )
-
-        # --check-only on dirty file MUST fail closed (exit 1)
-        res_fail = subprocess.run(
-            [sys.executable, str(SANITIZER_PATH), "--input", str(dirty), "--check-only"],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        assert res_fail.returncode == 1
-        assert "LEAK" in res_fail.stdout
-
-        # Sanitize dirty -> clean MUST pass zero-leak audit (exit 0)
-        res_ok = subprocess.run(
-            [sys.executable, str(SANITIZER_PATH), "--input", str(dirty), "--output", str(clean)],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        assert res_ok.returncode == 0, res_ok.stdout + res_ok.stderr
-        assert "ZERO-LEAK AUDIT PASS" in res_ok.stdout
-        out_text = clean.read_text(encoding="utf-8")
-        assert "GRPO" not in out_text
-        assert "2402.03300" not in out_text
-        assert "DeepSeek" not in out_text
-        assert "expSimplex3_curl" in out_text
-
-        # --check-hygiene MUST reject `sorry`
-        sorry_file = tmp_path / "with_sorry.lean"
-        sorry_file.write_text("theorem t : True := by sorry\n", encoding="utf-8")
-        res_hyg = subprocess.run(
-            [sys.executable, str(SANITIZER_PATH), "--input", str(sorry_file), "--check-only", "--check-hygiene"],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        assert res_hyg.returncode == 1
-        assert "HYGIENE" in res_hyg.stdout
-
-
-# ===========================================================================
-# 7. CLI Subcommands (`rl_audit/cli.py`)
+# 6. CLI Subcommands (`rl_audit/cli.py`)
 # ===========================================================================
 
 
@@ -652,43 +595,10 @@ def bad_grpo(rewards):
         payload = json.loads(capsys.readouterr().out)
         assert payload["blocking_gates"] == 4
 
-    def test_cli_repro_and_registry(self, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-        # Test repro with explicit mock script
+    def test_cli_repro(self, tmp_path: Path) -> None:
         mock_repro = tmp_path / "run_all.py"
         mock_repro.write_text("print('REPRO_OK')\n", encoding="utf-8")
         assert cli_main(["repro", "--path", str(mock_repro)]) == 0
-
-        # Test registry against live repo registry/index.json if present, or synthetic index
-        live_idx = REPO_ROOT / "registry" / "index.json"
-        if live_idx.is_file():
-            assert cli_main(["registry", "--path", str(live_idx), "--json"]) == 0
-            data = json.loads(capsys.readouterr().out)
-            assert data["count"] == 36
-        else:
-            synth = tmp_path / "index.json"
-            synth.write_text(
-                json.dumps(
-                    {
-                        "detailed_cards_count": 1,
-                        "queued_count": 0,
-                        "counts_by_badge": {"CERTIFIED_LEAN": 1},
-                        "counts_by_audit_status": {"PROVEN_LEAN": 1},
-                        "entries": [
-                            {
-                                "rank": 1,
-                                "slug": "rloo_2402_14740",
-                                "title": "Back to Basics: RLOO",
-                                "year": 2024,
-                                "audit_status": "PROVEN_LEAN",
-                                "badge": "CERTIFIED_LEAN",
-                                "card_path": "registry/cards/rloo.json",
-                            }
-                        ],
-                    }
-                ),
-                encoding="utf-8",
-            )
-            assert cli_main(["registry", "--path", str(synth)]) == 0
 
     def test_python_dash_m_rl_audit_help_and_version(self) -> None:
         import os
@@ -704,8 +614,9 @@ def bad_grpo(rewards):
         )
         assert res_help.returncode == 0, res_help.stderr
         assert "rl-audit" in res_help.stdout
-        assert "FormalRL-Audit-36" in res_help.stdout
-        assert "FormalRL-Audit-35" not in res_help.stdout
+        assert "check" in res_help.stdout
+        assert "presets" in res_help.stdout
+        assert "repro" in res_help.stdout
 
         res_ver = subprocess.run(
             [sys.executable, "-m", "rl_audit", "--version"],

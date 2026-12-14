@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "rl-audit"
 version = "1.0.0"
-description = "Machine-checked pre-flight verification engines, differential-form (curl and Frobenius) probes, AST/quantization/recipe gates, and certified zero-overhead fixes for RLVR & post-training stacks."
+description = "Differential-form (curl and Frobenius) diagnostics and exact witnesses for reinforcement learning update rules."
 readme = "README.md"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.10"

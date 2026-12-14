@@ -6,7 +6,6 @@ Subcommands:
                                or `.yaml`/`.json` recipe config.
   - `rl-audit presets`         Live Cohomological Scorecard auditing all built-in RLVR estimators.
   - `rl-audit repro`           Discover and execute `reproducers/run_all.py`.
-  - `rl-audit registry`        Load `registry/index.json` and display the FormalRL-Audit-36 scoreboard.
 """
 
 from __future__ import annotations
@@ -384,64 +383,6 @@ def _cmd_repro(args: argparse.Namespace) -> int:
 
 
 # ---------------------------------------------------------------------------
-# Subcommand: registry
-# ---------------------------------------------------------------------------
-
-
-def _cmd_registry(args: argparse.Namespace) -> int:
-    idx_path = _discover_file("registry/index.json", explicit=args.path)
-    if idx_path is None:
-        print(
-            "ERROR: Could not locate `registry/index.json` (searched current working directory and repo root).",
-            file=sys.stderr,
-        )
-        return 1
-
-    data = json.loads(idx_path.read_text(encoding="utf-8"))
-    entries: list[dict[str, Any]] = data.get("entries", data if isinstance(data, list) else [])
-
-    if args.badge:
-        want = args.badge.upper()
-        entries = [e for e in entries if str(e.get("badge") or "").upper() == want]
-    if args.status:
-        want = args.status.upper()
-        entries = [e for e in entries if str(e.get("audit_status") or "").upper() == want]
-
-    if args.json:
-        print(json.dumps({"path": str(idx_path), "count": len(entries), "entries": entries}, indent=2))
-        return 0
-
-    total = len(data.get("entries", entries)) if isinstance(data, dict) else len(entries)
-    detailed = data.get("detailed_cards_count", sum(1 for e in entries if e.get("card_path"))) if isinstance(data, dict) else 0
-    queued = data.get("queued_count", total - detailed) if isinstance(data, dict) else 0
-
-    print(f"[rl-audit v{VERSION}] FormalRL-Audit Registry Scoreboard ({idx_path})")
-    print(f"Total Papers: {total} | Detailed Audit Cards: {detailed} | Queued: {queued}")
-    if isinstance(data, dict) and data.get("counts_by_badge"):
-        badge_line = " | ".join(f"{k}: {v}" for k, v in sorted(data["counts_by_badge"].items()))
-        print(f"Badges: {badge_line}")
-    if isinstance(data, dict) and data.get("counts_by_audit_status"):
-        status_line = " | ".join(f"{k}: {v}" for k, v in sorted(data["counts_by_audit_status"].items()))
-        print(f"Status: {status_line}")
-
-    print("-" * 116)
-    print(f"{'#':>2} | {'Slug':<24} | {'Year':<4} | {'Status':<22} | {'Badge':<22} | {'Title'}")
-    print("-" * 116)
-    for i, e in enumerate(entries, 1):
-        rank = e.get("rank", i)
-        slug = str(e.get("slug", ""))[:24]
-        year = str(e.get("year", ""))
-        status = str(e.get("audit_status", ""))[:22]
-        badge = str(e.get("badge") or "QUEUED")[:22]
-        title = str(e.get("title", ""))
-        if len(title) > 36:
-            title = title[:33] + "..."
-        print(f"{rank:>2} | {slug:<24} | {year:<4} | {status:<22} | {badge:<22} | {title}")
-    print("-" * 116)
-    return 0
-
-
-# ---------------------------------------------------------------------------
 # Argument Parser & Entrypoint
 # ---------------------------------------------------------------------------
 
@@ -494,17 +435,6 @@ def build_parser() -> argparse.ArgumentParser:
     p_repro.add_argument("--path", default=None, help="Explicit path to `reproducers/run_all.py`.")
     p_repro.add_argument("extra_args", nargs=argparse.REMAINDER, help="Extra arguments passed to `run_all.py`.")
     p_repro.set_defaults(func=_cmd_repro)
-
-    # registry
-    p_reg = sub.add_parser(
-        "registry",
-        help="Load `registry/index.json` and display the FormalRL-Audit-36 scoreboard.",
-    )
-    p_reg.add_argument("--path", default=None, help="Explicit path to `registry/index.json`.")
-    p_reg.add_argument("--badge", default=None, help="Filter by Verification Badge.")
-    p_reg.add_argument("--status", default=None, help="Filter by audit_status.")
-    p_reg.add_argument("--json", action="store_true", help="Emit machine-readable JSON output.")
-    p_reg.set_defaults(func=_cmd_registry)
 
     return parser
 

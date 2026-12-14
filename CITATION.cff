@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use FormalRL-Audit, rl-audit, or the Lean 4.36 RLVR formalization suite, please cite this repository."
-title: "FormalRL-Audit: Machine-Checked Counterexamples and Fixes for Reinforcement Learning"
+message: "If you use FormalRL-Audit or the Lean 4.36 formalizations, please cite this repository."
+title: "FormalRL-Audit: Lean 4.36 Formalizations and Differential-Form Diagnostics for Reinforcement Learning"
 type: software
 authors:
   - family-names: Bektursun
@@ -13,8 +13,5 @@ keywords:
   - reinforcement-learning
   - formal-verification
   - lean4
-  - rlvr
   - grpo
   - differential-forms
-  - quantization
-  - ai-safety

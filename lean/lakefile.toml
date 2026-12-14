@@ -1,7 +1,7 @@
-name = "halo_lean_unified"
+name = "formalrl_audit"
 version = "1.0.0"
-keywords = ["math", "verification", "halo", "lean4"]
-defaultTargets = ["HaloUnified"]
+keywords = ["math", "verification", "rl", "lean4"]
+defaultTargets = ["ComparatorChallenges"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -14,7 +14,5 @@ scope = "leanprover-community"
 rev = "v4.36.0"
 
 [[lean_lib]]
-name = "HaloUnified"
-
-[[lean_lib]]
 name = "ComparatorChallenges"
+globs = ["ComparatorChallenges.+"]
