@@ -61,6 +61,23 @@ Receipt: [`results/tier2_flagships/f3_e11_v2_gsm8k_s42.json`](https://github.com
 > ² *Matched `L_max = 400` step-12 checkpoint:* At step 12 under identical `L_max = 400`, `A6` reaches **`0.6875`** (`4.69%` trunc, `nan = 0`), outperforming matched `A4` (`0.3359`, `+35.16 pp`) and `A5` (`0.1719`, `+51.56 pp`).
 > ³ *Part-2 calibration note:* Part 2 (`A6`, `A7`) ran under `torch.backends.cuda.enable_cudnn_sdp(False)` to avoid the upstream PyTorch 2.11 / cuDNN SDPA backward bug (`pytorch/pytorch#196678`), achieving **`total_nan_steps = 0`**. Disabling that kernel slightly tightened the 24-prompt CoT p75 calibration (`L_max: 400 → 368`, `L_cache = 48` unchanged), making Step-0 harder (`P_trunc: 21.09%` vs `13.28%`, `Pass@1: 0.5938` vs `0.6172`). Even from this harder start, flipping only `mask_truncated_completions=False` (`A6`) reaches **`67.97%`** (`2.34%` trunc, `train_tail_J = 0.7904`), and replacing `group_std` with zero-curl LOO (`A7`) drives eval truncation to exact **`0.00%`** from step 24 through step 48 (`nan = 0`). Meanwhile, `A3` (`DROP`) confirms its exact $J/(1-P_{\text{trunc}})$ objective: highest conditional accuracy (`q_drop = 0.8261`) and highest `2×L_max` Pass@1 (`0.7656`), at the cost of `28.12%` truncation at `L_max`.
 
+#### `v0.9.0` TRL Default Validation (`G2-S0` & `G2-S1`: `scale_rewards="group"` + DAPO Linear Soft Ramp on Full-Weight BF16 `Qwen/Qwen2.5-3B-Instruct`)
+
+Receipts: [`g2_s0_overlong_phase.json`](https://github.com/abaybektursun/formalrl-audit/blob/main/experiments/v090_empirical/results/wave_a/g2_s0_overlong_phase.json), [`g2_s1_trl_group_soft_ramp_s42.json`](https://github.com/abaybektursun/formalrl-audit/blob/main/experiments/v090_empirical/results/wave_b/g2_s1_trl_group_soft_ramp_s42.json), [`g2_s1_trl_group_soft_ramp_s43.json`](https://github.com/abaybektursun/formalrl-audit/blob/main/experiments/v090_empirical/results/wave_c/g2_s1_trl_group_soft_ramp_s43.json) (`3.09B` full-weight BF16, `MATH-lighteval:train L3-5 -> MATH-500:test L3-5`, `n=128` greedy, `24` steps, `G=8`, `0` NaNs across both seeds).
+
+- **Phase diagram (`G2-S0`, `ddof=1, std+1e-4`, `L_cache = 0.25*L_max`):** Across all 9 `(regime, G)` cells at `c = 1.0`, `KEEP+SOP` injects net positive drift `E[w_net] in [+0.1445, +0.3712]` (`1.249x–2.223x` vs `KEEP(c=0)`) vs exact `0.0000` (`<= 7.86e-18`) for `DROP+SOP` and `unmasked+SOP`, with `288/288` (`100%`) `ddof=0` vs `ddof=1` sign-flip agreement.
+- **Live `Qwen2.5-3B` `s42` (low-truncation `L_max=1024, L_cache=256, lr=1e-6`, `9.1%–12.0%` train trunc, KL `2.8e-4–5.8e-4`):** `A3_unmasked_plus_sop` (`56.25%`, `17.97%` eval trunc) and `A4_drop_from_mean_plus_sop` (`56.25%`, `adv_surv=0.0000`) both exceed `A1_keep_plus_sop` (`51.56%`, `21.09%` trunc) and `A2_keep_only` (`51.56%`, `20.31%` trunc), with `1.933x` live `A1/A2` `all_net` amplification.
+- **Live `Qwen2.5-3B` `s43` (high-truncation `L_max=512, L_cache=128, lr=3e-6`, `33.7%–54.7%` train trunc, Step-0 `25.00%` pass@1 / `67.97%` trunc):**
+
+| `G2-S1 s43` Arm (`scale_rewards="group"`, `0` NaNs) | Step-24 Pass@1 (`Delta`) | Eval Trunc | Eval Mean Len | Eval Final KL | Pooled `adv_surv_net` (`all_net`) |
+| :--- | --: | --: | --: | --: | --: |
+| `A3_unmasked_plus_sop` (`mask=False + SOP`) | **`44.53%`** (`+19.53 pp`) | `36.72%` | `396.72` | `0.015561` | `+0.2605` (`0.0000`) |
+| `A4_drop_from_mean_plus_sop` (`DROP + SOP`) | `38.28%` (`+13.28 pp`) | `49.22%` | `427.27` | `0.011625` | **`0.0000`** (`0.0000`) |
+| `A1_keep_plus_sop` (`mask=True + SOP`) | `35.94%` (`+10.94 pp`) | `7.03%` | **`264.53`** (`-132.2`) | **`0.207645`** (`13.34x`) | `+0.1699` (`+0.1126`) |
+| `A2_keep_only` (`mask=True, c=0`) | `31.25%` (`+6.25 pp`) | `46.88%` | `410.71` | `0.079019` | `+0.1542` (`+0.0771`) |
+
+*(Methodological notes: In `G2-S1`, `eff_rmask` masks both the PG term and `beta_kl * KL` on truncated rows in `A1`/`A2`/`A4` while retaining KL anchoring on truncated rows in `A3`; `A4` also zeroes groups with `<= 1` non-truncated survivor, lowering its effective update norm under `54.7%` truncation.)*
+
 ### Changes Included
 
 - `docs/source/paper_index.md`: Update DAPO and 80/20 Rule snippets to set `mask_truncated_completions=False` alongside `get_soft_overlong_punishment`, add the missing `get_soft_overlong_punishment` import in the DAPO example, and add a brief warning explaining the interaction.

@@ -1,0 +1,17 @@
+{
+  "suite": "v090_wave_b_empirical",
+  "vm_id": "formalrl-v090-g3-s42-022833",
+  "target": "g3_s1",
+  "target_script": "run_g3_s1_ustein_3b_rlvr.py",
+  "run_tag": "g3-s42",
+  "seed": 42,
+  "gpu": "H200",
+  "requested_region": "auto",
+  "actual_region": "eu-west1",
+  "spot_only": true,
+  "max_price_usd_hr": 2.50,
+  "hard_timeout_seconds": 5400,
+  "elapsed_seconds": 5570,
+  "exit_code": 124,
+  "finished_utc": "2026-12-14T04:01:23Z"
+}

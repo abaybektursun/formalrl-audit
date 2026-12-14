@@ -42,6 +42,24 @@ Receipt: [`results/e2_pref_replay/e2_1_sppo_stage0_results.json`](https://github
 
 *(On purely transitive 5-action preferences, `arm_d1`/`arm_d2` match `0.7910`/`0.7894` win rate vs `0.7991` for official `arm_a` at lower KL drift `1.21–1.23` vs `1.39`, while reducing cyclic duality gap by `18×–112×`.)*
 
+### `v0.9.0` Live `PairRM-hf` & `E5` Scaling Validation (`G5-S0` & `G5a-S1 v2`)
+
+Receipts: [`g5_s0_pairwise_and_retrace.json`](https://github.com/abaybektursun/formalrl-audit/blob/main/experiments/v090_empirical/results/wave_a/g5_s0_pairwise_and_retrace.json) (`CPU`) and [`g5a_s1_pairrm_sppo_s42.json`](https://github.com/abaybektursun/formalrl-audit/blob/main/experiments/v090_empirical/results/wave_b/g5a_s1_pairrm_sppo_s42.json) (full-weight BF16 `Qwen/Qwen2.5-1.5B-Instruct` + `llm-blender/PairRM-hf` `436M`, `1x H200`, UltraFeedback, balanced round-robin orientation `max_vertex_pos_imbalance <= 1`, `clip_frac = 0.0`, `0` NaNs).
+
+- **Synthetic / exact tournament scaling (`G5-S0`, `K ∈ {8, 16}`):** Randomized 2-regular cyclic tournament `e5_cyclic_2query` (`K` calls/prompt = `3.5x` fewer at `K=8`, `7.5x` fewer at `K=16`) achieves `99.59%` mean equal-step parity (`99.81%`/`99.95%` neural E2.1 parity) and `9.64x` lower fixed-`eta` duality gap at matched judge-call budget (not matched rollout budget; `2.37x` NE variance ratio on pure-cycle `rpsls K=16` where signal is zero).
+- **Live `PairRM-hf` GPU timing & `19.27M`-param frozen diagnostic (`G5a-S1 v2`):**
+
+| `K` | Estimator | PairRM Calls / Prompt | Real PairRM GPU Speedup | `19.27M`-Param `grad_cos` (`100` / `1k` perms) | `grad_total_var_ratio` vs `full_k2` | PairRM Share of Step Time |
+| :-: | :--- | --: | --: | --: | --: | --: |
+| `8` | `full_k2` (`all K` updated) | `28` | `1.00x` | `1.0000` | `1.000x` | `5.67%` |
+| `8` | `unif2_fullk_loo` (`2` updated, PR_05) | `13` (`2.15x`) | `2.05x` | `0.9803` / `0.9986` | `6.035x` | `3.07%` |
+| `8` | `e5_cyclic_2query` (`all K` updated) | `8` (`3.50x`) | **`3.04x`** | **`0.9976`** / `0.9998` | **`1.512x`** | `1.99%` |
+| `16` | `full_k2` (`all K` updated) | `120` | `1.00x` | `1.0000` | `1.000x` | `14.09%` |
+| `16` | `unif2_fullk_loo` (`2` updated, PR_05) | `29` (`4.14x`) | `4.21x` | `0.9419` / `0.9978` | `11.804x` | `3.75%` |
+| `16` | `e5_cyclic_2query` (`all K` updated) | `16` (`7.50x`) | **`7.52x`** | **`0.9975`** / `0.9998` | **`1.640x`** | `2.06%` |
+
+*(Scope notes: `e5_cyclic_2query` matches theoretical conditional variance ratio `cyclic/indep` [`K=8: 0.4159 vs 0.4167`; `K=16: 0.4655 vs 0.4643`] and yields `4.57x` call-adjusted / `4.58x` GPU-time-adjusted efficiency at `K=16`, whereas `unif2_fullk_loo` preserves exact deterministic full-`K` LOO on the 2 selected responses at `2/K` policy update cost [giving `6.04x`/`11.80x` gradient variance relative to updating all `K`]. On short 1–2 prompt/step online UltraFeedback batches, held-out `n=64` symmetric win probability oscillated across all arms [`K=8` equal-step `e5 -0.0396`; `K=16` `e5 +0.0564`], and autoregressive generation dominated H200 wall time [`79%–87%`] vs `436M` PairRM's `5.7%–14.1%`.)*
+
 ### Usage Example
 
 ```bash

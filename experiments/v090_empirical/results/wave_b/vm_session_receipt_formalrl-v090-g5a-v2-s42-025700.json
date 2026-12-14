@@ -1,0 +1,17 @@
+{
+  "suite": "v090_wave_b_empirical",
+  "vm_id": "formalrl-v090-g5a-v2-s42-025700",
+  "target": "g5a_s1",
+  "target_script": "run_g5a_s1_pairrm_sppo.py",
+  "run_tag": "g5a-v2-s42",
+  "seed": 42,
+  "gpu": "H200",
+  "requested_region": "auto",
+  "actual_region": "eu-west1",
+  "spot_only": true,
+  "max_price_usd_hr": 2.50,
+  "hard_timeout_seconds": 3600,
+  "elapsed_seconds": 1353,
+  "exit_code": 0,
+  "finished_utc": "2026-12-14T03:19:33Z"
+}

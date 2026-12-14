@@ -1,0 +1,17 @@
+{
+  "suite": "v090_wave_b_empirical",
+  "vm_id": "formalrl-v090-g2-hi-trunc-s43-032455",
+  "target": "g2_s1",
+  "target_script": "run_g2_s1_trl_group_soft_ramp.py",
+  "run_tag": "g2-hi-trunc-s43",
+  "seed": 43,
+  "gpu": "H200",
+  "requested_region": "auto",
+  "actual_region": "eu-west1",
+  "spot_only": true,
+  "max_price_usd_hr": 2.50,
+  "hard_timeout_seconds": 3600,
+  "elapsed_seconds": 1879,
+  "exit_code": 0,
+  "finished_utc": "2026-12-14T03:56:14Z"
+}
